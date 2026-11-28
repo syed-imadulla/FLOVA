@@ -10,6 +10,14 @@ import { supabase } from "../lib/supabase";
 import { formatINR, toPaise } from "../lib/money";
 import { calculateConfirmedBalance } from "../engine/balance";
 import { extractTransaction } from "../voice/extractTransaction";
+import {
+  executeFinancialTool,
+  type DebtOverviewToolData,
+  type SafeToSpendToolData,
+  type WhatIfScenarioToolData,
+  type WishStatusToolData,
+} from "../ai/financialTools";
+import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
 import type {
   ExtractedQueryData,
   FinancialExtractionDTO,
@@ -189,9 +197,141 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
 export function resolveFinancialQuery(
   query: ExtractedQueryData,
   runwayInput: RunwayInput | null,
-  processedRunway: ProcessedRunway | null
+  processedRunway: ProcessedRunway | null,
+  snapshot: FinancialIntelligenceSnapshot | null = null,
+  userId: string | null = "local-session"
 ): QueryResolutionResult {
   const queryType = query.query_type || "general";
+  const toolCtx = { userId, snapshot, runwayInput };
+
+  if (queryType === "safe_to_spend") {
+    const res = executeFinancialTool("get_safe_to_spend", {}, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as SafeToSpendToolData;
+    if (res.status !== "ready" || d.safeToSpendPaise === null || d.confirmedCashPaise === null) {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in first so FLOVA can calculate your Safe-to-Spend.",
+        details: d.missingInputs.length ? [`Missing: ${d.missingInputs.join(", ")}`] : [],
+      };
+    }
+    return {
+      queryType,
+      status: "CONFIRMED",
+      answer: `Your Safe-to-Spend is ${formatINR(d.safeToSpendPaise)}${d.safeToSpendThisWeekPaise !== null ? ` (this week: ${formatINR(d.safeToSpendThisWeekPaise)})` : ""}.`,
+      details: [
+        `Confirmed cash: ${formatINR(d.confirmedCashPaise)} (excludes expected payouts and receivables)`,
+        ...(d.dailyAllowancePaise !== null ? [`Daily allowance: ${formatINR(d.dailyAllowancePaise)}/day`] : []),
+        ...d.explanation.slice(0, 3),
+      ],
+      confirmedBalanceRupees: formatINR(d.confirmedCashPaise),
+    };
+  }
+
+  if (queryType === "wish_status") {
+    const res = executeFinancialTool("get_wish_status", {}, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as WishStatusToolData;
+    if (res.status === "unavailable") {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "WISH goal details are unavailable right now. Complete a check-in or refresh your goals.",
+        details: [d.recommendationExplanation],
+      };
+    }
+    return {
+      queryType,
+      status: res.status === "ready" ? "CONFIRMED" : "NO_DATA",
+      answer:
+        d.goals.length === 0
+          ? "You haven't created any WISH savings goals yet."
+          : `You have ${d.activeCount} active WISH goal(s) with ${formatINR(d.totalSavedPaise)} saved toward ${formatINR(d.totalTargetPaise)}.`,
+      details: [
+        d.recommendationExplanation,
+        "Goal progress does not move cash or bank balances unless explicitly reserved.",
+      ],
+    };
+  }
+
+  if (queryType === "debt_overview") {
+    const res = executeFinancialTool("get_debt_overview", {}, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as DebtOverviewToolData;
+    if (res.status === "unavailable") {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Debt and receivable details are unavailable until your financial profile loads.",
+        details: [],
+      };
+    }
+    return {
+      queryType,
+      status: "CONFIRMED",
+      answer: `You owe ${formatINR(d.youOweTotalPaise)}, and ${formatINR(d.totalReceivablesPaise)} is owed to you.`,
+      details: [
+        `Peer debt liability: ${formatINR(d.peerDebtLiabilityPaise)} · Group liability: ${formatINR(d.groupLiabilityPaise)}`,
+        `Debt pressure: ${d.debtPressureLevel}`,
+        "Receivables are kept separate and never counted as available cash.",
+      ],
+    };
+  }
+
+  if (queryType === "what_if") {
+    const sp = query.scenario_params;
+    const rawArgs: Record<string, number> = {};
+    if (sp?.income_change_percent !== undefined && sp.income_change_percent !== null) {
+      rawArgs.incomeChangePercent = sp.income_change_percent;
+    }
+    if (sp?.payout_delay_days !== undefined && sp.payout_delay_days !== null) {
+      rawArgs.payoutDelayDays = sp.payout_delay_days;
+    }
+    if (sp?.one_time_expense_rupees !== undefined && sp.one_time_expense_rupees !== null) {
+      rawArgs.oneTimeExpensePaise = Math.round(sp.one_time_expense_rupees * 100);
+    }
+    if (sp?.one_time_income_rupees !== undefined && sp.one_time_income_rupees !== null) {
+      rawArgs.oneTimeIncomePaise = Math.round(sp.one_time_income_rupees * 100);
+    }
+    if (Object.keys(rawArgs).length === 0) {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Tell me what change you want to test, like a ₹1,000 expense or a 5-day payout delay.",
+        details: ["Hypothetical scenarios never modify your real transactions or balances."],
+      };
+    }
+    const res = executeFinancialTool("run_what_if_scenario", rawArgs, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as WhatIfScenarioToolData;
+    if (res.status !== "ready") {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: d.explanation,
+        details: ["Complete a balance check-in before running hypothetical scenarios."],
+      };
+    }
+    return {
+      queryType,
+      status: "CONFIRMED",
+      answer: `Hypothetical scenario: ${d.simulatedRunwayDays} days of runway (baseline ${d.baselineRunwayDays} days), ending balance ${formatINR(d.simulatedClosingBalancePaise)}.`,
+      details: [
+        d.explanation,
+        "Strictly hypothetical — does not change your real balance or transactions.",
+      ],
+      runwayDays: d.simulatedRunwayDays,
+    };
+  }
 
   if (!runwayInput || !runwayInput.latestCheckin) {
     return {

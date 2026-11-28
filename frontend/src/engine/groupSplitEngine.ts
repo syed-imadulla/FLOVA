@@ -10,7 +10,7 @@ import type {
   ISOTimestamp,
   Paise,
 } from "../types/contracts";
-import { isValidPaise, safeAdd, safeSub } from "./validation";
+import { isAfterTimestamp, isValidPaise, safeAdd, safeSub } from "./validation";
 
 export interface SplitParticipant {
   isSelf: boolean;
@@ -224,7 +224,7 @@ export function calculateGroupCashAndBalances(input: {
       if (!sp || seenSplits.has(sp.id)) continue;
       seenSplits.add(sp.id);
 
-      if (sp.createdAt > input.checkedAt) {
+      if (isAfterTimestamp(sp.createdAt, input.checkedAt)) {
         if (sp.direction === "they_owe") {
           // User paid for participant's share -> cash left wallet
           netCashDelta = safeSub(netCashDelta, sp.shareAmountPaise);
@@ -249,7 +249,7 @@ export function calculateGroupCashAndBalances(input: {
       if (!gs || seenSettlements.has(gs.id)) continue;
       seenSettlements.add(gs.id);
 
-      if (gs.createdAt > input.checkedAt) {
+      if (isAfterTimestamp(gs.createdAt, input.checkedAt)) {
         if (gs.direction === "repayment_in") {
           netCashDelta = safeAdd(netCashDelta, gs.amountPaise);
         } else if (gs.direction === "repayment_out") {

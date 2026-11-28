@@ -3,12 +3,13 @@
 import { supabase, unwrap } from "../lib/supabase";
 import { assertPaise, paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/money";
 import { LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE } from "../lib/limits";
+import { isoTimestampToLocalDate } from "../data/dates";
 import type {
   ActivityItem, BalanceCheckin, Commitment, CommitmentKind, CommitmentStatus,
   DebtSettlementEngineItem, ExtractedReceiptCandidate,
   GroupSettlementEngineItem, GroupSplitEngineItem, ISODate,
   NewBalanceCheckin, NewCommitment, NewPayout, NewTransaction,
-  Paise, Payout, PayoutStatus, PeerDebtEngineItem, Profile, ProfileUpdate,
+  Paise, PaymentMethod, Payout, PayoutStatus, PeerDebtEngineItem, Profile, ProfileUpdate,
   RunwayInput, Transaction, VoiceTransactionCandidate,
 } from "../types/contracts";
 
@@ -176,8 +177,23 @@ export async function listPayouts(): Promise<Payout[]> {
 }
 
 /** Record money actually received against a payout. The DB trigger updates received_amount and partial/settled. */
-export async function receivePayout(payoutId: string, amount: number, date?: string, idempotencyId?: string): Promise<Transaction> {
-  return addTransaction({ id: idempotencyId, type: "income", amount, category: "payout", payoutId, date });
+export async function receivePayout(
+  payoutId: string,
+  amount: number,
+  date?: string,
+  idempotencyId?: string,
+  paymentMethod: PaymentMethod = "bank"
+): Promise<Transaction> {
+  return addTransaction({
+    id: idempotencyId,
+    type: "income",
+    amount,
+    category: "payout",
+    inflowCategory: "earned",
+    paymentMethod,
+    payoutId,
+    date,
+  });
 }
 
 export async function setPayoutStatus(id: string, status: Extract<PayoutStatus, "scheduled" | "estimated" | "unearned" | "cancelled">): Promise<Payout> {
@@ -233,7 +249,7 @@ export async function setCommitmentStatus(id: string, status: CommitmentStatus):
 /** Loads everything the engine needs, converted to paise. Missing data stays null (never silently 0). */
 export async function loadRunwayInput(): Promise<RunwayInput> {
   const [profile, checkin] = await Promise.all([getMyProfile(), getLatestCheckin()]);
-  const since = checkin ? checkin.checked_at.slice(0, 10) : undefined;
+  const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
   const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes] = await Promise.all([
     since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
           : Promise.resolve([] as Transaction[]),
@@ -320,6 +336,7 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     transactionsSinceCheckin: (txs as Transaction[]).map((t) => ({
       id: t.id, type: t.type, amount: toPaise(t.amount), ownership: t.ownership, expenseType: t.expense_type,
       inflowCategory: t.inflow_category ?? null,
+      paymentMethod: t.payment_method ?? null,
       payoutId: t.payout_id, date: t.transaction_date, createdAt: t.created_at,
     })),
     payouts: payouts.filter((p) => p.status !== "cancelled").map((p) => ({

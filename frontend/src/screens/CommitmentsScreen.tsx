@@ -1,5 +1,5 @@
 // Bills & debts — upcoming commitments the runway deducts on their due date.
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { buildCommitmentsIntelligenceModel } from "../app/insightsCommitmentsModel";
 import { paiseToInput } from "../app/moneyText";
@@ -85,7 +85,7 @@ export function CommitmentsScreen() {
                 {formatFinancialAmount(model.remainingMonthlyAllowancePaise)}
               </p>
             </div>
-            <Link to="/insights" className="font-semibold text-brand-700 shrink-0">
+            <Link to="/insights" className="min-h-[44px] inline-flex items-center px-2 -my-2 font-semibold text-brand-700 shrink-0">
               View insights →
             </Link>
           </div>
@@ -254,9 +254,11 @@ function CommitmentForm({
   const [kind, setKind] = useState<CommitmentKind>(initial?.kind ?? "bill");
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
 
   async function save() {
+    if (saving || savingRef.current) return;
     const e: Record<string, string> = {};
     const a = parseRequiredRupees(amount);
     if (!title.trim()) e.title = "Give it a name, e.g. Rent";
@@ -264,6 +266,7 @@ function CommitmentForm({
     if (!due) e.due = "Choose the due date";
     setErrs(e);
     if (Object.keys(e).length || !a.ok) return;
+    savingRef.current = true;
     setSaving(true);
     setSaveErr(null);
     try {
@@ -271,6 +274,7 @@ function CommitmentForm({
     } catch (er) {
       setSaveErr(er instanceof Error ? er.message : "Could not save");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -278,6 +282,11 @@ function CommitmentForm({
   return (
     <Card className="p-4 space-y-4">
       <Segmented value={kind} onChange={setKind} size="sm" options={[{ value: "bill", label: "Bill" }, { value: "debt", label: "Debt / EMI" }]} />
+      {kind === "debt" ? (
+        <p className="text-[11.5px] text-ink-muted">
+          Use this for institutional EMIs or bank loans. Record personal borrowing in Money so debt principal isn&apos;t duplicated.
+        </p>
+      ) : null}
       <Field label="Name" error={errs.title}>
         {(id) => <TextInput id={id} value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Room rent" invalid={!!errs.title} />}
       </Field>

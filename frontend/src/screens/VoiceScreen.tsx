@@ -3,12 +3,24 @@
 // Every result opens a review screen; nothing is saved here.
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  appendTurn,
+  getAssistantSession,
+  resolveClarificationReply,
+  resolveConversationalQuery,
+  resolveSpeechLocale,
+  setAssistantSession,
+  type AssistantSessionState,
+  type PendingClarification,
+} from "../ai/sessionContext";
 import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
+import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { useSession } from "../auth/useSession";
+import type { ExpenseType } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
 import type { CheckinPrefillState } from "./CheckinScreen";
 import type { PayoutPrefillState } from "./PayoutsScreen";
 import { todayLocalISO } from "../data/dates";
-import { useRunway } from "../runway/useRunway";
 import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type VoiceProcessResult } from "../services/voice";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
@@ -47,15 +59,26 @@ function readLang(): string {
   }
 }
 
+const SUGGESTED_PROMPTS = [
+  "What's my Safe-to-Spend?",
+  "How's my 7-day runway?",
+  "Any bills due soon?",
+];
+
 export function VoiceScreen() {
   const navigate = useNavigate();
+  const { user } = useSession();
+  const userId = user?.id ?? null;
   const [searchParams] = useSearchParams();
   const autoRecordGuardRef = useRef<boolean>(false);
+  const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
-  const { runway, rawInput } = useRunway({ horizonDays: 7 });
+  const { data: intel, rawInput } = useFinancialIntelligence({ horizonDays: 7 });
+  const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   const [lang, setLang] = useState<string>(readLang);
+  const [sessionState, setSessionState] = useState<AssistantSessionState>(() => getAssistantSession(userId, readLang()));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +88,19 @@ export function VoiceScreen() {
   const [aiOffline, setAiOffline] = useState(false);
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
+
+  // Sync ephemeral session with user identity & cancel TTS when navigating away
+  useEffect(() => {
+    setSessionState(getAssistantSession(userId, lang));
+  }, [userId, lang]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // Prefer the browser recogniser (live transcript, many Indian languages); fall back to
   // recording audio for Groq Whisper on browsers without it.
@@ -114,18 +150,88 @@ export function VoiceScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recorder.status, recorder.audioBlob]);
 
+  function updateSession(next: AssistantSessionState) {
+    setAssistantSession(next);
+    setSessionState(next);
+  }
+
   async function run(input: { blob?: Blob; text?: string; spoken?: boolean }) {
+    const seq = ++requestSeqRef.current;
+    const currentSession = getAssistantSession(userId, lang);
+    const trimmedText = input.text?.trim() ?? "";
+
     setBusy(true);
     setError(null);
     setAnswer(null);
     setUnclear(null);
+
     try {
+      // 1. Check pending 1-step clarification if user replied with text/speech
+      if (trimmedText && currentSession.pendingClarification) {
+        const clar = resolveClarificationReply(currentSession.pendingClarification, trimmedText);
+        if (clar.status === "resolved") {
+          const updated = appendTurn(
+            { ...currentSession, pendingClarification: null },
+            { role: "user", text: trimmedText, intent: "clarification" }
+          );
+          updateSession(updated);
+          navigate("/add", {
+            state: {
+              origin: "voice",
+              candidateId: clar.candidateId,
+              transcript: trimmedText,
+              aiNote: "Details completed. Please review and confirm before saving.",
+              draft: clar.draft,
+            } satisfies ReviewState,
+          });
+          return;
+        }
+        if (clar.status === "still_missing") {
+          const nextPending: PendingClarification = {
+            ...currentSession.pendingClarification,
+            draft: clar.draft,
+            missingFields: clar.missingFields,
+            prompt: clar.prompt,
+          };
+          const updated = appendTurn(
+            { ...currentSession, pendingClarification: nextPending },
+            { role: "user", text: trimmedText, intent: "clarification" }
+          );
+          updateSession(updated);
+          setUnclear(clar.prompt);
+          return;
+        }
+        // new_intent: fall through and replace stale clarification
+        updateSession({ ...currentSession, pendingClarification: null });
+      }
+
+      // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
+      if (trimmedText && !input.blob) {
+        const convAnswer = resolveConversationalQuery({
+          text: trimmedText,
+          turns: currentSession.turns,
+          userId,
+          snapshot: intel,
+          runwayInput: rawInput,
+          processedRunway: runway,
+        });
+        if (convAnswer) {
+          let nextSess = appendTurn({ ...currentSession, pendingClarification: null }, { role: "user", text: trimmedText, intent: "financial_query", queryType: convAnswer.queryType });
+          nextSess = appendTurn(nextSess, { role: "assistant", text: convAnswer.answer, intent: "financial_query", queryType: convAnswer.queryType });
+          updateSession(nextSess);
+          setAnswer({ q: trimmedText, r: convAnswer });
+          return;
+        }
+      }
+
       const res: VoiceProcessResult = await processVoice({
         audioBlob: input.blob,
         mimeType: recorder.mimeType || undefined,
         text: input.text,
         language: lang === "auto" ? undefined : lang,
       });
+      if (seq !== requestSeqRef.current) return; // Ignore stale async response
+
       const offline = res.source !== "edge_function";
       setAiOffline(offline);
       if (input.blob && offline) {
@@ -134,10 +240,13 @@ export function VoiceScreen() {
       }
       routeResult(res, input.text ?? "", offline);
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
-      setBusy(false);
-      recorder.resetRecording();
+      if (seq === requestSeqRef.current) {
+        setBusy(false);
+        recorder.resetRecording();
+      }
     }
   }
 
@@ -203,21 +312,51 @@ export function VoiceScreen() {
       const c = res.candidate;
       const tx = dto.transaction;
       const type = c?.type ?? tx?.type ?? "expense";
+      const draft = {
+        type,
+        amount: c ? paiseToInput(c.amountPaise ?? c.amount_paise ?? null) : rupeeStringToInput(tx?.amount),
+        category: c?.category || tx?.category || (type === "income" ? "earnings" : ""),
+        expenseType: ((c?.expenseType ?? c?.expense_type ?? tx?.expense_type ?? "") || "") as ExpenseType | "",
+        ownership: c?.ownership ?? tx?.ownership ?? "mine",
+        date: c?.date || tx?.date || todayLocalISO(),
+        note: tx?.description || "",
+      };
+
+      const missing: Array<"amount" | "expenseType"> = [];
+      if (!draft.amount) missing.push("amount");
+      if (type === "expense" && draft.ownership === "mine" && !draft.expenseType) missing.push("expenseType");
+
+      if (missing.length > 0 && c) {
+        const prompt = missing.includes("amount")
+          ? `Got it${said ? ` (“${said}”)` : ""}. How much was it in rupees?`
+          : `Was ₹${draft.amount}${draft.category ? ` for ${draft.category}` : ""} a living cost (food/home) or a work cost (fuel/tools)?`;
+        const nextSess = appendTurn(
+          {
+            ...getAssistantSession(userId, lang),
+            pendingClarification: {
+              intent: "transaction",
+              candidateId: c.id || c.candidate_id || `cand-${Date.now()}`,
+              draft,
+              missingFields: missing,
+              prompt,
+              createdAt: Date.now(),
+            },
+          },
+          { role: "user", text: said, intent: "transaction" }
+        );
+        updateSession(nextSess);
+        setUnclear(prompt);
+        return;
+      }
+
       const state: ReviewState = {
         origin: "voice",
         candidateId: c?.id || c?.candidate_id,
         transcript: said,
         aiNote,
-        draft: {
-          type,
-          amount: c ? paiseToInput(c.amountPaise ?? c.amount_paise ?? null) : rupeeStringToInput(tx?.amount),
-          category: c?.category || tx?.category || (type === "income" ? "earnings" : ""),
-          expenseType: (c?.expenseType ?? c?.expense_type ?? tx?.expense_type ?? "") || "",
-          ownership: c?.ownership ?? tx?.ownership ?? "mine",
-          date: c?.date || tx?.date || todayLocalISO(),
-          note: tx?.description || "",
-        },
+        draft,
       };
+      updateSession(appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "transaction" }));
       navigate("/add", { state });
       return;
     }
@@ -240,7 +379,11 @@ export function VoiceScreen() {
       return;
     }
     if ((intent === "financial_query" || intent === "query") && (dto.financial_query || dto.query)) {
-      setAnswer({ q: said, r: resolveFinancialQuery((dto.financial_query || dto.query)!, rawInput, runway) });
+      const resolved = resolveFinancialQuery((dto.financial_query || dto.query)!, rawInput, runway, intel, userId);
+      let nextSess = appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "financial_query", queryType: resolved.queryType });
+      nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+      updateSession(nextSess);
+      setAnswer({ q: said, r: resolved });
       return;
     }
     setUnclear(
@@ -266,6 +409,7 @@ export function VoiceScreen() {
       return;
     }
     const utter = new SpeechSynthesisUtterance(txt);
+    utter.lang = resolveSpeechLocale(lang, typeof navigator !== "undefined" ? navigator.language : undefined);
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
@@ -390,7 +534,42 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
-      {unclear ? <Notice tone="warn" title="Let's try that again">{unclear}</Notice> : null}
+      {unclear ? (
+        <Notice
+          tone="warn"
+          title={sessionState.pendingClarification ? "One quick detail" : "Let's try that again"}
+          action={
+            sessionState.pendingClarification ? (
+              <Link
+                to="/add"
+                state={{
+                  origin: "voice",
+                  candidateId: sessionState.pendingClarification.candidateId,
+                  draft: sessionState.pendingClarification.draft,
+                  aiNote: "Review and fill in the missing details before saving.",
+                } satisfies ReviewState}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+              >
+                Review &amp; edit →
+              </Link>
+            ) : undefined
+          }
+        >
+          {unclear}
+        </Notice>
+      ) : null}
+
+      {/* Compact 3-chip suggested prompt strip (deterministic, zero API cost) */}
+      <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Suggested financial questions">
+        {SUGGESTED_PROMPTS.map((prompt) => (
+          <Chip
+            key={prompt}
+            onClick={() => void run({ text: prompt })}
+          >
+            {prompt}
+          </Chip>
+        ))}
+      </div>
 
       {answer ? (
         <Card tone="brand" className="p-4 space-y-2">
@@ -400,7 +579,7 @@ export function VoiceScreen() {
               <button
                 type="button"
                 onClick={() => speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`)}
-                className="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-full flex items-center gap-1 border border-brand-200"
+                className="min-h-[44px] text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full flex items-center gap-1 border border-brand-200"
                 aria-label={speaking ? "Stop speaking" : "Listen to answer"}
               >
                 {speaking ? "■ Stop" : "🔊 Listen"}

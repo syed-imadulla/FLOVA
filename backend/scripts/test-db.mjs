@@ -3,6 +3,7 @@
 // Usage: cd backend && npm install && npm run test:db
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
+import { setupPgliteSupabaseStubs } from "./pglite-stubs.mjs";
 
 const db = new PGlite();
 const A = "11111111-1111-1111-1111-111111111111";
@@ -12,14 +13,7 @@ const ok = (c, m) => { if (c) { pass++; console.log("  PASS", m); } else { fail+
 async function expectError(sql, m) { try { await db.exec(sql); ok(false, m + " (no error)"); } catch (e) { ok(true, m + " -> " + e.message.split("\n")[0]); } }
 
 // --- Supabase stand-ins ---
-await db.exec(`
-  create role anon nologin; create role authenticated nologin;
-  create schema auth;
-  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth to authenticated, anon;
-  grant execute on function auth.uid() to authenticated, anon;
-`);
+await setupPgliteSupabaseStubs(db);
 
 const migrationsDir = new URL("../supabase/migrations", import.meta.url);
 const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
@@ -423,6 +417,27 @@ ok(!anonFuturePriv, "ALTER DEFAULT PRIVILEGES: anon has no execute on future fun
 const authFuturePriv = (await db.query(`select has_function_privilege('authenticated', 'public.test_future_security_func()', 'EXECUTE') as priv`)).rows[0].priv;
 ok(!authFuturePriv, "ALTER DEFAULT PRIVILEGES: authenticated has no execute on future functions unless explicitly granted");
 await db.exec(`reset role; drop function public.test_future_security_func();`);
+
+// 11. Phase 4 WISH 2.0: idempotency, paused/cancelled goal lifecycle, and RLS isolation
+const wActive = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, category) values ('${A}', 'Rainy-Day Reserve', 1000.00, 'emergency_reserve') returning id`)).rows[0].id;
+const wPaused = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, status) values ('${A}', 'Paused Goal', 500.00, 'paused') returning id`)).rows[0].id;
+const wCancelled = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, status) values ('${A}', 'Cancelled Goal', 500.00, 'cancelled') returning id`)).rows[0].id;
+
+const contribId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+await as(A, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${A}', 1000.00)`);
+const activeAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wActive}'`)).rows[0];
+ok(activeAfter.s === "1000.00" && activeAfter.status === "completed", "WISH: active goal completes when contributions reach target");
+
+await asError(A, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${A}', 250.00)`, "WISH: duplicate contribution UUID rejected atomically by PK");
+await asError(B, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${B}', 1000.00)`, "WISH: User B cannot collide with or read User A's contribution");
+
+await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${wPaused}', '${A}', 600.00)`);
+const pausedAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wPaused}'`)).rows[0];
+ok(pausedAfter.s === "600.00" && pausedAfter.status === "paused", "WISH: paused goal stays paused even when contribution reaches target");
+
+await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${wCancelled}', '${A}', 600.00)`);
+const cancelledAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wCancelled}'`)).rows[0];
+ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH: cancelled goal stays cancelled");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

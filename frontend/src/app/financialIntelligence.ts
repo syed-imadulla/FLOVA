@@ -15,6 +15,7 @@ import {
   analyzeWishGoals,
   assessFinancialHealth,
   buildDebtRepaymentPlan,
+  calculateConfirmedBalance,
   calculateSafeToSpend,
   normalizeWishGoalForEngine,
   type DebtRepaymentPlan,
@@ -58,10 +59,14 @@ export interface FinancialIntelligenceSnapshot {
   missingInputs: string[];
   reason?: string;
   confirmedCashPaise: Paise | null;
+  cashBalancePaise: Paise | null;
+  bankBalancePaise: Paise | null;
+  unallocatedDeltaPaise: number;
   availableLiquidityPaise: Paise | null;
   sustainableCapitalPaise: Paise | null;
   safetyCushionPaise: Paise;
   safeToSpendPaise: Paise | null;
+  safeToSpendThisWeekPaise: Paise | null;
   dailySpendingAllowancePaise: Paise | null;
   remainingMonthlyAllowancePaise: Paise | null;
   receivablesPaise: Paise;
@@ -180,10 +185,14 @@ export function composeFinancialIntelligence(
       missingInputs: runway.missingInputs,
       reason: runway.reason ?? "Financial data is unavailable.",
       confirmedCashPaise: null,
+      cashBalancePaise: null,
+      bankBalancePaise: null,
+      unallocatedDeltaPaise: 0,
       availableLiquidityPaise: null,
       sustainableCapitalPaise: null,
       safetyCushionPaise: 0,
       safeToSpendPaise: null,
+      safeToSpendThisWeekPaise: null,
       dailySpendingAllowancePaise: null,
       remainingMonthlyAllowancePaise: null,
       receivablesPaise: 0,
@@ -214,6 +223,7 @@ export function composeFinancialIntelligence(
     conservativeFallbackDays: params.conservativeFallbackDays,
   });
 
+  const balBreakdown = calculateConfirmedBalance(params.runwayInput).breakdown;
   const confirmedCashPaise =
     safeToSpend.confirmedAvailableCashPaise ?? runway.confirmedBalancePaise;
 
@@ -277,7 +287,11 @@ export function composeFinancialIntelligence(
     missingInputs: runway.missingInputs,
     reason: safeToSpend.reason ?? runway.reason,
     confirmedCashPaise,
+    cashBalancePaise: balBreakdown?.cashBalancePaise ?? null,
+    bankBalancePaise: balBreakdown?.bankBalancePaise ?? null,
+    unallocatedDeltaPaise: balBreakdown?.unallocatedDeltaPaise ?? 0,
     availableLiquidityPaise:
+      safeToSpend.availableLiquidityPaise ??
       runway.availableLiquidityPaise ??
       runway.startingSpendableBalancePaise ??
       null,
@@ -290,6 +304,7 @@ export function composeFinancialIntelligence(
         ? safeToSpend.inputs.safeBufferPaise
         : runway.safeRunwayBufferPaise ?? 0,
     safeToSpendPaise: safeToSpend.safeToSpendUntilNextIncomePaise,
+    safeToSpendThisWeekPaise: safeToSpend.safeToSpendThisWeekPaise,
     dailySpendingAllowancePaise: safeToSpend.dailySpendingAllowancePaise,
     remainingMonthlyAllowancePaise: safeToSpend.remainingMonthlyAllowancePaise,
     receivablesPaise,

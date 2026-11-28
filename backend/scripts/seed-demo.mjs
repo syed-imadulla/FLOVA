@@ -13,6 +13,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
+import { setupPgliteSupabaseStubs } from "./pglite-stubs.mjs";
 
 const isTestMode = process.argv.includes("--test") || process.argv.includes("--local");
 
@@ -232,15 +233,8 @@ async function runTestVerification() {
     }
   };
 
-  // 1. Setup Auth stubs & migrations
-  await db.exec(`
-    create role anon nologin; create role authenticated nologin;
-    create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth to authenticated, anon;
-    grant execute on function auth.uid() to authenticated, anon;
-  `);
+  // 1. Setup Auth & Storage stubs & migrations
+  await setupPgliteSupabaseStubs(db);
 
   const migrationsDir = new URL("../supabase/migrations", import.meta.url);
   const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();

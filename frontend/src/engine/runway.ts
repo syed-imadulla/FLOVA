@@ -388,3 +388,106 @@ export function calculateDailyRunway(input: RunwayProjectionInput): RunwayProjec
     projections,
   };
 }
+
+export interface CashShortageAnalysis {
+  hasConfirmedShortage: boolean;
+  estimatedShortfallDate: ISODate | null;
+  additionalMoneyNeededPaise: Paise;
+  contributingCommitments: Array<{
+    id: string;
+    title: string;
+    amount: Paise;
+    dueDate: ISODate;
+    kind: "bill" | "debt";
+  }>;
+  conservativeShortfallNeededPaise: Paise | null;
+  realisticShortfallNeededPaise: Paise | null;
+  isUncertain: boolean;
+}
+
+/**
+ * Identifies confirmed cash shortage date, shortfall amount, and which upcoming
+ * commitments / due debts contribute to it, plus estimated net-forecast impact.
+ */
+export function analyzeCashShortage(input: {
+  runway: Pick<RunwayProjectionResult, "status" | "firstShortfallDate" | "projections"> & {
+    minClosingBalancePaise?: number | null;
+  };
+  commitments: RunwayInput["commitments"];
+  peerDebts?: RunwayInput["peerDebts"];
+  netConservativeForecastPaise?: number | null;
+  netRealisticForecastPaise?: number | null;
+}): CashShortageAnalysis {
+  const { runway, commitments, peerDebts = [] } = input;
+  const minClose =
+    runway.minClosingBalancePaise !== undefined
+      ? runway.minClosingBalancePaise
+      : runway.projections.length > 0
+        ? Math.min(...runway.projections.map((p) => p.closingBalancePaise))
+        : null;
+  const hasConfirmedShortage =
+    runway.status === "PROJECTED" &&
+    runway.firstShortfallDate !== null &&
+    minClose !== null &&
+    minClose < 0;
+
+  const additionalMoneyNeededPaise =
+    hasConfirmedShortage && minClose !== null ? Math.abs(minClose) : 0;
+
+  const cutoffDate = runway.firstShortfallDate ?? runway.projections[runway.projections.length - 1]?.date ?? null;
+  const contributingCommitments: CashShortageAnalysis["contributingCommitments"] = [];
+
+  if (cutoffDate) {
+    for (const c of commitments ?? []) {
+      if (c && isValidPaise(c.amount) && c.amount > 0 && isValidISODate(c.dueDate) && c.dueDate <= cutoffDate) {
+        contributingCommitments.push({
+          id: c.id,
+          title: c.title,
+          amount: c.amount,
+          dueDate: c.dueDate,
+          kind: c.kind,
+        });
+      }
+    }
+    for (const d of peerDebts) {
+      if (
+        d &&
+        d.direction === "you_owe" &&
+        (d.status === "active" || d.status === "partially_settled") &&
+        d.remainingAmountPaise > 0 &&
+        d.dueDate &&
+        isValidISODate(d.dueDate) &&
+        d.dueDate <= cutoffDate
+      ) {
+        contributingCommitments.push({
+          id: d.id,
+          title: d.personName ? `Repay ${d.personName}` : "Peer debt repayment",
+          amount: d.remainingAmountPaise,
+          dueDate: d.dueDate,
+          kind: "debt",
+        });
+      }
+    }
+    contributingCommitments.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }
+
+  const conservativeShortfallNeededPaise =
+    hasConfirmedShortage && input.netConservativeForecastPaise !== undefined && input.netConservativeForecastPaise !== null
+      ? Math.max(0, additionalMoneyNeededPaise - Math.max(0, input.netConservativeForecastPaise))
+      : null;
+
+  const realisticShortfallNeededPaise =
+    hasConfirmedShortage && input.netRealisticForecastPaise !== undefined && input.netRealisticForecastPaise !== null
+      ? Math.max(0, additionalMoneyNeededPaise - Math.max(0, input.netRealisticForecastPaise))
+      : null;
+
+  return {
+    hasConfirmedShortage,
+    estimatedShortfallDate: hasConfirmedShortage ? runway.firstShortfallDate : null,
+    additionalMoneyNeededPaise,
+    contributingCommitments,
+    conservativeShortfallNeededPaise,
+    realisticShortfallNeededPaise,
+    isUncertain: runway.status !== "PROJECTED",
+  };
+}

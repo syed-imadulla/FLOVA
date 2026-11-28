@@ -413,7 +413,7 @@ Follow these strict rules:
      - NEVER duplicate or copy an amount across transactions. In "I spent ₹250 on groceries and earned ₹800 from a freelance project", the expense has amount="250" (groceries, living) and the income has amount="800" (freelance).
      - NEVER reuse an amount from one clause for another unless explicitly stated by the user. If an event has no amount mentioned, set its amount to null and clarification_required to true.
      - Also set "transaction" to the first transaction object for backwards compatibility.
-   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", or "general"), and leave transaction=null.
+   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "debt_overview", "what_if", or "general"), and leave transaction=null. For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
    - All amounts in the DTO MUST be decimal rupee strings (e.g. "120" or "450.50") or null.
 
 4. Output Schema (JSON only):
@@ -457,9 +457,15 @@ Follow these strict rules:
     "checked_at": string | null
   } | null,
   "financial_query": {
-    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "general",
+    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "safe_to_spend" | "wish_status" | "debt_overview" | "what_if" | "general",
     "target_date": string | null,
-    "target_entity": string | null
+    "target_entity": string | null,
+    "scenario_params": {
+      "income_change_percent": number | null,
+      "payout_delay_days": number | null,
+      "one_time_expense_rupees": number | null,
+      "one_time_income_rupees": number | null
+    } | null
   } | null,
   "metadata": {
     "certainty": number,
@@ -520,6 +526,52 @@ Follow these strict rules:
         JSON.stringify({ error: "Unable to parse structured intent response from AI engine." }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    const ALLOWED_ENTRY_INTENTS = new Set(["transaction", "expected_payout", "balance_checkin", "financial_query", "query", "unknown"]);
+    const ALLOWED_QUERY_TYPES = new Set([
+      "runway_check",
+      "balance_check",
+      "payout_check",
+      "commitment_check",
+      "safe_to_spend",
+      "wish_status",
+      "debt_overview",
+      "what_if",
+      "general",
+      "other",
+    ]);
+
+    if (!extraction || typeof extraction !== "object" || !ALLOWED_ENTRY_INTENTS.has(extraction.entry_intent)) {
+      extraction = { entry_intent: "unknown", action_intent: "unknown", target_id: null, transactions: [], transaction: null };
+    }
+
+    if ((extraction.entry_intent === "financial_query" || extraction.entry_intent === "query") && extraction.financial_query) {
+      const fq = extraction.financial_query;
+      const qType = ALLOWED_QUERY_TYPES.has(fq.query_type) ? fq.query_type : "general";
+      let sanitizedScenario: Record<string, number | null> | null = null;
+      if (qType === "what_if" && fq.scenario_params && typeof fq.scenario_params === "object") {
+        const sp = fq.scenario_params;
+        const incPct = typeof sp.income_change_percent === "number" && Number.isFinite(sp.income_change_percent) && sp.income_change_percent >= -100 && sp.income_change_percent <= 200 ? sp.income_change_percent : null;
+        const delayDays = typeof sp.payout_delay_days === "number" && Number.isInteger(sp.payout_delay_days) && sp.payout_delay_days >= 0 && sp.payout_delay_days <= 60 ? sp.payout_delay_days : null;
+        const expRs = typeof sp.one_time_expense_rupees === "number" && Number.isFinite(sp.one_time_expense_rupees) && sp.one_time_expense_rupees >= 0 ? sp.one_time_expense_rupees : null;
+        const incRs = typeof sp.one_time_income_rupees === "number" && Number.isFinite(sp.one_time_income_rupees) && sp.one_time_income_rupees >= 0 ? sp.one_time_income_rupees : null;
+        sanitizedScenario = {
+          income_change_percent: incPct,
+          payout_delay_days: delayDays,
+          one_time_expense_rupees: expRs,
+          one_time_income_rupees: incRs,
+        };
+      }
+      extraction.financial_query = {
+        query_type: qType,
+        target_date: typeof fq.target_date === "string" ? fq.target_date : null,
+        target_entity: typeof fq.target_entity === "string" ? fq.target_entity : null,
+        scenario_params: sanitizedScenario,
+      };
+      // Ensure read-only queries never carry transaction payloads
+      extraction.transaction = null;
+      extraction.transactions = [];
     }
 
     extraction.metadata = extraction.metadata || {

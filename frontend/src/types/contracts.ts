@@ -120,7 +120,9 @@ export const SUGGESTED_CATEGORIES = {
     "transport",
     "vehicle",
     "stock",
+    "platform_fee",
     "emi",
+    "interest",
     "tools",
     "inventory",
     "supplies",
@@ -435,6 +437,7 @@ export interface RunwayInput {
   transactionsSinceCheckin: Array<{
     id: string; type: TransactionType; amount: Paise; ownership: MoneyOwnership;
     expenseType: ExpenseType | null; inflowCategory?: InflowCategory | null;
+    paymentMethod?: PaymentMethod | null;
     payoutId: string | null; date: ISODate; createdAt: ISOTimestamp;
   }>;
   payouts: Array<{

@@ -7,7 +7,7 @@
 
 import { supabase } from "../lib/supabase";
 import { todayLocalISO } from "../data/dates";
-import { toPaiseStrict } from "../lib/money";
+import { toPaise, toPaiseStrict } from "../lib/money";
 import type { WishGoal, WishContribution, RupeeString, Paise } from "../types/contracts";
 
 export interface CreateWishGoalInput {
@@ -20,6 +20,7 @@ export interface CreateWishGoalInput {
 }
 
 export interface AddWishContributionInput {
+  id?: string;
   goalId?: string;
   amountRupees?: RupeeString;
   amountPaise?: Paise;
@@ -114,10 +115,16 @@ export async function addWishContribution(
   const userId = userData.user.id;
 
   const amountStr = (amountPaise / 100).toFixed(2);
+  const contributionId =
+    input.id ||
+    (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : undefined);
 
   const { data, error } = await supabase
     .from("wish_contributions")
     .insert({
+      ...(contributionId ? { id: contributionId } : {}),
       goal_id: goalId,
       user_id: userId,
       amount: amountStr,
@@ -127,11 +134,56 @@ export async function addWishContribution(
     .select()
     .single();
 
-  if (error || !data) {
-    throw new Error(`Failed to record goal contribution: ${error?.message}`);
+  if (error) {
+    const isPkeyViolation =
+      (error.code === "23505" || error.message?.includes("23505")) &&
+      contributionId;
+    if (isPkeyViolation) {
+      const { data: existing, error: fetchErr } = await supabase
+        .from("wish_contributions")
+        .select("*")
+        .eq("id", contributionId)
+        .maybeSingle();
+
+      if (!fetchErr && existing) {
+        const matches =
+          existing.user_id === userId &&
+          existing.goal_id === goalId &&
+          toPaise(existing.amount) === amountPaise;
+        if (matches) {
+          return existing as WishContribution;
+        }
+        throw new Error("Contribution ID conflict: existing contribution has different user, goal, or amount.");
+      }
+    }
+    throw new Error(`Failed to record goal contribution: ${error.message}`);
+  }
+
+  if (!data) {
+    throw new Error("Failed to record goal contribution: no record returned.");
   }
 
   return data as WishContribution;
+}
+
+/**
+ * Updates a WISH goal's status (e.g. 'active', 'paused', 'completed', 'cancelled').
+ */
+export async function updateWishGoalStatus(
+  goalId: string,
+  status: WishGoal["status"]
+): Promise<WishGoal> {
+  const { data, error } = await supabase
+    .from("wish_goals")
+    .update({ status })
+    .eq("id", goalId)
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new Error(`Failed to update goal status: ${error?.message}`);
+  }
+  return data as WishGoal;
 }
 
 /**

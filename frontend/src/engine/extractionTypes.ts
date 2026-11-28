@@ -37,8 +37,19 @@ export type FinancialQueryType =
   | "runway_check"
   | "payout_check"
   | "commitment_check"
+  | "safe_to_spend"
+  | "wish_status"
+  | "debt_overview"
+  | "what_if"
   | "general"
   | "other";
+
+export interface ExtractedQueryScenarioParams {
+  income_change_percent?: number | null;
+  payout_delay_days?: number | null;
+  one_time_expense_rupees?: number | null;
+  one_time_income_rupees?: number | null;
+}
 
 export interface ExtractedQueryData {
   query_type: FinancialQueryType;
@@ -48,6 +59,8 @@ export interface ExtractedQueryData {
   filter_subject?: string | null;
   /** Target entity/vendor alias for backward compatibility with M4 */
   target_entity?: string | null;
+  /** Optional scenario parameters when query_type === "what_if". */
+  scenario_params?: ExtractedQueryScenarioParams | null;
 }
 
 /**

@@ -9,3 +9,10 @@ export function todayLocalISO(d = new Date()): string {
   const day = String(d.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/** Converts an ISO timestamp to the user's local YYYY-MM-DD calendar date. */
+export function isoTimestampToLocalDate(iso: string): string {
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10);
+  return todayLocalISO(parsed);
+}

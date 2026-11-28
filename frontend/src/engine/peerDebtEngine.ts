@@ -12,7 +12,7 @@ import type {
   PeerDebtEngineItem,
   SettlementDirection,
 } from "../types/contracts";
-import { isValidISODate, isValidPaise, safeAdd, safeSub } from "./validation";
+import { isAfterTimestamp, isValidISODate, isValidPaise, safeAdd, safeSub } from "./validation";
 
 export interface SettlementApplicationResult {
   valid: boolean;
@@ -157,7 +157,7 @@ export function calculatePeerDebtSummary(input: {
       }
 
       // Cash movement at debt origination (only if created AFTER latest check-in)
-      if (d.createdAt > input.checkedAt) {
+      if (isAfterTimestamp(d.createdAt, input.checkedAt)) {
         if (d.direction === "you_owe") {
           // Borrowed money increases cash on hand
           netCashDelta = safeAdd(netCashDelta, d.totalAmountPaise);
@@ -196,7 +196,7 @@ export function calculatePeerDebtSummary(input: {
         throw new Error(`Invalid settlement ${s.id}: amountPaise must be positive integer.`);
       }
 
-      if (s.createdAt > input.checkedAt) {
+      if (isAfterTimestamp(s.createdAt, input.checkedAt)) {
         if (s.direction === "repayment_in") {
           netCashDelta = safeAdd(netCashDelta, s.amountPaise);
         } else if (s.direction === "repayment_out") {
