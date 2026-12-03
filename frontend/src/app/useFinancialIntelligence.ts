@@ -70,6 +70,8 @@ export interface UseFinancialIntelligenceResult {
   status: FinancialIntelligenceStatus | "loading";
   data: FinancialIntelligenceSnapshot | null;
   rawInput: RunwayInput | null;
+  /** Recent own transactions (30-day history plus current month); null while loading. */
+  transactions: Transaction[] | null;
   reload: () => Promise<void>;
 }
 
@@ -226,6 +228,14 @@ export function useFinancialIntelligence(
     options.conservativeFallbackDays,
   ]);
 
+  // Recent own transactions (30-day history plus the whole current month), for read-only agents.
+  const transactions = useMemo(() => {
+    if (!loaded || error) return null;
+    const byId = new Map<string, (typeof loaded.historyTransactions)[number]>();
+    for (const t of [...loaded.historyTransactions, ...loaded.monthTransactions]) byId.set(t.id, t);
+    return [...byId.values()];
+  }, [loaded, error]);
+
   const status: FinancialIntelligenceStatus | "loading" = loading
     ? "loading"
     : error || !data
@@ -239,6 +249,7 @@ export function useFinancialIntelligence(
     status,
     data,
     rawInput: loaded?.runwayInput ?? null,
+    transactions,
     reload: load,
   };
 }

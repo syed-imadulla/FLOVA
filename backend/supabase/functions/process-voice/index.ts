@@ -422,6 +422,11 @@ Follow these strict rules:
      - NEVER duplicate or copy an amount across transactions. In "I spent ₹250 on groceries and earned ₹800 from a freelance project", the expense has amount="250" (groceries, living) and the income has amount="800" (freelance).
      - NEVER reuse an amount from one clause for another unless explicitly stated by the user. If an event has no amount mentioned, set its amount to null and clarification_required to true.
      - Also set "transaction" to the first transaction object for backwards compatibility.
+   - LOANS, REPAYMENTS & OWN-ACCOUNT TRANSFERS ARE NOT INCOME OR EXPENSES (CRITICAL):
+     - Borrowing (e.g. "borrowed 2000 from my brother", "took a loan", "उधार लिया", "कर्ज लिया", "ಸಾಲ ತಗೊಂಡೆ", "అప్పు తీసుకున్నాను", "கடன் வாங்கினேன்", "കടം വാങ്ങി", "ادھار لیا"), lending (e.g. "lent 500 to Ravi", "उधार दिया", "ಸಾಲ ಕೊಟ್ಟೆ", "అప్పు ఇచ్చాను", "கடன் கொடுத்தேன்"), paying a person back, being paid back, and moving money between the user's own cash, bank or wallet (ATM withdrawal, cash deposit, "moved 500 from bank to cash") MUST NOT be returned as income or expense.
+     - Leave these events out of "transactions". Keep any other real income or expense from the same utterance (e.g. in "Earned 900 and lent 300 to Ravi", return only the ₹900 income).
+     - If nothing else remains, set entry_intent="unknown", transactions=[], transaction=null, clarification_required=true, and add the question "Is this a loan you took, a loan you gave, or money moved between your own accounts?".
+     - EMI or instalment payments (e.g. "paid 2000 bike EMI") remain normal expenses.
    - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "debt_overview", "what_if", or "general"), and leave transaction=null. For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
    - All amounts in the DTO MUST be decimal rupee strings (e.g. "120" or "450.50") or null.
 

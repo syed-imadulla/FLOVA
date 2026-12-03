@@ -1,0 +1,306 @@
+// =====================================================================
+// FLOVA Phase A | The five read-only specialist agents
+// Each agent reads the existing financial snapshot and tools and returns
+// labelled facts. No new financial formulas beyond simple sums/divisions in
+// integer paise; balances, runway, safe-to-spend and debt plans come from the
+// frozen engines through executeFinancialTool and the snapshot.
+// =====================================================================
+
+import {
+  executeFinancialTool,
+  type CommitmentsStatusToolData,
+  type DebtOverviewToolData,
+  type RunwayOutlookToolData,
+  type SafeToSpendToolData,
+  type WishStatusToolData,
+} from "../financialTools";
+import { computePeriodTotals, type Period } from "./periodTotals";
+import type { AgentContext, AgentId, AgentReport, Fact } from "./types";
+
+const PERIOD_WORDS: Record<Period, string> = { today: "today", week: "in the last 7 days", month: "this month so far" };
+const MAX_LIST = 3;
+
+function money(agent: AgentId, id: string, label: string, paise: number | null | undefined, notInHand = false): Fact | null {
+  if (paise === null || paise === undefined || !Number.isFinite(paise)) return null;
+  return { id, agent, label, kind: "money", paise: Math.round(paise), ...(notInHand ? { notInHand: true } : {}) };
+}
+
+function num(agent: AgentId, id: string, label: string, kind: "days" | "count" | "percent", value: number | null | undefined): Fact | null {
+  if (value === null || value === undefined || !Number.isFinite(value)) return null;
+  return { id, agent, label, kind, value };
+}
+
+function date(agent: AgentId, id: string, label: string, iso: string | null | undefined): Fact | null {
+  return iso ? { id, agent, label, kind: "date", date: iso } : null;
+}
+
+function text(agent: AgentId, id: string, label: string, value: string | null | undefined): Fact | null {
+  return value ? { id, agent, label, kind: "text", text: value.slice(0, 60) } : null;
+}
+
+function compact(facts: Array<Fact | null>): Fact[] {
+  return facts.filter((f): f is Fact => f !== null);
+}
+
+function toolCtx(ctx: AgentContext) {
+  return { userId: "agent", snapshot: ctx.snapshot, runwayInput: ctx.runwayInput, todayISO: ctx.todayISO };
+}
+
+function daysBetween(fromISO: string, toISO: string): number {
+  const a = Date.UTC(+fromISO.slice(0, 4), +fromISO.slice(5, 7) - 1, +fromISO.slice(8, 10));
+  const b = Date.UTC(+toISO.slice(0, 4), +toISO.slice(5, 7) - 1, +toISO.slice(8, 10));
+  return Math.round((b - a) / 86_400_000);
+}
+
+// ---------------------------------------------------------------------
+// 1. Money Flow agent: where money came from and where it went
+// ---------------------------------------------------------------------
+export function moneyFlowAgent(ctx: AgentContext): AgentReport {
+  const A: AgentId = "money_flow";
+  const facts: Array<Fact | null> = [];
+  const missing: string[] = [];
+
+  if (!ctx.transactions) {
+    missing.push("Recent entries have not loaded yet.");
+  } else {
+    for (const period of ["today", "week", "month"] as Period[]) {
+      const t = computePeriodTotals(ctx.transactions, period, ctx.todayISO);
+      const w = PERIOD_WORDS[period];
+      facts.push(
+        money(A, `flow.${period}.earned`, `Money earned from work ${w}`, t.earnedPaise),
+        money(A, `flow.${period}.other_in`, `Other money received ${w} (family, gifts), not work earnings`, t.otherInPaise),
+        money(A, `flow.${period}.work_spent`, `Spent on work (fuel, repairs, phone) ${w}`, t.workSpentPaise),
+        money(A, `flow.${period}.home_spent`, `Spent on home and personal needs ${w}`, t.homeSpentPaise),
+        money(A, `flow.${period}.total_spent`, `Total spent ${w}`, t.totalSpentPaise),
+        money(A, `flow.${period}.kept`, `Money kept ${w} (received minus spent; negative means more went out)`, t.keptPaise),
+        num(A, `flow.${period}.entries`, `Number of entries recorded ${w}`, "count", t.entryCount)
+      );
+      t.byCategory.slice(0, MAX_LIST).forEach((c, i) => {
+        facts.push(money(A, `flow.${period}.top${i + 1}`, `Spending ${w} on "${c.category}" (rank ${i + 1})`, c.paise));
+      });
+    }
+    if (ctx.transactions.length === 0) missing.push("No entries recorded in the last 30 days.");
+  }
+
+  const earnings = ctx.snapshot?.moneyFlow?.earnings;
+  if (earnings) {
+    facts.push(
+      num(A, "flow.earnings_change_pct", "Change in work earnings compared with the week before, in percent", "percent", earnings.earningsChangePercent),
+      num(A, "flow.work_cost_pct", "Share of earnings spent on work costs, in percent", "percent", earnings.workCostRatioPercent),
+      earnings.bestEarningDay ? date(A, "flow.best_day.date", "Best earning day recently", earnings.bestEarningDay.date) : null,
+      earnings.bestEarningDay ? money(A, "flow.best_day.amount", "Amount earned on the best day", earnings.bestEarningDay.amountPaise) : null
+    );
+  }
+  return { agent: A, facts: compact(facts), missing };
+}
+
+// ---------------------------------------------------------------------
+// 2. Future agent: bills and fees coming, shortfalls, expected money
+// ---------------------------------------------------------------------
+export function futureAgent(ctx: AgentContext): AgentReport {
+  const A: AgentId = "future";
+  const facts: Array<Fact | null> = [];
+  const missing: string[] = [];
+
+  const c = executeFinancialTool("get_commitments_status", {}, toolCtx(ctx));
+  const up = ctx.snapshot?.upcomingExpenses;
+  let nextDue: Array<{ title: string; amountPaise: number; dueDate: string }> = [];
+  if (c.ok && c.status !== "unavailable") {
+    const d = c.data as CommitmentsStatusToolData;
+    facts.push(money(A, "future.bills.month", "Bills and payments due within this month", d.upcomingMonthPaise));
+    nextDue = d.nextDue;
+  }
+  if (up) {
+    // The full deduplicated list (bills, loan due dates, invoices), not only the next 7 days.
+    const items = up.items
+      .filter((i) => i.amountPaise !== null && i.dueDate !== null)
+      .sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : a.dueDate! > b.dueDate! ? 1 : 0));
+    nextDue = items.map((i) => ({ title: i.title, amountPaise: i.amountPaise!, dueDate: i.dueDate! }));
+    facts.push(
+      num(A, "future.bills.count", "Number of bills and payments coming", "count", up.items.length),
+      money(A, "future.bills.total", "Total of all bills and payments still to pay", up.totals.totalOutstandingPaise),
+      money(A, "future.bills.overdue", "Bills already late", up.totals.overduePaise),
+      money(A, "future.due_7d", "Bills and payments due in the next 7 days", up.totals.dueWithin7DaysPaise),
+      money(A, "future.due_30d", "Bills and payments due in the next 30 days", up.totals.dueWithin30DaysPaise)
+    );
+  }
+  if (!(c.ok && c.status !== "unavailable") && !up) missing.push("Bills could not be loaded.");
+  nextDue.slice(0, MAX_LIST).forEach((b, i) => {
+    const n = i + 1;
+    const late = b.dueDate < ctx.todayISO;
+    facts.push(
+      text(A, `future.next${n}.name`, `Name of bill number ${n} coming up`, b.title),
+      money(A, `future.next${n}.amount`, `Amount of "${b.title}"`, b.amountPaise),
+      date(A, `future.next${n}.due`, `Due date of "${b.title}"${late ? " (already late)" : ""}`, b.dueDate),
+      num(A, `future.next${n}.days_left`, `Days left until "${b.title}" is due (negative means late)`, "days", daysBetween(ctx.todayISO, b.dueDate))
+    );
+  });
+
+  const r = executeFinancialTool("get_runway_outlook", { horizonDays: 30 }, toolCtx(ctx));
+  if (r.ok && r.status === "ready") {
+    const d = r.data as RunwayOutlookToolData;
+    facts.push(
+      num(A, "future.days_covered", "Days your money in hand can cover your usual needs and bills", "days", d.runwayDays),
+      date(A, "future.short_date", "Date your money may run short", d.firstShortfallDate),
+      d.firstShortfallDate ? num(A, "future.short_days_left", "Days left until money may run short", "days", daysBetween(ctx.todayISO, d.firstShortfallDate)) : null,
+      d.additionalMoneyNeededPaise > 0 ? money(A, "future.short_amount", "Extra money needed to avoid running short", d.additionalMoneyNeededPaise) : null,
+      money(A, "future.expected_in", "Money expected to come (not received yet, not counted as yours)", d.expectedPayoutsPaise, true),
+      num(A, "future.expected_in.count", "Number of expected payments not yet received", "count", d.expectedPayoutsCount)
+    );
+  } else {
+    missing.push("Daily needs or a balance check-in are missing, so FLOVA cannot see when money may run short.");
+  }
+
+  const topRisk = ctx.snapshot?.riskAssessment?.risks?.[0];
+  if (topRisk) facts.push(text(A, "future.top_warning", "Most important warning right now", topRisk.title));
+
+  return { agent: A, facts: compact(facts), missing };
+}
+
+// ---------------------------------------------------------------------
+// 3. Savings & Safety agent: what can be used, what can be kept aside
+// ---------------------------------------------------------------------
+export function savingsAgent(ctx: AgentContext): AgentReport {
+  const A: AgentId = "savings";
+  const facts: Array<Fact | null> = [];
+  const missing: string[] = [];
+
+  const s = executeFinancialTool("get_safe_to_spend", {}, toolCtx(ctx));
+  if (s.ok && s.status === "ready") {
+    const d = s.data as SafeToSpendToolData;
+    facts.push(
+      money(A, "save.cash_in_hand", "Your confirmed money in cash and bank", d.confirmedCashPaise),
+      money(A, "save.use_today", "Money you can use today without touching bills", d.dailyAllowancePaise),
+      money(A, "save.use_week", "Money you can use this week without touching bills", d.safeToSpendThisWeekPaise),
+      money(A, "save.use_total", "Money free to use after bills and safety money", d.safeToSpendPaise),
+      money(A, "save.safety_money", "Safety money kept aside for sudden needs", d.safetyCushionPaise),
+      money(A, "save.bills_before_pay", "Bills due before your next expected pay", d.upcomingCommitmentsUntilIncomePaise),
+      date(A, "save.next_pay_date", "Date of your next expected pay", d.nextExpectedIncomeDate)
+    );
+  } else {
+    missing.push("A balance check-in is needed to know how much money you can use.");
+  }
+
+  const w = executeFinancialTool("get_wish_status", {}, toolCtx(ctx));
+  if (w.ok && w.status !== "unavailable") {
+    const d = w.data as WishStatusToolData;
+    facts.push(
+      money(A, "save.goals.saved", "Total saved toward your goals", d.totalSavedPaise),
+      money(A, "save.goals.target", "Total target of your goals", d.totalTargetPaise),
+      num(A, "save.goals.count", "Number of active saving goals", "count", d.activeCount),
+      d.canAffordToSave ? money(A, "save.suggest_week", "Amount you can safely keep aside each week", d.recommendedWeeklyPaise) : null
+    );
+    if (!d.canAffordToSave) facts.push(text(A, "save.suggest_none", "Saving advice right now", "Cover essentials first; saving is not safe this week"));
+    d.goals.filter((g) => g.status === "active").slice(0, MAX_LIST).forEach((g, i) => {
+      const n = i + 1;
+      facts.push(
+        text(A, `save.goal${n}.name`, `Name of saving goal ${n}`, g.title),
+        money(A, `save.goal${n}.saved`, `Saved so far for "${g.title}"`, g.savedPaise),
+        money(A, `save.goal${n}.left`, `Still needed for "${g.title}"`, g.remainingPaise)
+      );
+    });
+  }
+
+  // Daily amount to keep aside to be ready for a coming shortfall.
+  const r = executeFinancialTool("get_runway_outlook", { horizonDays: 30 }, toolCtx(ctx));
+  if (r.ok && r.status === "ready") {
+    const d = r.data as RunwayOutlookToolData;
+    const daysLeft = d.firstShortfallDate ? daysBetween(ctx.todayISO, d.firstShortfallDate) : null;
+    if (d.additionalMoneyNeededPaise > 0 && daysLeft !== null && daysLeft > 0) {
+      facts.push(
+        money(A, "save.daily_for_shortfall", "Amount to keep aside each day to be ready before money runs short", Math.ceil(d.additionalMoneyNeededPaise / daysLeft))
+      );
+    }
+  }
+
+  return { agent: A, facts: compact(facts), missing };
+}
+
+// ---------------------------------------------------------------------
+// 4. Debt & People agent: who owes whom
+// ---------------------------------------------------------------------
+export function debtPeopleAgent(ctx: AgentContext): AgentReport {
+  const A: AgentId = "debt_people";
+  const facts: Array<Fact | null> = [];
+  const missing: string[] = [];
+
+  const d0 = executeFinancialTool("get_debt_overview", {}, toolCtx(ctx));
+  if (d0.ok && d0.status !== "unavailable") {
+    const d = d0.data as DebtOverviewToolData;
+    facts.push(
+      money(A, "debt.you_owe", "Money you have to give back to others", d.youOweTotalPaise),
+      money(A, "debt.owed_to_you", "Money others have to give you (not counted as yours until received)", d.totalReceivablesPaise, true),
+      money(A, "debt.late", "Money you owe that is already late", d.overdueDebtPaise),
+      num(A, "debt.late.count", "Number of late repayments", "count", d.overdueDebtCount),
+      text(A, "debt.pressure", "How heavy your repayments feel", { none: "no pressure", low: "light", moderate: "medium", high: "heavy" }[d.debtPressureLevel]),
+      d.recommendedDailySetAsidePaise > 0 ? money(A, "debt.daily_aside", "Amount to keep aside each day for repayments", d.recommendedDailySetAsidePaise) : null
+    );
+  } else {
+    missing.push("Loan details could not be loaded.");
+  }
+
+  const plan = ctx.snapshot?.debtPlan;
+  if (plan) {
+    plan.obligations
+      .filter((o) => o.remainingAmountPaise > 0)
+      .slice(0, MAX_LIST)
+      .forEach((o, i) => {
+        const n = i + 1;
+        facts.push(
+          text(A, `debt.owe${n}.person`, `Person you owe, number ${n}`, o.creditorName),
+          money(A, `debt.owe${n}.amount`, `Still to give back to ${o.creditorName}`, o.remainingAmountPaise),
+          date(A, `debt.owe${n}.due`, `Date to give back to ${o.creditorName}`, o.dueDate)
+        );
+      });
+  }
+  const repeated = ctx.snapshot?.moneyFlow?.debtPressure.repeatedBorrowingCount;
+  if (repeated && repeated > 1) facts.push(num(A, "debt.repeat_borrow", "Times you borrowed recently", "count", repeated));
+
+  return { agent: A, facts: compact(facts), missing };
+}
+
+// ---------------------------------------------------------------------
+// 5. Capture agent: what has been recorded (recording itself stays in the
+//    existing confirm-before-save flow)
+// ---------------------------------------------------------------------
+export function captureAgent(ctx: AgentContext): AgentReport {
+  const A: AgentId = "capture";
+  const facts: Array<Fact | null> = [];
+  const missing: string[] = [];
+  if (!ctx.transactions) {
+    missing.push("Recent entries have not loaded yet.");
+  } else {
+    const today = ctx.transactions.filter((t) => t.transaction_date === ctx.todayISO && t.ownership === "mine");
+    facts.push(num(A, "capture.today_count", "Entries recorded today", "count", today.length));
+    const last = [...ctx.transactions].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""))[0];
+    if (last) {
+      facts.push(
+        text(A, "capture.last.what", "Last entry recorded", `${last.type === "income" ? "money in" : "money out"}: ${last.category || "other"}`),
+        date(A, "capture.last.date", "Date of the last entry", last.transaction_date)
+      );
+    }
+  }
+  const checkin = ctx.runwayInput?.latestCheckin;
+  facts.push(checkin ? date(A, "capture.checkin.date", "Date of last cash and bank check-in", checkin.checkedAt.slice(0, 10)) : null);
+  if (!checkin) missing.push("No cash and bank check-in yet.");
+  return { agent: A, facts: compact(facts), missing };
+}
+
+const AGENTS: Record<AgentId, (ctx: AgentContext) => AgentReport> = {
+  money_flow: moneyFlowAgent,
+  future: futureAgent,
+  savings: savingsAgent,
+  debt_people: debtPeopleAgent,
+  capture: captureAgent,
+};
+
+/** Runs the chosen agents (synchronously; all are pure reads) and returns their reports. */
+export function runAgents(ids: AgentId[], ctx: AgentContext): AgentReport[] {
+  return [...new Set(ids)].map((id) => {
+    try {
+      return AGENTS[id](ctx);
+    } catch {
+      return { agent: id, facts: [], missing: ["This part could not be read right now."] };
+    }
+  });
+}

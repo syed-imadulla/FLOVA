@@ -30,6 +30,9 @@ import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type V
 import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
+import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
+import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
+import { askFlova } from "../services/askFlova";
 import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
 import { IconImage, IconKeyboard, IconMic, IconSparkle, IconStop } from "../ui/icons";
@@ -67,9 +70,9 @@ function readLang(): string {
 }
 
 const SUGGESTED_PROMPTS = [
-  "What's my Safe-to-Spend?",
-  "How's my 7-day runway?",
-  "Any bills due soon?",
+  "How much did I earn today?",
+  "Where did my money go this week?",
+  "How can I save for upcoming bills?",
 ];
 
 export function VoiceScreen() {
@@ -81,7 +84,7 @@ export function VoiceScreen() {
   const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
-  const { data: intel, rawInput } = useFinancialIntelligence({ horizonDays: 7 });
+  const { data: intel, rawInput, transactions: recentTx } = useFinancialIntelligence({ horizonDays: 7 });
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   const [lang, setLang] = useState<string>(readLang);
@@ -93,6 +96,7 @@ export function VoiceScreen() {
   const [speaking, setSpeaking] = useState(false);
   const [unclear, setUnclear] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [movementNotice, setMovementNotice] = useState<{ text: string; people: boolean } | null>(null);
   const [aiOffline, setAiOffline] = useState(false);
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
@@ -202,6 +206,36 @@ export function VoiceScreen() {
     void speakText(txt);
   }
 
+  // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
+  async function answerWithAgents(question: string, spoken: boolean, seq: number): Promise<boolean> {
+    const res = await askFlova({
+      question,
+      language: lang,
+      ctx: {
+        snapshot: intel,
+        runwayInput: rawInput,
+        transactions: recentTx,
+        todayISO: intel?.todayISO ?? todayLocalISO(),
+      },
+    });
+    if (seq !== requestSeqRef.current) return false;
+    const r: QueryResolutionResult = {
+      queryType: "ask_flova",
+      answer: res.answer,
+      details: [],
+      status: res.source === "ai" || res.missing.length === 0 ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+    };
+    let nextSess = appendTurn(
+      { ...getAssistantSession(userId, lang), pendingClarification: null },
+      { role: "user", text: question, intent: "financial_query", queryType: "ask_flova" }
+    );
+    nextSess = appendTurn(nextSess, { role: "assistant", text: res.answer, intent: "financial_query", queryType: "ask_flova" });
+    updateSession(nextSess);
+    setAnswer({ q: question, r });
+    speakAuto(res.answer, spoken);
+    return true;
+  }
+
   async function run(input: { blob?: Blob; text?: string; spoken?: boolean }) {
     const seq = ++requestSeqRef.current;
     const currentSession = getAssistantSession(userId, lang);
@@ -212,6 +246,7 @@ export function VoiceScreen() {
     setAnswer(null);
     setUnclear(null);
     setStatusNotice(null);
+    setMovementNotice(null);
 
     try {
       let workingSession = currentSession;
@@ -305,12 +340,19 @@ export function VoiceScreen() {
           runwayInput: rawInput,
           processedRunway: runway,
         });
-        if (convAnswer) {
+        // "Earned 850 today" records money; it is not a money-flow question.
+        const isRecordNotQuestion = convAnswer?.queryType === "money_flow" && isMoneyRecordStatement(trimmedText);
+        if (convAnswer && !isRecordNotQuestion) {
           let nextSess = appendTurn({ ...workingSession, pendingClarification: null, last_tool_result: convAnswer }, { role: "user", text: trimmedText, intent: "financial_query", queryType: convAnswer.queryType });
           nextSess = appendTurn(nextSess, { role: "assistant", text: convAnswer.answer, intent: "financial_query", queryType: convAnswer.queryType });
           updateSession(nextSess);
           setAnswer({ q: trimmedText, r: convAnswer });
           speakAuto(convAnswer.answer, Boolean(input.spoken));
+          return;
+        }
+        // Any other money question: ask the agents (never for statements that record money).
+        if (isQuestionUtterance(trimmedText) && !isMoneyRecordStatement(trimmedText)) {
+          await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
           return;
         }
       }
@@ -352,6 +394,7 @@ export function VoiceScreen() {
   }
 
   async function routeResult(res: VoiceProcessResult, typed: string, offline: boolean, spoken = false) {
+    const seq = requestSeqRef.current;
     const said = (res.transcript || typed).trim();
     const dto = res.extraction;
     const intent = dto.entry_intent;
@@ -430,9 +473,27 @@ export function VoiceScreen() {
       }
     }
 
+    // V0 guard: lending, borrowing, repayments and own-account transfers are never income or
+    // spending. Applies to both the AI and the on-device result, whatever type they suggested.
+    let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
+    let txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
+    let movementNote = "";
+    if (intent === "transaction" || intent === "unknown") {
+      const movements = detectMoneyMovements(said);
+      if (movements.length > 0) {
+        const kept = stripMovementSuggestions(candidates, txList, movements);
+        candidates = kept.candidates;
+        txList = kept.transactions;
+        movementNote = describeMoneyMovements(movements);
+        setMovementNotice({ text: movementNote, people: movementsNeedPeople(movements) });
+        if (candidates.length === 0 && txList.length === 0) {
+          speakAuto(movementNote, spoken);
+          return;
+        }
+      }
+    }
+
     if (intent === "transaction") {
-      const candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
-      const txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
 
       if (candidates.length > 1) {
         // Multi-transaction utterance: Queue distinct transactions for batch & sequential review on /add
@@ -463,7 +524,7 @@ export function VoiceScreen() {
           origin: "voice",
           candidateId: first.id || first.candidate_id,
           transcript: said,
-          aiNote: `FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
+          aiNote: `${movementNote ? `${movementNote} ` : ""}FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
           batchCandidates: candidates,
           remainingCandidates,
           queueIndex: 1,
@@ -482,8 +543,8 @@ export function VoiceScreen() {
         return;
       }
 
-      const c = res.candidate;
-      const tx = dto.transaction;
+      const c = candidates[0] ?? null;
+      const tx = txList[0] ?? null;
       const type = c?.type ?? tx?.type ?? "expense";
       const draft = {
         type,
@@ -505,10 +566,10 @@ export function VoiceScreen() {
       if (staged.confirmation_status === "clarifying") {
         const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
         setUnclear(prompt);
-        speakAuto(prompt, spoken);
+        speakAuto(`${movementNote} ${prompt}`.trim(), spoken);
       } else {
         setStatusNotice(aiNote);
-        speakAuto(staged.pending_action?.prompt ?? aiNote, spoken);
+        speakAuto(`${movementNote} ${staged.pending_action?.prompt ?? aiNote}`.trim(), spoken);
       }
       return;
     }
@@ -544,12 +605,23 @@ export function VoiceScreen() {
             scenarioParams: fq.scenario_params,
           })
         : null;
-      const resolved = unified ?? resolveFinancialQuery(fq, rawInput, runway, intel, userId);
+      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId);
+      // Questions the fixed answers can't fully cover go to the agents.
+      if (!unified && said && (!deterministic || deterministic.status !== "CONFIRMED" || deterministic.queryType === "general")) {
+        await answerWithAgents(said, spoken, seq);
+        return;
+      }
+      const resolved = (unified ?? deterministic)!;
       let nextSess = appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "financial_query", queryType: resolved.queryType });
       nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
       updateSession(nextSess);
       setAnswer({ q: said, r: resolved });
       speakAuto(resolved.answer, spoken);
+      return;
+    }
+    // Not a record and not a known question type: let the agents try to answer it.
+    if (said && !isMoneyRecordStatement(said)) {
+      await answerWithAgents(said, spoken, seq);
       return;
     }
     const fallbackPrompt =
@@ -721,6 +793,24 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
+      {movementNotice ? (
+        <Notice
+          tone="warn"
+          title="Loan or transfer, not saved"
+          action={
+            movementNotice.people ? (
+              <Link
+                to="/people"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+              >
+                Open People →
+              </Link>
+            ) : undefined
+          }
+        >
+          {movementNotice.text}
+        </Notice>
+      ) : null}
       {statusNotice ? <Notice tone="info" title="Voice assistant">{statusNotice}</Notice> : null}
       {sessionState.pending_action && sessionState.confirmation_status === "awaiting_confirmation" ? (
         <Card tone="brand" className="p-4 space-y-3" aria-label="Pending transaction review">
