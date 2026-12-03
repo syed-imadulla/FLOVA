@@ -39,14 +39,14 @@ const RULES: RouteRule[] = [
   },
   {
     agent: "savings",
-    en: /\b(sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|kids?|children|family)\b/i,
+    en: /\b(sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|kids?|children|family|pots?|festival|diwali|deepavali|eid|pongal|onam|ugadi)\b/i,
     words: [
-      "बचत", "बचा", "बचाऊं", "बचाना", "खर्च कर सकता", "पैसे कितने", "बैलेंस", "आपात", "बच्चों",
-      "ಉಳಿತಾಯ", "ಉಳಿಸ", "ಉಳಿದಿದೆ", "ಎಷ್ಟು ಹಣ", "ಎಷ್ಟು ದುಡ್ಡು", "ಬ್ಯಾಲೆನ್ಸ್", "ತುರ್ತು", "ಮಕ್ಕಳ",
-      "పొదుపు", "మిగిలి", "బ్యాలెన్స్", "అత్యవసర", "పిల్లల",
-      "சேமி", "மீதம்", "இருப்பு", "அவசர", "குழந்தை",
-      "സമ്പാദ്യം", "ബാക്കി", "അടിയന്തര", "കുട്ടി",
-      "بچت", "بچا", "بیلنس", "بچوں",
+      "बचत", "बचा", "बचाऊं", "बचाना", "खर्च कर सकता", "पैसे कितने", "बैलेंस", "आपात", "बच्चों", "त्योहार", "दिवाली",
+      "ಉಳಿತಾಯ", "ಉಳಿಸ", "ಉಳಿದಿದೆ", "ಎಷ್ಟು ಹಣ", "ಎಷ್ಟು ದುಡ್ಡು", "ಬ್ಯಾಲೆನ್ಸ್", "ತುರ್ತು", "ಮಕ್ಕಳ", "ಹಬ್ಬ",
+      "పొదుపు", "మిగిలి", "బ్యాలెన్స్", "అత్యవసర", "పిల్లల", "పండుగ",
+      "சேமி", "மீதம்", "இருப்பு", "அவசர", "குழந்தை", "பண்டிகை",
+      "സമ്പാദ്യം", "ബാക്കി", "അടിയന്തര", "കുട്ടി", "ഉത്സവ",
+      "بچت", "بچا", "بیلنس", "بچوں", "تہوار",
     ],
   },
   {

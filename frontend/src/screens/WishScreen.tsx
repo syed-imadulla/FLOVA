@@ -13,7 +13,8 @@ import { addWishContribution, createWishGoal, listWishGoals, updateWishGoalStatu
 import type { WishGoal } from "../types/contracts";
 import { useWish } from "../wish/useWish";
 import type { ContributionCadence } from "../wish/types";
-import { Button, Card, Field, MoneyInput, Notice, ProgressBar, Screen, Segmented, Sheet, Skeleton, StatusBadge, TextInput, cx, formatDay, type StatusBadgeVariant } from "../ui/kit";
+import { Button, Card, Chip, Field, MoneyInput, Notice, ProgressBar, Screen, Segmented, Sheet, Skeleton, StatusBadge, TextInput, cx, formatDay, type StatusBadgeVariant } from "../ui/kit";
+import { POT_TEMPLATES, potDailyAsidePaise, type PotKind } from "../wish/pots";
 import { IconInfo, IconPiggy, IconTarget } from "../ui/icons";
 
 export function WishScreen() {
@@ -78,7 +79,7 @@ export function WishScreen() {
     : null;
 
   return (
-    <Screen title="WISH" subtitle="Build a safety net, one step at a time" back="/more">
+    <Screen title="WISH" subtitle="Savings pots for kids' fees, emergencies and festivals" back="/more">
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {loading || (intelLoading && !intel) ? (
         <Skeleton className="h-[260px]" />
@@ -90,7 +91,8 @@ export function WishScreen() {
               const created = await createWishGoal({
                 title: input.name,
                 targetAmountPaise: input.targetPaise,
-                category: "general",
+                category: input.kind,
+                targetDate: input.targetDate,
               });
               if (input.initialSavedPaise > 0) {
                 await addWishContribution({
@@ -333,6 +335,14 @@ export function WishScreen() {
                         <p className="text-[11px] text-ink-muted">
                           {formatINR(g.savedPaise)} / {formatINR(g.targetPaise)} ({g.percentCompleted}%) · {g.status}
                         </p>
+                        {g.status === "active" && g.targetDate ? (
+                          <p className="text-[11px] text-ink-muted">
+                            Need it by {formatDay(g.targetDate)}
+                            {potDailyAsidePaise(g.remainingPaise, g.daysRemaining) !== null
+                              ? ` · keep ${formatINR(potDailyAsidePaise(g.remainingPaise, g.daysRemaining)!)} aside a day`
+                              : ""}
+                          </p>
+                        ) : null}
                       </div>
                       <span className="font-bold tabular-nums text-ink shrink-0">{formatINR(g.remainingPaise)} left</span>
                     </div>
@@ -403,7 +413,7 @@ export function WishScreen() {
             variant="secondary"
             onClick={() => setChanging(true)}
           >
-            + New savings goal
+            + New savings pot
           </Button>
 
           {!wishGoals.some((g) => g.id === primary?.id) && calc?.isCompleted ? (
@@ -423,7 +433,7 @@ export function WishScreen() {
 
       <div className="flex gap-2 text-xs text-ink-muted px-1">
         <IconInfo size={16} className="shrink-0" />
-        <p>Ordinary WISH goals are a savings plan and never reduce your Confirmed Cash or Safe-to-Spend unless explicitly reserved.</p>
+        <p>Pots are a plan for money you choose to keep aside. FLOVA never moves or locks your money, and pots never reduce your Confirmed Cash or Safe-to-Spend unless explicitly reserved.</p>
       </div>
 
       <Sheet open={adding || addingGoalId !== null} onClose={() => { setAdding(false); setAddingGoalId(null); }} title="Add to savings">
@@ -483,7 +493,9 @@ function AddSavings({ onSave }: { onSave: (paise: number) => Promise<void> }) {
   );
 }
 
-function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPaise: number; initialSavedPaise: number; contributionPaise: number; cadence: ContributionCadence }) => Promise<void>; onCancel?: () => void }) {
+function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPaise: number; initialSavedPaise: number; contributionPaise: number; cadence: ContributionCadence; kind: PotKind; targetDate: string | null }) => Promise<void>; onCancel?: () => void }) {
+  const [kind, setKind] = useState<PotKind>("general");
+  const [byDate, setByDate] = useState("");
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [saved, setSaved] = useState("");
@@ -501,11 +513,12 @@ function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPais
     if (!t.ok) e.target = t.message;
     if (!s.ok) e.saved = s.message;
     if (!c.ok) e.contrib = c.message;
+    if (byDate && byDate < todayLocalISO()) e.byDate = "Pick today or a later day.";
     setErrs(e);
     if (Object.keys(e).length || !t.ok || !s.ok || !c.ok) return;
     setBusy(true);
     try {
-      await onSave({ name: name.trim(), targetPaise: t.paise, initialSavedPaise: s.paise ?? 0, contributionPaise: c.paise ?? 0, cadence });
+      await onSave({ name: name.trim(), targetPaise: t.paise, initialSavedPaise: s.paise ?? 0, contributionPaise: c.paise ?? 0, cadence, kind, targetDate: byDate || null });
     } catch (er) {
       setErrs({ form: er instanceof Error ? er.message : "Could not save" });
     } finally {
@@ -515,11 +528,33 @@ function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPais
 
   return (
     <Card className="p-4 space-y-4">
+      <div className="space-y-2">
+        <p className="text-[13px] font-semibold text-ink">What is this pot for?</p>
+        <div className="flex flex-wrap gap-2">
+          {POT_TEMPLATES.map((t) => (
+            <Chip
+              key={t.kind}
+              active={kind === t.kind}
+              onClick={() => {
+                const previous = POT_TEMPLATES.find((p) => p.kind === kind)?.defaultName ?? "";
+                setKind(t.kind);
+                // Fill the name only when the user has not typed their own.
+                if (!name.trim() || name === previous) setName(t.defaultName);
+              }}
+            >
+              {t.label}
+            </Chip>
+          ))}
+        </div>
+      </div>
       <Field label="Saving for" error={errs.name}>
         {(id) => <TextInput id={id} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. New phone, emergency fund" invalid={!!errs.name} />}
       </Field>
       <Field label="Goal amount" error={errs.target}>
         {(id) => <MoneyInput id={id} value={target} onChange={setTarget} invalid={!!errs.target} />}
+      </Field>
+      <Field label="Need it by" hint={POT_TEMPLATES.find((t) => t.kind === kind)?.dateHint} error={errs.byDate}>
+        {(id) => <TextInput id={id} type="date" value={byDate} min={todayLocalISO()} onChange={(e) => setByDate(e.target.value)} invalid={!!errs.byDate} />}
       </Field>
       <Field label="Already saved" hint="Optional" error={errs.saved}>
         {(id) => <MoneyInput id={id} value={saved} onChange={setSaved} invalid={!!errs.saved} />}
@@ -538,7 +573,7 @@ function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPais
           </Button>
         ) : null}
         <Button onClick={save} loading={busy}>
-          Save goal
+          Save pot
         </Button>
       </div>
     </Card>

@@ -12,6 +12,7 @@ import { composeFallbackAnswer } from "../ai/agents/fallbackComposer";
 import { checkAnswerNumbers } from "../ai/agents/numberGuard";
 import { routeQuestion } from "../ai/agents/router";
 import type { AgentContext, AgentId, AgentReport, Fact } from "../ai/agents/types";
+import { potKindInText, potKindOf } from "../wish/pots";
 
 export const ASK_FLOVA_TIMEOUT_MS = 8000;
 
@@ -95,11 +96,24 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | "timeout"> {
   return Promise.race([p, new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), ms))]);
 }
 
+/**
+ * "When is the school fee?" is about a bill, but if the user keeps a pot for school fees,
+ * the answer should also say how much is saved for it. Only added when such a pot exists.
+ */
+export function withPotAgent(agents: AgentId[], question: string, ctx: AgentContext): AgentId[] {
+  if (agents.includes("savings")) return agents;
+  const kind = potKindInText(question);
+  if (!kind) return agents;
+  const goals = ctx.snapshot?.wishReport?.goals ?? [];
+  const hasPot = goals.some((g) => g.status === "active" && potKindOf({ title: g.title }) === kind);
+  return hasPot ? [...agents, "savings"] : agents;
+}
+
 export async function askFlova(
   input: { question: string; language: string; ctx: AgentContext },
   deps: AskFlovaDeps = {}
 ): Promise<AskFlovaResult> {
-  const agents = routeQuestion(input.question);
+  const agents = withPotAgent(routeQuestion(input.question), input.question, input.ctx);
   const reports: AgentReport[] = runAgents(agents, input.ctx);
   const facts = reports.flatMap((r) => r.facts);
   const missing = [...new Set(reports.flatMap((r) => r.missing))];

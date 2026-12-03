@@ -15,8 +15,16 @@ import {
   type WishStatusToolData,
 } from "../financialTools";
 import { repeatLabel } from "../../services/recurrence";
+import { potDailyAsidePaise, potKindOf, type PotKind } from "../../wish/pots";
 import { computePeriodTotals, type Period } from "./periodTotals";
 import type { AgentContext, AgentId, AgentReport, Fact } from "./types";
+
+const POT_PURPOSE: Record<PotKind, string> = {
+  kids_fees: "Kids' school fees",
+  emergency: "Emergency money for sudden needs",
+  festival: "A festival",
+  general: "Something the user is saving for",
+};
 
 const PERIOD_WORDS: Record<Period, string> = { today: "today", week: "in the last 7 days", month: "this month so far" };
 const MAX_LIST = 3;
@@ -199,14 +207,35 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       d.canAffordToSave ? money(A, "save.suggest_week", "Amount you can safely keep aside each week", d.recommendedWeeklyPaise) : null
     );
     if (!d.canAffordToSave) facts.push(text(A, "save.suggest_none", "Saving advice right now", "Cover essentials first; saving is not safe this week"));
-    d.goals.filter((g) => g.status === "active").slice(0, MAX_LIST).forEach((g, i) => {
+    // Pots with a date come first, nearest date first: they need money soonest.
+    const active = d.goals
+      .filter((g) => g.status === "active")
+      .sort((x, y) => (x.daysRemaining ?? Number.MAX_SAFE_INTEGER) - (y.daysRemaining ?? Number.MAX_SAFE_INTEGER));
+    let dailyTotal = 0;
+    let dailyCount = 0;
+    active.forEach((g, i) => {
+      const daily = potDailyAsidePaise(g.remainingPaise, g.daysRemaining);
+      if (daily !== null) {
+        dailyTotal += daily;
+        dailyCount += 1;
+      }
+      if (i >= MAX_LIST) return;
       const n = i + 1;
+      const late = g.daysRemaining !== null && g.daysRemaining < 0;
       facts.push(
-        text(A, `save.goal${n}.name`, `Name of saving goal ${n}`, g.title),
+        text(A, `save.goal${n}.name`, `Name of saving pot ${n}`, g.title),
+        text(A, `save.goal${n}.purpose`, `What "${g.title}" is for`, POT_PURPOSE[potKindOf({ title: g.title })]),
         money(A, `save.goal${n}.saved`, `Saved so far for "${g.title}"`, g.savedPaise),
-        money(A, `save.goal${n}.left`, `Still needed for "${g.title}"`, g.remainingPaise)
+        money(A, `save.goal${n}.left`, `Still needed for "${g.title}"`, g.remainingPaise),
+        date(A, `save.goal${n}.by`, `Date "${g.title}" is needed by${late ? " (already passed)" : ""}`, g.targetDate),
+        g.daysRemaining !== null ? num(A, `save.goal${n}.days_left`, `Days left until "${g.title}" is needed (negative means passed)`, "days", g.daysRemaining) : null,
+        daily !== null ? money(A, `save.goal${n}.daily_aside`, `Keep this aside each day to have "${g.title}" ready on time`, daily) : null,
+        g.achievableByTargetDate === false && g.remainingPaise > 0
+          ? text(A, `save.goal${n}.pace`, `Can "${g.title}" be ready on time at today's pace?`, "Hard at today's pace; keep aside what you can after essentials")
+          : null
       );
     });
+    if (dailyCount > 1) facts.push(money(A, "save.goals.daily_total", "Keep this aside each day in total for all saving pots with a date", dailyTotal));
   }
 
   // Daily amount to keep aside to be ready for a coming shortfall.

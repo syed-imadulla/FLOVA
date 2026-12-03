@@ -6,6 +6,7 @@
 // =====================================================================
 
 import { formatINR } from "../../lib/money";
+import { potKindInText, potKindOf } from "../../wish/pots";
 import type { Period } from "./periodTotals";
 import type { AgentReport, Fact } from "./types";
 
@@ -77,9 +78,57 @@ function futureSentences(facts: Fact[]): string[] {
 
 const ASKS_SAVED_RE = /\b(my savings|saved|savings (so far|total))\b|ಉಳಿತಾಯ ಎಷ್ಟು|बचत कितनी|कितना बचाया|పొదుపు ఎంత|சேமிப்பு எவ்வளவு|سیونگ|بچت کتنی/i;
 
+const POTS_RE = /\b(pots?|goals?)\b|गुल्लक|ಹುಂಡಿ|కిడ్డీ/i;
+
+function shortDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/** The pot the question is about: named directly ("Riya's books"), or by purpose ("school fees"). */
+function askedPot(facts: Fact[], question: string): number | null {
+  const m = byId(facts);
+  const q = question.toLowerCase();
+  const wanted = potKindInText(question);
+  for (let n = 1; n <= 3; n += 1) {
+    const name = m.get(`save.goal${n}.name`)?.text;
+    if (!name) break;
+    if (q.includes(name.toLowerCase())) return n;
+    if (wanted && potKindOf({ title: name }) === wanted) return n;
+  }
+  return null;
+}
+
+function potSentence(facts: Fact[], n: number): string[] {
+  const m = byId(facts);
+  const name = m.get(`save.goal${n}.name`)?.text;
+  if (!name) return [];
+  const saved = m.get(`save.goal${n}.saved`);
+  const left = m.get(`save.goal${n}.left`);
+  const by = m.get(`save.goal${n}.by`)?.date;
+  const days = m.get(`save.goal${n}.days_left`)?.value;
+  const out: string[] = [];
+  if (left?.paise === 0) return [`${name} is ready: ${rs(saved)} saved.`];
+  const need = rs(left);
+  const when = by && days !== undefined && days >= 0 ? ` by ${shortDate(by)}` : "";
+  out.push(saved?.paise ? `For ${name}, you have ${rs(saved)} saved and need ${need} more${when}.` : `For ${name}, you need ${need}${when}.`);
+  if (days !== undefined && days < 0) out.push("The date has passed. Change the date or keep aside what you can.");
+  const daily = rs(m.get(`save.goal${n}.daily_aside`));
+  if (daily) out.push(`Keep ${daily} aside each day.`);
+  if (m.get(`save.goal${n}.pace`)) out.push("That is hard at today's pace. Cover essentials first, then keep aside what you can.");
+  return out;
+}
+
 function savingsSentences(facts: Fact[], question: string): string[] {
   const m = byId(facts);
   const out: string[] = [];
+  const pot = askedPot(facts, question);
+  if (pot !== null) return potSentence(facts, pot);
+  if (POTS_RE.test(question) && m.get("save.goal1.name")) {
+    const total = rs(m.get("save.goals.daily_total"));
+    const first = potSentence(facts, 1);
+    return total ? [...first.slice(0, 1), `For all your pots, keep ${total} aside each day.`] : first;
+  }
   const savedFact = m.get("save.goals.saved");
   if (ASKS_SAVED_RE.test(question) && savedFact) {
     const target = rs(m.get("save.goals.target"));

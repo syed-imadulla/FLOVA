@@ -162,6 +162,12 @@ export interface WishStatusToolData {
     targetPaise: Paise;
     remainingPaise: Paise;
     percentCompleted: number;
+    /** Date the user wants the money by (null when no date was set, e.g. an emergency pot). */
+    targetDate: ISODate | null;
+    daysRemaining: number | null;
+    /** Exact paise needed per day to reach the target by the date (from the WISH engine). */
+    requiredDailyPaise: Paise | null;
+    achievableByTargetDate: boolean | null;
   }>;
 }
 
@@ -602,6 +608,10 @@ export function executeFinancialTool(
             targetPaise: g.targetPaise,
             remainingPaise: g.remainingPaise,
             percentCompleted: g.percentCompleted,
+            targetDate: g.targetDate,
+            daysRemaining: g.daysRemaining,
+            requiredDailyPaise: g.requiredDailyPaise,
+            achievableByTargetDate: g.achievableByTargetDate,
           })),
         } satisfies WishStatusToolData,
         summary: s.wishReport.summary,
