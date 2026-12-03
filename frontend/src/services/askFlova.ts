@@ -15,6 +15,23 @@ import type { AgentContext, AgentId, AgentReport, Fact } from "../ai/agents/type
 
 export const ASK_FLOVA_TIMEOUT_MS = 8000;
 
+/**
+ * Answer types that keep the fixed (deterministic) answer instead of the agents:
+ * money allocation shows a breakdown card and keeps follow-ups ("what if I save ₹500 instead?"),
+ * and the advisor greeting follow-up ("yes, explain") depends on the previous turn.
+ */
+const KEEP_FIXED_ANSWER = new Set([
+  "money_allocation",
+  "money_allocation_followup",
+  "advisor_briefing",
+  "advisor_followup",
+]);
+
+/** True when a question the fixed matcher recognised should still be answered by the agents. */
+export function prefersAgentAnswer(queryType: string | null | undefined): boolean {
+  return !KEEP_FIXED_ANSWER.has(queryType ?? "");
+}
+
 export interface AskFlovaResult {
   answer: string;
   /** Language the answer was requested in (resolved from "auto"). */
@@ -44,11 +61,19 @@ const SCRIPT_LANGS: Array<[RegExp, string]> = [
   [/[\u0900-\u097F]/, "hi"],
 ];
 
-/** The language to answer in: the chosen one, or (on "auto") the script the user wrote or spoke in. */
+/**
+ * The language to answer in. A question written in an Indian script is answered in that language,
+ * whatever the chip says (people speak the language they think in). Otherwise the chosen chip is
+ * used, and "auto" means English.
+ */
 export function resolveAnswerLanguage(chosen: string, question: string): string {
-  if (chosen && chosen !== "auto") return chosen;
-  for (const [re, code] of SCRIPT_LANGS) if (re.test(question)) return code;
-  return "en";
+  for (const [re, code] of SCRIPT_LANGS) {
+    if (!re.test(question)) continue;
+    // Devanagari is shared by Hindi and Marathi: keep the user's choice between them.
+    if (code === "hi" && chosen === "mr") return "mr";
+    return code;
+  }
+  return chosen && chosen !== "auto" ? chosen : "en";
 }
 
 /** Summary sent to the cloud: labelled values only, no raw transactions. */

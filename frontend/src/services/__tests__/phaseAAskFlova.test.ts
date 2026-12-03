@@ -265,6 +265,10 @@ describe("Phase A: ask-flova client", () => {
     assert.equal(resolveAnswerLanguage("auto", "आज कितना खर्च हुआ?"), "hi");
     assert.equal(resolveAnswerLanguage("auto", "How much?"), "en");
     assert.equal(resolveAnswerLanguage("ta", "How much?"), "ta");
+    assert.equal(resolveAnswerLanguage("hinglish", "ನಾನು ಯಾರಿಗೆ ಸಾಲ ಕೊಡಬೇಕು?"), "kn", "the question's script wins over the chip");
+    assert.equal(resolveAnswerLanguage("hinglish", "क्या मैं ₹500 खर्च कर सकता हूँ?"), "hi");
+    assert.equal(resolveAnswerLanguage("mr", "मी किती कमावले?"), "mr");
+    assert.equal(resolveAnswerLanguage("hinglish", "How am I doing?"), "hinglish");
   });
 
   it("does not call the AI when there is nothing to tell", async () => {
@@ -287,6 +291,19 @@ describe("Phase A: ask-flova client", () => {
       assert.doesNotMatch(res.answer, BANNED, `${q} → ${res.answer}`);
       const sentences = res.answer.split(/(?<=[.!?])\s+/).filter(Boolean);
       assert.ok(sentences.length <= 4, `${q} → ${sentences.length} sentences`);
+    }
+  });
+});
+
+describe("Phase B: which questions use the agents", () => {
+  it("sends every fixed answer type to the agents except allocation and advisor follow-ups", async () => {
+    const { prefersAgentAnswer } = await import("../askFlova");
+    for (const t of ["safe_to_spend", "runway_check", "commitment_check", "debt_overview", "wish_status", "money_flow",
+      "overall_health", "low_income_prep", "affordability", "debt_repayment", "upcoming_expenses", "cash_shortage_cause", "general"]) {
+      assert.equal(prefersAgentAnswer(t), true, t);
+    }
+    for (const t of ["money_allocation", "money_allocation_followup", "advisor_briefing", "advisor_followup"]) {
+      assert.equal(prefersAgentAnswer(t), false, t);
     }
   });
 });

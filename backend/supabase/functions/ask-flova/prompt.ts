@@ -94,7 +94,7 @@ function factLine(f: FactIn): string {
       : f.kind === "date"
       ? f.date
       : f.kind === "text"
-      ? `"${f.text}"`
+      ? f.text
       : f.kind === "percent"
       ? `${f.value}%`
       : String(f.value);
@@ -108,7 +108,7 @@ export function buildSystemPrompt(language: string): string {
 RULES (follow all):
 1. Use ONLY the facts given. Never invent, estimate, add up, subtract or change any number. Copy numbers exactly as given. If you need a number that is not in the facts, do not say it.
 2. If the facts do not answer the question, say simply that you don't know that yet, and say what the user can tell FLOVA so it can answer (use the "missing" notes).
-3. Reply in ${lang}. Write money as digits with ₹ (e.g. ₹1,500). Write dates as day and month words (e.g. 10 June). Keep all numbers as digits.
+3. Reply in ${lang}. Translate any English word values from the facts (like "no pressure" or "heavy") into ${lang}; keep people's names and bill names as they are. Write money as digits with ₹ (e.g. ₹1,500). Write dates as day and month words (e.g. 10 June). Keep all numbers as digits.
 4. At most 3 short sentences and 45 words. Shape: the number, what it means, one small practical money step (about spending, keeping money aside or a coming bill). Skip the step if there is nothing useful to say.
 5. Plain words only. Never use words like runway, liquidity, safe-to-spend, receivable, liability, custodial, allocation, buffer.
 6. Money marked "NOT in hand yet" is not the user's money yet. Never call it available.

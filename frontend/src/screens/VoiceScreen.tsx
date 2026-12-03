@@ -32,7 +32,7 @@ import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
 import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
 import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
-import { askFlova } from "../services/askFlova";
+import { askFlova, prefersAgentAnswer } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
@@ -214,7 +214,9 @@ export function VoiceScreen() {
   }
 
   // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
-  async function answerWithAgents(question: string, spoken: boolean, seq: number): Promise<boolean> {
+  // `fixed` is the old deterministic answer, used when the AI is unavailable (it is more detailed
+  // than the agents' offline sentence).
+  async function answerWithAgents(question: string, spoken: boolean, seq: number, fixed?: QueryResolutionResult | null): Promise<boolean> {
     const res = await askFlova({
       question,
       language: lang,
@@ -226,7 +228,8 @@ export function VoiceScreen() {
       },
     });
     if (seq !== requestSeqRef.current) return false;
-    const r: QueryResolutionResult = {
+    const useFixed = res.source === "offline" && fixed ? fixed : null;
+    const r: QueryResolutionResult = useFixed ?? {
       queryType: "ask_flova",
       answer: res.answer,
       details: [],
@@ -236,10 +239,10 @@ export function VoiceScreen() {
       { ...getAssistantSession(userId, lang), pendingClarification: null },
       { role: "user", text: question, intent: "financial_query", queryType: "ask_flova" }
     );
-    nextSess = appendTurn(nextSess, { role: "assistant", text: res.answer, intent: "financial_query", queryType: "ask_flova" });
+    nextSess = appendTurn(nextSess, { role: "assistant", text: r.answer, intent: "financial_query", queryType: r.queryType });
     updateSession(nextSess);
     setAnswer({ q: question, r });
-    speakAuto(res.answer, spoken, res.language);
+    speakAuto(r.answer, spoken, useFixed ? "en" : res.language);
     return true;
   }
 
@@ -355,6 +358,11 @@ export function VoiceScreen() {
         });
         // "Earned 850 today" records money; it is not a money-flow question.
         const isRecordNotQuestion = convAnswer?.queryType === "money_flow" && isMoneyRecordStatement(trimmedText);
+        if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
+          // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
+          await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
+          return;
+        }
         if (convAnswer && !isRecordNotQuestion) {
           let nextSess = appendTurn({ ...workingSession, pendingClarification: null, last_tool_result: convAnswer }, { role: "user", text: trimmedText, intent: "financial_query", queryType: convAnswer.queryType });
           nextSess = appendTurn(nextSess, { role: "assistant", text: convAnswer.answer, intent: "financial_query", queryType: convAnswer.queryType });
@@ -623,9 +631,10 @@ export function VoiceScreen() {
           })
         : null;
       const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId);
-      // Questions the fixed answers can't fully cover go to the agents.
-      if (!unified && said && (!deterministic || deterministic.status !== "CONFIRMED" || deterministic.queryType === "general")) {
-        await answerWithAgents(said, spoken, seq);
+      const fixed = unified ?? deterministic;
+      // Phase B: every money question goes to the agents, except allocation and advisor follow-ups.
+      if (said && (!fixed || prefersAgentAnswer(fixed.queryType))) {
+        await answerWithAgents(said, spoken, seq, fixed && fixed.status === "CONFIRMED" ? fixed : null);
         return;
       }
       const resolved = (unified ?? deterministic)!;

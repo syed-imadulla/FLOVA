@@ -232,7 +232,7 @@ export function debtPeopleAgent(ctx: AgentContext): AgentReport {
       money(A, "debt.owed_to_you", "Money others have to give you (not counted as yours until received)", d.totalReceivablesPaise, true),
       money(A, "debt.late", "Money you owe that is already late", d.overdueDebtPaise),
       num(A, "debt.late.count", "Number of late repayments", "count", d.overdueDebtCount),
-      text(A, "debt.pressure", "How heavy your repayments feel", { none: "no pressure", low: "light", moderate: "medium", high: "heavy" }[d.debtPressureLevel]),
+      d.debtPressureLevel === "none" ? null : text(A, "debt.pressure", "How heavy your repayments feel", { low: "light", moderate: "medium", high: "heavy" }[d.debtPressureLevel]),
       d.recommendedDailySetAsidePaise > 0 ? money(A, "debt.daily_aside", "Amount to keep aside each day for repayments", d.recommendedDailySetAsidePaise) : null
     );
   } else {
