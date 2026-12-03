@@ -14,6 +14,7 @@ import {
   type SafeToSpendToolData,
   type WishStatusToolData,
 } from "../financialTools";
+import { repeatLabel } from "../../services/recurrence";
 import { computePeriodTotals, type Period } from "./periodTotals";
 import type { AgentContext, AgentId, AgentReport, Fact } from "./types";
 
@@ -104,7 +105,7 @@ export function futureAgent(ctx: AgentContext): AgentReport {
 
   const c = executeFinancialTool("get_commitments_status", {}, toolCtx(ctx));
   const up = ctx.snapshot?.upcomingExpenses;
-  let nextDue: Array<{ title: string; amountPaise: number; dueDate: string }> = [];
+  let nextDue: Array<{ id?: string; title: string; amountPaise: number; dueDate: string }> = [];
   if (c.ok && c.status !== "unavailable") {
     const d = c.data as CommitmentsStatusToolData;
     facts.push(money(A, "future.bills.month", "Bills and payments due within this month", d.upcomingMonthPaise));
@@ -115,7 +116,7 @@ export function futureAgent(ctx: AgentContext): AgentReport {
     const items = up.items
       .filter((i) => i.amountPaise !== null && i.dueDate !== null)
       .sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : a.dueDate! > b.dueDate! ? 1 : 0));
-    nextDue = items.map((i) => ({ title: i.title, amountPaise: i.amountPaise!, dueDate: i.dueDate! }));
+    nextDue = items.map((i) => ({ id: i.id, title: i.title, amountPaise: i.amountPaise!, dueDate: i.dueDate! }));
     facts.push(
       num(A, "future.bills.count", "Number of bills and payments coming", "count", up.items.length),
       money(A, "future.bills.total", "Total of all bills and payments still to pay", up.totals.totalOutstandingPaise),
@@ -125,14 +126,21 @@ export function futureAgent(ctx: AgentContext): AgentReport {
     );
   }
   if (!(c.ok && c.status !== "unavailable") && !up) missing.push("Bills could not be loaded.");
+  const byId = new Map((ctx.runwayInput?.commitments ?? []).map((c) => [c.id, c]));
   nextDue.slice(0, MAX_LIST).forEach((b, i) => {
     const n = i + 1;
     const late = b.dueDate < ctx.todayISO;
+    const daysLeft = daysBetween(ctx.todayISO, b.dueDate);
+    const stored = b.id ? byId.get(b.id) : undefined;
+    const repeats = repeatLabel(stored?.repeat);
     facts.push(
       text(A, `future.next${n}.name`, `Name of bill number ${n} coming up`, b.title),
       money(A, `future.next${n}.amount`, `Amount of "${b.title}"`, b.amountPaise),
       date(A, `future.next${n}.due`, `Due date of "${b.title}"${late ? " (already late)" : ""}`, b.dueDate),
-      num(A, `future.next${n}.days_left`, `Days left until "${b.title}" is due (negative means late)`, "days", daysBetween(ctx.todayISO, b.dueDate))
+      num(A, `future.next${n}.days_left`, `Days left until "${b.title}" is due (negative means late)`, "days", daysLeft),
+      repeats ? text(A, `future.next${n}.repeats`, `How often "${b.title}" comes back`, repeats) : null,
+      // Simple plan to be ready: the bill split over the days left (rounded up to the rupee).
+      daysLeft > 1 ? money(A, `future.next${n}.daily_aside`, `Keep this aside each day to have "${b.title}" ready on time`, Math.ceil(b.amountPaise / daysLeft / 100) * 100) : null
     );
   });
 

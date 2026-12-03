@@ -61,6 +61,8 @@ function futureSentences(facts: Fact[]): string[] {
   const days = m.get("future.next1.days_left")?.value;
   if (name && amt && days !== undefined) {
     out.push(days < 0 ? `${name} of ${amt} is already late.` : days === 0 ? `${name} of ${amt} is due today.` : `Next is ${name}: ${amt} in ${days} days.`);
+    const daily = rs(m.get("future.next1.daily_aside"));
+    if (daily && days > 1) out.push(`Keep ${daily} aside each day to be ready.`);
   }
   const shortDays = m.get("future.short_days_left")?.value;
   const need = rs(m.get("future.short_amount"));

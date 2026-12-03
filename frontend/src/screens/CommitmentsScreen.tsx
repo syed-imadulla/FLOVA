@@ -13,14 +13,32 @@ import { useCommitments } from "../data/useCommitments";
 import { todayLocalISO } from "../data/dates";
 import { formatINR, toPaise } from "../lib/money";
 import { parseRequiredRupees } from "../profile/parseRupees";
-import type { Commitment, CommitmentKind, CommitmentStatus } from "../types/contracts";
-import { Button, Card, EmptyState, Field, ListRow, MoneyInput, Notice, Screen, SectionTitle, Segmented, Sheet, Skeleton, TextInput, daysFromToday, formatDay } from "../ui/kit";
+import type { Commitment, CommitmentKind, CommitmentStatus, RepeatRule } from "../types/contracts";
+import { repeatLabel, repeatRuleOf } from "../services/recurrence";
+import { Button, Card, EmptyState, Field, ListRow, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Sheet, Skeleton, TextInput, daysFromToday, formatDay } from "../ui/kit";
+
+// Common repeat choices for gig-worker households: rent, EMI, school terms, festivals.
+const REPEAT_OPTIONS: Array<{ value: string; label: string; rule: RepeatRule | null }> = [
+  { value: "none", label: "Does not repeat", rule: null },
+  { value: "week-1", label: "Every week", rule: { unit: "week", every: 1 } },
+  { value: "month-1", label: "Every month", rule: { unit: "month", every: 1 } },
+  { value: "month-3", label: "Every 3 months", rule: { unit: "month", every: 3 } },
+  { value: "month-4", label: "Every 4 months (school term)", rule: { unit: "month", every: 4 } },
+  { value: "month-6", label: "Every 6 months", rule: { unit: "month", every: 6 } },
+  { value: "year-1", label: "Every year (festival, insurance)", rule: { unit: "year", every: 1 } },
+];
+
+function repeatValue(rule: RepeatRule | null): string {
+  if (!rule) return "none";
+  const v = `${rule.unit}-${rule.every}`;
+  return REPEAT_OPTIONS.some((o) => o.value === v) ? v : "none";
+}
 import { IconCalendar, IconPlus } from "../ui/icons";
 
 export function CommitmentsScreen() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<CommitmentStatus | "all">("upcoming");
-  const { items, loading, error, add, update, setStatus } = useCommitments(filter);
+  const { items, loading, error, add, update, setStatus, close } = useCommitments(filter);
   const { data: intel } = useFinancialIntelligence({ horizonDays: 30 });
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Commitment | null>(null);
@@ -34,12 +52,14 @@ export function CommitmentsScreen() {
   );
   const total = model.displayedTotalPaise;
 
-  async function mark(status: CommitmentStatus, recordExpense: boolean) {
+  async function mark(status: CommitmentStatus, recordExpense: boolean, createNext = true) {
     if (!selected) return;
     setBusy(true);
     setActionErr(null);
     try {
-      await setStatus(selected.id, status);
+      // Paid / cancelled go through the database step that also creates the next repeating bill.
+      if (status === "paid" || status === "cancelled") await close(selected.id, status, createNext);
+      else await setStatus(selected.id, status);
       const c = selected;
       setSelected(null);
       if (recordExpense) {
@@ -119,7 +139,7 @@ export function CommitmentsScreen() {
           }}
           onSave={async (c) => {
             if (editing) {
-              await update(editing.id, c);
+              await update(editing.id, c, editing);
               setEditing(null);
             } else {
               await add(c);
@@ -188,7 +208,7 @@ export function CommitmentsScreen() {
                   icon={<IconCalendar size={18} />}
                   iconTone={c.status === "paid" ? "income" : c.status === "cancelled" ? "neutral" : d < 0 ? "expense" : d <= 3 ? "warn" : "neutral"}
                   title={c.title}
-                  subtitle={`${c.kind === "debt" ? "Debt" : "Bill"} · ${statusText}`}
+                  subtitle={`${c.kind === "debt" ? "Debt" : "Bill"}${repeatRuleOf(c) ? ` · Repeats ${repeatLabel(repeatRuleOf(c))}` : ""} · ${statusText}`}
                   value={formatINR(toPaise(c.amount))}
                 />
               );
@@ -202,6 +222,7 @@ export function CommitmentsScreen() {
           <div className="space-y-3">
             <p className="text-[13px] text-ink-muted">
               {formatINR(toPaise(selected.amount))} · due {formatDay(selected.due_date)} · {selected.status}
+              {repeatRuleOf(selected) ? ` · repeats ${repeatLabel(repeatRuleOf(selected))}` : ""}
             </p>
             {actionErr ? <Notice tone="danger">{actionErr}</Notice> : null}
             <Button
@@ -223,9 +244,21 @@ export function CommitmentsScreen() {
                 <Button variant="secondary" onClick={() => mark("paid", false)} disabled={busy}>
                   Paid, already recorded
                 </Button>
-                <Button variant="danger" onClick={() => mark("cancelled", false)} disabled={busy}>
-                  No longer due, remove it
-                </Button>
+                {repeatRuleOf(selected) ? (
+                  <>
+                    <Button variant="secondary" onClick={() => mark("cancelled", false, true)} disabled={busy}>
+                      Skip this time, keep repeating
+                    </Button>
+                    <Button variant="danger" onClick={() => mark("cancelled", false, false)} disabled={busy}>
+                      Stop repeating, remove it
+                    </Button>
+                    <p className="text-[11.5px] text-ink-muted">After you pay or skip, FLOVA adds the next one automatically.</p>
+                  </>
+                ) : (
+                  <Button variant="danger" onClick={() => mark("cancelled", false)} disabled={busy}>
+                    No longer due, remove it
+                  </Button>
+                )}
               </>
             ) : (
               <Button variant="secondary" onClick={() => mark("upcoming", false)} loading={busy}>
@@ -245,13 +278,14 @@ function CommitmentForm({
   onCancel,
 }: {
   initial?: Commitment;
-  onSave: (c: { title: string; amount: number; dueDate: string; kind: CommitmentKind }) => Promise<void>;
+  onSave: (c: { title: string; amount: number; dueDate: string; kind: CommitmentKind; repeat: RepeatRule | null }) => Promise<void>;
   onCancel: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [amount, setAmount] = useState(initial ? paiseToInput(toPaise(initial.amount)) : "");
   const [due, setDue] = useState(initial?.due_date ?? todayLocalISO());
   const [kind, setKind] = useState<CommitmentKind>(initial?.kind ?? "bill");
+  const [repeat, setRepeat] = useState<string>(repeatValue(initial ? repeatRuleOf(initial) : null));
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
@@ -270,7 +304,7 @@ function CommitmentForm({
     setSaving(true);
     setSaveErr(null);
     try {
-      await onSave({ title: title.trim(), amount: a.paise, dueDate: due, kind });
+      await onSave({ title: title.trim(), amount: a.paise, dueDate: due, kind, repeat: REPEAT_OPTIONS.find((o) => o.value === repeat)?.rule ?? null });
     } catch (er) {
       setSaveErr(er instanceof Error ? er.message : "Could not save");
     } finally {
@@ -298,6 +332,17 @@ function CommitmentForm({
           {(id) => <TextInput id={id} type="date" value={due} onChange={(e) => setDue(e.target.value)} invalid={!!errs.due} />}
         </Field>
       </div>
+      <Field label="Repeats" hint={repeat === "none" ? undefined : "FLOVA plans for the next ones and adds each after you pay."}>
+        {(id) => (
+          <SelectInput id={id} value={repeat} onChange={(e) => setRepeat(e.target.value)}>
+            {REPEAT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </SelectInput>
+        )}
+      </Field>
       {saveErr ? <Notice tone="danger">{saveErr}</Notice> : null}
       <div className="grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={onCancel} disabled={saving}>

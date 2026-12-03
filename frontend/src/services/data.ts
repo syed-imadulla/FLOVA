@@ -3,7 +3,8 @@
 import { supabase, unwrap } from "../lib/supabase";
 import { assertPaise, paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/money";
 import { LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE } from "../lib/limits";
-import { isoTimestampToLocalDate } from "../data/dates";
+import { isoTimestampToLocalDate, todayLocalISO } from "../data/dates";
+import { expandUpcomingCommitments } from "./recurrence";
 import type {
   ActivityItem, BalanceCheckin, Commitment, CommitmentKind, CommitmentStatus,
   DebtSettlementEngineItem, ExtractedReceiptCandidate,
@@ -201,15 +202,41 @@ export async function setPayoutStatus(id: string, status: Extract<PayoutStatus, 
 }
 
 // ---------- commitments ----------
+function newSeriesId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (ch) =>
+        (Number(ch) ^ (Math.random() * 16) >> (Number(ch) / 4)).toString(16)
+      );
+}
+
+/** Columns for a repeat rule; a repeating bill starts a new series on its due date. */
+function repeatColumns(repeat: NewCommitment["repeat"], dueDate: string, existing?: Pick<Commitment, "series_id" | "series_start" | "due_date">) {
+  if (!repeat) return { repeat_unit: null, repeat_every: null, series_id: existing?.series_id ?? null, series_start: existing?.series_id ? existing.series_start ?? null : null };
+  if (!["week", "month", "year"].includes(repeat.unit) || !Number.isInteger(repeat.every) || repeat.every < 1 || repeat.every > 12) {
+    throw new Error("Choose how often this bill repeats.");
+  }
+  const keepSeries = existing?.series_id && existing.due_date === dueDate;
+  return {
+    repeat_unit: repeat.unit,
+    repeat_every: repeat.every,
+    series_id: existing?.series_id ?? newSeriesId(),
+    // Moving the due date restarts the schedule from the new date.
+    series_start: keepSeries ? existing!.series_start ?? dueDate : dueDate,
+  };
+}
+
 export async function addCommitment(c: NewCommitment): Promise<Commitment> {
   return unwrap(await supabase.from("commitments").insert({
     title: c.title, amount: money(c.amount), due_date: c.dueDate, category: c.category ?? "other", kind: c.kind ?? "bill",
+    ...(c.repeat ? repeatColumns(c.repeat, c.dueDate) : {}),
   }).select().single(), "Save commitment");
 }
 
 export async function updateCommitment(
   id: string,
-  patch: { title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; category?: string }
+  patch: { title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; category?: string; repeat?: NewCommitment["repeat"] },
+  existing?: Pick<Commitment, "series_id" | "series_start" | "due_date">
 ): Promise<Commitment> {
   const title = patch.title.trim();
   if (!title) throw new Error("Enter a commitment title.");
@@ -227,6 +254,7 @@ export async function updateCommitment(
         due_date: patch.dueDate,
         kind: patch.kind,
         category: patch.category ?? "other",
+        ...(patch.repeat !== undefined ? repeatColumns(patch.repeat, patch.dueDate, existing) : {}),
       })
       .eq("id", id)
       .select()
@@ -239,6 +267,20 @@ export async function listCommitments(status: CommitmentStatus | "all" = "upcomi
   let q = supabase.from("commitments").select("*").order("due_date", { ascending: true });
   if (status !== "all") q = q.eq("status", status);
   return unwrap(await q, "Load commitments");
+}
+
+/**
+ * Closes one bill as paid or cancelled. For a repeating bill the database creates the next one in
+ * the same step (unless createNext is false, which stops the series). Safe to call twice.
+ */
+export async function closeCommitmentOccurrence(
+  id: string,
+  status: "paid" | "cancelled",
+  createNext = true
+): Promise<{ closedId: string; nextId: string | null; nextDue: ISODate | null }> {
+  const res = await supabase.rpc("close_commitment_occurrence", { p_id: id, p_status: status, p_create_next: createNext });
+  const data = unwrap(res, "Update commitment") as { closed_id: string; next_id: string | null; next_due: string | null };
+  return { closedId: data.closed_id, nextId: data.next_id ?? null, nextDue: data.next_due ?? null };
 }
 
 export async function setCommitmentStatus(id: string, status: CommitmentStatus): Promise<Commitment> {
@@ -343,7 +385,8 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
       id: p.id, kind: p.kind, expected: toPaise(p.expected_amount), received: toPaise(p.received_amount),
       expectedDate: p.expected_date, status: p.status,
     })),
-    commitments: commitments.map((c) => ({ id: c.id, title: c.title, amount: toPaise(c.amount), dueDate: c.due_date, kind: c.kind })),
+    // Repeating bills also add their later occurrences inside the planning window (never stored).
+    commitments: expandUpcomingCommitments(commitments, todayLocalISO()),
     peerDebts,
     debtSettlements,
     groupSplits,

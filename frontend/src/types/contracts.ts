@@ -266,8 +266,19 @@ export interface Commitment {
   category: string;
   kind: CommitmentKind;
   status: CommitmentStatus;
+  /** Phase C: repeating bills. All four are null for a one-time bill. */
+  repeat_unit?: RepeatUnit | null;
+  repeat_every?: number | null;
+  series_id?: string | null;
+  series_start?: ISODate | null;
   created_at: ISOTimestamp;
   updated_at: ISOTimestamp;
+}
+
+export type RepeatUnit = "week" | "month" | "year";
+export interface RepeatRule {
+  unit: RepeatUnit;
+  every: number; // 1–12
 }
 
 // ---------- inputs (what the app sends; user_id is filled by the DB from the session) ----------
@@ -420,6 +431,8 @@ export interface NewCommitment {
   dueDate: ISODate;
   category?: string;
   kind?: CommitmentKind;
+  /** null or missing = one-time bill. */
+  repeat?: RepeatRule | null;
 }
 
 /** Everything the runway engine (M3) needs, already converted to paise by M1's loader. */
@@ -444,7 +457,11 @@ export interface RunwayInput {
     id: string; kind: PayoutKind; expected: Paise; received: Paise;
     expectedDate: ISODate | null; status: PayoutStatus;
   }>;
-  commitments: Array<{ id: string; title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind }>;
+  /**
+   * Upcoming bills. For a repeating bill, later occurrences inside the planning window are added with
+   * `projected: true` (not stored; they become real rows only when the previous one is paid or skipped).
+   */
+  commitments: Array<{ id: string; title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; repeat?: RepeatRule | null; projected?: boolean }>;
   peerDebts?: PeerDebtEngineItem[];
   debtSettlements?: DebtSettlementEngineItem[];
   groupSplits?: GroupSplitEngineItem[];
