@@ -1051,9 +1051,17 @@ const HEDGE_OR_NEGATION_RE =
 const EXPLICIT_CONFIRM_RE =
   /(?:\b(?:confirm(?:\s+(?:and|&)\s+save)?|save(?:\s+(?:it|this(?:\s+transaction)?|the\s+transaction))?|proceed)\b|हाँ|सेव\s*करो|ಹೌದು|ಸೇವ್\s*ಮಾಡಿ|అవును|ஆம்|അതെ)/i;
 
+// A real spoken "yes" is short ("Yes, save it", "Confirm and save", "ಹೌದು"). FLOVA's own prompts are
+// longer and tell the user what to say, so a microphone that hears FLOVA must never count as a yes.
+const CONFIRM_MAX_WORDS = 6;
+const ASSISTANT_INSTRUCTION_RE =
+  /\b(say|tap|press|ready to|confirm to save|details completed|or cancel|to discard)\b|बोलें|कहें|ಹೇಳಿ|ಒತ್ತಿ|చెప్పండి|சொல்லுங்கள்/i;
+
 export function isExplicitConfirmationUtterance(utterance: string): boolean {
   const trimmed = utterance.trim();
   if (!trimmed || HEDGE_OR_NEGATION_RE.test(trimmed)) return false;
+  if (trimmed.split(/\s+/).filter(Boolean).length > CONFIRM_MAX_WORDS) return false;
+  if (ASSISTANT_INSTRUCTION_RE.test(trimmed)) return false;
   return EXPLICIT_CONFIRM_RE.test(trimmed);
 }
 

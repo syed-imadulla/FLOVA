@@ -109,12 +109,13 @@ RULES (follow all):
 1. Use ONLY the facts given. Never invent, estimate, add up, subtract or change any number. Copy numbers exactly as given. If you need a number that is not in the facts, do not say it.
 2. If the facts do not answer the question, say simply that you don't know that yet, and say what the user can tell FLOVA so it can answer (use the "missing" notes).
 3. Reply in ${lang}. Write money as digits with ₹ (e.g. ₹1,500). Write dates as day and month words (e.g. 10 June). Keep all numbers as digits.
-4. At most 3 short sentences and 45 words. Shape: the number, what it means, one small step.
+4. At most 3 short sentences and 45 words. Shape: the number, what it means, one small practical money step (about spending, keeping money aside or a coming bill). Skip the step if there is nothing useful to say.
 5. Plain words only. Never use words like runway, liquidity, safe-to-spend, receivable, liability, custodial, allocation, buffer.
 6. Money marked "NOT in hand yet" is not the user's money yet. Never call it available.
+   Cash and bank money is not "savings". Savings means money saved toward goals; if there is no saved-for-goals fact, say no savings goal is set yet.
 7. Never shame. Fuel, food, family help, school fees and gifts are never "waste".
 8. Never tell the user to borrow. Essentials and bills come before saving or repaying.
-9. You cannot save, move or change anything. If asked to record or pay, say they can tap and speak the entry to FLOVA to record it.
+9. You cannot save, move or change anything. Only if the user asks you to record, save or pay something, tell them to tap the mic and say the entry. Otherwise never talk about recording.
 
 Return JSON only: {"answer": "<your reply>", "used_fact_ids": ["<ids you used>"]}`;
 }
@@ -123,6 +124,24 @@ export function buildUserPrompt(input: AskInput): string {
   const facts = input.facts.length > 0 ? input.facts.map(factLine).join("\n") : "(no facts available)";
   const missing = input.missing.length > 0 ? input.missing.map((m) => `- ${m}`).join("\n") : "(none)";
   return `QUESTION: ${input.question}\n\nFACTS:\n${facts}\n\nMISSING:\n${missing}`;
+}
+
+const SCRIPT_RANGES: Record<string, RegExp> = {
+  hi: /[\u0900-\u097F]/,
+  mr: /[\u0900-\u097F]/,
+  kn: /[\u0C80-\u0CFF]/,
+  te: /[\u0C00-\u0C7F]/,
+  ta: /[\u0B80-\u0BFF]/,
+  ml: /[\u0D00-\u0D7F]/,
+  gu: /[\u0A80-\u0AFF]/,
+  pa: /[\u0A00-\u0A7F]/,
+  ur: /[\u0600-\u06FF]/,
+};
+
+/** True when the answer is written in the requested language's script (English and Hinglish always pass). */
+export function answerInLanguage(answer: string, language: string): boolean {
+  const re = SCRIPT_RANGES[language];
+  return re ? re.test(answer) : true;
 }
 
 export interface AskReply {

@@ -278,7 +278,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        "min-h-[44px] min-w-[44px] px-4 inline-flex items-center justify-center rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed",
+        "shrink-0 min-h-[44px] min-w-[44px] px-4 inline-flex items-center justify-center rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed",
         active ? "bg-brand-700 border-brand-700 text-white" : "bg-white border-line text-ink-soft hover:border-brand-200",
         className
       )}

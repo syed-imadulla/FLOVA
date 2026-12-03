@@ -186,6 +186,18 @@ describe("Phase A: number checker", () => {
     assert.deepEqual(extractNumbers("೫೦೦ ರೂಪಾಯಿ"), [500]);
   });
 
+  it("a rupee amount must match a money fact, not a percent or a count", async () => {
+    const facts = [
+      { id: "p", agent: "money_flow" as const, label: "Work cost share", kind: "percent" as const, value: 50 },
+      { id: "m", agent: "money_flow" as const, label: "Earned today", kind: "money" as const, paise: 50000 },
+    ];
+    assert.equal(checkAnswerNumbers("Work costs took 50% of earnings.", facts, "q").ok, true);
+    assert.deepEqual(checkAnswerNumbers("Keep ₹50 aside.", facts, "q").unknown, [50]);
+    assert.deepEqual(checkAnswerNumbers("Keep 50 rupees aside.", facts, "q").unknown, [50]);
+    assert.equal(checkAnswerNumbers("You earned ₹500.", facts, "q").ok, true);
+    assert.equal(checkAnswerNumbers("ನೀವು ₹೫೦೦ ಗಳಿಸಿದ್ದೀರಿ.", facts, "q").ok, true);
+  });
+
   it("allows fact numbers, dates and the user's own numbers; blocks the rest", async () => {
     const res = await askFlova({ question: "Can I afford a ₹500 repair?", language: "en", ctx: makeCtx() }, { invoke: failingInvoke });
     assert.equal(checkAnswerNumbers("A ₹500 repair is fine.", res.facts, "Can I afford a ₹500 repair?").ok, true);
@@ -237,6 +249,22 @@ describe("Phase A: ask-flova client", () => {
     const json = JSON.stringify(sent);
     assert.ok(!json.includes("transaction_date") && !json.includes("user_id") && !json.includes("payment_method"));
     for (const f of sent.facts) assert.ok(["id", "label", "kind", "rupees", "value", "date", "text", "notInHand"].includes(...(Object.keys(f) as [string])));
+  });
+
+  it("answers in the script the user used when the language is Auto, in whole rupees", async () => {
+    let sent: any = null;
+    const ctx = makeCtx();
+    const res = await askFlova(
+      { question: "ನನ್ನ ಉಳಿತಾಯ ಎಷ್ಟು?", language: "auto", ctx },
+      { invoke: async (body) => ((sent = body), { data: { answer: "ok" }, error: null }) }
+    );
+    assert.equal(sent.language, "kn");
+    assert.equal(res.language, "kn");
+    assert.ok(sent.facts.every((f: any) => f.rupees === undefined || Number.isInteger(f.rupees)));
+    const { resolveAnswerLanguage } = await import("../askFlova");
+    assert.equal(resolveAnswerLanguage("auto", "आज कितना खर्च हुआ?"), "hi");
+    assert.equal(resolveAnswerLanguage("auto", "How much?"), "en");
+    assert.equal(resolveAnswerLanguage("ta", "How much?"), "ta");
   });
 
   it("does not call the AI when there is nothing to tell", async () => {

@@ -17,6 +17,8 @@ export const ASK_FLOVA_TIMEOUT_MS = 8000;
 
 export interface AskFlovaResult {
   answer: string;
+  /** Language the answer was requested in (resolved from "auto"). */
+  language: string;
   source: "ai" | "offline";
   agents: AgentId[];
   facts: Fact[];
@@ -31,13 +33,32 @@ export interface AskFlovaDeps {
   timeoutMs?: number;
 }
 
+const SCRIPT_LANGS: Array<[RegExp, string]> = [
+  [/[\u0C80-\u0CFF]/, "kn"],
+  [/[\u0C00-\u0C7F]/, "te"],
+  [/[\u0B80-\u0BFF]/, "ta"],
+  [/[\u0D00-\u0D7F]/, "ml"],
+  [/[\u0A80-\u0AFF]/, "gu"],
+  [/[\u0A00-\u0A7F]/, "pa"],
+  [/[\u0600-\u06FF]/, "ur"],
+  [/[\u0900-\u097F]/, "hi"],
+];
+
+/** The language to answer in: the chosen one, or (on "auto") the script the user wrote or spoke in. */
+export function resolveAnswerLanguage(chosen: string, question: string): string {
+  if (chosen && chosen !== "auto") return chosen;
+  for (const [re, code] of SCRIPT_LANGS) if (re.test(question)) return code;
+  return "en";
+}
+
 /** Summary sent to the cloud: labelled values only, no raw transactions. */
 export function toWireFacts(facts: Fact[]) {
   return facts.map((f) => ({
     id: f.id,
     label: f.label,
     kind: f.kind,
-    ...(f.kind === "money" && f.paise !== undefined ? { rupees: f.paise / 100 } : {}),
+    // Whole rupees: easier to say and hear. Paise are dropped (the number checker accepts this).
+    ...(f.kind === "money" && f.paise !== undefined ? { rupees: Math.trunc(f.paise / 100) } : {}),
     ...(f.value !== undefined ? { value: f.value } : {}),
     ...(f.date ? { date: f.date } : {}),
     ...(f.text ? { text: f.text } : {}),
@@ -57,8 +78,10 @@ export async function askFlova(
   const reports: AgentReport[] = runAgents(agents, input.ctx);
   const facts = reports.flatMap((r) => r.facts);
   const missing = [...new Set(reports.flatMap((r) => r.missing))];
+  const language = resolveAnswerLanguage(input.language, input.question);
   const offline = (reason: AskFlovaResult["fallbackReason"], rejected?: number[]): AskFlovaResult => ({
     answer: composeFallbackAnswer(input.question, reports),
+    language: "en",
     source: "offline",
     agents,
     facts,
@@ -75,7 +98,7 @@ export async function askFlova(
     const res = await withTimeout(
       invoke({
         question: input.question,
-        language: input.language === "auto" ? "en" : input.language,
+        language,
         facts: toWireFacts(facts),
         missing,
       }),
@@ -88,7 +111,7 @@ export async function askFlova(
 
     const check = checkAnswerNumbers(answer, facts, input.question);
     if (!check.ok) return offline("invented_number", check.unknown);
-    return { answer, source: "ai", agents, facts, missing };
+    return { answer, language, source: "ai", agents, facts, missing };
   } catch {
     return offline("ai_unavailable");
   }

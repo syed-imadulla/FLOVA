@@ -63,6 +63,31 @@ export function allowedNumbers(facts: Fact[], question: string): Set<number> {
   return allowed;
 }
 
+/** Rupee amounts a correct answer may contain: money facts and amounts the user said. */
+export function allowedMoney(facts: Fact[], question: string): Set<number> {
+  const allowed = new Set<number>();
+  for (const f of facts) {
+    if (f.kind !== "money" || f.paise === undefined) continue;
+    const rupees = Math.abs(f.paise) / 100;
+    [rupees, Math.round(rupees), Math.floor(rupees), Math.ceil(rupees)].forEach((n) => allowed.add(n));
+  }
+  extractNumbers(question).forEach((n) => allowed.add(Math.abs(n)));
+  return allowed;
+}
+
+/** Numbers written as money ("₹500", "500 rupees", "Rs 500"), in any script's digits. */
+export function extractMoneyNumbers(text: string): number[] {
+  const norm = normalizeDigits(text);
+  const num = "(\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)";
+  const re = new RegExp(`(?:₹|rs\\.?|inr)\\s*${num}|${num}\\s*(?:rupees?|rs\\b|रुपये|रुपए|ರೂಪಾಯಿ|రూపాయ|ரூபாய்|രൂപ|روپے)`, "gi");
+  const out: number[] = [];
+  for (const m of norm.matchAll(re)) {
+    const n = Number((m[1] ?? m[2]).replace(/,/g, ""));
+    if (Number.isFinite(n)) out.push(n);
+  }
+  return out;
+}
+
 export interface NumberCheck {
   ok: boolean;
   unknown: number[];
@@ -70,6 +95,11 @@ export interface NumberCheck {
 
 export function checkAnswerNumbers(answer: string, facts: Fact[], question: string): NumberCheck {
   const allowed = allowedNumbers(facts, question);
-  const unknown = extractNumbers(answer).filter((n) => !allowed.has(n));
+  const money = allowedMoney(facts, question);
+  const unknown = [
+    ...extractNumbers(answer).filter((n) => !allowed.has(n)),
+    // A rupee amount must match a money fact, not just any number (e.g. a percent or a day count).
+    ...extractMoneyNumbers(answer).filter((n) => !money.has(n)),
+  ];
   return { ok: unknown.length === 0, unknown: [...new Set(unknown)] };
 }

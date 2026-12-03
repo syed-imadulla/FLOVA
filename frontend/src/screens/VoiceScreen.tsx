@@ -33,6 +33,7 @@ import { useSpeechToText } from "../voice/useSpeechToText";
 import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
 import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova } from "../services/askFlova";
+import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
 import { IconImage, IconKeyboard, IconMic, IconSparkle, IconStop } from "../ui/icons";
@@ -81,6 +82,7 @@ export function VoiceScreen() {
   const userId = user?.id ?? null;
   const [searchParams] = useSearchParams();
   const autoRecordGuardRef = useRef<boolean>(false);
+  const listeningRef = useRef<boolean>(false);
   const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
@@ -101,6 +103,8 @@ export function VoiceScreen() {
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
   const greetedRef = useRef(false);
+  // What FLOVA said recently, so the mic never acts on FLOVA's own voice.
+  const spokenRef = useRef<SpokenLine[]>([]);
   const ttsRef = useRef<ReturnType<typeof createTtsController> | null>(null);
   if (!ttsRef.current) ttsRef.current = createTtsController();
   const advisorGreeting = buildVoiceAdvisorGreeting(intel?.advisorBriefing ?? null);
@@ -142,7 +146,9 @@ export function VoiceScreen() {
       // Strip autoRecord from URL immediately to prevent remount duplicate triggers
       navigate("/voice", { replace: true });
 
-      // Start recording once
+      // Start recording once, never while FLOVA is talking
+      ttsRef.current?.stop();
+      setSpeaking(false);
       if (useBrowserSpeech) {
         if (speech.status === "idle") speech.start(lang);
       } else {
@@ -163,7 +169,8 @@ export function VoiceScreen() {
   // Speak the contextual advisor greeting once when VoiceScreen opens (never auto-starts mic)
   useEffect(() => {
     if (greetedRef.current || !advisorGreeting) return;
-    if (searchParams.get("autoRecord") === "true") {
+    // The mic tab starts listening at once; speaking the greeting then would let the mic hear FLOVA.
+    if (searchParams.get("autoRecord") === "true" || autoRecordGuardRef.current || listeningRef.current) {
       greetedRef.current = true;
       return;
     }
@@ -201,9 +208,9 @@ export function VoiceScreen() {
     setSessionState(next);
   }
 
-  function speakAuto(txt: string, shouldSpeak: boolean) {
+  function speakAuto(txt: string, shouldSpeak: boolean, language?: string) {
     if (!shouldSpeak || !txt.trim()) return;
-    void speakText(txt);
+    void speakText(txt, language);
   }
 
   // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
@@ -232,7 +239,7 @@ export function VoiceScreen() {
     nextSess = appendTurn(nextSess, { role: "assistant", text: res.answer, intent: "financial_query", queryType: "ask_flova" });
     updateSession(nextSess);
     setAnswer({ q: question, r });
-    speakAuto(res.answer, spoken);
+    speakAuto(res.answer, spoken, res.language);
     return true;
   }
 
@@ -250,6 +257,12 @@ export function VoiceScreen() {
 
     try {
       let workingSession = currentSession;
+
+      // Echo guard: the mic heard FLOVA's own voice. Never act on it.
+      if (input.spoken && trimmedText && isEchoOfAssistant(trimmedText, spokenRef.current)) {
+        setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+        return;
+      }
 
       // 0. Language continuity ("Tell me in Kannada", etc.)
       if (trimmedText) {
@@ -396,6 +409,10 @@ export function VoiceScreen() {
   async function routeResult(res: VoiceProcessResult, typed: string, offline: boolean, spoken = false) {
     const seq = requestSeqRef.current;
     const said = (res.transcript || typed).trim();
+    if (spoken && said && isEchoOfAssistant(said, spokenRef.current)) {
+      setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+      return;
+    }
     const dto = res.extraction;
     const intent = dto.entry_intent;
     const how = offline ? "Understood with basic on-device matching. Please check each field." : "Understood by FLOVA AI. Check the details below.";
@@ -435,7 +452,7 @@ export function VoiceScreen() {
         }
       } else if (liveSession.confirmation_status === "awaiting_confirmation") {
         const confirmUtterance =
-          actionIntent === "confirm" && res.turn_action?.explicit_confirmation
+          actionIntent === "confirm" && res.turn_action?.explicit_confirmation && said.split(/\s+/).filter(Boolean).length <= 6
             ? "Yes, save it."
             : said;
         const confRes = await applyConfirmTransition(
@@ -634,20 +651,24 @@ export function VoiceScreen() {
   }
 
   const listening = useBrowserSpeech ? speech.status === "listening" : recorder.status === "recording" || recorder.status === "requesting_permission";
+  listeningRef.current = listening;
   const secs = useBrowserSpeech ? speech.seconds : recorder.durationSeconds;
   const canRecord = useBrowserSpeech || recorder.isSupported;
   const liveText = useBrowserSpeech ? `${speech.finalText} ${speech.interim}`.trim() : "";
   const micError = useBrowserSpeech ? (speech.status === "error" ? speech.error : null) : recorder.errorMessage;
   const examples = EXAMPLES[lang] ?? EXAMPLES.en;
 
-  async function speakText(txt: string) {
+  async function speakText(txt: string, language?: string) {
+    // Never talk while the mic is open: the mic would hear FLOVA. The text stays on screen.
+    if (listeningRef.current) return;
     if (speaking) {
       ttsRef.current?.stop();
       setSpeaking(false);
       return;
     }
     setSpeaking(true);
-    const res = await ttsRef.current!.speak(txt, lang);
+    spokenRef.current = rememberSpoken(spokenRef.current, txt);
+    const res = await ttsRef.current!.speak(txt, language ?? lang);
     setSpeaking(false);
     if (!res.played && !res.interrupted && res.error) {
       setStatusNotice(res.error);
@@ -655,10 +676,9 @@ export function VoiceScreen() {
   }
 
   function toggleMic() {
-    if (speaking) {
-      ttsRef.current?.stop();
-      setSpeaking(false);
-    }
+    // Always silence FLOVA before listening (the speaking flag can lag behind native TTS).
+    ttsRef.current?.stop();
+    setSpeaking(false);
     setError(null);
     setUnclear(null);
     setAnswer(null);
@@ -899,7 +919,7 @@ export function VoiceScreen() {
       ) : null}
 
       {/* Compact 3-chip suggested prompt strip (deterministic, zero API cost) */}
-      <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Suggested financial questions">
+      <div className="flex flex-wrap gap-2" aria-label="Suggested financial questions">
         {SUGGESTED_PROMPTS.map((prompt) => (
           <Chip
             key={prompt}

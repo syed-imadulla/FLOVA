@@ -26,7 +26,8 @@ function byId(facts: Fact[]): Map<string, Fact> {
 }
 
 function rs(f: Fact | undefined): string | null {
-  return f && f.kind === "money" && f.paise !== undefined ? formatINR(Math.abs(f.paise)) : null;
+  // Whole rupees: paise are hard to say and hear.
+  return f && f.kind === "money" && f.paise !== undefined ? formatINR(Math.floor(Math.abs(f.paise) / 100) * 100) : null;
 }
 
 function moneyFlowSentences(facts: Fact[], period: Period): string[] {

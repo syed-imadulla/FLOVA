@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { buildSystemPrompt, buildUserPrompt, parseAskInput, parseModelReply } from "../ask-flova/prompt.ts";
+import { answerInLanguage, buildSystemPrompt, buildUserPrompt, parseAskInput, parseModelReply } from "../ask-flova/prompt.ts";
 
 Deno.test("parseAskInput rejects missing question and non-array facts", () => {
   assertEquals(parseAskInput({ facts: [] }), "question is required.");
@@ -49,4 +49,12 @@ Deno.test("parseModelReply keeps only known fact ids and rejects empty answers",
   assertEquals(parseModelReply("not json", ids), null);
   const wrapped = parseModelReply('Sure! {"answer":"Ok.","used_fact_ids":[]}', ids);
   assertEquals(wrapped?.answer, "Ok.");
+});
+
+Deno.test("answerInLanguage checks the script of the requested language", () => {
+  assert(answerInLanguage("₹500 ಗಳಿಸಿದ್ದೀರಿ.", "kn"));
+  assert(!answerInLanguage("You earned ₹500.", "kn"));
+  assert(answerInLanguage("आज ₹500 कमाए।", "hi"));
+  assert(answerInLanguage("You earned ₹500.", "en"));
+  assert(answerInLanguage("Aaj ₹500 kamaye.", "hinglish"));
 });
