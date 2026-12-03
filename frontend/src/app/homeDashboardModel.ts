@@ -6,7 +6,10 @@
 
 import type { HealthIndicatorStatus } from "../engine";
 import type { ISODate, Paise } from "../types/contracts";
+import type { AdvisorBriefing } from "./financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "./financialIntelligence";
+import { allocateIncomingMoney, type MoneyAllocationResult } from "./moneyAllocation";
+import type { UpcomingExpenseAssessment } from "./upcomingExpenseIntelligence";
 
 export interface HomeSafetySummary {
   show: boolean;
@@ -58,6 +61,9 @@ export interface HomeDashboardModel {
     nonEarnedInflowPaise: Paise | null;
     expensePaise: Paise | null;
   };
+  advisorBriefing: AdvisorBriefing | null;
+  defaultAllocation: MoneyAllocationResult | null;
+  upcomingExpenses: UpcomingExpenseAssessment | null;
 }
 
 function healthBadgeLabel(status: HealthIndicatorStatus): string {
@@ -123,6 +129,9 @@ export function buildHomeDashboardModel(
         nonEarnedInflowPaise: null,
         expensePaise: null,
       },
+      advisorBriefing: snapshot?.advisorBriefing ?? null,
+      defaultAllocation: null,
+      upcomingExpenses: snapshot?.upcomingExpenses ?? null,
     };
   }
 
@@ -209,5 +218,12 @@ export function buildHomeDashboardModel(
       nonEarnedInflowPaise: snapshot.monthSummary?.nonEarnedInflow ?? null,
       expensePaise: snapshot.monthSummary?.expense ?? null,
     },
+    advisorBriefing: snapshot.advisorBriefing,
+    defaultAllocation: allocateIncomingMoney(
+      Math.max(1, snapshot.confirmedCashPaise ?? 0),
+      snapshot,
+      { moneySource: "existing_confirmed" }
+    ),
+    upcomingExpenses: snapshot.upcomingExpenses,
   };
 }

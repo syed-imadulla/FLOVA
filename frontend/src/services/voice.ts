@@ -18,6 +18,7 @@ import {
   type WishStatusToolData,
 } from "../ai/financialTools";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
+import type { MoneyAllocationResult } from "../app/moneyAllocation";
 import type {
   ExtractedQueryData,
   FinancialExtractionDTO,
@@ -32,6 +33,14 @@ export interface VoiceProcessInput {
   text?: string;
   candidateId?: string;
   language?: string;
+  conversationId?: string;
+  pendingAction?: {
+    candidateId: string;
+    type: string;
+    amount: string;
+    category: string;
+    expenseType: string;
+  };
 }
 
 export interface VoiceProcessResult {
@@ -40,6 +49,10 @@ export interface VoiceProcessResult {
   candidate: VoiceTransactionCandidate | null;
   candidates?: VoiceTransactionCandidate[];
   stt_provider?: "indicconformer" | "whisper" | "manual_text";
+  turn_action?: {
+    action_intent: "create" | "correct" | "clarify" | "cancel" | "confirm" | "unknown";
+    explicit_confirmation: boolean;
+  };
   source: "edge_function" | "local_fallback";
 }
 
@@ -52,6 +65,7 @@ export interface QueryResolutionResult {
   runwayDays?: number | null;
   shortfallDate?: string | null;
   shortfallAmountRupees?: string | null;
+  allocationResult?: MoneyAllocationResult | null;
 }
 
 /**
@@ -108,16 +122,27 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
           text: input.text?.trim(),
           candidateId,
           language: input.language,
+          conversationId: input.conversationId,
+          pendingAction: input.pendingAction,
         },
       });
 
-      if (!error && data && data.extraction) {
+      const validGateway =
+        !error &&
+        data &&
+        typeof data === "object" &&
+        data.extraction &&
+        typeof data.extraction === "object" &&
+        typeof data.extraction.entry_intent === "string";
+
+      if (validGateway) {
         return {
           transcript: data.transcript || input.text || "",
           extraction: data.extraction,
           candidate: data.candidate || (data.candidates && data.candidates[0]) || null,
           candidates: data.candidates || (data.candidate ? [data.candidate] : undefined),
           stt_provider: data.stt_provider,
+          turn_action: data.turn_action,
           source: "edge_function",
         };
       }

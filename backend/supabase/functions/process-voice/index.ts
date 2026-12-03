@@ -13,6 +13,7 @@ import {
   MAX_TEXT_LENGTH,
   type ValidatedAudioResult,
 } from "../_shared/payload-validator.ts";
+import { sanitizeVoiceExtraction } from "./intentSchema.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +28,14 @@ interface ProcessVoiceRequest {
   text?: string;
   candidateId?: string;
   language?: string;
+  conversationId?: string;
+  pendingAction?: {
+    candidateId?: string;
+    type?: string;
+    amount?: string;
+    category?: string;
+    expenseType?: string;
+  };
 }
 
 // ---------- Groq model selection (self-healing) ----------
@@ -419,7 +428,7 @@ Follow these strict rules:
 4. Output Schema (JSON only):
 {
   "entry_intent": "transaction" | "expected_payout" | "balance_checkin" | "financial_query" | "unknown",
-  "action_intent": "create" | "correct" | "clarify" | "cancel" | "unknown",
+  "action_intent": "create" | "correct" | "clarify" | "cancel" | "confirm" | "unknown",
   "target_id": null,
   "transactions": [
     {
@@ -476,6 +485,10 @@ Follow these strict rules:
   }
 }`;
 
+    const pendingContext = body.pendingAction
+      ? `\n\nPending transaction awaiting user review/confirmation: type=${body.pendingAction.type || "unknown"}, amount=₹${body.pendingAction.amount || "?"}, category=${body.pendingAction.category || "other"}, expenseType=${body.pendingAction.expenseType || "?"}. If the user explicitly confirms/saves it, set entry_intent="transaction" and action_intent="confirm". If they cancel/discard it, set action_intent="cancel". If they correct a field, set action_intent="correct".`
+      : "";
+
     const { res: groqRes } = await groqWithModelFallback(groqApiKey, "chat", (model) =>
       fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -487,7 +500,7 @@ Follow these strict rules:
           model,
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: `${todayContext()}\n\nSpoken utterance:\n"${transcript}"` },
+            { role: "user", content: `${todayContext()}${pendingContext}\n\nSpoken utterance:\n"${transcript}"` },
           ],
           response_format: { type: "json_object" },
           temperature: 0.1,
@@ -528,60 +541,8 @@ Follow these strict rules:
       );
     }
 
-    const ALLOWED_ENTRY_INTENTS = new Set(["transaction", "expected_payout", "balance_checkin", "financial_query", "query", "unknown"]);
-    const ALLOWED_QUERY_TYPES = new Set([
-      "runway_check",
-      "balance_check",
-      "payout_check",
-      "commitment_check",
-      "safe_to_spend",
-      "wish_status",
-      "debt_overview",
-      "what_if",
-      "general",
-      "other",
-    ]);
-
-    if (!extraction || typeof extraction !== "object" || !ALLOWED_ENTRY_INTENTS.has(extraction.entry_intent)) {
-      extraction = { entry_intent: "unknown", action_intent: "unknown", target_id: null, transactions: [], transaction: null };
-    }
-
-    if ((extraction.entry_intent === "financial_query" || extraction.entry_intent === "query") && extraction.financial_query) {
-      const fq = extraction.financial_query;
-      const qType = ALLOWED_QUERY_TYPES.has(fq.query_type) ? fq.query_type : "general";
-      let sanitizedScenario: Record<string, number | null> | null = null;
-      if (qType === "what_if" && fq.scenario_params && typeof fq.scenario_params === "object") {
-        const sp = fq.scenario_params;
-        const incPct = typeof sp.income_change_percent === "number" && Number.isFinite(sp.income_change_percent) && sp.income_change_percent >= -100 && sp.income_change_percent <= 200 ? sp.income_change_percent : null;
-        const delayDays = typeof sp.payout_delay_days === "number" && Number.isInteger(sp.payout_delay_days) && sp.payout_delay_days >= 0 && sp.payout_delay_days <= 60 ? sp.payout_delay_days : null;
-        const expRs = typeof sp.one_time_expense_rupees === "number" && Number.isFinite(sp.one_time_expense_rupees) && sp.one_time_expense_rupees >= 0 ? sp.one_time_expense_rupees : null;
-        const incRs = typeof sp.one_time_income_rupees === "number" && Number.isFinite(sp.one_time_income_rupees) && sp.one_time_income_rupees >= 0 ? sp.one_time_income_rupees : null;
-        sanitizedScenario = {
-          income_change_percent: incPct,
-          payout_delay_days: delayDays,
-          one_time_expense_rupees: expRs,
-          one_time_income_rupees: incRs,
-        };
-      }
-      extraction.financial_query = {
-        query_type: qType,
-        target_date: typeof fq.target_date === "string" ? fq.target_date : null,
-        target_entity: typeof fq.target_entity === "string" ? fq.target_entity : null,
-        scenario_params: sanitizedScenario,
-      };
-      // Ensure read-only queries never carry transaction payloads
-      extraction.transaction = null;
-      extraction.transactions = [];
-    }
-
-    extraction.metadata = extraction.metadata || {
-      certainty: 0.7,
-      clarification_required: false,
-      clarification_reason: null,
-      clarification_questions: [],
-      raw_utterance: transcript,
-    };
-    extraction.metadata.raw_utterance = transcript;
+    const { extraction: sanitizedExtraction, turnAction } = sanitizeVoiceExtraction(extraction, transcript);
+    extraction = sanitizedExtraction;
 
     // 7. Construct candidates for transaction intents
     let candidate = null;
@@ -590,7 +551,12 @@ Follow these strict rules:
       ? extraction.transactions
       : extraction.transaction ? [extraction.transaction] : [];
 
-    if (extraction.entry_intent === "transaction" && txList.length > 0) {
+    if (
+      extraction.entry_intent === "transaction" &&
+      turnAction.action_intent !== "cancel" &&
+      turnAction.action_intent !== "confirm" &&
+      txList.length > 0
+    ) {
       for (let i = 0; i < txList.length; i++) {
         const tx = txList[i];
         let amountPaise: number | null = null;
@@ -645,6 +611,7 @@ Follow these strict rules:
         transcript,
         stt_provider: sttProvider,
         extraction,
+        turn_action: turnAction,
         candidate,
         candidates,
       }),

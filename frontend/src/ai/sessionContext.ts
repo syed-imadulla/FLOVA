@@ -5,24 +5,48 @@
 // =====================================================================
 
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
+import { allocateIncomingMoney } from "../app/moneyAllocation";
 import type { TxDraft } from "../app/TransactionForm";
-import { formatINR } from "../lib/money";
+import { formatINR, toPaise } from "../lib/money";
 import type { ProcessedRunway } from "../runway/adapter";
 import type { QueryResolutionResult } from "../services/voice";
-import type { ExpenseType, RunwayInput, Transaction } from "../types/contracts";
+import type { ExpenseType, RunwayInput, Transaction, VoiceTransactionCandidate } from "../types/contracts";
 import { SPEECH_LOCALES } from "../voice/useSpeechToText";
 import {
-  executeFinancialTool,
+  planFinancialQuery,
+  runCompoundFinancialQuery,
+  type AllocationPlannerContext,
   type CommitmentsStatusToolData,
+  type CompoundToolExecutionResult,
   type DebtOverviewToolData,
+  type FinancialQueryPlan,
+  type MoneyAllocationToolData,
   type MoneyFlowToolData,
   type RunwayOutlookToolData,
   type SafeToSpendToolData,
+  type WhatIfScenarioToolData,
   type WishStatusToolData,
 } from "./financialTools";
 
 export const MAX_SESSION_TURNS = 6;
 export const SESSION_IDLE_MS = 15 * 60 * 1000;
+
+export type ConfirmationStatus =
+  | "idle"
+  | "clarifying"
+  | "awaiting_confirmation"
+  | "confirmed"
+  | "cancelled";
+
+export interface PendingAction {
+  kind: "transaction";
+  candidateId: string;
+  draft: TxDraft;
+  missingFields: Array<"amount" | "expenseType">;
+  prompt: string;
+  createdAt: number;
+  committed?: boolean;
+}
 
 export interface AssistantTurn {
   role: "user" | "assistant";
@@ -42,11 +66,25 @@ export interface PendingClarification {
 }
 
 export interface AssistantSessionState {
+  conversation_id: string;
   userId: string | null;
   language: string;
+  preferred_language: string;
   turns: AssistantTurn[];
   pendingClarification: PendingClarification | null;
+  pending_action: PendingAction | null;
+  missing_fields: Array<"amount" | "expenseType">;
+  confirmation_status: ConfirmationStatus;
+  last_tool_result: QueryResolutionResult | null;
+  committedCandidateIds: string[];
   lastActiveAt: number;
+}
+
+function createConversationId(now: number): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `conv-${now}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export function createEmptySession(
@@ -55,10 +93,17 @@ export function createEmptySession(
   now: number = Date.now()
 ): AssistantSessionState {
   return {
+    conversation_id: createConversationId(now),
     userId,
     language,
+    preferred_language: language,
     turns: [],
     pendingClarification: null,
+    pending_action: null,
+    missing_fields: [],
+    confirmation_status: "idle",
+    last_tool_result: null,
+    committedCandidateIds: [],
     lastActiveAt: now,
   };
 }
@@ -78,8 +123,8 @@ export function ensureFreshSession(
   if (!userId || userChanged || expired) {
     return createEmptySession(userId, language ?? "auto", now);
   }
-  if (language && language !== state.language) {
-    return { ...state, language };
+  if (language && (language !== state.language || language !== state.preferred_language)) {
+    return { ...state, language, preferred_language: language };
   }
   return state;
 }
@@ -201,64 +246,539 @@ export function resolveClarificationReply(
   return { status: "still_missing", missingFields: remaining, prompt, draft: nextDraft };
 }
 
+function getOkData<T>(
+  exec: CompoundToolExecutionResult,
+  tool: keyof CompoundToolExecutionResult["results"]
+): { status: "ready" | "insufficient_data" | "unavailable"; data: T } | null {
+  const res = exec.results[tool];
+  if (!res || !res.ok) return null;
+  return { status: res.status, data: res.data as T };
+}
+
 /**
- * Resolves natural-language financial questions and follow-up turns deterministically
- * using Phase 6A financial read tools.
+ * Synthesizes multi-tool deterministic outputs into one grounded, non-shaming answer.
  */
-export function resolveConversationalQuery(params: {
-  text: string;
-  turns: AssistantTurn[];
-  userId: string | null;
-  snapshot: FinancialIntelligenceSnapshot | null;
-  runwayInput: RunwayInput | null;
-  processedRunway: ProcessedRunway | null;
-  transactions?: Transaction[];
-}): QueryResolutionResult | null {
-  const q = params.text.trim().toLowerCase();
-  if (!q) return null;
+export function synthesizeCompoundAnswer(
+  plan: FinancialQueryPlan,
+  exec: CompoundToolExecutionResult
+): QueryResolutionResult {
+  const partialFailureNote =
+    exec.failedTools.length > 0
+      ? `Some checks could not be completed (${exec.failedTools.map((f) => f.tool).join(", ")}).`
+      : null;
 
-  const ctx = {
-    userId: params.userId ?? "local-session",
-    snapshot: params.snapshot,
-    runwayInput: params.runwayInput,
-    transactions: params.transactions,
-  };
+  const sts = getOkData<SafeToSpendToolData>(exec, "get_safe_to_spend");
+  const runway = getOkData<RunwayOutlookToolData>(exec, "get_runway_outlook");
+  const com = getOkData<CommitmentsStatusToolData>(exec, "get_commitments_status");
+  const debt = getOkData<DebtOverviewToolData>(exec, "get_debt_overview");
+  const flow = getOkData<MoneyFlowToolData>(exec, "get_money_flow_summary");
+  const wish = getOkData<WishStatusToolData>(exec, "get_wish_status");
+  const sim = getOkData<WhatIfScenarioToolData>(exec, "run_what_if_scenario");
+  const alloc = getOkData<MoneyAllocationToolData>(exec, "get_money_allocation");
+  const advisor = exec.advisorBriefing;
+  const upcoming = exec.upcomingExpenses;
 
-  // Detect follow-up ("why?", "and bills?", "what about savings?", "explain")
-  const prevAssistant = [...params.turns].reverse().find((t) => t.role === "assistant");
-  const isWhyFollowUp = /^(why|how come|explain|details|more)\b/.test(q) && prevAssistant?.queryType;
+  // 0. Upcoming Expense Intelligence (timeline, coverage, conflicts, follow-ups)
+  if (plan.category === "upcoming_expenses") {
+    if (!upcoming) {
+      return {
+        queryType: "upcoming_expenses",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in so FLOVA can check your upcoming payments and coverage.",
+        details: partialFailureNote ? [partialFailureNote] : [],
+      };
+    }
 
-  let targetTool:
-    | "get_safe_to_spend"
-    | "get_runway_outlook"
-    | "get_commitments_status"
-    | "get_debt_overview"
-    | "get_wish_status"
-    | "get_money_flow_summary"
-    | null = null;
+    const focus = plan.upcomingFocus ?? "week";
+    const c7 = upcoming.coverage.within7Days;
+    const c30 = upcoming.coverage.within30Days;
+    const confirmedText =
+      upcoming.confirmedCashPaise !== null ? formatINR(upcoming.confirmedCashPaise) : null;
 
-  if (/\b(safe[- ]?to[- ]?spend|safely spend|spend today|spend this week)\b/.test(q) || (isWhyFollowUp && prevAssistant?.queryType === "safe_to_spend")) {
-    targetTool = "get_safe_to_spend";
-  } else if (/\b(runway|shortfall|next week|7[- ]?day|cover my week)\b/.test(q) || (isWhyFollowUp && prevAssistant?.queryType === "runway_check")) {
-    targetTool = "get_runway_outlook";
-  } else if (/\b(bill|bills|commitment|commitments|due soon|rent|emi)\b/.test(q)) {
-    targetTool = "get_commitments_status";
-  } else if (/\b(debt|debts|owe|owed|borrowing|lending|receivable)\b/.test(q)) {
-    targetTool = "get_debt_overview";
-  } else if (/\b(wish|saving|savings|goal|goals)\b/.test(q)) {
-    targetTool = "get_wish_status";
-  } else if (/\b(money flow|earned|work cost|spending summary)\b/.test(q)) {
-    targetTool = "get_money_flow_summary";
+    if (upcoming.confirmedCashPaise === null && (focus === "coverage" || focus === "pending_hypothetical")) {
+      return {
+        queryType: "upcoming_expenses",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: `You have ${upcoming.items.length} recorded obligation(s) totaling ${formatINR(upcoming.totals.totalOutstandingPaise)}, but FLOVA needs a balance check-in to check coverage.`,
+        details: [
+          ...(upcoming.missingInputs.length ? [`Missing: ${upcoming.missingInputs.join(", ")}`] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+      };
+    }
+
+    if (focus === "overdue") {
+      const overdueItems = upcoming.windows.overdue;
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer:
+          overdueItems.length === 0
+            ? "You have no overdue payments recorded."
+            : `You have ${overdueItems.length} overdue payment${overdueItems.length === 1 ? "" : "s"} totaling ${formatINR(upcoming.totals.overduePaise)}.`,
+        details: overdueItems.slice(0, 5).map(
+          (i) => `${i.title}: ${i.amountPaise !== null ? formatINR(i.amountPaise) : "amount needed"} (due ${i.dueDate})`
+        ),
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    if (focus === "today") {
+      const todayItems = upcoming.windows.due_today;
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer:
+          todayItems.length === 0
+            ? "You have no payments due today."
+            : `You have ${todayItems.length} payment${todayItems.length === 1 ? "" : "s"} due today totaling ${formatINR(upcoming.totals.dueTodayPaise)}.`,
+        details: todayItems.slice(0, 5).map(
+          (i) => `${i.title}: ${i.amountPaise !== null ? formatINR(i.amountPaise) : "amount needed"}`
+        ),
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    if (focus === "month") {
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer:
+          c30.status === "covered"
+            ? `Your 30-day recorded obligations total ${formatINR(c30.requiredPaise)}, and your confirmed cash (${confirmedText}) covers them.`
+            : c30.status === "insufficient_data"
+              ? `Your 30-day recorded obligations total ${formatINR(c30.requiredPaise)}. Complete a balance check-in to check coverage.`
+              : `Your 30-day recorded obligations total ${formatINR(c30.requiredPaise)}. Your confirmed cash (${confirmedText}) is short by ${formatINR(c30.shortfallPaise)} for the full 30 days.`,
+        details: upcoming.items.slice(0, 5).map(
+          (i) => `${i.title}: ${i.amountPaise !== null ? formatINR(i.amountPaise) : "amount needed"}${i.dueDate ? ` (${i.dueDate})` : ""}`
+        ),
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    if (focus === "conflicts") {
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer:
+          upcoming.conflicts.length === 0
+            ? "No competing payment conflicts are detected with your current confirmed cash."
+            : `${upcoming.conflicts[0].title}. ${upcoming.conflicts[0].description}`,
+        details: upcoming.conflicts.map((c) => `${c.title}: ${c.description}`),
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    if (focus === "biggest") {
+      const sortedByAmt = [...upcoming.items]
+        .filter((i) => i.amountPaise !== null)
+        .sort((a, b) => (b.amountPaise ?? 0) - (a.amountPaise ?? 0));
+      const top = sortedByAmt[0];
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer: top
+          ? `Your largest recorded obligation is ${top.title} at ${formatINR(top.amountPaise!)}${top.dueDate ? ` (due ${top.dueDate})` : ""}.`
+          : "No upcoming obligations with confirmed amounts are recorded.",
+        details: sortedByAmt.slice(0, 4).map((i) => `${i.title}: ${formatINR(i.amountPaise!)}`),
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    if (focus === "pending_hypothetical") {
+      const simNote =
+        sim?.status === "ready"
+          ? `If ${formatINR(plan.amountPaise ?? 0)} arrives as a hypothetical projection, 7-day ending balance would be ${formatINR(sim.data.simulatedClosingBalancePaise)}.`
+          : "Pending payouts are not counted as confirmed cash until received.";
+      return {
+        queryType: "upcoming_expenses",
+        status: "CONFIRMED",
+        answer:
+          c7.status === "covered"
+            ? `Your confirmed cash (${confirmedText}) already covers the ${formatINR(c7.requiredPaise)} due this week.`
+            : `Currently, your confirmed cash (${confirmedText}) is short by ${formatINR(c7.shortfallPaise)} for the ${formatINR(c7.requiredPaise)} due this week.`,
+        details: [
+          simNote,
+          "Hypothetical projections are not guaranteed and do not change confirmed cash.",
+        ],
+        confirmedBalanceRupees: confirmedText,
+      };
+    }
+
+    // Default: week / coverage summary (concise spoken answer first)
+    const weekItems = [
+      ...upcoming.windows.overdue,
+      ...upcoming.windows.due_today,
+      ...upcoming.windows.due_within_3_days,
+      ...upcoming.windows.due_within_7_days,
+    ];
+    const covMsg =
+      c7.status === "covered"
+        ? `Your confirmed cash (${confirmedText}) covers them.`
+        : c7.status === "insufficient_data"
+          ? "Complete a balance check-in to verify coverage."
+          : `Your confirmed cash is ${confirmedText}, so you're short by ${formatINR(c7.shortfallPaise)}.`;
+
+    return {
+      queryType: "upcoming_expenses",
+      status: "CONFIRMED",
+      answer:
+        weekItems.length === 0
+          ? "You have no recorded payments due this week."
+          : `You have ${weekItems.length} recorded payment${weekItems.length === 1 ? "" : "s"} due this week (including overdue), totaling ${formatINR(c7.requiredPaise)}. ${covMsg}`,
+      details: [
+        ...weekItems.slice(0, 5).map(
+          (i) => `${i.title}: ${i.amountPaise !== null ? formatINR(i.amountPaise) : "amount needed"}${i.dueDate ? ` (${i.dueDate})` : ""}`
+        ),
+        ...upcoming.conflicts.slice(0, 1).map((c) => `Note: ${c.description}`),
+        ...(partialFailureNote ? [partialFailureNote] : []),
+      ],
+      confirmedBalanceRupees: confirmedText,
+    };
   }
 
-  if (!targetTool) return null;
+  // 0a. Money Allocation & Follow-ups
+  if (plan.category === "money_allocation" || plan.category === "money_allocation_followup") {
+    if (plan.allocationNeedsClarification === "amount") {
+      return {
+        queryType: "money_allocation",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Tell me the rupee amount you want to divide (for example, \"I received ₹2,000. How should I divide it?\").",
+        details: [
+          "FLOVA never guesses your incoming amount or uses fixed percentages.",
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+      };
+    }
 
-  const res = executeFinancialTool(targetTool, {}, ctx);
-  if (!res.ok) return null;
+    if (!alloc) {
+      return {
+        queryType: "money_allocation",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "FLOVA could not compute an allocation right now.",
+        details: partialFailureNote ? [partialFailureNote] : [],
+      };
+    }
 
-  if (targetTool === "get_safe_to_spend") {
-    const d = res.data as SafeToSpendToolData;
-    if (res.status !== "ready" || d.safeToSpendPaise === null || d.confirmedCashPaise === null) {
+    const d = alloc.data;
+    if (d.status !== "allocated") {
+      return {
+        queryType: "money_allocation",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: d.summary,
+        details: [
+          ...d.warnings,
+          ...(d.missingInputs.length ? [`Missing: ${d.missingInputs.join(", ")}`] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+        allocationResult: d,
+      };
+    }
+
+    const bucketLines = d.orderedBuckets.map(
+      (b) => `${b.label}: ${formatINR(b.amountPaise)}${b.isOverridden ? " (your override)" : ""} — ${b.explanation}`
+    );
+
+    const details: string[] = [
+      ...bucketLines,
+      ...d.warnings,
+      ...(d.optionalWishSuggestion ? [d.optionalWishSuggestion.note] : []),
+      ...d.supportingFacts,
+      "Recommendation only — FLOVA has not moved money or created any transaction.",
+      ...(partialFailureNote ? [partialFailureNote] : []),
+    ];
+
+    let directAnswer = d.isProjection
+      ? `For ${formatINR(d.allocatablePaise)} (projected incoming, not yet recorded as cash), here is your plan:`
+      : `For ${formatINR(d.allocatablePaise)} of your confirmed cash, here is your plan:`;
+
+    if (plan.category === "money_allocation_followup" && plan.focusBucket) {
+      const focused = d.buckets[plan.focusBucket];
+      directAnswer = `Out of ${formatINR(d.allocatablePaise)}${d.isProjection ? "" : " confirmed cash"}, ${focused.label} is ${formatINR(focused.amountPaise)}. ${focused.explanation}`;
+    } else if (d.warnings.some((w) => w.startsWith("Warning:"))) {
+      directAnswer = `${d.warnings.find((w) => w.startsWith("Warning:"))!} Updated plan for ${formatINR(d.allocatablePaise)}:`;
+    }
+
+    return {
+      queryType: plan.category,
+      status: "CONFIRMED",
+      answer: directAnswer,
+      details,
+      allocationResult: d,
+    };
+  }
+
+  // 0b. Advisor follow-up ("Tell me more", "Why is this important?", "What happens if I ignore it?", etc.)
+  if (plan.category === "advisor_followup") {
+    if (!advisor) {
+      return {
+        queryType: "advisor_briefing",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in so FLOVA can explain your current financial priorities.",
+        details: partialFailureNote ? [partialFailureNote] : [],
+      };
+    }
+
+    const details: string[] = [
+      `Why it matters: ${advisor.priorityReason}`,
+      `If ignored: ${advisor.consequenceIfIgnored}`,
+      ...advisor.supportingFacts.slice(0, 3),
+    ];
+    if (advisor.stabilityTrend.status !== "insufficient_data") {
+      details.push(advisor.stabilityTrend.summary);
+    }
+    if (advisor.repeatedBorrowing.status === "detected") {
+      details.push(advisor.repeatedBorrowing.summary);
+    }
+    if (partialFailureNote) details.push(partialFailureNote);
+
+    return {
+      queryType: "advisor_briefing",
+      status: advisor.overallStatus === "insufficient_data" ? "INSUFFICIENT_INFORMATION" : "CONFIRMED",
+      answer: `${advisor.morningSummary} ${advisor.nextBestAction}`,
+      details,
+      confirmedBalanceRupees:
+        sts?.status === "ready" && sts.data.confirmedCashPaise !== null
+          ? formatINR(sts.data.confirmedCashPaise)
+          : null,
+    };
+  }
+
+  // 1. Affordability ("Can I afford a ₹500 repair considering my upcoming bills?")
+  if (plan.category === "affordability") {
+    if (!sts || sts.status !== "ready" || sts.data.safeToSpendPaise === null || sts.data.confirmedCashPaise === null) {
+      return {
+        queryType: "affordability",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in first so FLOVA can check whether this expense fits safely.",
+        details: [
+          ...(sts?.data.missingInputs.length ? [`Missing: ${sts.data.missingInputs.join(", ")}`] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+      };
+    }
+
+    const amt = plan.amountPaise;
+    const safePaise = sts.data.safeToSpendPaise;
+    const billsPaise = com?.data.upcomingTotalPaise ?? 0;
+    const overduePaise = com?.data.overdueTotalPaise ?? 0;
+
+    if (amt !== undefined && sim?.status === "ready") {
+      const affordable = safePaise >= amt && sim.data.simulatedFirstShortfallDate === null;
+      const details = [
+        `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise)} · Safe-to-Spend: ${formatINR(safePaise)}`,
+        billsPaise > 0
+          ? `Upcoming commitments: ${formatINR(billsPaise)}${overduePaise > 0 ? ` (${formatINR(overduePaise)} overdue)` : ""}`
+          : "No upcoming commitments due.",
+        sim.data.simulatedFirstShortfallDate
+          ? `If spent now, projected balance runs short on ${sim.data.simulatedFirstShortfallDate}.`
+          : `Hypothetical 7-day ending balance: ${formatINR(sim.data.simulatedClosingBalancePaise)} (${sim.data.simulatedRunwayDays} days runway).`,
+        "Strictly hypothetical — nothing was saved or deducted.",
+        ...(partialFailureNote ? [partialFailureNote] : []),
+      ];
+      return {
+        queryType: "affordability",
+        status: "CONFIRMED",
+        answer: affordable
+          ? `Yes, you can afford ${formatINR(amt)} right now after accounting for your upcoming bills and cushion.`
+          : `Spending ${formatINR(amt)} now would tighten your essentials or upcoming bills (Safe-to-Spend is ${formatINR(safePaise)}).`,
+        details,
+        confirmedBalanceRupees: formatINR(sts.data.confirmedCashPaise),
+        runwayDays: sim.data.simulatedRunwayDays,
+        shortfallDate: sim.data.simulatedFirstShortfallDate,
+      };
+    }
+
+    return {
+      queryType: "affordability",
+      status: "CONFIRMED",
+      answer: `Your current Safe-to-Spend is ${formatINR(safePaise)} after accounting for ${formatINR(billsPaise)} in upcoming bills.`,
+      details: [
+        `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise)}`,
+        ...(partialFailureNote ? [partialFailureNote] : []),
+      ],
+      confirmedBalanceRupees: formatINR(sts.data.confirmedCashPaise),
+    };
+  }
+
+  // 2. Debt repayment ("How much should I repay my friend without running short?" / follow-up)
+  if (plan.category === "debt_repayment") {
+    if (!debt || debt.status === "unavailable" || !sts || sts.status !== "ready" || sts.data.safeToSpendPaise === null) {
+      return {
+        queryType: "debt_repayment",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in first so FLOVA can calculate an affordable repayment without leaving you short.",
+        details: [
+          ...(debt?.data.youOweTotalPaise ? [`Total debt owed: ${formatINR(debt.data.youOweTotalPaise)}`] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+      };
+    }
+
+    const owed = debt.data.youOweTotalPaise;
+    const safePaise = sts.data.safeToSpendPaise;
+    const requested = plan.amountPaise;
+
+    if (owed <= 0) {
+      return {
+        queryType: "debt_repayment",
+        status: "CONFIRMED",
+        answer: "You currently have no active debt recorded to repay.",
+        details: [`Safe-to-Spend: ${formatINR(safePaise)}`],
+      };
+    }
+
+    if (requested !== undefined && sim?.status === "ready") {
+      const affordable = safePaise >= requested && sim.data.simulatedFirstShortfallDate === null;
+      return {
+        queryType: "debt_repayment",
+        status: "CONFIRMED",
+        answer: affordable
+          ? `Yes, you can repay ${formatINR(requested)} now without causing a shortfall (remaining Safe-to-Spend: ${formatINR(safePaise - requested)}).`
+          : `Repaying ${formatINR(requested)} now would leave you short for essentials (Safe-to-Spend is ${formatINR(safePaise)}${sim.data.simulatedFirstShortfallDate ? `, shortfall around ${sim.data.simulatedFirstShortfallDate}` : ""}).`,
+        details: [
+          `Total debt owed: ${formatINR(owed)} · Recommended daily set-aside: ${formatINR(debt.data.recommendedDailySetAsidePaise)}/day`,
+          `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise ?? 0)}`,
+          ...(advisor ? [advisor.nextBestAction] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+        confirmedBalanceRupees: sts.data.confirmedCashPaise !== null ? formatINR(sts.data.confirmedCashPaise) : null,
+        runwayDays: sim.data.simulatedRunwayDays,
+        shortfallDate: sim.data.simulatedFirstShortfallDate,
+      };
+    }
+
+    const maxSafeRepay = Math.min(owed, Math.max(0, safePaise));
+    return {
+      queryType: "debt_repayment",
+      status: "CONFIRMED",
+      answer:
+        maxSafeRepay > 0
+          ? `You owe ${formatINR(owed)}. You can safely put up to ${formatINR(maxSafeRepay)} toward debt right now (around ${formatINR(debt.data.recommendedDailySetAsidePaise)}/day) without risking essentials.`
+          : `You owe ${formatINR(owed)}, but your current Safe-to-Spend is ${formatINR(safePaise)}. Protect essentials first before making a repayment.`,
+      details: [
+        `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise ?? 0)} · Debt pressure: ${debt.data.debtPressureLevel}`,
+        ...(runway?.status === "ready" && runway.data.firstShortfallDate
+          ? [`Watch out: projected shortfall on ${runway.data.firstShortfallDate}.`]
+          : []),
+        ...(partialFailureNote ? [partialFailureNote] : []),
+      ],
+      confirmedBalanceRupees: sts.data.confirmedCashPaise !== null ? formatINR(sts.data.confirmedCashPaise) : null,
+    };
+  }
+
+  // 3. Overall financial health
+  if (plan.category === "overall_health") {
+    if (!sts || sts.status !== "ready" || sts.data.confirmedCashPaise === null) {
+      return {
+        queryType: "overall_health",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: advisor?.morningSummary ?? "Complete a balance check-in so FLOVA can summarize your overall financial picture.",
+        details: [
+          ...(sts?.data.missingInputs.length ? [`Missing: ${sts.data.missingInputs.join(", ")}`] : []),
+          ...(partialFailureNote ? [partialFailureNote] : []),
+        ],
+      };
+    }
+
+    const details: string[] = [
+      `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise)} · Safe-to-Spend: ${formatINR(sts.data.safeToSpendPaise ?? 0)}`,
+    ];
+    if (com?.status === "ready") {
+      details.push(`Upcoming commitments: ${formatINR(com.data.upcomingTotalPaise)} (${com.data.upcomingCount} bill${com.data.upcomingCount === 1 ? "" : "s"})`);
+    }
+    if (debt?.status === "ready") {
+      details.push(`Debt owed: ${formatINR(debt.data.youOweTotalPaise)} · Owed to you: ${formatINR(debt.data.totalReceivablesPaise)} (not counted as cash)`);
+    }
+    if (flow?.status === "ready") {
+      details.push(`Recent earned income: ${formatINR(flow.data.earnedIncomePaise)} · Work costs: ${formatINR(flow.data.workExpensesPaise)}`);
+    }
+    if (wish?.status === "ready" && wish.data.activeCount > 0) {
+      details.push(`WISH savings: ${formatINR(wish.data.totalSavedPaise)} saved across ${wish.data.activeCount} active goal(s)`);
+    }
+    if (advisor) {
+      details.push(`Next best action: ${advisor.nextBestAction}`);
+    }
+    if (partialFailureNote) details.push(partialFailureNote);
+
+    return {
+      queryType: "overall_health",
+      status: "CONFIRMED",
+      answer: advisor?.morningSummary ?? `You have ${formatINR(sts.data.confirmedCashPaise)} confirmed and ${formatINR(sts.data.safeToSpendPaise ?? 0)} Safe-to-Spend.`,
+      details,
+      confirmedBalanceRupees: formatINR(sts.data.confirmedCashPaise),
+      runwayDays: runway?.data.runwayDays ?? null,
+      shortfallDate: runway?.data.firstShortfallDate ?? null,
+    };
+  }
+
+  // 4. Low-income preparation / next week readiness
+  if (plan.category === "low_income_prep") {
+    if (!runway || runway.status !== "ready" || runway.data.confirmedBalancePaise === null) {
+      return {
+        queryType: "low_income_prep",
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Complete a balance check-in and daily spending estimates so FLOVA can check next week's readiness.",
+        details: runway?.data.missingInputs.length ? [`Missing: ${runway.data.missingInputs.join(", ")}`] : [],
+      };
+    }
+
+    const details: string[] = [
+      `Confirmed cash: ${formatINR(runway.data.confirmedBalancePaise)} · Safe-to-Spend: ${formatINR(sts?.data.safeToSpendPaise ?? 0)}`,
+    ];
+    if (runway.data.expectedPayoutsCount > 0) {
+      details.push(`Pending payouts (not counted as cash): ${formatINR(runway.data.expectedPayoutsPaise)}`);
+    }
+    if (flow?.status === "ready") {
+      details.push(flow.data.story.whatHappened);
+    }
+    if (advisor) {
+      details.push(advisor.nextBestAction);
+    }
+    if (partialFailureNote) details.push(partialFailureNote);
+
+    return {
+      queryType: "low_income_prep",
+      status: "CONFIRMED",
+      answer: runway.data.firstShortfallDate
+        ? `Your confirmed money covers ${runway.data.runwayDays} days, with a projected shortfall on ${runway.data.firstShortfallDate}.`
+        : `Your confirmed money covers the next ${runway.data.horizonDays} days${sts?.data.safeToSpendThisWeekPaise !== null && sts?.data.safeToSpendThisWeekPaise !== undefined ? ` (Safe-to-Spend this week: ${formatINR(sts.data.safeToSpendThisWeekPaise)})` : ""}.`,
+      details,
+      confirmedBalanceRupees: formatINR(runway.data.confirmedBalancePaise),
+      runwayDays: runway.data.runwayDays,
+      shortfallDate: runway.data.firstShortfallDate,
+    };
+  }
+
+  // 5. Incoming money priority / Cash shortage cause
+  if (plan.category === "incoming_money_priority" || plan.category === "cash_shortage_cause") {
+    const details: string[] = [];
+    if (com?.status === "ready" && com.data.upcomingCount > 0) {
+      details.push(`Upcoming commitments: ${formatINR(com.data.upcomingTotalPaise)}${com.data.overdueCount > 0 ? ` (${com.data.overdueCount} overdue)` : ""}`);
+    }
+    if (debt?.status === "ready" && debt.data.youOweTotalPaise > 0) {
+      details.push(`Debt owed: ${formatINR(debt.data.youOweTotalPaise)} (pressure: ${debt.data.debtPressureLevel})`);
+    }
+    if (flow?.status === "ready") {
+      details.push(flow.data.story.whyItHappened);
+    }
+    if (advisor) {
+      details.push(`Priority: ${advisor.nextBestAction}`);
+    }
+    if (partialFailureNote) details.push(partialFailureNote);
+
+    return {
+      queryType: plan.category,
+      status: sts?.status === "ready" || flow?.status === "ready" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+      answer: advisor?.nextBestAction ?? flow?.data.story.whatHappened ?? "Check your upcoming bills and daily essentials first.",
+      details,
+    };
+  }
+
+  // 6. Focused single-tool responses (preserving exact existing contracts)
+  if (plan.category === "safe_to_spend" && sts) {
+    const d = sts.data;
+    if (sts.status !== "ready" || d.safeToSpendPaise === null || d.confirmedCashPaise === null) {
       return {
         queryType: "safe_to_spend",
         status: "INSUFFICIENT_INFORMATION",
@@ -279,9 +799,9 @@ export function resolveConversationalQuery(params: {
     };
   }
 
-  if (targetTool === "get_runway_outlook") {
-    const d = res.data as RunwayOutlookToolData;
-    if (res.status !== "ready" || d.confirmedBalancePaise === null) {
+  if (plan.category === "runway" && runway) {
+    const d = runway.data;
+    if (runway.status !== "ready" || d.confirmedBalancePaise === null) {
       return {
         queryType: "runway_check",
         status: "INSUFFICIENT_INFORMATION",
@@ -305,8 +825,8 @@ export function resolveConversationalQuery(params: {
     };
   }
 
-  if (targetTool === "get_commitments_status") {
-    const d = res.data as CommitmentsStatusToolData;
+  if (plan.category === "commitments" && com) {
+    const d = com.data;
     return {
       queryType: "commitment_check",
       status: "CONFIRMED",
@@ -318,11 +838,11 @@ export function resolveConversationalQuery(params: {
     };
   }
 
-  if (targetTool === "get_debt_overview") {
-    const d = res.data as DebtOverviewToolData;
+  if (plan.category === "debt_overview" && debt) {
+    const d = debt.data;
     return {
       queryType: "debt_overview",
-      status: res.status === "ready" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+      status: debt.status === "ready" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
       answer: `You owe ${formatINR(d.youOweTotalPaise)}, and ${formatINR(d.totalReceivablesPaise)} is owed to you.`,
       details: [
         `Debt pressure: ${d.debtPressureLevel}`,
@@ -331,11 +851,11 @@ export function resolveConversationalQuery(params: {
     };
   }
 
-  if (targetTool === "get_wish_status") {
-    const d = res.data as WishStatusToolData;
+  if (plan.category === "wish_status" && wish) {
+    const d = wish.data;
     return {
       queryType: "wish_status",
-      status: res.status === "ready" ? "CONFIRMED" : "NO_DATA",
+      status: wish.status === "ready" ? "CONFIRMED" : "NO_DATA",
       answer:
         d.goals.length === 0
           ? "You haven't created any WISH savings goals yet."
@@ -344,15 +864,500 @@ export function resolveConversationalQuery(params: {
     };
   }
 
-  // get_money_flow_summary
-  const d = res.data as MoneyFlowToolData;
+  // money_flow fallback
+  if (flow) {
+    const d = flow.data;
+    return {
+      queryType: "money_flow",
+      status: flow.status === "ready" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+      answer: d.story.whatHappened,
+      details: [
+        `Earned: ${formatINR(d.earnedIncomePaise)} · Work costs: ${formatINR(d.workExpensesPaise)} · Living: ${formatINR(d.livingExpensesPaise)}`,
+        d.story.nextConsideration,
+      ],
+    };
+  }
+
   return {
-    queryType: "money_flow",
-    status: res.status === "ready" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
-    answer: d.story.whatHappened,
-    details: [
-      `Earned: ${formatINR(d.earnedIncomePaise)} · Work costs: ${formatINR(d.workExpensesPaise)} · Living: ${formatINR(d.livingExpensesPaise)}`,
-      d.story.nextConsideration,
-    ],
+    queryType: plan.category,
+    status: "INSUFFICIENT_INFORMATION",
+    answer: "FLOVA could not gather enough verified data to answer that yet.",
+    details: partialFailureNote ? [partialFailureNote] : [],
   };
+}
+
+/**
+ * Reconstructs active allocation context from recent session turns without
+ * persisting anything outside the ephemeral in-memory session.
+ */
+export function extractAllocationStateFromTurns(
+  turns: AssistantTurn[],
+  snapshot?: FinancialIntelligenceSnapshot | null
+): AllocationPlannerContext | null {
+  const prevAssistant = [...turns].reverse().find((t) => t.role === "assistant");
+  if (
+    prevAssistant?.queryType !== "money_allocation" &&
+    prevAssistant?.queryType !== "money_allocation_followup"
+  ) {
+    return null;
+  }
+
+  // Find the most recent initial money_allocation user turn
+  let startIdx = -1;
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const t = turns[i];
+    if (t.role === "user" && t.queryType === "money_allocation") {
+      startIdx = i;
+      break;
+    }
+  }
+
+  let ctx: AllocationPlannerContext | null = null;
+  if (startIdx === -1) {
+    // If MAX_SESSION_TURNS trimmed the initial user turn, recover the active total from the earliest
+    // allocation assistant turn still in the window.
+    const firstAllocAssistantIdx = turns.findIndex(
+      (t) =>
+        t.role === "assistant" &&
+        (t.queryType === "money_allocation" || t.queryType === "money_allocation_followup")
+    );
+    if (firstAllocAssistantIdx === -1) return null;
+    const m = turns[firstAllocAssistantIdx].text
+      .replace(/,/g, "")
+      .match(/(?:for|plan for|out of)\s*₹\s*(\d+(?:\.\d{1,2})?)/i);
+    if (!m) return null;
+    const amt = Math.round(Number(m[1]) * 100);
+    if (!Number.isFinite(amt) || amt <= 0) return null;
+    ctx = {
+      amountPaise: amt,
+      moneySource: /confirmed cash/i.test(turns[firstAllocAssistantIdx].text)
+        ? "existing_confirmed"
+        : "hypothetical_incoming",
+    };
+    startIdx = firstAllocAssistantIdx + 1;
+  }
+
+  for (let i = startIdx; i < turns.length; i++) {
+    const t = turns[i];
+    if (t.role !== "user") continue;
+    const plan = planFinancialQuery({
+      text: t.text,
+      previousQueryType: i === startIdx ? null : "money_allocation",
+      allocationContext: ctx,
+    });
+    if (!plan) continue;
+    const allocCall = plan.calls.find((c) => c.tool === "get_money_allocation");
+    if (allocCall) {
+      const a = allocCall.args as Record<string, unknown>;
+      ctx = {
+        amountPaise: a.amountPaise as number,
+        moneySource: a.moneySource as AllocationPlannerContext["moneySource"],
+        isPendingPayout: a.isPendingPayout === true,
+        isBorrowedMoney: a.isBorrowedMoney === true,
+        extraExpensePaise: typeof a.extraExpensePaise === "number" ? a.extraExpensePaise : undefined,
+        extraExpenseLabel: typeof a.extraExpenseLabel === "string" ? a.extraExpenseLabel : undefined,
+        customOverridesPaise: a.customOverridesPaise as AllocationPlannerContext["customOverridesPaise"],
+      };
+      if (snapshot && ctx.moneySource && ctx.amountPaise > 0) {
+        const simAlloc = allocateIncomingMoney(ctx.amountPaise, snapshot, {
+          moneySource: ctx.moneySource,
+          isPendingPayout: ctx.isPendingPayout,
+          isBorrowedMoney: ctx.isBorrowedMoney,
+          extraExpensePaise: ctx.extraExpensePaise,
+          extraExpenseLabel: ctx.extraExpenseLabel,
+          customOverridesPaise: ctx.customOverridesPaise,
+        });
+        if (simAlloc.status === "allocated") {
+          ctx.currentBucketsPaise = {
+            essentials: simAlloc.buckets.essentials.amountPaise,
+            upcoming_commitments: simAlloc.buckets.upcoming_commitments.amountPaise,
+            debt_repayment: simAlloc.buckets.debt_repayment.amountPaise,
+            low_income_reserve: simAlloc.buckets.low_income_reserve.amountPaise,
+            flexible_money: simAlloc.buckets.flexible_money.amountPaise,
+          };
+        }
+      }
+    }
+  }
+  return ctx;
+}
+
+/**
+ * Resolves natural-language financial questions and follow-up turns deterministically
+ * using Phase 8.4 multi-tool planning and grounded synthesis.
+ */
+export function resolveConversationalQuery(params: {
+  text: string;
+  turns: AssistantTurn[];
+  userId: string | null;
+  snapshot: FinancialIntelligenceSnapshot | null;
+  runwayInput: RunwayInput | null;
+  processedRunway: ProcessedRunway | null;
+  transactions?: Transaction[];
+  queryTypeHint?: string | null;
+  scenarioParams?: {
+    income_change_percent?: number | null;
+    payout_delay_days?: number | null;
+    one_time_expense_rupees?: number | null;
+    one_time_income_rupees?: number | null;
+  } | null;
+}): QueryResolutionResult | null {
+  const prevAssistant = [...params.turns].reverse().find((t) => t.role === "assistant");
+  const allocationContext = extractAllocationStateFromTurns(params.turns, params.snapshot);
+  const plan = planFinancialQuery({
+    text: params.text,
+    previousQueryType: prevAssistant?.queryType ?? null,
+    queryTypeHint: params.queryTypeHint ?? null,
+    allocationContext,
+    scenarioParams: params.scenarioParams ?? null,
+  });
+
+  if (!plan) return null;
+
+  const ctx = {
+    userId: params.userId ?? "local-session",
+    snapshot: params.snapshot,
+    runwayInput: params.runwayInput,
+    transactions: params.transactions,
+  };
+
+  const exec = runCompoundFinancialQuery(plan, ctx);
+  return synthesizeCompoundAnswer(plan, exec);
+}
+
+// =====================================================================
+// FLOVA 2.0 | Phase 7B: Typed Conversation State Machine Transitions
+// =====================================================================
+
+const LANGUAGE_PATTERNS: Array<{ code: string; re: RegExp }> = [
+  { code: "hinglish", re: /\b(hinglish)\b/i },
+  { code: "kn", re: /\b(kannada)\b|ಕನ್ನಡ/i },
+  { code: "hi", re: /\b(hindi)\b|हिंदी|हिन्दी/i },
+  { code: "ta", re: /\b(tamil)\b|தமிழ்/i },
+  { code: "te", re: /\b(telugu)\b|తెలుగు/i },
+  { code: "mr", re: /\b(marathi)\b|मराठी/i },
+  { code: "ml", re: /\b(malayalam)\b|മലയാളം/i },
+  { code: "gu", re: /\b(gujarati)\b|ગુજરાતી/i },
+  { code: "pa", re: /\b(punjabi)\b|ਪੰਜਾਬੀ/i },
+  { code: "en", re: /\b(english)\b/i },
+];
+
+const CANCEL_RE =
+  /^\s*(?:cancel(?:\s+that|\s+it)?|never\s*mind|discard|forget\s+it|stop|abort|don'?t\s+save|छोड़ो|रद्द(?:\s+करो)?|ಬೇಡ|ರದ್ದು(?:\s+ಮಾಡಿ)?|వద్దు|వేண்டாம்|വേണ്ട)\s*[.!?]*\s*$/i;
+
+const HEDGE_OR_NEGATION_RE =
+  /\b(no|not|don'?t|do\s+not|never|cancel|discard|maybe|might|perhaps|think|guess|later|wait|hold|check|change|edit|instead|actually|नहीं|मत|ಬೇಡ|వద్దు|வேண்டாம்|വേണ്ട)\b/i;
+
+const EXPLICIT_CONFIRM_RE =
+  /(?:\b(?:confirm(?:\s+(?:and|&)\s+save)?|save(?:\s+(?:it|this(?:\s+transaction)?|the\s+transaction))?|proceed)\b|हाँ|सेव\s*करो|ಹೌದು|ಸೇವ್\s*ಮಾಡಿ|అవును|ஆம்|അതെ)/i;
+
+export function isExplicitConfirmationUtterance(utterance: string): boolean {
+  const trimmed = utterance.trim();
+  if (!trimmed || HEDGE_OR_NEGATION_RE.test(trimmed)) return false;
+  return EXPLICIT_CONFIRM_RE.test(trimmed);
+}
+
+function computeMissingFields(draft: TxDraft): Array<"amount" | "expenseType"> {
+  const missing: Array<"amount" | "expenseType"> = [];
+  const amt = Number(draft.amount);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    missing.push("amount");
+  }
+  if (draft.type === "expense" && draft.expenseType !== "living" && draft.expenseType !== "work") {
+    missing.push("expenseType");
+  }
+  return missing;
+}
+
+function buildClarifyPrompt(missing: Array<"amount" | "expenseType">): string {
+  if (missing.includes("amount") && missing.includes("expenseType")) {
+    return "Please share the amount in rupees and whether it is a living or work expense.";
+  }
+  if (missing.includes("amount")) {
+    return "What was the amount in rupees?";
+  }
+  return "Was this a living cost (food/home) or a work cost (fuel/tools)?";
+}
+
+/**
+ * Stages a pending transaction draft into the state machine without writing to the database.
+ */
+export function stagePendingTransaction(
+  state: AssistantSessionState,
+  candidateId: string,
+  draft: TxDraft,
+  now: number = Date.now()
+): AssistantSessionState {
+  const missingFields = computeMissingFields(draft);
+  const prompt = missingFields.length
+    ? buildClarifyPrompt(missingFields)
+    : `Ready to save ${draft.type} of ₹${draft.amount}. Confirm to save.`;
+  const pendingAction: PendingAction = {
+    kind: "transaction",
+    candidateId,
+    draft: { ...draft },
+    missingFields,
+    prompt,
+    createdAt: now,
+    committed: false,
+  };
+  return {
+    ...state,
+    pending_action: pendingAction,
+    pendingClarification:
+      missingFields.length > 0
+        ? {
+            intent: "transaction",
+            candidateId,
+            draft: { ...draft },
+            missingFields,
+            prompt,
+            createdAt: now,
+          }
+        : null,
+    missing_fields: missingFields,
+    confirmation_status: missingFields.length > 0 ? "clarifying" : "awaiting_confirmation",
+    lastActiveAt: now,
+  };
+}
+
+/**
+ * Detects an explicit user language switch request ("Tell me in Kannada", etc.).
+ */
+export function detectLanguageSwitch(utterance: string): string | null {
+  const trimmed = utterance.trim();
+  if (!trimmed) return null;
+  if (!/\b(in|to|speak|tell|reply|switch|language)\b|ಕನ್ನಡ|हिंदी|हिन्दी|தமிழ்|తెలుగు|اردو|मराठी|বাংলা|മലയാളം|ગુજરાતી/i.test(trimmed)) {
+    return null;
+  }
+  for (const { code, re } of LANGUAGE_PATTERNS) {
+    if (re.test(trimmed)) return code;
+  }
+  return null;
+}
+
+/**
+ * Updates preferred_language while preserving turns, pending_action, and last_tool_result.
+ */
+export function applyLanguageContinuity(
+  state: AssistantSessionState,
+  utterance: string,
+  now: number = Date.now()
+): { state: AssistantSessionState; switchedTo: string | null } {
+  const switchedTo = detectLanguageSwitch(utterance);
+  if (!switchedTo) return { state, switchedTo: null };
+  return {
+    state: {
+      ...state,
+      language: switchedTo,
+      preferred_language: switchedTo,
+      lastActiveAt: now,
+    },
+    switchedTo,
+  };
+}
+
+/**
+ * Clarify transition: resolves missing amount or expenseType without guessing.
+ */
+export function applyClarifyTransition(
+  state: AssistantSessionState,
+  reply: string,
+  now: number = Date.now()
+): { state: AssistantSessionState; status: "resolved" | "still_missing" | "new_intent" | "no_pending" } {
+  if (!state.pending_action) {
+    return { state, status: "no_pending" };
+  }
+  const pending: PendingClarification = state.pendingClarification ?? {
+    intent: "transaction",
+    candidateId: state.pending_action.candidateId,
+    draft: state.pending_action.draft,
+    missingFields: state.pending_action.missingFields,
+    prompt: state.pending_action.prompt,
+    createdAt: state.pending_action.createdAt,
+  };
+  const res = resolveClarificationReply(pending, reply);
+  if (res.status === "new_intent") {
+    return { state, status: "new_intent" };
+  }
+  if (res.status === "still_missing") {
+    const next = stagePendingTransaction(state, pending.candidateId, res.draft, now);
+    return { state: next, status: "still_missing" };
+  }
+  const next = stagePendingTransaction(state, res.candidateId, res.draft, now);
+  return { state: next, status: "resolved" };
+}
+
+/**
+ * Correct transition: updates only the corrected field(s) on the pending draft; never writes to DB.
+ */
+export function applyCorrectionTransition(
+  state: AssistantSessionState,
+  utterance: string,
+  now: number = Date.now()
+): { state: AssistantSessionState; updatedFields: Array<"amount" | "expenseType"> } {
+  if (!state.pending_action || state.pending_action.committed) {
+    return { state, updatedFields: [] };
+  }
+  const draft = { ...state.pending_action.draft };
+  const updatedFields: Array<"amount" | "expenseType"> = [];
+
+  const normalized = normalizeIndicDigits(utterance).replace(/,/g, "");
+  const amtMatch = normalized.match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/i);
+  if (amtMatch) {
+    const val = Number(amtMatch[1]);
+    if (Number.isFinite(val) && val > 0) {
+      draft.amount = String(val);
+      updatedFields.push("amount");
+    }
+  }
+
+  const isLiving = LIVING_REPLY_RE.test(utterance);
+  const isWork = WORK_REPLY_RE.test(utterance);
+  if (draft.type === "expense") {
+    if (isLiving && !isWork) {
+      draft.expenseType = "living";
+      updatedFields.push("expenseType");
+    } else if (isWork && !isLiving) {
+      draft.expenseType = "work";
+      updatedFields.push("expenseType");
+    }
+  }
+
+  if (updatedFields.length === 0) {
+    return { state, updatedFields: [] };
+  }
+
+  return {
+    state: stagePendingTransaction(state, state.pending_action.candidateId, draft, now),
+    updatedFields,
+  };
+}
+
+/**
+ * Cancel transition: clears pending action and returns to idle with zero DB writes.
+ */
+export function applyCancelTransition(
+  state: AssistantSessionState,
+  utterance?: string,
+  now: number = Date.now()
+): { state: AssistantSessionState; cancelled: boolean } {
+  if (utterance !== undefined && !CANCEL_RE.test(utterance)) {
+    return { state, cancelled: false };
+  }
+  return {
+    state: {
+      ...state,
+      pendingClarification: null,
+      pending_action: null,
+      missing_fields: [],
+      confirmation_status: "cancelled",
+      lastActiveAt: now,
+    },
+    cancelled: true,
+  };
+}
+
+export interface ConfirmTransitionResult<T = unknown> {
+  state: AssistantSessionState;
+  status:
+    | "confirmed"
+    | "rejected_ambiguous"
+    | "rejected_incomplete"
+    | "rejected_duplicate"
+    | "rejected_no_pending"
+    | "rejected_expired"
+    | "persist_failed";
+  result?: T;
+  error?: string;
+}
+
+/**
+ * Confirm transition: requires explicit user approval, validates draft, prevents duplicates,
+ * and delegates persistence to the injected confirmation handler (confirmCandidateTransaction).
+ */
+export async function applyConfirmTransition<T = unknown>(
+  state: AssistantSessionState,
+  utterance: string,
+  confirmFn: (candidate: VoiceTransactionCandidate) => Promise<T>,
+  now: number = Date.now()
+): Promise<ConfirmTransitionResult<T>> {
+  if (!state.userId || now - state.lastActiveAt > SESSION_IDLE_MS) {
+    return {
+      state: createEmptySession(state.userId, state.preferred_language, now),
+      status: "rejected_expired",
+      error: "Session expired or unauthenticated.",
+    };
+  }
+  if (!state.pending_action) {
+    return { state, status: "rejected_no_pending", error: "No pending action to confirm." };
+  }
+  if (
+    state.pending_action.committed ||
+    state.committedCandidateIds.includes(state.pending_action.candidateId)
+  ) {
+    return {
+      state,
+      status: "rejected_duplicate",
+      error: "This transaction has already been saved.",
+    };
+  }
+  if (!isExplicitConfirmationUtterance(utterance)) {
+    return {
+      state,
+      status: "rejected_ambiguous",
+      error: "Confirmation must be explicit (for example, 'Yes, save it').",
+    };
+  }
+
+  const missing = computeMissingFields(state.pending_action.draft);
+  if (missing.length > 0) {
+    return {
+      state: stagePendingTransaction(state, state.pending_action.candidateId, state.pending_action.draft, now),
+      status: "rejected_incomplete",
+      error: buildClarifyPrompt(missing),
+    };
+  }
+
+  const d = state.pending_action.draft;
+  const candidateId = state.pending_action.candidateId;
+  const amountPaise = toPaise(d.amount);
+  const candidate: VoiceTransactionCandidate = {
+    id: candidateId,
+    candidate_id: candidateId,
+    transcript: d.note ?? "",
+    amountPaise,
+    amount_paise: amountPaise,
+    amount_rupees: d.amount,
+    type: d.type,
+    expenseType: d.type === "expense" ? (d.expenseType as ExpenseType) : null,
+    expense_type: d.type === "expense" ? (d.expenseType as ExpenseType) : null,
+    ownership: d.ownership ?? "mine",
+    category: d.category || null,
+    date: d.date || null,
+    description: d.note || null,
+    confidence: 1,
+    needsReview: false,
+    missingFields: [],
+  };
+
+  try {
+    const result = await confirmFn(candidate);
+    const nextState: AssistantSessionState = {
+      ...state,
+      pendingClarification: null,
+      pending_action: null,
+      missing_fields: [],
+      confirmation_status: "confirmed",
+      committedCandidateIds: [...state.committedCandidateIds, candidateId],
+      lastActiveAt: now,
+    };
+    return { state: nextState, status: "confirmed", result };
+  } catch (err) {
+    return {
+      state,
+      status: "persist_failed",
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
 }

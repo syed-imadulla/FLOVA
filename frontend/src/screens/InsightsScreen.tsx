@@ -201,10 +201,15 @@ function InsightsTab({ runway, rawInput, intel, today }: { runway: Runway; rawIn
   }, [items]);
   const isPartialHistory = transactions.length >= INSIGHTS_TX_LIMIT;
 
-  // 1. Spending Intelligence Engine
-  const spendingReport = useMemo(() => {
-    return analyzeSpendingIntelligence(transactions, today);
-  }, [transactions, today]);
+  // 1. Income Forecast (reused from FinancialIntelligenceSnapshot when available)
+  const incomeForecast = useMemo(() => {
+    if (intel?.incomeForecast) return intel.incomeForecast;
+    return generateIncomeForecast({
+      transactions,
+      forecastHorizonDays: 7,
+      dailyWorkEstimatePaise: rawInput?.profile?.dailyWorkEstimate ?? null,
+    });
+  }, [intel?.incomeForecast, transactions, rawInput]);
 
   // 2. Adaptive Buffer Engine
   const bufferRec = useMemo(() => {
@@ -216,15 +221,6 @@ function InsightsTab({ runway, rawInput, intel, today }: { runway: Runway; rawIn
     });
   }, [rawInput]);
 
-  // 3. Statistical Income Forecasting Engine
-  const incomeForecast = useMemo(() => {
-    return generateIncomeForecast({
-      transactions,
-      forecastHorizonDays: 7,
-      dailyWorkEstimatePaise: rawInput?.profile?.dailyWorkEstimate ?? null,
-    });
-  }, [transactions, rawInput]);
-
   const shortageAnalysis = useMemo(() => {
     return analyzeCashShortage({
       runway,
@@ -235,7 +231,9 @@ function InsightsTab({ runway, rawInput, intel, today }: { runway: Runway; rawIn
     });
   }, [runway, rawInput, incomeForecast]);
 
+  // 3. Money Flow & Spending Intelligence (reused from FinancialIntelligenceSnapshot when available)
   const moneyFlow = useMemo(() => {
+    if (intel?.moneyFlow) return intel.moneyFlow;
     const baseFlow = analyzeMoneyFlowIntelligence({
       transactions,
       runwayInput: rawInput ?? null,
@@ -257,7 +255,12 @@ function InsightsTab({ runway, rawInput, intel, today }: { runway: Runway; rawIn
       wishReport: intel.wishReport,
       savingsRecommendation: savingsRec,
     });
-  }, [transactions, rawInput, today, isPartialHistory, intel, shortageAnalysis.hasConfirmedShortage]);
+  }, [intel, transactions, rawInput, today, isPartialHistory, shortageAnalysis.hasConfirmedShortage]);
+
+  const spendingReport = useMemo(() => {
+    if (intel?.moneyFlow) return intel.moneyFlow.spending;
+    return analyzeSpendingIntelligence(transactions, today);
+  }, [intel?.moneyFlow, transactions, today]);
 
   // Reuse shared Financial Health from useFinancialIntelligence() so HomeScreen and InsightsScreen always match
   const healthReport = intel?.financialHealth ?? null;

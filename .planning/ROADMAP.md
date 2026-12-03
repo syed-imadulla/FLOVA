@@ -153,3 +153,9 @@ Plans:
 Plans:
 
 - [x] 20-01: Professional README.md rewrite, root MIT LICENSE, package metadata updates, and documentation audit. (Completed 2026-11-23)
+
+### Phase 7 (FLOVA 2.0): Complete Multilingual Voice Agent
+
+**Goal:** Evolve FLOVA into a voice-first multilingual financial companion across React + Capacitor, Supabase (`process-voice` + deterministic `financialTools.ts`), Groq LLM/Whisper, and gated Azure speech services (`rg-flova-v2`) while keeping Phases 1–6 frozen.
+**Status:** IN PROGRESS — 7A–7B, 7D, 7F–7G complete; `process-voice` v12 & `speak-tts` v1 deployed to `msjzkylvafuwlkkujxpv`; `app-debug.apk` installed & verified on `99c698b89ec0` (`PARTIAL PASS` awaiting interactive signed-in voice session); 7C & 7E deferred; 7I pending approval
+**Deliverables:** `PHASE7-VOICE-ARCHITECTURE-AUDIT.md`, `PHASE7-IMPLEMENTATION-PLAN.md`, `PHASE7-ACCEPTANCE-CRITERIA.md`, `PHASE7-RISK-AND-COST-ASSESSMENT.md` (Workstreams 7A–7I)

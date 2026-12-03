@@ -3,18 +3,22 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
-import { formatINR } from "../lib/money";
+import { formatINR, toPaise } from "../lib/money";
 import { useProfile } from "../profile/useProfile";
 import type { ProcessedRunway } from "../runway/adapter";
 import { ActivityRow } from "../app/ActivityRow";
 import { buildHomeDashboardModel } from "../app/homeDashboardModel";
+import { allocateIncomingMoney, type AllocationBucketKey } from "../app/moneyAllocation";
 import { useActivity } from "../app/useActivity";
 import {
   FINANCIAL_TERMS,
   formatFinancialAmount,
   useFinancialIntelligence,
 } from "../app/useFinancialIntelligence";
-import { Card, IconButton, Notice, ProgressBar, SectionTitle, Skeleton, cx, daysFromToday, formatDay } from "../ui/kit";
+import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
+import { UpcomingExpensesCard } from "../components/UpcomingExpensesCard";
+import type { Paise } from "../types/contracts";
+import { Card, IconButton, MoneyInput, Notice, ProgressBar, SectionTitle, Segmented, Skeleton, cx, daysFromToday, formatDay } from "../ui/kit";
 import { IconAlert, IconCamera, IconCheckCircle, IconInfo, IconMic, IconPencil, IconShield, IconWallet, IconChevronRight } from "../ui/icons";
 
 export function HomeScreen() {
@@ -24,9 +28,37 @@ export function HomeScreen() {
   const recent = useActivity({ limit: 5, includeExpectedPayouts: false });
   const [showInfo, setShowInfo] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [allocMode, setAllocMode] = useState<"existing" | "incoming">("existing");
+  const [hypotheticalRupees, setHypotheticalRupees] = useState("2000");
+  const [extraExpenseRupees, setExtraExpenseRupees] = useState("");
+  const [allocOverrides, setAllocOverrides] = useState<Partial<Record<AllocationBucketKey, Paise>>>({});
   const today = todayLocalISO();
 
   const model = useMemo(() => buildHomeDashboardModel(intel), [intel]);
+  const activeAllocation = useMemo(() => {
+    if (!intel) return null;
+    const hasOverrides = Object.keys(allocOverrides).length > 0;
+    const extraNum = Number(extraExpenseRupees);
+    const extraPaise = Number.isFinite(extraNum) && extraNum > 0 ? toPaise(extraNum) : undefined;
+
+    if (allocMode === "existing" && !hasOverrides && !extraPaise) {
+      return model.defaultAllocation;
+    }
+
+    const amountPaise =
+      allocMode === "incoming"
+        ? (() => {
+            const n = Number(hypotheticalRupees);
+            return Number.isFinite(n) && n > 0 ? toPaise(n) : 0;
+          })()
+        : Math.max(1, intel.confirmedCashPaise ?? 0);
+
+    return allocateIncomingMoney(amountPaise, intel, {
+      moneySource: allocMode === "incoming" ? "hypothetical_incoming" : "existing_confirmed",
+      extraExpensePaise: extraPaise,
+      customOverridesPaise: hasOverrides ? allocOverrides : undefined,
+    });
+  }, [intel, model.defaultAllocation, allocMode, hypotheticalRupees, extraExpenseRupees, allocOverrides]);
   const runway = intel?.runway ?? null;
   const name = profile?.display_name?.trim() || user?.email?.split("@")[0] || "there";
 
@@ -153,6 +185,65 @@ export function HomeScreen() {
           </Card>
         ) : null}
 
+        {/* 1b. Compact Financial Advisor Card */}
+        {model.advisorBriefing ? (
+          <Card className="p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-ink-soft">FLOVA Advisor</span>
+              <div className="flex items-center gap-1.5">
+                {model.advisorBriefing.dataConfidence === "low" && model.advisorBriefing.overallStatus !== "insufficient_data" ? (
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F1F3EE] text-ink-soft">
+                    Limited data
+                  </span>
+                ) : null}
+                <span
+                  className={cx(
+                    "px-2 py-0.5 rounded-full text-[11px] font-semibold",
+                    {
+                      healthy: "bg-brand-50 text-brand-700",
+                      watch: "bg-amber-50 text-amber-800",
+                      attention: "bg-red-50 text-red-700",
+                      insufficient_data: "bg-[#F1F3EE] text-ink-soft",
+                    }[model.advisorBriefing.overallStatus]
+                  )}
+                >
+                  {
+                    {
+                      healthy: "Healthy",
+                      watch: "Watch",
+                      attention: "Needs attention",
+                      insufficient_data: "Needs baseline",
+                    }[model.advisorBriefing.overallStatus]
+                  }
+                </span>
+              </div>
+            </div>
+            <p className="text-[13.5px] font-semibold text-ink leading-5">
+              {model.advisorBriefing.nextBestAction}
+            </p>
+            <p className="text-[12px] text-ink-soft leading-4">
+              {model.advisorBriefing.morningSummary} {model.advisorBriefing.priorityReason}
+            </p>
+            {(() => {
+              const fact =
+                model.advisorBriefing.supportingFacts.find(
+                  (f) => !f.startsWith("Confirmed cash") && !f.startsWith("Safe-to-Spend")
+                ) ?? model.advisorBriefing.supportingFacts[0];
+              return fact ? (
+                <p className="text-[11.5px] text-ink-muted">{fact}</p>
+              ) : null;
+            })()}
+            <div className="pt-1 border-t border-line flex justify-end">
+              <Link
+                to="/voice"
+                className="min-h-[44px] -my-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand-700"
+              >
+                Ask FLOVA about this <IconChevronRight size={14} />
+              </Link>
+            </div>
+          </Card>
+        ) : null}
+
         {/* 2. Quick Actions (elevated near top for 1-tap access) */}
         <div className="grid grid-cols-2 gap-3">
           <QuickAction to="/voice" icon={<IconMic size={22} />} label="Add by voice" />
@@ -167,20 +258,12 @@ export function HomeScreen() {
         {model.safetySummary.show ? (
           <Card className="p-4 space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold text-ink-soft">Next-week stability</span>
+              <span className="text-[13px] font-semibold text-ink-soft">Payouts &amp; debt overview</span>
               <span className={cx("px-2 py-0.5 rounded-full text-[11px] font-semibold", pressureBadge.tone)}>
                 Debt pressure: {pressureBadge.label}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <p className="text-ink-muted">Upcoming bills</p>
-                <p className="mt-0.5 text-[14px] font-bold tabular-nums text-ink">
-                  {model.safetySummary.upcomingBillsCount > 0
-                    ? `${formatINR(model.safetySummary.upcomingBillsPaise)} (${model.safetySummary.upcomingBillsCount})`
-                    : "None due"}
-                </p>
-              </div>
               <div>
                 <p className="text-ink-muted">Pending payouts (not cash)</p>
                 <p className="mt-0.5 text-[14px] font-bold tabular-nums text-amber-800">
@@ -189,23 +272,14 @@ export function HomeScreen() {
                     : "None pending"}
                 </p>
               </div>
+              <div>
+                <p className="text-ink-muted">Owed to you (separate)</p>
+                <p className="mt-0.5 text-[14px] font-bold tabular-nums text-ink">
+                  {model.receivablesPaise > 0 ? formatINR(model.receivablesPaise) : "None"}
+                </p>
+              </div>
             </div>
-            {model.receivablesPaise > 0 ? (
-              <p className="text-[11.5px] text-ink-muted">
-                {formatINR(model.receivablesPaise)} owed to you is separate (not counted as cash).
-              </p>
-            ) : null}
-            {model.safetySummary.overdueObligationsPaise > 0 ? (
-              <Link
-                to="/commitments"
-                className="min-h-[44px] flex items-center justify-between rounded-xl bg-red-50 border border-red-100 px-3 py-2 text-xs font-semibold text-red-800"
-              >
-                <span>
-                  Overdue obligations: {formatINR(model.safetySummary.overdueObligationsPaise)} ({model.safetySummary.overdueCount})
-                </span>
-                <IconChevronRight size={15} />
-              </Link>
-            ) : model.safetySummary.totalLiabilitiesPaise > 0 ? (
+            {model.safetySummary.totalLiabilitiesPaise > 0 ? (
               <Link
                 to="/money"
                 className="min-h-[44px] flex items-center justify-between rounded-xl bg-[#F1F3EE] px-3 py-2 text-xs text-ink-soft"
@@ -215,6 +289,63 @@ export function HomeScreen() {
               </Link>
             ) : null}
           </Card>
+        ) : null}
+
+        {/* 3a. Upcoming Expenses & Coverage (Phase 10.3) */}
+        {model.upcomingExpenses ? (
+          <UpcomingExpensesCard assessment={model.upcomingExpenses} />
+        ) : null}
+
+        {/* 3b. Money Allocation Plan (confirmed vs hypothetical incoming) */}
+        {intel && activeAllocation ? (
+          <section className="space-y-2.5" aria-label="Money allocation">
+            <Segmented
+              value={allocMode}
+              onChange={(m) => {
+                setAllocMode(m);
+                setAllocOverrides({});
+              }}
+              options={[
+                { value: "existing", label: "Confirmed cash" },
+                { value: "incoming", label: "Plan incoming" },
+              ]}
+            />
+            {allocMode === "incoming" ? (
+              <Card className="p-3.5 grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-ink-soft mb-1">
+                    Hypothetical incoming (₹)
+                  </label>
+                  <MoneyInput
+                    value={hypotheticalRupees}
+                    onChange={setHypotheticalRupees}
+                    placeholder="2000"
+                    aria-label="Hypothetical incoming amount"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-ink-soft mb-1">
+                    Extra expense (₹, optional)
+                  </label>
+                  <MoneyInput
+                    value={extraExpenseRupees}
+                    onChange={setExtraExpenseRupees}
+                    placeholder="0"
+                    aria-label="Optional extra expense"
+                  />
+                </div>
+              </Card>
+            ) : null}
+            <MoneyAllocationCard
+              allocation={activeAllocation}
+              title={allocMode === "incoming" ? "Projected incoming allocation" : "How your confirmed cash fits"}
+              compact
+              onOverrideChange={(bucket, paise) =>
+                setAllocOverrides((prev) => ({ ...prev, [bucket]: paise }))
+              }
+              onResetOverrides={() => setAllocOverrides({})}
+            />
+          </section>
         ) : null}
 
         {/* 4. Secondary financial metrics (expandable to reduce clutter) */}

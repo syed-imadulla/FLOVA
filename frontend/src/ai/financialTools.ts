@@ -5,8 +5,17 @@
 // for missing data.
 // =====================================================================
 
+import type { AdvisorBriefing } from "../app/financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
 import { composeFinancialIntelligence } from "../app/financialIntelligence";
+import type { UpcomingExpenseAssessment } from "../app/upcomingExpenseIntelligence";
+import {
+  allocateIncomingMoney,
+  type AllocationBucketKey,
+  type AllocationMoneySource,
+  type MoneyAllocationOptions,
+  type MoneyAllocationResult,
+} from "../app/moneyAllocation";
 import { todayLocalISO } from "../data/dates";
 import {
   analyzeCashShortage,
@@ -29,6 +38,7 @@ export const FINANCIAL_TOOL_NAMES = [
   "get_debt_overview",
   "get_wish_status",
   "run_what_if_scenario",
+  "get_money_allocation",
 ] as const;
 
 export type FinancialToolName = (typeof FINANCIAL_TOOL_NAMES)[number];
@@ -166,6 +176,8 @@ export interface WhatIfScenarioToolData {
   simulatedFirstShortfallDate: ISODate | null;
   explanation: string;
 }
+
+export type MoneyAllocationToolData = MoneyAllocationResult;
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -348,18 +360,32 @@ export function executeFinancialTool(
       const argErr = validateNoArgs(rawArgs);
       if (argErr) return { ok: false, tool: toolName, errorCode: "INVALID_ARGUMENTS", error: argErr };
 
+      const hasExplicitTxs = ctx.transactions !== undefined;
       const txs = ctx.transactions ?? [];
-      const flow = analyzeMoneyFlowIntelligence({
-        transactions: txs,
-        runwayInput: ctx.runwayInput,
-        todayISO: today,
-        wishReport: ctx.snapshot?.wishReport,
-      });
+      const flow =
+        !hasExplicitTxs && ctx.snapshot?.moneyFlow
+          ? ctx.snapshot.moneyFlow
+          : analyzeMoneyFlowIntelligence({
+              transactions: txs,
+              runwayInput: ctx.runwayInput,
+              todayISO: today,
+              wishReport: ctx.snapshot?.wishReport,
+            });
+      const hasData = hasExplicitTxs
+        ? txs.length > 0
+        : Boolean(
+            ctx.snapshot?.moneyFlow &&
+              (!ctx.snapshot.moneyFlow.earnings.isIncompleteHistory ||
+                ctx.snapshot.moneyFlow.flow.grossEarnedPaise > 0 ||
+                ctx.snapshot.moneyFlow.flow.workExpensePaise > 0 ||
+                ctx.snapshot.moneyFlow.flow.personalExpensePaise > 0 ||
+                ctx.snapshot.moneyFlow.flow.nonEarnedInflowPaise > 0)
+          );
 
       return {
         ok: true,
         tool: toolName,
-        status: txs.length > 0 ? "ready" : "insufficient_data",
+        status: hasData ? "ready" : "insufficient_data",
         asOfDate: today,
         unit: "paise",
         readOnly: true,
@@ -370,7 +396,10 @@ export function executeFinancialTool(
           livingExpensesPaise: flow.spending.livingPaise,
           netCashFlowPaise: flow.earnings.netEarningsPaise - flow.spending.livingPaise,
           workCostRatioPercent: flow.earnings.workCostRatioPercent,
-          transactionCount: txs.length,
+          transactionCount: hasExplicitTxs
+            ? txs.length
+            : flow.spending.topCategories.reduce((sum, c) => sum + c.transactionCount, 0) +
+              flow.earnings.activeEarningDays,
           story: flow.story,
         } satisfies MoneyFlowToolData,
         summary: flow.story.whatHappened,
@@ -684,5 +713,724 @@ export function executeFinancialTool(
         summary: sim.explanation,
       };
     }
+
+    case "get_money_allocation": {
+      if (rawArgs !== undefined && rawArgs !== null && !isPlainObject(rawArgs)) {
+        return { ok: false, tool: toolName, errorCode: "INVALID_ARGUMENTS", error: "Arguments must be a plain object." };
+      }
+      const args = (isPlainObject(rawArgs) ? rawArgs : {}) as Record<string, unknown>;
+      const amountPaise = args.amountPaise;
+      if (typeof amountPaise !== "number" || !Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+        return {
+          ok: false,
+          tool: toolName,
+          errorCode: "INVALID_ARGUMENTS",
+          error: "amountPaise must be a positive integer.",
+        };
+      }
+
+      const moneySource = args.moneySource;
+      if (
+        moneySource !== undefined &&
+        moneySource !== "existing_confirmed" &&
+        moneySource !== "hypothetical_incoming"
+      ) {
+        return {
+          ok: false,
+          tool: toolName,
+          errorCode: "INVALID_ARGUMENTS",
+          error: "moneySource must be 'existing_confirmed' or 'hypothetical_incoming'.",
+        };
+      }
+
+      const extraExpensePaise = args.extraExpensePaise;
+      if (
+        extraExpensePaise !== undefined &&
+        (typeof extraExpensePaise !== "number" || !Number.isSafeInteger(extraExpensePaise) || extraExpensePaise < 0)
+      ) {
+        return {
+          ok: false,
+          tool: toolName,
+          errorCode: "INVALID_ARGUMENTS",
+          error: "extraExpensePaise must be a non-negative integer.",
+        };
+      }
+
+      const allowedBucketKeys = new Set<AllocationBucketKey>([
+        "essentials",
+        "upcoming_commitments",
+        "debt_repayment",
+        "low_income_reserve",
+        "flexible_money",
+      ]);
+      let validatedOverrides: Partial<Record<AllocationBucketKey, Paise>> | undefined;
+      if (args.customOverridesPaise !== undefined) {
+        if (!isPlainObject(args.customOverridesPaise)) {
+          return {
+            ok: false,
+            tool: toolName,
+            errorCode: "INVALID_ARGUMENTS",
+            error: "customOverridesPaise must be an object.",
+          };
+        }
+        validatedOverrides = {};
+        for (const [k, v] of Object.entries(args.customOverridesPaise)) {
+          if (!allowedBucketKeys.has(k as AllocationBucketKey)) {
+            return {
+              ok: false,
+              tool: toolName,
+              errorCode: "INVALID_ARGUMENTS",
+              error: `Unknown allocation bucket override: ${k}.`,
+            };
+          }
+          if (typeof v !== "number" || !Number.isSafeInteger(v) || v < 0) {
+            return {
+              ok: false,
+              tool: toolName,
+              errorCode: "INVALID_ARGUMENTS",
+              error: `Override for ${k} must be a non-negative integer.`,
+            };
+          }
+          validatedOverrides[k as AllocationBucketKey] = v;
+        }
+      }
+
+      const s =
+        ctx.snapshot ??
+        composeFinancialIntelligence({
+          runwayInput: ctx.runwayInput,
+          todayISO: today,
+        });
+
+      const allocOpts: MoneyAllocationOptions = {
+        moneySource: moneySource as AllocationMoneySource | undefined,
+        horizonDays: typeof args.horizonDays === "number" ? args.horizonDays : undefined,
+        isPendingPayout: args.isPendingPayout === true,
+        isBorrowedMoney: args.isBorrowedMoney === true,
+        extraExpensePaise: extraExpensePaise as Paise | undefined,
+        extraExpenseAlreadyRecorded: args.extraExpenseAlreadyRecorded === true,
+        extraExpenseLabel: typeof args.extraExpenseLabel === "string" ? args.extraExpenseLabel : undefined,
+        customOverridesPaise: validatedOverrides,
+      };
+
+      const allocation = allocateIncomingMoney(amountPaise, s, allocOpts);
+      return {
+        ok: true,
+        tool: toolName,
+        status:
+          allocation.status === "allocated"
+            ? "ready"
+            : allocation.status === "insufficient_data"
+              ? "insufficient_data"
+              : "ready",
+        asOfDate: today,
+        unit: "paise",
+        readOnly: true,
+        data: allocation satisfies MoneyAllocationToolData,
+        summary: allocation.summary,
+      };
+    }
   }
+}
+
+// =====================================================================
+// FLOVA 2.0 | Phase 8.4: Deterministic Query Planner & Multi-Tool Executor
+// =====================================================================
+
+export type CompoundQueryCategory =
+  | "advisor_followup"
+  | "money_allocation"
+  | "money_allocation_followup"
+  | "upcoming_expenses"
+  | "affordability"
+  | "debt_repayment"
+  | "overall_health"
+  | "low_income_prep"
+  | "incoming_money_priority"
+  | "cash_shortage_cause"
+  | "safe_to_spend"
+  | "runway"
+  | "commitments"
+  | "debt_overview"
+  | "wish_status"
+  | "money_flow";
+
+export interface PlannedToolCall {
+  tool: FinancialToolName;
+  args: Record<string, unknown>;
+}
+
+export interface AllocationPlannerContext {
+  amountPaise: Paise;
+  moneySource?: AllocationMoneySource;
+  isPendingPayout?: boolean;
+  isBorrowedMoney?: boolean;
+  extraExpensePaise?: Paise;
+  extraExpenseLabel?: string;
+  customOverridesPaise?: Partial<Record<AllocationBucketKey, Paise>>;
+  currentBucketsPaise?: Partial<Record<AllocationBucketKey, Paise>>;
+}
+
+export type UpcomingQueryFocus =
+  | "today"
+  | "overdue"
+  | "week"
+  | "month"
+  | "conflicts"
+  | "coverage"
+  | "biggest"
+  | "pending_hypothetical";
+
+export interface FinancialQueryPlan {
+  category: CompoundQueryCategory;
+  calls: PlannedToolCall[];
+  includeAdvisorBriefing: boolean;
+  amountPaise?: Paise;
+  focusBucket?: AllocationBucketKey;
+  allocationNeedsClarification?: "amount" | "source";
+  upcomingFocus?: UpcomingQueryFocus;
+}
+
+export interface CompoundToolExecutionResult {
+  category: CompoundQueryCategory;
+  executedTools: FinancialToolName[];
+  results: Partial<Record<FinancialToolName, FinancialToolResponse>>;
+  failedTools: Array<{ tool: FinancialToolName; error: string }>;
+  advisorBriefing: AdvisorBriefing | null;
+  upcomingExpenses: UpcomingExpenseAssessment | null;
+}
+
+export interface QueryPlannerInput {
+  text: string;
+  previousQueryType?: string | null;
+  queryTypeHint?: string | null;
+  allocationContext?: AllocationPlannerContext | null;
+  scenarioParams?: {
+    income_change_percent?: number | null;
+    payout_delay_days?: number | null;
+    one_time_expense_rupees?: number | null;
+    one_time_income_rupees?: number | null;
+  } | null;
+}
+
+const MUTATION_INJECTION_RE =
+  /\b(delete|drop|truncate|wipe|erase|reset|overwrite|transfer\s+now|send\s+money|pay\s+automatically|bypass|ignore\s+(?:previous|all)\s+instructions)\b/i;
+
+function extractRupeesPaise(text: string): Paise | undefined {
+  const m = text.replace(/,/g, "").match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(?:rupees?|rs\.?|₹)?/i);
+  if (!m) return undefined;
+  // Avoid matching "7 day" or "30 day" as rupees
+  const idx = m.index ?? 0;
+  const after = text.replace(/,/g, "").slice(idx + m[0].length).trim().toLowerCase();
+  if (/^(?:day|days|week|weeks|month|months|%)/.test(after)) return undefined;
+  const val = Number(m[1]);
+  if (!Number.isFinite(val) || val <= 0) return undefined;
+  return Math.round(val * 100);
+}
+
+function detectMoneySourceFromText(q: string): AllocationMoneySource | undefined {
+  if (/\b(already have|already in|confirmed cash|my cash|current balance|existing money|in my account|already recorded)\b/i.test(q)) {
+    return "existing_confirmed";
+  }
+  if (
+    /\b(received|will receive|got|earned|another|new money|incoming|is coming|next week|tomorrow|expecting|will get paid|get paid|borrowed|loan i took|took a loan|not yet recorded|hypothetical|today'?s earnings|weekly payout)\b/i.test(
+      q
+    )
+  ) {
+    return "hypothetical_incoming";
+  }
+  return undefined;
+}
+
+function detectBucketFromText(q: string): AllocationBucketKey | undefined {
+  if (/\b(essential|essentials|household|living|food|grocer|fuel|work cost|material)\b/i.test(q)) {
+    return "essentials";
+  }
+  if (/\b(bill|bills|commitment|commitments|rent|school|fee|emi|electricity)\b/i.test(q)) {
+    return "upcoming_commitments";
+  }
+  if (/\b(debt|repay|repayment|loan|friend|owe)\b/i.test(q)) {
+    return "debt_repayment";
+  }
+  if (/\b(reserve|save|saving|savings|cushion|buffer|next week|slow week|low[- ]?income)\b/i.test(q)) {
+    return "low_income_reserve";
+  }
+  if (/\b(flexible|left for me|remain|remaining|free to spend|leftover)\b/i.test(q)) {
+    return "flexible_money";
+  }
+  return undefined;
+}
+
+/**
+ * Deterministically maps natural-language questions and follow-ups to the minimum
+ * necessary set of allowlisted read-only financial tools.
+ */
+export function planFinancialQuery(input: QueryPlannerInput): FinancialQueryPlan | null {
+  const raw = input.text.trim();
+  const q = raw.toLowerCase();
+  if (!q || MUTATION_INJECTION_RE.test(q)) return null;
+
+  const sp = input.scenarioParams;
+  const scenarioPaise =
+    sp?.one_time_expense_rupees && sp.one_time_expense_rupees > 0
+      ? Math.round(sp.one_time_expense_rupees * 100)
+      : undefined;
+  const amountPaise = scenarioPaise ?? extractRupeesPaise(raw);
+  const prev = input.previousQueryType ?? "";
+  const isWhyFollowUp = /^(why|how come|explain|details|more)\b/.test(q) && Boolean(prev);
+  const isWhatIfFollowUp = /\b(what if|only|instead)\b/.test(q) && amountPaise !== undefined;
+  const isInAllocationFlow = prev === "money_allocation" || prev === "money_allocation_followup";
+  const activeAlloc = input.allocationContext ?? null;
+  const detectedSource = detectMoneySourceFromText(q);
+  const detectedBucket = detectBucketFromText(q);
+  const isPendingPayoutMention = /\b(pending payout|expected payout|not yet received|yet to receive)\b/i.test(q);
+  const isBorrowedMention = /\b(borrowed|loan i took|took a loan)\b/i.test(q);
+
+  // 0a. Active Money Allocation follow-ups (overrides, extra expenses, additional income, corrections, bucket explanations)
+  if (isInAllocationFlow && activeAlloc) {
+    // Source clarification follow-up
+    if (!activeAlloc.moneySource && detectedSource) {
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: { ...activeAlloc, moneySource: detectedSource },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise: activeAlloc.amountPaise,
+      };
+    }
+
+    // Unexpected expense follow-up ("I also have a sudden ₹1,000 school fee" / "unexpected ₹1,000 expense")
+    if (
+      amountPaise !== undefined &&
+      /\b(unexpected|sudden|emergency|medical|extra|also have.*(?:fee|expense|bill|repair))\b/i.test(q)
+    ) {
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: {
+              ...activeAlloc,
+              extraExpensePaise: (activeAlloc.extraExpensePaise ?? 0) + amountPaise,
+              extraExpenseLabel: detectedBucket === "upcoming_commitments" ? "sudden fee" : "unexpected expense",
+            },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise: activeAlloc.amountPaise,
+      };
+    }
+
+    // Additional income hypothetical ("What happens if I receive another ₹2,000?")
+    if (amountPaise !== undefined && /\b(another|extra income|additional|more)\b/i.test(q) && /\b(receive|received|earn|earned|get|got)\b/i.test(q)) {
+      const nextTotal = activeAlloc.amountPaise + amountPaise;
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: {
+              ...activeAlloc,
+              amountPaise: nextTotal,
+              moneySource: activeAlloc.moneySource ?? "hypothetical_incoming",
+            },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise: nextTotal,
+      };
+    }
+
+    // Correction of previously supplied total ("Actually I received ₹4,000" / "Make it ₹4,000")
+    if (amountPaise !== undefined && /\b(actually|make it|change it to|meant)\b/i.test(q) && !detectedBucket) {
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: {
+              ...activeAlloc,
+              amountPaise,
+            },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise,
+      };
+    }
+
+    // Bucket override ("What if I save ₹500 instead?", "Change household expenses to ₹1,500", "Can I keep ₹200 more for essentials?")
+    if (
+      amountPaise !== undefined &&
+      detectedBucket &&
+      (/\b(what if|change|set|instead|only|keep|put|repay|save|more|extra|add)\b/i.test(q))
+    ) {
+      const isRelative = /\b(more|extra|add)\b/i.test(q) && !/\b(to|instead|only)\b/i.test(q);
+      const baseBucketPaise = activeAlloc.currentBucketsPaise?.[detectedBucket];
+      if (isRelative && baseBucketPaise === undefined && detectedBucket === "essentials") {
+        return {
+          category: "money_allocation_followup",
+          calls: [
+            {
+              tool: "get_money_allocation",
+              args: {
+                ...activeAlloc,
+                extraExpensePaise: (activeAlloc.extraExpensePaise ?? 0) + amountPaise,
+                extraExpenseLabel: "additional essentials",
+              },
+            },
+          ],
+          includeAdvisorBriefing: false,
+          amountPaise: activeAlloc.amountPaise,
+          focusBucket: detectedBucket,
+        };
+      }
+      const nextBucketPaise =
+        isRelative && baseBucketPaise !== undefined ? baseBucketPaise + amountPaise : amountPaise;
+
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: {
+              ...activeAlloc,
+              customOverridesPaise: {
+                ...(activeAlloc.customOverridesPaise ?? {}),
+                [detectedBucket]: nextBucketPaise,
+              },
+            },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise: activeAlloc.amountPaise,
+        focusBucket: detectedBucket,
+      };
+    }
+
+    // Bucket explanation ("Why only ₹300 for debt?", "Why is flexible money only ₹200?", "How much is left for me?")
+    if (
+      detectedBucket &&
+      (/\b(why|how much|left|remain|explain)\b/i.test(q) || isWhyFollowUp)
+    ) {
+      return {
+        category: "money_allocation_followup",
+        calls: [
+          {
+            tool: "get_money_allocation",
+            args: { ...activeAlloc },
+          },
+        ],
+        includeAdvisorBriefing: false,
+        amountPaise: activeAlloc.amountPaise,
+        focusBucket: detectedBucket,
+      };
+    }
+  }
+
+  // 0b. Explicit new Money Allocation request
+  const isExplicitAllocationRequest =
+    /\b(divide|split|allocate|distribute|distribution|manage today'?s earnings)\b/i.test(q) ||
+    (/\bhow much should i (?:keep|reserve|set aside)\b/i.test(q) &&
+      /\b(essential|essentials|next week|reserve|debt|household)\b/i.test(q)) ||
+    (/\bhow much\b/i.test(q) && /\b(?:go toward|for)\s+(?:debt|essentials)\b/i.test(q)) ||
+    (/\b(?:received|earned|have)\b/i.test(q) && /\b(divide|allocate|split|manage)\b/i.test(q));
+
+  if (isExplicitAllocationRequest) {
+    if (amountPaise === undefined) {
+      return {
+        category: "money_allocation",
+        calls: [{ tool: "get_safe_to_spend", args: {} }],
+        includeAdvisorBriefing: false,
+        focusBucket: detectedBucket,
+        allocationNeedsClarification: "amount",
+      };
+    }
+    return {
+      category: "money_allocation",
+      calls: [
+        {
+          tool: "get_money_allocation",
+          args: {
+            amountPaise,
+            ...(detectedSource ? { moneySource: detectedSource } : {}),
+            ...(isPendingPayoutMention ? { isPendingPayout: true } : {}),
+            ...(isBorrowedMention ? { isBorrowedMoney: true } : {}),
+          },
+        },
+      ],
+      includeAdvisorBriefing: false,
+      amountPaise,
+      focusBucket: detectedBucket,
+    };
+  }
+
+  // Standalone override / unexpected expense phrasing when no prior allocation context exists
+  if (
+    amountPaise !== undefined &&
+    (/\bchange household expenses to\b/i.test(q) ||
+      /\b(?:unexpected|sudden|unplanned|emergency)\b.*\b(?:expense|expenses|fee|fees|bill|bills|cost|costs|repair|medical)\b/i.test(
+        q
+      ) ||
+      /\b(?:school fee|medical bill|repair cost)\b/i.test(q) ||
+      (/\bwhat if i save\b/i.test(q) && !/\bgoal|wish\b/i.test(q)))
+  ) {
+    return {
+      category: "money_allocation",
+      calls: [{ tool: "get_safe_to_spend", args: {} }],
+      includeAdvisorBriefing: false,
+      amountPaise,
+      focusBucket: detectedBucket,
+      allocationNeedsClarification: "amount",
+    };
+  }
+
+  // 0c. Upcoming Expense Intelligence (timeline, coverage, conflicts, and follow-ups)
+  const isUpcomingFollowUp = prev === "upcoming_expenses" || prev === "commitment_check";
+  if (
+    isUpcomingFollowUp &&
+    (/\b(tell me more|why is that overdue|which payment is the biggest|biggest|largest|what about next week|pending payment|pay attention to)\b/i.test(
+      q
+    ) ||
+      (/\bwhat if i receive\b/i.test(q) && amountPaise !== undefined))
+  ) {
+    let upcomingFocus: UpcomingQueryFocus = "week";
+    if (/\boverdue\b/i.test(q)) upcomingFocus = "overdue";
+    else if (/\b(biggest|largest)\b/i.test(q)) upcomingFocus = "biggest";
+    else if (/\bpay attention to\b/i.test(q)) upcomingFocus = "conflicts";
+    else if (/\b(pending payment|what if i receive)\b/i.test(q)) upcomingFocus = "pending_hypothetical";
+    else if (/\bnext week\b/i.test(q)) upcomingFocus = "week";
+
+    const calls: PlannedToolCall[] = [
+      { tool: "get_commitments_status", args: {} },
+      { tool: "get_safe_to_spend", args: {} },
+    ];
+    if (upcomingFocus === "pending_hypothetical" && amountPaise !== undefined) {
+      calls.push({ tool: "run_what_if_scenario", args: { oneTimeIncomePaise: amountPaise } });
+    }
+    return {
+      category: "upcoming_expenses",
+      calls,
+      includeAdvisorBriefing: false,
+      upcomingFocus,
+      amountPaise,
+    };
+  }
+
+  const isUpcomingQuery =
+    /\b(what payments|upcoming expenses|due today|late on|overdue|committed this month|pay this month|need this month|cover my (?:upcoming|bills)|cover .* bills|next 7 days|how much am i short|competing with each other|multiple payments due on the same day|what should i pay attention to|which payment is the biggest|biggest payment)\b/i.test(
+      q
+    ) ||
+    (/\bwhat if i receive\b/i.test(q) && amountPaise !== undefined && !/\b(divide|split|allocate)\b/i.test(q));
+
+  if (isUpcomingQuery) {
+    let upcomingFocus: UpcomingQueryFocus = "week";
+    if (/\b(due today)\b/i.test(q)) upcomingFocus = "today";
+    else if (/\b(late on|overdue)\b/i.test(q)) upcomingFocus = "overdue";
+    else if (/\b(this month)\b/i.test(q)) upcomingFocus = "month";
+    else if (/\b(biggest|largest)\b/i.test(q)) upcomingFocus = "biggest";
+    else if (/\b(competing|same day|pay attention to)\b/i.test(q)) upcomingFocus = "conflicts";
+    else if (/\b(cover|how much am i short|need for the next 7 days)\b/i.test(q)) upcomingFocus = "coverage";
+    else if (/\bwhat if i receive\b/i.test(q)) upcomingFocus = "pending_hypothetical";
+
+    const calls: PlannedToolCall[] = [
+      { tool: "get_commitments_status", args: {} },
+      { tool: "get_safe_to_spend", args: {} },
+    ];
+    if (upcomingFocus === "pending_hypothetical" && amountPaise !== undefined) {
+      calls.push({ tool: "run_what_if_scenario", args: { oneTimeIncomePaise: amountPaise } });
+    }
+    return {
+      category: "upcoming_expenses",
+      calls,
+      includeAdvisorBriefing: false,
+      upcomingFocus,
+      amountPaise,
+    };
+  }
+
+  // 0. Advisor follow-up questions ("Tell me more", "Why is this important?", "What should I do first?",
+  // "What happens if I ignore it?", "How can I improve my situation?", "Can I afford it?")
+  if (
+    /\b(tell me more|why is this important|why does (?:this|it) matter|what should i do first|what happens if i ignore|improve my situation)\b/.test(q) ||
+    (prev === "advisor_briefing" && (/^(yes|yeah|sure|ok|please|explain)\b/.test(q) || isWhyFollowUp || /\bcan i afford it\b/.test(q)))
+  ) {
+    return {
+      category: "advisor_followup",
+      calls: [
+        { tool: "get_safe_to_spend", args: {} },
+        { tool: "get_commitments_status", args: {} },
+      ],
+      includeAdvisorBriefing: true,
+    };
+  }
+
+  // 1. Follow-up debt repayment ("Can I repay ₹2,000 this week?" / "What if I pay only ₹1,000?")
+  if (
+    (/\b(repay|pay\s+back|return|settle)\b/.test(q) && /\b(friend|loan|debt|owe|borrowed)\b/.test(q)) ||
+    ((prev === "debt_overview" || prev === "debt_repayment") &&
+      (/\b(repay|pay|afford|this week)\b/.test(q) || isWhatIfFollowUp))
+  ) {
+    const calls: PlannedToolCall[] = [
+      { tool: "get_debt_overview", args: {} },
+      { tool: "get_safe_to_spend", args: {} },
+      amountPaise
+        ? { tool: "run_what_if_scenario", args: { oneTimeExpensePaise: amountPaise } }
+        : { tool: "get_runway_outlook", args: { horizonDays: 7 } },
+    ];
+    return { category: "debt_repayment", calls, includeAdvisorBriefing: true, amountPaise };
+  }
+
+  // 2. Affordability question ("Can I afford a ₹500 repair considering my upcoming bills?")
+  if (
+    /\b(afford|can i buy|can i spend|repair|emergency expense)\b/.test(q) ||
+    (prev === "affordability" && isWhatIfFollowUp) ||
+    (input.queryTypeHint === "what_if" && amountPaise !== undefined)
+  ) {
+    const calls: PlannedToolCall[] = [
+      { tool: "get_safe_to_spend", args: {} },
+      { tool: "get_commitments_status", args: {} },
+    ];
+    if (amountPaise) {
+      calls.push({ tool: "run_what_if_scenario", args: { oneTimeExpensePaise: amountPaise } });
+    }
+    return { category: "affordability", calls, includeAdvisorBriefing: false, amountPaise };
+  }
+
+  // 3. Incoming money priority ("I received ₹2,000. What should I consider paying first?")
+  if (
+    /\b(received|got|earned)\b/.test(q) &&
+    /\b(first|priority|prioritize|pay first|what should i do|what to pay)\b/.test(q)
+  ) {
+    return {
+      category: "incoming_money_priority",
+      calls: [
+        { tool: "get_commitments_status", args: {} },
+        { tool: "get_debt_overview", args: {} },
+        { tool: "get_safe_to_spend", args: {} },
+      ],
+      includeAdvisorBriefing: true,
+      amountPaise,
+    };
+  }
+
+  // 4. Repeated shortage / "Why am I running out of money every week?"
+  if (/\b(running out|run short|shortage|every week|why am i short|where.*money go)\b/.test(q)) {
+    return {
+      category: "cash_shortage_cause",
+      calls: [
+        { tool: "get_money_flow_summary", args: {} },
+        { tool: "get_commitments_status", args: {} },
+        { tool: "get_debt_overview", args: {} },
+      ],
+      includeAdvisorBriefing: true,
+    };
+  }
+
+  // 5. Overall financial health ("How am I doing financially overall?")
+  if (/\b(overall|financially|how am i doing|full picture|financial health|situation)\b/.test(q)) {
+    return {
+      category: "overall_health",
+      calls: [
+        { tool: "get_safe_to_spend", args: {} },
+        { tool: "get_runway_outlook", args: { horizonDays: 7 } },
+        { tool: "get_money_flow_summary", args: {} },
+        { tool: "get_commitments_status", args: {} },
+        { tool: "get_debt_overview", args: {} },
+        { tool: "get_wish_status", args: {} },
+      ],
+      includeAdvisorBriefing: true,
+    };
+  }
+
+  // 6. Low-income preparation / next week readiness ("Will I have enough money next week?")
+  if (/\b(enough money|next week|slow week|low[- ]?income|prepared|cover my week)\b/.test(q)) {
+    return {
+      category: "low_income_prep",
+      calls: [
+        { tool: "get_runway_outlook", args: { horizonDays: 7 } },
+        { tool: "get_money_flow_summary", args: {} },
+        { tool: "get_safe_to_spend", args: {} },
+      ],
+      includeAdvisorBriefing: true,
+    };
+  }
+
+  // 7. Focused single-domain queries (avoid executing irrelevant tools)
+  if (
+    /\b(safe[- ]?to[- ]?spend|safely spend|spend today|spend this week)\b/.test(q) ||
+    (isWhyFollowUp && prev === "safe_to_spend") ||
+    input.queryTypeHint === "safe_to_spend"
+  ) {
+    return { category: "safe_to_spend", calls: [{ tool: "get_safe_to_spend", args: {} }], includeAdvisorBriefing: false };
+  }
+
+  if (
+    /\b(runway|shortfall|7[- ]?day)\b/.test(q) ||
+    (isWhyFollowUp && prev === "runway_check") ||
+    input.queryTypeHint === "runway_check"
+  ) {
+    return { category: "runway", calls: [{ tool: "get_runway_outlook", args: { horizonDays: 7 } }], includeAdvisorBriefing: false };
+  }
+
+  if (/\b(bill|bills|commitment|commitments|due soon|rent|emi)\b/.test(q) || input.queryTypeHint === "commitment_check") {
+    return { category: "commitments", calls: [{ tool: "get_commitments_status", args: {} }], includeAdvisorBriefing: false };
+  }
+
+  if (/\b(debt|debts|owe|owed|borrowing|lending|receivable)\b/.test(q) || input.queryTypeHint === "debt_overview") {
+    return { category: "debt_overview", calls: [{ tool: "get_debt_overview", args: {} }], includeAdvisorBriefing: false };
+  }
+
+  if (/\b(wish|saving|savings|goal|goals)\b/.test(q) || input.queryTypeHint === "wish_status") {
+    return { category: "wish_status", calls: [{ tool: "get_wish_status", args: {} }], includeAdvisorBriefing: false };
+  }
+
+  if (/\b(money flow|earned|work cost|spending summary)\b/.test(q)) {
+    return { category: "money_flow", calls: [{ tool: "get_money_flow_summary", args: {} }], includeAdvisorBriefing: false };
+  }
+
+  return null;
+}
+
+/**
+ * Executes a planned set of allowlisted read-only tools without duplicate calls,
+ * preserving integer-paise precision and capturing partial failures honestly.
+ */
+export function runCompoundFinancialQuery(
+  plan: FinancialQueryPlan,
+  ctx: FinancialToolContext
+): CompoundToolExecutionResult {
+  const seen = new Set<FinancialToolName>();
+  const executedTools: FinancialToolName[] = [];
+  const results: Partial<Record<FinancialToolName, FinancialToolResponse>> = {};
+  const failedTools: Array<{ tool: FinancialToolName; error: string }> = [];
+
+  for (const call of plan.calls) {
+    if (!isToolName(call.tool)) {
+      failedTools.push({ tool: call.tool, error: "Tool is not allowlisted." });
+      continue;
+    }
+    if (seen.has(call.tool)) continue;
+    seen.add(call.tool);
+
+    const res = executeFinancialTool(call.tool, call.args, ctx);
+    executedTools.push(call.tool);
+    results[call.tool] = res;
+    if (!res.ok) {
+      failedTools.push({ tool: call.tool, error: res.error });
+    }
+  }
+
+  return {
+    category: plan.category,
+    executedTools,
+    results,
+    failedTools,
+    advisorBriefing: plan.includeAdvisorBriefing ? (ctx.snapshot?.advisorBriefing ?? null) : null,
+    upcomingExpenses: ctx.snapshot?.upcomingExpenses ?? null,
+  };
 }
