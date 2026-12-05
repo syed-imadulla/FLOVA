@@ -1,9 +1,9 @@
-/* FLOVA Landing Motion — PhonePe-inspired 3D perspective & smooth 2D SVG choreography */
+/* FLOVA Landing Motion — Adapted from Stride & Vela motion specs (GPU-composited, reduced-motion safe) */
 
 :root {
-  --flova-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --flova-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --flova-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --flova-dur-enter: 620ms;
+  --flova-dur-enter: 680ms;
   --flova-dur-ui: 240ms;
 }
 
@@ -11,6 +11,7 @@
   overflow-x: clip;
 }
 
+/* Scroll-triggered 3D perspective reveal */
 .flova-reveal {
   opacity: 0;
   transform: perspective(1000px) translate3d(0, 26px, -24px) rotateX(4deg);
@@ -23,6 +24,63 @@
 .flova-reveal[data-visible="true"] {
   opacity: 1;
   transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+/* Stride-style line-by-line mask reveal */
+.flova-mask-line {
+  display: block;
+  overflow: hidden;
+}
+
+.flova-mask-inner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 820ms var(--flova-ease);
+  will-change: transform;
+}
+
+.flova-mask-line[data-visible="true"] .flova-mask-inner {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Vela-style cycling verb blur + rise */
+@keyframes flovaVerbIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.34em, 0) scale(0.95);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.flova-verb-enter {
+  display: inline-block;
+  animation: flovaVerbIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stride-style 3D card-flip entrance for phone screen transitions */
+@keyframes flovaPhoneFlip {
+  0% {
+    opacity: 0.25;
+    transform: perspective(1000px) rotateY(-24deg) scale(0.95);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(4deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateY(0deg) scale(1);
+  }
+}
+
+.flova-phone-flip {
+  animation: flovaPhoneFlip 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-style: preserve-3d;
 }
 
 @keyframes flovaPanelEnter {
@@ -56,7 +114,7 @@
 }
 
 .flova-hero-enter-delay-1 {
-  animation: flovaHeroEnter 700ms var(--flova-ease) 120ms both;
+  animation: flovaHeroEnter 720ms var(--flova-ease) 120ms both;
 }
 
 /* Smooth 2D voice equalizer bars */
@@ -74,7 +132,7 @@
   animation: flovaVoiceBar 1.05s var(--flova-ease) infinite;
 }
 
-/* Smooth 3D floating + gentle tilt for the ₹ coin / device badges */
+/* Stride-style gentle 3D float */
 @keyframes flovaFloat3D {
   0%, 100% {
     transform: perspective(700px) translate3d(0, 0, 0) rotateY(-8deg) rotateX(4deg);
@@ -89,11 +147,21 @@
   transform-style: preserve-3d;
 }
 
-/* Smooth 2D SVG dashed flow path */
+/* Stride-style squash poke on click */
+@keyframes flovaPoke {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.05, 0.94); }
+  60% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
+.flova-poke {
+  animation: flovaPoke 480ms var(--flova-ease);
+}
+
+/* Smooth 2D SVG dashed flow path & slow orbit */
 @keyframes flovaFlowDash {
-  to {
-    stroke-dashoffset: -48;
-  }
+  to { stroke-dashoffset: -48; }
 }
 
 .flova-flow-dash {
@@ -101,14 +169,9 @@
   animation: flovaFlowDash 1.8s linear infinite;
 }
 
-/* Smooth 2D SVG ring orbit */
 @keyframes flovaOrbitSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .flova-orbit-slow {
@@ -123,13 +186,8 @@
   will-change: transform;
 }
 
-.flova-tilt-layer-1 {
-  transform: translateZ(14px);
-}
-
-.flova-tilt-layer-2 {
-  transform: translateZ(26px);
-}
+.flova-tilt-layer-1 { transform: translateZ(14px); }
+.flova-tilt-layer-2 { transform: translateZ(26px); }
 
 .flova-btn-motion {
   transition:
@@ -155,16 +213,22 @@
 @media (prefers-reduced-motion: reduce) {
   .flova-reveal,
   .flova-reveal[data-visible="true"],
+  .flova-mask-inner,
+  .flova-mask-line[data-visible="true"] .flova-mask-inner,
+  .flova-verb-enter,
+  .flova-phone-flip,
   .flova-panel-enter,
   .flova-hero-enter,
   .flova-hero-enter-delay-1,
   .flova-voice-bar,
   .flova-float-3d,
+  .flova-poke,
   .flova-flow-dash,
   .flova-orbit-slow,
   .flova-tilt-3d {
     opacity: 1;
     transform: none;
+    filter: none;
     animation: none;
     transition: none;
   }

@@ -1,7 +1,8 @@
-import React from "react";
-import { Reveal } from "./motion";
+import React, { useState } from "react";
+import { MaskReveal, Reveal } from "./motion";
 
 export const FlovaPillars: React.FC = () => {
+  const [pokedId, setPokedId] = useState<string | null>(null);
   const pillars = [
     {
       id: "confirmed-cash",
@@ -64,9 +65,10 @@ export const FlovaPillars: React.FC = () => {
           <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
             The FLOVA difference
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-            Financial Guardrails Built for the Real World
-          </h2>
+          <MaskReveal
+            lines={["Financial Guardrails", "Built for the Real World"]}
+            className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight"
+          />
           <p className="mt-3 text-base text-[#4A524C]">
             Mainstream budgeting apps assume fixed monthly salaries. FLOVA is engineered ground-up for variable daily income, weekly payout cycles, and custodial delivery cash.
           </p>
@@ -75,7 +77,16 @@ export const FlovaPillars: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {pillars.map((p, idx) => (
             <Reveal key={p.id} delayMs={idx * 70} className="h-full">
-              <div className="flova-card-motion h-full bg-white rounded-2xl p-6 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 flex flex-col justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  setPokedId(p.id);
+                  window.setTimeout(() => setPokedId((cur) => (cur === p.id ? null : cur)), 500);
+                }}
+                className={`flova-card-motion w-full h-full text-left bg-white rounded-2xl p-6 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
+                  pokedId === p.id ? "flova-poke" : ""
+                }`}
+              >
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <div className="w-11 h-11 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] flex items-center justify-center">
@@ -92,7 +103,7 @@ export const FlovaPillars: React.FC = () => {
                     {p.description}
                   </p>
                 </div>
-              </div>
+              </button>
             </Reveal>
           ))}
         </div>

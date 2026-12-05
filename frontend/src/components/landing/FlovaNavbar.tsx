@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSession } from "../../auth/useSession";
 
@@ -13,15 +13,46 @@ const LINKS = [
 export const FlovaNavbar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>("features");
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
+  const navRef = useRef<HTMLElement | null>(null);
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const navigate = useNavigate();
   const { session } = useSession();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      const threshold = window.innerHeight * 0.36;
+      let current = LINKS[0].id;
+      for (const l of LINKS) {
+        const el = document.getElementById(l.id);
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          current = l.id;
+        }
+      }
+      setActiveId(current);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Stride-inspired sliding active highlight inside the nav pill
+  useEffect(() => {
+    const btn = btnRefs.current[activeId];
+    const nav = navRef.current;
+    if (!btn || !nav) return;
+    setPillStyle({
+      left: btn.offsetLeft,
+      width: btn.offsetWidth,
+      opacity: scrolled ? 1 : 0,
+    });
+  }, [activeId, scrolled]);
 
   useEffect(() => {
     if (!open) return;
@@ -32,6 +63,7 @@ export const FlovaNavbar: React.FC = () => {
 
   const scrollTo = (id: string) => {
     setOpen(false);
+    setActiveId(id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -44,7 +76,6 @@ export const FlovaNavbar: React.FC = () => {
       }`}
     >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
         <Link to="/" onClick={() => setOpen(false)} className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="FLOVA home">
           <img src="/favicon.svg" alt="FLOVA" className="h-9 w-9 shrink-0 rounded-xl object-contain shadow-xs" />
           <span className="flex flex-col leading-none">
@@ -53,21 +84,41 @@ export const FlovaNavbar: React.FC = () => {
           </span>
         </Link>
 
-        {/* Desktop links */}
-        <nav aria-label="Sections" className="hidden items-center gap-1 rounded-full border border-[#E7E4DD] bg-white/70 p-1 lg:flex">
-          {LINKS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => scrollTo(l.id)}
-              className="whitespace-nowrap rounded-full px-4 py-1.5 text-[13.5px] font-semibold text-[#4A524C] transition-colors hover:bg-[#0F5C4C]/[0.08] hover:text-[#0F5C4C]"
-            >
-              {l.label}
-            </button>
-          ))}
+        {/* Desktop links with Stride-style sliding pill highlight */}
+        <nav
+          ref={navRef}
+          aria-label="Sections"
+          className="relative hidden items-center gap-1 rounded-full border border-[#E7E4DD] bg-white/75 p-1 lg:flex"
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${pillStyle.left - 4}px, 0, 0)`,
+              width: `${pillStyle.width}px`,
+              opacity: pillStyle.opacity,
+            }}
+            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-[#0F5C4C]/10 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,0.8,0.24,1)]"
+          />
+          {LINKS.map((l) => {
+            const isActive = scrolled && activeId === l.id;
+            return (
+              <button
+                key={l.id}
+                ref={(el) => {
+                  btnRefs.current[l.id] = el;
+                }}
+                type="button"
+                onClick={() => scrollTo(l.id)}
+                className={`relative z-10 whitespace-nowrap rounded-full px-4 py-1.5 text-[13.5px] transition-colors hover:text-[#0F5C4C] cursor-pointer ${
+                  isActive ? "font-bold text-[#0F5C4C]" : "font-semibold text-[#4A524C]"
+                }`}
+              >
+                {l.label}
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Actions */}
         <div className="flex shrink-0 items-center gap-2">
           {!session ? (
             <Link to="/login" className="hidden rounded-xl px-3.5 py-2 text-sm font-semibold text-[#16181D] transition-colors hover:bg-black/[0.04] sm:inline-flex">
@@ -77,7 +128,7 @@ export const FlovaNavbar: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(primary.to)}
-            className="inline-flex h-10 items-center rounded-xl bg-[#0F5C4C] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#0c4a3d] active:scale-[0.98]"
+            className="flova-btn-motion inline-flex h-10 items-center rounded-xl bg-[#0F5C4C] px-4 text-sm font-bold text-white shadow-sm hover:bg-[#0c4a3d] active:scale-[0.98] cursor-pointer"
           >
             {primary.label}
           </button>
@@ -95,7 +146,6 @@ export const FlovaNavbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile menu */}
       {open ? (
         <div className="border-t border-[#E7E4DD] bg-white lg:hidden">
           <div className="mx-auto max-w-6xl space-y-1 px-4 py-3">
