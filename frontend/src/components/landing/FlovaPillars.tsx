@@ -73,7 +73,7 @@ export const FlovaPillars: React.FC = () => {
     <section
       ref={sectionRef}
       id="features"
-      className="relative z-[11] rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#0F5C4C] text-white pt-20 pb-24 sm:pt-24 sm:pb-28 shadow-[0_-24px_60px_rgba(10,30,24,0.22)]"
+      className="relative z-[11] rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white pt-16 pb-20 sm:pt-20 sm:pb-24 shadow-[0_-20px_50px_rgba(10,30,24,0.22)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -112,7 +112,7 @@ export const FlovaPillars: React.FC = () => {
           </div>
 
           {/* Right column: PhonePe-style sticky stacking cards */}
-          <div className="lg:col-span-7 space-y-8 pb-6">
+          <div className="lg:col-span-7 space-y-5 pb-2">
             {PILLARS.map((p, idx) => (
               <div
                 key={p.id}

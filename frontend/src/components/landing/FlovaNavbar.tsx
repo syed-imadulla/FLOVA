@@ -15,7 +15,6 @@ export const FlovaNavbar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
-  const [scrollPct, setScrollPct] = useState(0);
   const navigate = useNavigate();
   const { session } = useSession();
 
@@ -23,8 +22,6 @@ export const FlovaNavbar: React.FC = () => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 16);
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollPct(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
       if (y < 220) {
         setActiveId("");
         return;
@@ -82,7 +79,7 @@ export const FlovaNavbar: React.FC = () => {
           {/* Center: Main Navigation Capsule */}
           <nav
             aria-label="Sections"
-            className={`pointer-events-auto relative hidden lg:flex items-center gap-0.5 rounded-full border px-2 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 overflow-hidden ${pillSurface}`}
+            className={`pointer-events-auto hidden lg:flex items-center gap-0.5 rounded-full border px-2 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 ${pillSurface}`}
           >
             {LINKS.map((l) => {
               const isActive = activeId === l.id;
@@ -101,16 +98,6 @@ export const FlovaNavbar: React.FC = () => {
                 </button>
               );
             })}
-            {/* Continuous scroll-progress hairline connecting the entire page */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#0F5C4C]/12 overflow-hidden"
-            >
-              <span
-                className="block h-full bg-[#0F5C4C] transition-[width] duration-150 ease-out"
-                style={{ width: `${scrollPct.toFixed(1)}%` }}
-              />
-            </span>
           </nav>
 
           {/* Right: Separate Sign-in & CTA Capsule */}

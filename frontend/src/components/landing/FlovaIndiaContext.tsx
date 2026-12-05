@@ -88,7 +88,7 @@ export const FlovaIndiaContext: React.FC = () => {
   return (
     <section
       id="reality"
-      className="relative lg:sticky lg:top-0 z-[13] rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-white min-h-[100svh] flex flex-col justify-between pt-20 pb-20 sm:pt-24 sm:pb-24 shadow-[0_-24px_60px_rgba(22,24,29,0.10)]"
+      className="relative z-[13] -mt-6 rounded-t-2xl sm:rounded-t-3xl bg-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
     >
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
