@@ -45,6 +45,10 @@ export const FlovaHero: React.FC = () => {
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (progress > 0.25 && paused) setPaused(false);
+  }, [progress, paused]);
+
+  useEffect(() => {
     if (paused) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {

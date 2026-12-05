@@ -68,7 +68,11 @@ export const FlovaNavbar: React.FC = () => {
           {/* Left: Standalone FLOVA Logo */}
           <Link
             to="/"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              setActiveId("");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             aria-label="FLOVA home"
             className={`pointer-events-auto justify-self-start inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
