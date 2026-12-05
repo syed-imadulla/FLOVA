@@ -51,10 +51,18 @@ export const FlovaHero: React.FC = () => {
   useEffect(() => {
     if (paused) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => {
+    let intervalId = 0;
+    // Advance the first screen briskly on initial load, then cycle every 2.0s
+    const firstId = window.setTimeout(() => {
       setSlotIdx((i) => (i + 1) % HERO_SLOTS.length);
-    }, 2000);
-    return () => window.clearInterval(id);
+      intervalId = window.setInterval(() => {
+        setSlotIdx((i) => (i + 1) % HERO_SLOTS.length);
+      }, 2000);
+    }, 900);
+    return () => {
+      window.clearTimeout(firstId);
+      if (intervalId) window.clearInterval(intervalId);
+    };
   }, [paused]);
 
   const active = HERO_SLOTS[slotIdx];
@@ -85,11 +93,7 @@ export const FlovaHero: React.FC = () => {
       </div>
 
       {/* Center Stage: Edge-to-Edge Bold Typeface + Dead-Center Floating Phone Overlapping It */}
-      <div
-        className="relative flex-1 flex items-center justify-center my-2"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
+      <div className="relative flex-1 flex items-center justify-center my-2">
         {/* 1. Scale 1 bold typeface, edge-to-edge */}
         <h1
           aria-label="FLOVA — Every rupee has a story"
@@ -102,9 +106,13 @@ export const FlovaHero: React.FC = () => {
         {/* 2. Float the product dead center, overlapping the headline for real depth */}
         <div
           style={{ transform: phoneScrollTransform }}
-          className="absolute inset-0 flex flex-col items-center justify-center z-10 will-change-transform"
+          className="absolute inset-0 flex flex-col items-center justify-center z-10 will-change-transform pointer-events-none"
         >
-          <div className="flova-hero-float relative">
+          <div
+            className="flova-hero-float relative pointer-events-auto"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
             <Tilt3D maxDeg={7} className="relative">
               <PhoneAppPreview mode={active.screen} compact />
               {/* 6. Subtle metallic light sweep */}
@@ -125,17 +133,17 @@ export const FlovaHero: React.FC = () => {
       </div>
 
       {/* Bottom: Corner Specs + One Frosted Glass Dock (Zero Clutter) */}
-      <div className="relative z-20 mx-auto w-full max-w-7xl flex flex-col lg:flex-row items-center justify-between gap-4">
-        <div className="hidden lg:block text-left">
+      <div className="relative z-20 mx-auto w-full max-w-7xl flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className="hidden lg:block justify-self-start text-left">
           <div className="text-sm font-bold text-[#16181D]">Adaptive Gig Profiles</div>
           <div className="text-xs text-[#5A635B] mt-0.5">Mechanics, plumbers, drivers, freelancers &amp; delivery</div>
         </div>
 
-        {/* 5. One frosted glass dock */}
+        {/* 5. One frosted glass dock (mathematically dead-center on desktop) */}
         <div
           role="tablist"
           aria-label="Preview FLOVA app screens"
-          className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white/80 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(22,24,29,0.10)]"
+          className="justify-self-center flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white/80 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(22,24,29,0.10)]"
         >
           {HERO_SLOTS.map((s, idx) => {
             const selected = idx === slotIdx;
@@ -168,7 +176,7 @@ export const FlovaHero: React.FC = () => {
           </button>
         </div>
 
-        <div className="hidden lg:block text-right">
+        <div className="hidden lg:block justify-self-end text-right">
           <div className="text-sm font-bold font-mono tabular-nums text-[#16181D]">v2.0.0 · India</div>
           <div className="text-xs text-[#5A635B] mt-0.5">Android APK &amp; mobile PWA</div>
         </div>
