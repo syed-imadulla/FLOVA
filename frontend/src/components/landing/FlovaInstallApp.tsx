@@ -43,14 +43,23 @@ export const FlovaInstallApp: React.FC = () => {
               </div>
 
               {/* Version & File Size Badges */}
-              <div className="flex items-center gap-3 text-xs text-[#5D6B66] font-medium">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#5D6B66] font-medium">
                 <span className="inline-flex items-center gap-1 bg-[#F2EFE9] px-2.5 py-1 rounded-md text-[#16181D] font-semibold">
-                  v1.0 (Build 1)
+                  v2.0.0 (Build 5)
                 </span>
                 <span>•</span>
-                <span>APK Size: ~11 MB</span>
+                <span>APK Size: ~40 MB</span>
                 <span>•</span>
                 <span>Android 7.0+</span>
+                <span>•</span>
+                <a
+                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.0.0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0F5C4C] hover:underline"
+                >
+                  Release notes
+                </a>
               </div>
             </div>
 

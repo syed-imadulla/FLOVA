@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Web_App-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Live Web App"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v1.0.1-0F5C4C.svg?style=flat" alt="Release v1.0.1"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.0.0-0F5C4C.svg?style=flat" alt="Release v2.0.0"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F5C4C.svg?style=flat" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React"></a>
@@ -127,7 +127,9 @@ Conventional personal finance applications are built on the assumption of a pred
 
 ### 5. Multilingual Voice Intelligence
 - **Cloud STT via Groq Whisper:** Sub-second speech recognition fine-tuned for Indian English, Hindi, and regional accents using `whisper-large-v3-turbo`.
-- **Compound Sentence Parsing:** Automatically parses complex multi-intent sentences (e.g. *"Spent 300 on petrol and received 1200 from client"*) into distinct income and expense records.
+- **"Tell Me Your Day" Batch Capture:** One tap opens a longer listening window (4s pause tolerance, up to 90s) so workers can speak an entire day's earnings and expenses at once for batch review on `/add`.
+- **Bills by Voice:** Saying *"Rent 3000 every month on the 5th"* or *"School fee 4500 every 6 months due 10 June"* pre-fills the Bills form for confirmation without auto-saving.
+- **Multi-Agent Q&A (`ask-flova`):** Ask *"How did my day go?"*, *"When is my rent due?"*, or *"Can I afford this?"* and receive plain-language, number-grounded answers in your language with offline fallback.
 - **Local Fallback Pipeline:** Architecture preserves dormant support for self-hosted AI4Bharat IndicConformer on dedicated GPU instances.
 
 ### 6. Smart Capture & Receipt OCR
@@ -135,9 +137,14 @@ Conventional personal finance applications are built on the assumption of a pred
 - **UPI Screenshot Intelligence:** Recognizes payment status (`COMPLETED`, `PENDING`, `FAILED`) and extracts 12-digit UTR reference numbers.
 - **UTR De-Duplication:** Rejects duplicate submissions sharing the same reference number to eliminate double-counting.
 
-### 7. WISH 2.0 Micro-Savings Goals
-- **Surplus Absorption:** Direct surplus cash during peak earnings weeks into dedicated micro-goals (tools, bike maintenance, insurance).
+### 7. WISH 2.0 Micro-Savings Goals & Pots
+- **Surplus Absorption:** Direct surplus cash during peak earnings weeks into dedicated purpose-aware savings pots (kids' fees, festival, emergency, bike maintenance) with daily set-aside guidance.
 - **Database-Backed Persistence:** Complete tracking with contribution histories and goal progress milestones.
+
+### 8. Repeating Bills, Peer Debts & Smart CSV Import
+- **Repeating Commitments:** Weekly, monthly, quarterly, term, 6-monthly, and yearly bills/EMIs with idempotent occurrence closing.
+- **Peer Debts & Group Splits:** Track personal lending, borrowing, and shared group expenses separately from personal income and spending.
+- **Smart CSV Bank Statement Import:** Client-side CSV parsing and candidate review flow before any transaction is saved.
 
 ---
 
@@ -302,24 +309,26 @@ PYTHONPATH=. pytest tests/
 FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releases**. It is not published to Google Play.
 
 ### Downloading the APK
-- Download the official release APK: [**FLOVA v1.0.1 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v1.0.1/FLOVA-v1.0.1-android.apk)
+- Download the official release APK: [**FLOVA v2.0.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.0.0/FLOVA-v2.0.0-android.apk)
 - Package Identifier: `in.flova.app`
-- Version: `1.0.1` (versionCode `2`)
+- Version: `2.0.0` (versionCode `5`)
 - Minimum Android Version: Android 7.0 (API 24)
 - Target Android Version: Android 15/16 (API 36)
 
 ### Sideloading Instructions
-1. Download `FLOVA-v1.0.1-android.apk` to your Android device.
+1. Download `FLOVA-v2.0.0-android.apk` to your Android device.
 2. In your device settings, enable **Install unknown apps** for your browser or file manager.
-3. Open the downloaded APK and tap **Install**.
+3. Open the downloaded APK and tap **Install** (or **Update** if upgrading from v1.0.x).
 4. Launch FLOVA and tap **Continue with Google** to sign in.
 
 ### Permanent Certificate Verification
 All official FLOVA builds are signed with a permanent RSA 4096-bit release certificate. Users can verify the package integrity using the Android SDK:
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v1.0.1-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.0.0-android.apk
 ```
+
+**APK SHA-256:** `31b18e84f4e7202065bcbe11de989f82de8663d4839931f8fee26699b9282b29`
 
 **Expected Certificate Fingerprints:**
 - **SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
@@ -334,29 +343,26 @@ apksigner verify --verbose --print-certs FLOVA-v1.0.1-android.apk
 FLOVA maintains a test harness across frontend, backend, and machine learning components:
 
 ```bash
-# 1. Frontend Unit & Integration Tests (67 tests)
+# 1. Frontend Unit & Integration Tests (413 tests, 57 suites)
 cd frontend
 npm test
 
-# 2. Category Label Mapping Regression Test (7 tests)
-node --loader ./src/services/__tests__/mockLoader.mjs ./src/services/__tests__/categoryLabelRegression.test.ts
-
-# 3. TypeScript Typecheck & Production Build
+# 2. TypeScript Typecheck & Production Build
+npx tsc --noEmit -p .
 npm run build
 
-# 4. Backend Payout Synchronization & Concurrency Suite (23 tests)
+# 3. Backend Database Migrations, RLS & Repeating Commitments (154 checks)
 cd ../backend
-node scripts/test-payout-sync.mjs
+npm run test:db
 
-# 5. Edge Function Rate Limiting & RLS Suite (54 tests)
-node scripts/test-rate-limit.mjs
+# 4. Edge Function Rate Limiting & Streaming Hardening (54 checks + 25 Deno tests)
+npm run test:rate-limit
+npm run test:deno
 
-# 6. Python STT & Engine Tests (36 tests)
+# 5. Python STT & Engine Tests (36 tests)
 cd ../ai-engine
-PYTHONPATH=. .venv/bin/pytest tests/
+PYTHONPATH=. pytest tests/
 ```
-
-**Total Active Test Coverage:** 187 automated checks passing with zero failures.
 
 ---
 
@@ -385,7 +391,13 @@ Report vulnerabilities responsibly to the repository maintainer. For full detail
 
 ## Roadmap
 
-### Implemented (v1.0.0)
+### Implemented (v2.0.0)
+- [x] "Tell me your day" longer listening mode & batch `/add` review
+- [x] Bills by voice pre-fill (`Rent 3000 every month on the 5th`)
+- [x] Multi-agent `ask-flova` Q&A with number grounding & language-script guard
+- [x] Repeating commitments, Savings Pots, peer debts, group splits, and Smart CSV import
+
+### Implemented (v1.0.0 – v1.0.1)
 - [x] Pure integer paise deterministic financial engine
 - [x] Day-by-day 30-day forward cash runway simulation
 - [x] Custodial cash isolation (`not_mine` / COD)
@@ -426,4 +438,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 - **GitHub Repository:** [https://github.com/syed-imadulla/FLOVA](https://github.com/syed-imadulla/FLOVA)
 - **Live Web Application:** [https://myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [https://github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [Download v1.0.1 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v1.0.1/FLOVA-v1.0.1-android.apk)
+- **Latest Android APK:** [Download v2.0.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.0.0/FLOVA-v2.0.0-android.apk)
