@@ -60,12 +60,12 @@ export const FlovaHero: React.FC = () => {
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-12 px-5 sm:px-8 lg:px-12 bg-[#FAF7F2]"
+      className="lg:sticky lg:top-0 z-[10] relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-8 px-5 sm:px-8 lg:px-12 bg-[#FAF7F2]"
     >
-      {/* One directional key light from top-left */}
+      {/* Balanced studio key-light gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-24 w-[68vw] h-[68vw] max-w-[820px] max-h-[820px] rounded-full bg-[radial-gradient(circle,rgba(15,92,76,0.11)_0%,rgba(15,92,76,0.03)_42%,transparent_72%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_44%,rgba(15,92,76,0.08)_0%,rgba(238,244,236,0.45)_46%,transparent_78%)]"
       />
 
       {/* Top Pinned Corner Specs (Desktop) */}
