@@ -11,8 +11,8 @@ interface PhoneAppPreviewProps {
 export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact = false }) => {
   return (
     <div
-      className={`flex flex-col rounded-[2.1rem] border-[8px] border-[#16181D] bg-[#F6F7F4] text-[#111827] shadow-[0_24px_60px_rgba(22,24,29,0.18)] overflow-hidden select-none shrink-0 ${
-        compact ? "w-[280px] h-[500px]" : "w-[304px] h-[536px]"
+      className={`flex flex-col rounded-[2.2rem] border-[8px] border-[#16181D] bg-[#F6F7F4] text-[#111827] shadow-[0_24px_60px_rgba(22,24,29,0.18)] overflow-hidden select-none shrink-0 ${
+        compact ? "w-[252px] h-[504px]" : "w-[272px] h-[544px]"
       }`}
     >
       {/* Top status bar + speaker notch */}
@@ -31,7 +31,7 @@ export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact 
       </div>
 
       {/* Bottom app nav bar (mirrors AppLayout.tsx) */}
-      <div className="bg-white border-t border-[#E7E9E4] px-3 py-2 grid grid-cols-5 text-center text-[9.5px] font-semibold text-[#6B7280] shrink-0">
+      <div className="bg-white border-t border-[#E7E9E4] px-2.5 py-2 grid grid-cols-5 text-center text-[9px] font-semibold text-[#6B7280] shrink-0">
         <span className={mode === "home" || mode === "checkin" ? "text-[#0B6E41] font-bold" : ""}>Home</span>
         <span className={mode === "voice" ? "text-[#0B6E41] font-bold" : ""}>Voice</span>
         <span>Catch</span>

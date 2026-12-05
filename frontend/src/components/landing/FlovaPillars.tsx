@@ -1,14 +1,14 @@
 import React from "react";
-import { MaskReveal, Reveal } from "./motion";
+import { MaskReveal } from "./motion";
 
 const PILLARS = [
   {
     id: "confirmed-cash",
     badge: "01",
-    tag: "True Liquidity",
-    title: "Confirmed Cash Only",
+    tag: "Confirmed Cash",
+    title: "Spend Only What Is Actually Settled",
     description:
-      "Only verified pocket cash and settled bank balances count toward your runway. FLOVA never inflates your budget with unearned promises.",
+      "Weekly platform bonuses and promised incentives aren't cash in your hand yet. FLOVA calculates your daily runway strictly from verified wallet cash and settled bank balances.",
     detail: "Wallet + bank check-ins stay grounded in real rupees.",
     accent: "bg-emerald-50 border-emerald-200 text-[#0F5C4C]",
     icon: (
@@ -20,11 +20,11 @@ const PILLARS = [
   {
     id: "cod-ringfence",
     badge: "02",
-    tag: "Custodial Isolation",
-    title: "COD & Platform Ringfencing",
+    tag: "COD Ringfencing",
+    title: "Keep Customer COD Out of Your Fuel Budget",
     description:
-      "Cash collected from delivery customers belongs to the platform or vendor. FLOVA isolates COD money so you never spend company cash by mistake.",
-    detail: "Marked not_mine in both memory and Postgres.",
+      "When delivery cash sits in the same pocket as your own earnings, it is easy to spend money that belongs to the platform. FLOVA isolates COD collections automatically so payout day never catches you short.",
+    detail: "Segregated as custodial funds in memory and Postgres.",
     accent: "bg-amber-50 border-amber-200 text-amber-900",
     icon: (
       <svg className="w-6 h-6 text-amber-800" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
@@ -35,11 +35,11 @@ const PILLARS = [
   {
     id: "pending-payouts",
     badge: "03",
-    tag: "Zero Double-Counting",
-    title: "Pending vs. Settled Payouts",
+    tag: "Payout Separation",
+    title: "Track Expected Payouts Without Double-Counting",
     description:
-      "Scheduled, estimated, or unearned weekly payouts stay separated until the moment they actually settle into your bank account.",
-    detail: "Expected inflows never fake today's spendable balance.",
+      "Pending Wednesday or Friday settlements stay visible on your timeline without inflating today's spendable balance—until the rupee actually lands in your account.",
+    detail: "Partial settlements update automatically with zero drift.",
     accent: "bg-indigo-50 border-indigo-200 text-indigo-900",
     icon: (
       <svg className="w-6 h-6 text-indigo-700" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
@@ -50,11 +50,11 @@ const PILLARS = [
   {
     id: "shortfall-alerts",
     badge: "04",
-    tag: "Deterministic Runway",
-    title: "Early Shortfall Warnings",
+    tag: "Early Warnings",
+    title: "Spot Rent & Bike EMI Shortfalls Days Ahead",
     description:
-      "Mathematical alerts 3 to 5 days before your bike EMI, room rent, or phone recharge is due, giving you time to plan shifts or adjust spending.",
-    detail: "Integer paise math across 30 days—never AI guesses.",
+      "Instead of discovering an empty account on due morning, FLOVA projects your daily closing balance 30 days out and alerts you 3 to 5 days early so you can add a surge shift.",
+    detail: "Deterministic integer paise math—never AI guesswork.",
     accent: "bg-rose-50 border-rose-200 text-rose-900",
     icon: (
       <svg className="w-6 h-6 text-rose-700" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
@@ -66,35 +66,36 @@ const PILLARS = [
 
 export const FlovaPillars: React.FC = () => {
   return (
-    <section id="features" className="bg-[#0F5C4C] text-white py-20 sm:py-28">
+    <section id="features" className="bg-[#0F5C4C] text-white pt-10 pb-24 sm:pt-14 sm:pb-28">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-bold text-emerald-200 block mb-2">
+        {/* Sticky section header pinned cleanly under the 64px navbar so it stays visible */}
+        <div className="sticky top-16 z-10 bg-[#0F5C4C] pt-6 pb-8 text-center">
+          <span className="text-xs font-bold text-emerald-200 block mb-1.5">
             The FLOVA difference
           </span>
           <MaskReveal
-            lines={["Financial Guardrails", "Built for the Real World"]}
-            className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight"
+            lines={["Financial Guardrails Built for the Real World"]}
+            className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
           />
-          <p className="mt-4 text-base text-emerald-100/90">
-            Scroll through the four guardrails that keep irregular weekly income safe.
+          <p className="mt-2.5 text-sm sm:text-base text-emerald-100/90 max-w-2xl mx-auto">
+            Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow.
           </p>
-        </Reveal>
+        </div>
 
-        {/* PhonePe-style sticky stacking cards */}
-        <div className="space-y-8 pb-10">
+        {/* PhonePe-style sticky stacking cards below the pinned header */}
+        <div className="space-y-8 pt-2 pb-10">
           {PILLARS.map((p, idx) => (
             <div
               key={p.id}
-              style={{ top: `${88 + idx * 28}px` }}
+              style={{ top: `${212 + idx * 22}px` }}
               className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-8 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.28)]"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E5E2DC]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#E5E2DC]">
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
                     {p.badge}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#16181D]">{p.title}</h3>
+                  <h3 className="text-lg sm:text-2xl font-black text-[#16181D]">{p.title}</h3>
                 </div>
                 <span className={`text-xs font-bold px-3 py-1 rounded-full border ${p.accent}`}>
                   {p.tag}
@@ -103,7 +104,7 @@ export const FlovaPillars: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
                 <div className="md:col-span-9 space-y-2">
-                  <p className="text-base sm:text-lg text-[#374151] leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
                     {p.description}
                   </p>
                   <p className="text-xs font-semibold text-[#0F5C4C]">
@@ -111,7 +112,7 @@ export const FlovaPillars: React.FC = () => {
                   </p>
                 </div>
                 <div className="md:col-span-3 flex md:justify-end">
-                  <div className="w-16 h-16 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center">
                     {p.icon}
                   </div>
                 </div>
