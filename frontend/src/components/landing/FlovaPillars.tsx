@@ -108,17 +108,17 @@ export const FlovaPillars: React.FC = () => {
               const prevT = idx <= 1 ? 1 : cardT(idx - 1);
               const yOffset = idx * 12 + (1 - t) * 232;
               const scale = 1 - (PILLARS.length - 1 - idx) * 0.015 * t;
-              const opacity = idx <= 1 ? 0.92 + 0.08 * t : Math.min(1, prevT * 1.15);
+              const isVisible = idx <= 1 || prevT >= 0.82;
               return (
                 <div
                   key={p.id}
                   style={{
                     transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-                    opacity,
+                    opacity: isVisible ? 1 : 0,
                     zIndex: idx + 1,
-                    pointerEvents: opacity > 0.2 ? "auto" : "none",
+                    pointerEvents: isVisible ? "auto" : "none",
                   }}
-                  className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] will-change-transform"
+                  className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] transition-opacity duration-200 will-change-transform"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
                     <div className="flex items-center gap-2.5">
