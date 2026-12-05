@@ -1,5 +1,5 @@
 import React from "react";
-import { MaskReveal, Reveal } from "./motion";
+import { MaskReveal } from "./motion";
 
 const PILLARS = [
   {
@@ -66,60 +66,62 @@ const PILLARS = [
 
 export const FlovaPillars: React.FC = () => {
   return (
-    <div id="features" className="relative z-[11] lg:h-[235svh] lg:-mb-[100svh]">
-      <section className="lg:sticky lg:top-0 min-h-[100svh] flex items-center rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(10,30,24,0.22)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          {/* Top: Clean non-overlapping header */}
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="text-xs font-bold text-emerald-200 block mb-2">
-              The FLOVA difference
-            </span>
-            <MaskReveal
-              lines={["Financial Guardrails", "Built for the Real World"]}
-              className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"
-            />
-            <p className="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed">
-              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
-            </p>
-          </div>
+    <section
+      id="features"
+      className="relative z-[11] bg-[#0F5C4C] text-white pb-20 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
+    >
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top: Compact sticky header (never overlaps cards below) */}
+        <div className="lg:sticky lg:top-16 z-10 bg-[#0F5C4C] pt-8 pb-5 text-center">
+          <span className="text-xs font-bold text-emerald-200 block mb-1.5">
+            The FLOVA difference
+          </span>
+          <MaskReveal
+            lines={["Financial Guardrails Built for the Real World"]}
+            className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+          />
+          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+            Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
+          </p>
+        </div>
 
-          {/* Below: 2x2 grid of clearly visible cards (zero overlap) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {PILLARS.map((p, idx) => (
-              <Reveal key={p.id} delayMs={idx * 70} className="h-full">
-                <div className="flova-card-motion h-full bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 border border-[#E5E2DC] shadow-[0_14px_36px_rgba(10,30,24,0.22)] flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5E2DC]">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
-                          {p.badge}
-                        </span>
-                        <h3 className="text-base sm:text-lg font-black text-[#16181D]">{p.title}</h3>
-                      </div>
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
-                        {p.tag}
-                      </span>
-                    </div>
+        {/* Below: Overlapping card stack — each card sits cleanly below the header */}
+        <div className="max-w-3xl mx-auto space-y-16 pt-4">
+          {PILLARS.map((p, idx) => (
+            <div
+              key={p.id}
+              style={{ top: `${238 + idx * 12}px` }}
+              className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.32)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5E2DC]">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
+                    {p.badge}
+                  </span>
+                  <h3 className="text-base sm:text-xl font-black text-[#16181D]">{p.title}</h3>
+                </div>
+                <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
+                  {p.tag}
+                </span>
+              </div>
 
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="text-sm text-[#374151] leading-relaxed">
-                        {p.description}
-                      </p>
-                      <div className="w-11 h-11 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
-                        {p.icon}
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-3 pt-2.5 border-t border-[#E5E2DC]/70 text-xs font-semibold text-[#0F5C4C]">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="text-sm text-[#374151] leading-relaxed">
+                    {p.description}
+                  </p>
+                  <p className="text-xs font-semibold text-[#0F5C4C]">
                     {p.detail}
                   </p>
                 </div>
-              </Reveal>
-            ))}
-          </div>
+                <div className="w-11 h-11 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
+                  {p.icon}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 };
