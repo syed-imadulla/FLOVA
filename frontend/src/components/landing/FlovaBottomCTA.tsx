@@ -6,7 +6,7 @@ export const FlovaBottomCTA: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="relative z-[17] rounded-t-2xl sm:rounded-t-3xl pt-16 pb-24 sm:pt-20 sm:pb-28 bg-[#0F5C4C] text-white overflow-hidden shadow-[0_-20px_50px_rgba(10,30,24,0.20)]">
+    <section className="relative z-[17] rounded-t-2xl sm:rounded-t-3xl min-h-[100svh] flex items-center py-20 sm:py-24 bg-[#0F5C4C] text-white overflow-hidden shadow-[0_-20px_50px_rgba(10,30,24,0.20)]">
       <Reveal className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <span className="inline-block px-3.5 py-1.5 rounded-full bg-white/10 text-emerald-200 text-xs font-bold mb-4 border border-white/15">
           Take control of your weekly cash
