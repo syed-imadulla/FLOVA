@@ -96,21 +96,27 @@ export const FlovaPillars: React.FC = () => {
           </div>
 
           {/* Desktop: Scroll-choreographed overlapping card deck (zero clipping under header) */}
-          <div className="hidden lg:block relative max-w-3xl mx-auto h-[270px]">
+          <div className="hidden lg:block relative max-w-3xl mx-auto h-[450px]">
             {PILLARS.map((p, idx) => {
-              // Card 0 starts visible; Cards 1..3 slide up smoothly between deckProgress 0.15..0.90
-              const start = idx === 0 ? 0 : 0.12 + (idx - 1) * 0.26;
-              const end = idx === 0 ? 0 : start + 0.24;
-              const t = idx === 0 ? 1 : Math.min(1, Math.max(0, (deckProgress - start) / (end - start)));
-              const yOffset = idx * 12 + (1 - t) * 320;
-              const scale = 1 - (PILLARS.length - 1 - idx) * 0.015 * (1 - (1 - t));
+              // Card 0 starts visible; Cards 1..3 wait visibly below the active card and slide up to overlap it
+              const cardT = (i: number) => {
+                if (i === 0) return 1;
+                const s = 0.08 + (i - 1) * 0.28;
+                return Math.min(1, Math.max(0, (deckProgress - s) / 0.26));
+              };
+              const t = cardT(idx);
+              const prevT = idx <= 1 ? 1 : cardT(idx - 1);
+              const yOffset = idx * 12 + (1 - t) * 232;
+              const scale = 1 - (PILLARS.length - 1 - idx) * 0.015 * t;
+              const opacity = idx <= 1 ? 0.92 + 0.08 * t : Math.min(1, prevT * 1.15);
               return (
                 <div
                   key={p.id}
                   style={{
                     transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-                    opacity: idx === 0 ? 1 : Math.min(1, t * 2.2),
+                    opacity,
                     zIndex: idx + 1,
+                    pointerEvents: opacity > 0.2 ? "auto" : "none",
                   }}
                   className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] will-change-transform"
                 >
