@@ -30,13 +30,44 @@ export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact 
         {mode === "checkin" && <CheckinScreenMock />}
       </div>
 
-      {/* Bottom app nav bar (mirrors AppLayout.tsx) */}
-      <div className="bg-white border-t border-[#E7E9E4] px-2.5 py-2 grid grid-cols-5 text-center text-[9px] font-semibold text-[#6B7280] shrink-0">
-        <span className={mode === "home" || mode === "checkin" ? "text-[#0B6E41] font-bold" : ""}>Home</span>
-        <span className={mode === "voice" ? "text-[#0B6E41] font-bold" : ""}>Voice</span>
-        <span>Catch</span>
-        <span>Money</span>
-        <span className={mode === "bills" ? "text-[#0B6E41] font-bold" : ""}>Bills</span>
+      {/* Bottom app nav bar (mirrors AppLayout.tsx: Home, Activity, Center Mic FAB, Insights, More) */}
+      <div className="relative bg-white/95 border-t border-[#E7E9E4] px-1.5 pt-1.5 pb-1.5 grid grid-cols-5 items-end text-center text-[8.5px] font-semibold text-[#6B7280] shrink-0">
+        <div className={`flex flex-col items-center gap-0.5 ${mode === "home" || mode === "checkin" ? "text-[#0B6E41] font-bold" : ""}`}>
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+          <span>Home</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span>Activity</span>
+        </div>
+        <div className="flex justify-center">
+          <div
+            className={`-mt-4 mb-0.5 flex h-9 w-9 items-center justify-center rounded-full text-white shadow-md ring-3 ring-white ${
+              mode === "voice" ? "bg-[#084C2E]" : "bg-[#0B6E41]"
+            }`}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+            </svg>
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16M7 16V9m5 7V5m5 11v-4" />
+          </svg>
+          <span>Insights</span>
+        </div>
+        <div className={`flex flex-col items-center gap-0.5 ${mode === "bills" ? "text-[#0B6E41] font-bold" : ""}`}>
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h.01M12 12h.01M19 12h.01" />
+          </svg>
+          <span>More</span>
+        </div>
       </div>
     </div>
   );
@@ -104,62 +135,89 @@ const VoiceScreenMock: React.FC = () => (
 );
 
 const HomeScreenMock: React.FC = () => (
-  <div className="flex flex-col gap-2.5 h-full justify-between">
+  <div className="flex flex-col gap-2 h-full">
     <div className="flex items-center justify-between">
       <div>
-        <div className="text-[10px] text-[#6B7280]">Today, Sat 5 Dec</div>
-        <div className="text-[14px] font-extrabold text-[#111827]">Hi, Ravi</div>
+        <div className="text-[9.5px] text-[#6B7280]">Today, Sat 5 Dec</div>
+        <div className="text-[13.5px] font-extrabold text-[#111827] leading-tight">Hi, Ravi 👋</div>
       </div>
-      <div className="w-8 h-8 rounded-full bg-[#0B6E41] text-white text-xs font-bold flex items-center justify-center">
+      <div className="w-7 h-7 rounded-full bg-[#0B6E41] text-white text-[11px] font-bold flex items-center justify-center">
         R
       </div>
     </div>
 
-    <div className="rounded-2xl bg-[#EAF6EF] border border-[#A8DCBC] p-3 space-y-2">
+    <div className="rounded-2xl bg-[#EAF6EF] border border-[#A8DCBC] p-2.5 space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-[10.5px] font-semibold text-[#0A5434]">Safe-to-Spend</span>
-        <span className="px-2 py-0.5 rounded-full bg-[#0B6E41] text-white text-[9px] font-bold">
-          5 days runway
+        <span className="text-[10px] font-semibold text-[#0A5434]">Safe-to-Spend</span>
+        <span className="px-2 py-0.5 rounded-full bg-white/85 text-[#0A5434] text-[8.5px] font-bold">
+          This week
         </span>
       </div>
-      <div className="text-2xl font-black text-[#111827] font-mono tabular-nums">₹2,750</div>
-      <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#A8DCBC]/60 text-[9.5px]">
-        <div>
-          <div className="text-[#374151]">Confirmed cash</div>
-          <div className="font-bold font-mono tabular-nums text-[#0A5434]">₹4,250</div>
-        </div>
-        <div>
-          <div className="text-[#92400E]">Customer COD</div>
-          <div className="font-bold font-mono tabular-nums text-[#92400E]">₹1,500 held</div>
-        </div>
+      <div className="text-[22px] leading-none font-black text-[#111827] font-mono tabular-nums">₹2,750</div>
+      <div className="flex items-center justify-between pt-1.5 border-t border-[#A8DCBC]/60 text-[9px]">
+        <span className="text-[#374151]">
+          Confirmed: <strong className="font-mono text-[#0A5434]">₹4,250</strong>
+        </span>
+        <span className="font-mono font-bold text-[#92400E]">COD ₹1,500 held</span>
       </div>
     </div>
 
-    <div className="grid grid-cols-2 gap-2 text-[10px] font-semibold text-[#111827]">
-      <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">●</span>
-        <span className="truncate">Tell me your day</span>
+    <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 space-y-1">
+      <div className="flex items-center justify-between">
+        <span className="text-[9.5px] font-semibold text-[#6B7280]">FLOVA Advisor</span>
+        <span className="px-1.5 py-0.5 rounded-full bg-[#EAF6EF] text-[#0B6E41] text-[8.5px] font-bold">
+          Healthy
+        </span>
       </div>
-      <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">●</span>
-        <span className="truncate">Add by voice</span>
+      <div className="text-[10px] font-bold text-[#111827] leading-snug">
+        Keep ₹1,400 aside for Thursday&apos;s Bike EMI
       </div>
-      <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">●</span>
-        <span className="truncate">Scan receipt</span>
-      </div>
-      <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">●</span>
-        <span className="truncate">Add entry</span>
+      <div className="text-[9px] text-[#6B7280] leading-tight">
+        5 days runway covered before Friday payout.
       </div>
     </div>
 
-    <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 flex items-center justify-between text-[10px]">
+    <div className="grid grid-cols-2 gap-1.5 text-[9.5px] font-semibold text-[#111827]">
+      <div className="rounded-xl bg-white border border-[#E7E9E4] px-2 py-2 flex items-center gap-1.5">
+        <span className="w-4 h-4 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+          </svg>
+        </span>
+        <span>Tell me day</span>
+      </div>
+      <div className="rounded-xl bg-white border border-[#E7E9E4] px-2 py-2 flex items-center gap-1.5">
+        <span className="w-4 h-4 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m-7-7h14" />
+          </svg>
+        </span>
+        <span>By voice</span>
+      </div>
+      <div className="rounded-xl bg-white border border-[#E7E9E4] px-2 py-2 flex items-center gap-1.5">
+        <span className="w-4 h-4 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16v12H4z" />
+          </svg>
+        </span>
+        <span>Scan bill</span>
+      </div>
+      <div className="rounded-xl bg-white border border-[#E7E9E4] px-2 py-2 flex items-center gap-1.5">
+        <span className="w-4 h-4 rounded-md bg-[#EAF6EF] text-[#0B6E41] flex items-center justify-center shrink-0">
+          <svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 7h18v12H3z" />
+          </svg>
+        </span>
+        <span>Check-in</span>
+      </div>
+    </div>
+
+    <div className="mt-auto rounded-xl bg-white border border-[#E7E9E4] px-2.5 py-2 flex items-center justify-between text-[9.5px]">
       <div>
-        <div className="font-bold text-[#111827]">Bike EMI protected</div>
-        <div className="text-[#6B7280]">Due Thu · deducted from runway</div>
+        <div className="font-bold text-[#111827]">Pending payouts</div>
+        <div className="text-[8.5px] text-[#6B7280]">Not counted in cash yet</div>
       </div>
-      <span className="font-mono font-bold tabular-nums text-[#111827]">₹1,400</span>
+      <span className="font-mono font-bold tabular-nums text-[#92400E]">₹1,850</span>
     </div>
   </div>
 );
@@ -211,13 +269,13 @@ const BillsScreenMock: React.FC = () => (
 );
 
 const CheckinScreenMock: React.FC = () => (
-  <div className="flex flex-col gap-3 h-full justify-between">
+  <div className="flex flex-col gap-2.5 h-full">
     <div>
       <div className="text-[14px] font-extrabold text-[#111827]">Check in your balance</div>
       <div className="text-[10px] text-[#6B7280]">10-second reality check · pure integer paise</div>
     </div>
 
-    <div className="rounded-2xl bg-white border border-[#E7E9E4] p-3 space-y-3 text-[10.5px]">
+    <div className="rounded-2xl bg-white border border-[#E7E9E4] p-3 space-y-2.5 text-[10.5px]">
       <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2">
         <span className="text-[#374151] font-medium">Wallet cash</span>
         <span className="font-mono font-bold tabular-nums text-[#111827]">₹1,200</span>
@@ -232,14 +290,18 @@ const CheckinScreenMock: React.FC = () => (
       </div>
     </div>
 
-    <div className="rounded-2xl bg-[#0B6E41] text-white p-3.5 space-y-1">
+    <div className="rounded-2xl bg-[#0B6E41] text-white p-3 space-y-1">
       <div className="text-[10px] font-semibold text-emerald-200">Verified personal baseline</div>
       <div className="text-xl font-black font-mono tabular-nums">₹2,750</div>
       <div className="text-[9.5px] text-emerald-100">COD isolated · zero bank password needed</div>
     </div>
 
-    <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 text-[10px] text-[#374151]">
+    <div className="rounded-xl bg-white border border-[#E7E9E4] p-2.5 text-[9.5px] text-[#374151]">
       Weekly payouts stay separate until settled in your bank.
+    </div>
+
+    <div className="mt-auto rounded-xl bg-[#0B6E41] py-2 text-center text-[10.5px] font-bold text-white shadow-xs">
+      Save cash baseline
     </div>
   </div>
 );
