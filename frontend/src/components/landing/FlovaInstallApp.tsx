@@ -1,6 +1,6 @@
 import React from "react";
 import { promptInstall, useInstallState } from "../../pwa/installPrompt";
-import { Reveal, Tilt3D } from "./motion";
+import { MaskReveal, Reveal, Tilt3D } from "./motion";
 import { PhoneAppPreview } from "./PhoneAppPreview";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
@@ -14,16 +14,20 @@ export const FlovaInstallApp: React.FC = () => {
   }
 
   return (
-    <section id="install" className="scroll-mt-16 min-h-[100svh] flex items-center py-16 sm:py-20 bg-white border-b border-[#E5E2DC]">
+    <section
+      id="install"
+      className="relative z-[16] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] scroll-mt-16 min-h-[100svh] flex items-center pt-20 pb-24 sm:pt-24 sm:pb-28 bg-white shadow-[0_-18px_48px_rgba(22,24,29,0.06)]"
+    >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <Reveal>
             <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#E8F3EF] text-[#0F5C4C] text-xs font-bold mb-4">
               Get FLOVA for Android
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-[#16181D] leading-tight">
-              Direct Download for Android
-            </h2>
+            <MaskReveal
+              lines={["Direct Download", "for Android"]}
+              className="text-3xl sm:text-4xl font-black tracking-tight text-[#16181D] leading-tight"
+            />
             <p className="mt-4 text-base sm:text-lg text-[#5D6B66] leading-relaxed">
               Experience the full voice-first financial companion natively on your smartphone.
               Includes high-accuracy voice logging, native receipt camera OCR, and offline security.

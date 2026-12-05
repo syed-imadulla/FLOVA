@@ -1,21 +1,21 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Reveal } from "./motion";
+import { MaskReveal, Reveal } from "./motion";
 
 export const FlovaBottomCTA: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <section className="py-20 sm:py-28 bg-[#0F5C4C] text-white relative overflow-hidden">
+    <section className="relative z-[17] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] pt-20 pb-24 sm:pt-28 sm:pb-32 bg-[#0F5C4C] text-white overflow-hidden shadow-[0_-18px_48px_rgba(10,30,24,0.16)]">
       <Reveal className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <span className="inline-block px-3.5 py-1.5 rounded-full bg-white/10 text-emerald-200 text-xs font-bold mb-4 border border-white/15">
           Take control of your weekly cash
         </span>
 
-        <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white max-w-3xl mx-auto leading-tight">
-          Your Runway, Anywhere. <br className="hidden sm:block" />
-          Built for India&apos;s Hardworking Earners.
-        </h2>
+        <MaskReveal
+          lines={["Your Runway, Anywhere.", "Built for India's Hardworking Earners."]}
+          className="text-3xl sm:text-5xl font-black tracking-tight text-white max-w-3xl mx-auto leading-tight"
+        />
 
         <p className="mt-5 text-base sm:text-lg text-emerald-100 max-w-2xl mx-auto leading-relaxed">
           Say goodbye to mid-week panic and emergency borrowing. Know exactly where your cash stands before your next payout.

@@ -15,6 +15,7 @@ export const FlovaNavbar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [scrollPct, setScrollPct] = useState(0);
   const navigate = useNavigate();
   const { session } = useSession();
 
@@ -22,6 +23,8 @@ export const FlovaNavbar: React.FC = () => {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 16);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollPct(Math.min(100, Math.max(0, (y / maxScroll) * 100)));
       if (y < 220) {
         setActiveId("");
         return;
@@ -56,23 +59,31 @@ export const FlovaNavbar: React.FC = () => {
 
   const primary = session ? { label: "Open app", to: "/app" } : { label: "Get started", to: "/signup" };
 
+  const pillSurface =
+    scrolled || open
+      ? "bg-white/90 border-[#E5E2DC] shadow-[0_10px_32px_rgba(22,24,29,0.10)]"
+      : "bg-white/75 border-[#E5E2DC]/80 shadow-[0_6px_24px_rgba(22,24,29,0.06)]";
+
   return (
-    <header className="fixed top-[calc(var(--sat)+12px)] left-0 right-0 z-50 px-4 pointer-events-none">
-      <div className="mx-auto max-w-5xl flex flex-col items-center">
-        {/* Centered floating frosted-glass capsule */}
-        <div
-          className={`pointer-events-auto w-full lg:w-auto flex items-center justify-between gap-2 sm:gap-3 rounded-full border px-3 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 ${
-            scrolled || open
-              ? "bg-white/90 border-[#E5E2DC] shadow-[0_10px_32px_rgba(22,24,29,0.10)]"
-              : "bg-white/75 border-[#E5E2DC]/80 shadow-[0_6px_24px_rgba(22,24,29,0.06)]"
-          }`}
-        >
-          <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 pl-1 pr-2 shrink-0" aria-label="FLOVA home">
+    <header className="fixed top-[calc(var(--sat)+12px)] left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pointer-events-none">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex items-center justify-between gap-3">
+          {/* Left: Standalone FLOVA Logo */}
+          <Link
+            to="/"
+            onClick={() => setOpen(false)}
+            aria-label="FLOVA home"
+            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
+          >
             <img src="/favicon.svg" alt="FLOVA" className="h-7 w-7 rounded-full object-contain" />
             <span className="text-[15px] font-black tracking-tight text-[#16181D]">FLOVA</span>
           </Link>
 
-          <nav aria-label="Sections" className="hidden lg:flex items-center gap-0.5">
+          {/* Center: Main Navigation Capsule */}
+          <nav
+            aria-label="Sections"
+            className={`pointer-events-auto relative hidden lg:flex items-center gap-0.5 rounded-full border px-2 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 overflow-hidden ${pillSurface}`}
+          >
             {LINKS.map((l) => {
               const isActive = activeId === l.id;
               return (
@@ -80,9 +91,9 @@ export const FlovaNavbar: React.FC = () => {
                   key={l.id}
                   type="button"
                   onClick={() => scrollTo(l.id)}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] transition-colors cursor-pointer ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? "bg-[#0F5C4C] text-white font-bold"
+                      ? "bg-[#0F5C4C] text-white font-bold shadow-xs"
                       : "text-[#4A524C] font-semibold hover:text-[#16181D] hover:bg-black/[0.04]"
                   }`}
                 >
@@ -90,13 +101,26 @@ export const FlovaNavbar: React.FC = () => {
                 </button>
               );
             })}
+            {/* Continuous scroll-progress hairline connecting the entire page */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-3 right-3 h-[2px] rounded-full bg-[#0F5C4C]/12 overflow-hidden"
+            >
+              <span
+                className="block h-full bg-[#0F5C4C] transition-[width] duration-150 ease-out"
+                style={{ width: `${scrollPct.toFixed(1)}%` }}
+              />
+            </span>
           </nav>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right: Separate Sign-in & CTA Capsule */}
+          <div
+            className={`pointer-events-auto flex items-center gap-1.5 rounded-full border p-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
+          >
             {!session ? (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex rounded-full px-3 py-1.5 text-[12.5px] font-semibold text-[#16181D] transition-colors hover:bg-black/[0.04]"
+                className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#16181D] transition-colors hover:bg-black/[0.04]"
               >
                 Sign in
               </Link>

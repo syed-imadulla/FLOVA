@@ -1,5 +1,5 @@
 import React from "react";
-import { Reveal } from "./motion";
+import { MaskReveal, Reveal } from "./motion";
 
 export const FlovaUserStories: React.FC = () => {
   const stories = [
@@ -39,15 +39,19 @@ export const FlovaUserStories: React.FC = () => {
   ];
 
   return (
-    <section id="stories" className="min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#EEF4EC] border-b border-[#DDE7DA]">
+    <section
+      id="stories"
+      className="relative z-[15] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] min-h-[100svh] flex items-center pt-20 pb-24 sm:pt-24 sm:pb-28 bg-[#EEF4EC] shadow-[0_-18px_48px_rgba(22,24,29,0.06)]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-14">
           <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">
             Illustrative personas derived from Indian gig research
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-            Built from Real Field Stories Across Indian Cities
-          </h2>
+          <MaskReveal
+            lines={["Built from Real Field Stories", "Across Indian Cities"]}
+            className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight leading-tight"
+          />
           <p className="mt-3 text-base text-[#4A524C]">
             Representative scenarios modeled from Indian gig delivery worker research, demonstrating how FLOVA prevents cash traps.
           </p>

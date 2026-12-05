@@ -1,5 +1,5 @@
-import React from "react";
-import { MaskReveal } from "./motion";
+import React, { useRef } from "react";
+import { MaskReveal, useScrollProgress } from "./motion";
 
 const PILLARS = [
   {
@@ -65,12 +65,20 @@ const PILLARS = [
 ];
 
 export const FlovaPillars: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const progress = useScrollProgress(sectionRef);
+  const activeIdx = Math.min(PILLARS.length - 1, Math.floor(progress * PILLARS.length));
+
   return (
-    <section id="features" className="bg-[#0F5C4C] text-white py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      id="features"
+      className="relative z-10 -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#0F5C4C] text-white pt-20 pb-24 sm:pt-24 sm:pb-28 shadow-[0_-18px_48px_rgba(10,30,24,0.14)]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left column: sticky section header that stays visible alongside the card stack */}
-          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+          {/* Left column: sticky section header + live 01-04 scroll rail */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
             <span className="text-xs font-bold text-emerald-200 block">
               The FLOVA difference
             </span>
@@ -81,6 +89,26 @@ export const FlovaPillars: React.FC = () => {
             <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
               Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
             </p>
+            <div className="hidden lg:flex items-center gap-2 pt-2" aria-hidden="true">
+              {PILLARS.map((p, idx) => (
+                <div key={p.id} className="flex items-center gap-2">
+                  <span
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition-all duration-300 ${
+                      idx === activeIdx
+                        ? "bg-white text-[#0F5C4C] shadow-sm scale-105"
+                        : idx < activeIdx
+                        ? "bg-emerald-300/25 text-emerald-100"
+                        : "bg-white/10 text-emerald-200/60"
+                    }`}
+                  >
+                    {p.badge}
+                  </span>
+                  {idx < PILLARS.length - 1 ? (
+                    <span className={`h-[1.5px] w-4 transition-colors duration-300 ${idx < activeIdx ? "bg-emerald-200" : "bg-white/20"}`} />
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Right column: PhonePe-style sticky stacking cards */}

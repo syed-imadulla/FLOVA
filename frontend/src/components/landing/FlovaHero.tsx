@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Tilt3D } from "./motion";
+import { Tilt3D, useScrollProgress } from "./motion";
 import { PhoneAppPreview, type PhoneScreenMode } from "./PhoneAppPreview";
 
 interface HeroSlot {
@@ -39,6 +39,8 @@ const HERO_SLOTS: HeroSlot[] = [
 
 export const FlovaHero: React.FC = () => {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLElement | null>(null);
+  const progress = useScrollProgress(heroRef);
   const [slotIdx, setSlotIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -52,9 +54,14 @@ export const FlovaHero: React.FC = () => {
   }, [paused]);
 
   const active = HERO_SLOTS[slotIdx];
+  const wordmarkTransform = `translate3d(0, ${(progress * -36).toFixed(1)}px, 0) scale(${(1 + progress * 0.04).toFixed(3)})`;
+  const phoneScrollTransform = `translate3d(0, ${(progress * -22).toFixed(1)}px, 0)`;
 
   return (
-    <section className="relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-7 px-5 sm:px-8 lg:px-12 bg-[#FAF7F2]">
+    <section
+      ref={heroRef}
+      className="relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-12 px-5 sm:px-8 lg:px-12 bg-[#FAF7F2]"
+    >
       {/* One directional key light from top-left */}
       <div
         aria-hidden="true"
@@ -82,13 +89,17 @@ export const FlovaHero: React.FC = () => {
         {/* 1. Scale 1 bold typeface, edge-to-edge */}
         <h1
           aria-label="FLOVA — Every rupee has a story"
-          className="pointer-events-none select-none w-full text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#16181D]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw]"
+          style={{ transform: wordmarkTransform, opacity: Math.max(0.25, 1 - progress * 0.7) }}
+          className="pointer-events-none select-none w-full text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#16181D]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
         >
           FLOVA
         </h1>
 
         {/* 2. Float the product dead center, overlapping the headline for real depth */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center z-10">
+        <div
+          style={{ transform: phoneScrollTransform }}
+          className="absolute inset-0 flex flex-col items-center justify-center z-10 will-change-transform"
+        >
           <div className="flova-hero-float relative">
             <Tilt3D maxDeg={7} className="relative">
               <PhoneAppPreview mode={active.screen} compact />
