@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Reveal } from "./motion";
 
 export const FlovaHowItWorks: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
@@ -61,13 +62,14 @@ export const FlovaHowItWorks: React.FC = () => {
     },
   ];
 
+  const currentPreview = steps[activeStep].previewContent;
+
   return (
     <section id="how-it-works" className="py-16 sm:py-24 bg-[#EEF4EC] border-b border-[#DDE7DA]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Title */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs font-bold text-[#0F5C4C] uppercase tracking-wider block mb-2">
-            Simple 3-Step Routine
+        <Reveal className="text-center max-w-3xl mx-auto mb-16">
+          <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
+            Simple 3-step routine
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
             How FLOVA Works Every Day
@@ -75,36 +77,36 @@ export const FlovaHowItWorks: React.FC = () => {
           <p className="mt-3 text-base text-[#4A524C]">
             No complex accounting spreadsheets. Just a clean, 30-second daily habit that prevents mid-week cash crises.
           </p>
-        </div>
+        </Reveal>
 
-        {/* 2-Column Interactive Steps + Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Column: 3 Steps List */}
-          <div className="lg:col-span-6 space-y-4">
+          {/* Left Column: 3 Interactive Steps */}
+          <Reveal className="lg:col-span-6 space-y-4">
             {steps.map((s, index) => {
               const isSelected = activeStep === index;
               return (
-                <div
+                <button
                   key={s.step}
+                  type="button"
                   onClick={() => setActiveStep(index)}
-                  className={`p-6 rounded-2xl border transition-all cursor-pointer ${
+                  className={`flova-card-motion w-full text-left p-6 rounded-2xl border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
                     isSelected
-                      ? "bg-white border-[#0F5C4C] shadow-md -translate-y-0.5"
-                      : "bg-white/60 hover:bg-white border-[#DDE7DA] shadow-xs"
+                      ? "bg-white border-[#0F5C4C] shadow-md"
+                      : "bg-white/70 hover:bg-white border-[#DDE7DA] shadow-xs"
                   }`}
                 >
                   <div className="flex items-start gap-4">
                     <span
-                      className={`text-sm font-black px-3 py-1.5 rounded-xl border ${
+                      className={`flova-btn-motion text-sm font-bold font-mono tabular-nums px-3 py-1.5 rounded-xl border ${
                         isSelected
                           ? "bg-[#0F5C4C] text-white border-[#0F5C4C]"
-                          : "bg-slate-100 text-slate-700 border-slate-200"
+                          : "bg-[#F4F6F0] text-[#4A524C] border-[#DDE7DA]"
                       }`}
                     >
                       {s.step}
                     </span>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-lg font-bold text-[#16181D]">
                           {s.title}
                         </h3>
@@ -116,10 +118,12 @@ export const FlovaHowItWorks: React.FC = () => {
                         {s.description}
                       </p>
                       {isSelected && (
-                        <ul className="mt-3 space-y-1.5 pt-3 border-t border-[#F0ECE1]">
+                        <ul className="flova-panel-enter mt-3 space-y-1.5 pt-3 border-t border-[#F0ECE1]">
                           {s.details.map((d, i) => (
                             <li key={i} className="text-xs text-[#0F5C4C] flex items-center gap-2 font-medium">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C]" />
+                              <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
                               <span>{d}</span>
                             </li>
                           ))}
@@ -127,63 +131,65 @@ export const FlovaHowItWorks: React.FC = () => {
                       )}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
-          </div>
+          </Reveal>
 
-          {/* Right Column: Step Preview Hardware Container */}
-          <div className="lg:col-span-6">
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#DDE7DA] shadow-xl relative">
-              <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-[#0F5C4C]" />
-                  <span className="text-sm font-bold text-[#16181D]">
-                    {steps[activeStep].previewContent.headline}
+          {/* Right Column: Animated Device Screen Preview */}
+          <Reveal delayMs={120} className="lg:col-span-6 flex justify-center">
+            <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#DDE7DA] relative">
+              {/* Step progress rail */}
+              <div className="grid grid-cols-3 gap-2 mb-6" aria-hidden="true">
+                {steps.map((s, idx) => (
+                  <div
+                    key={s.step}
+                    className={`h-1 rounded-full transition-colors duration-300 ${
+                      idx <= activeStep ? "bg-[#0F5C4C]" : "bg-[#E5E2DC]"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <div key={activeStep} className="flova-panel-enter">
+                <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#F0ECE1]">
+                  <div>
+                    <span className="text-[11px] font-bold text-[#0F5C4C] block">
+                      Step {steps[activeStep].step}
+                    </span>
+                    <h4 className="text-xl font-black text-[#16181D]">{currentPreview.headline}</h4>
+                  </div>
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#E6F4EC] text-[#0F5C4C] border border-[#C6E4D2]">
+                    {currentPreview.statusBadge}
                   </span>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#0F5C4C]/10 text-[#0F5C4C]">
-                  {steps[activeStep].previewContent.statusBadge}
-                </span>
-              </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC]">
-                  <div className="text-xs font-medium text-[#7A7468]">
-                    {steps[activeStep].previewContent.metric1Label}
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5E2DC]">
+                    <div className="text-xs text-[#5A635B] font-medium mb-1">{currentPreview.metric1Label}</div>
+                    <div className="text-2xl font-black text-[#16181D] font-mono tabular-nums">
+                      {currentPreview.metric1Val}
+                    </div>
                   </div>
-                  <div className="text-xl sm:text-2xl font-black text-[#16181D] font-mono tabular-nums mt-1">
-                    {steps[activeStep].previewContent.metric1Val}
+                  <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5E2DC]">
+                    <div className="text-xs text-[#5A635B] font-medium mb-1">{currentPreview.metric2Label}</div>
+                    <div className="text-2xl font-black text-[#0F5C4C] font-mono tabular-nums">
+                      {currentPreview.metric2Val}
+                    </div>
                   </div>
                 </div>
-                <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC]">
-                  <div className="text-xs font-medium text-[#7A7468]">
-                    {steps[activeStep].previewContent.metric2Label}
-                  </div>
-                  <div className="text-xl sm:text-2xl font-black text-[#16181D] font-mono tabular-nums mt-1">
-                    {steps[activeStep].previewContent.metric2Val}
-                  </div>
-                </div>
-              </div>
 
-              <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                <div className="flex items-start gap-3">
-                  <span className="text-lg">💡</span>
-                  <div>
-                    <div className="text-xs font-bold text-emerald-900">FLOVA Engine Logic</div>
-                    <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                      {steps[activeStep].previewContent.summaryText}
-                    </p>
+                <div className="p-4 rounded-2xl bg-[#0F5C4C] text-white">
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-200 mb-1">
+                    <span>Deterministic calculation</span>
                   </div>
+                  <p className="text-sm font-medium leading-relaxed">
+                    {currentPreview.summaryText}
+                  </p>
                 </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                <span>Deterministic Math Engine</span>
-                <span className="font-semibold text-[#0F5C4C]">Step {activeStep + 1} of 3</span>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

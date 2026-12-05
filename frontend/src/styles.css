@@ -2,6 +2,7 @@
 @import "./tactile.css";
 @import "./hero.css";
 @import "./landing.css";
+@import "./landing-motion.css";
 
 @tailwind base;
 @tailwind components;
