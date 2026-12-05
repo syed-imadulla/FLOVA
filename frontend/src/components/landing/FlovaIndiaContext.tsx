@@ -1,103 +1,130 @@
 import React from "react";
+import { Reveal, useCountUp } from "./motion";
+
+interface MetricItem {
+  target: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+  subtext: string;
+  source: string;
+}
+
+const METRICS: MetricItem[] = [
+  {
+    target: 12.5,
+    decimals: 1,
+    suffix: "M+",
+    label: "Gig & Platform Delivery Workers",
+    subtext: "Actively delivering across Tier 1, 2, and 3 Indian cities",
+    source: "NITI Aayog (2022) Booming Gig Economy Study",
+  },
+  {
+    target: 34,
+    decimals: 0,
+    suffix: "%",
+    label: "Average Income Volatility",
+    subtext: "Week-to-week fluctuation in take-home gig payouts",
+    source: "IDInsight 2024 Gig Worker Financial Study",
+  },
+  {
+    target: 0,
+    decimals: 0,
+    prefix: "₹",
+    label: "Bank Passwords or UPI PINs",
+    subtext: "Zero banking data scraping; private client-side security",
+    source: "FLOVA Core Privacy Principle",
+  },
+];
+
+const WORK_PROFILES = [
+  { label: "Food Delivery", platforms: "Zomato · Swiggy · Zepto" },
+  { label: "Cab / Auto Driver", platforms: "Uber · Ola · Rapido" },
+  { label: "Field & Home Tech", platforms: "Urban Company · Local Pros" },
+  { label: "Freelancer & Tech", platforms: "Upwork · Design · Code" },
+  { label: "Small Shop & Vendor", platforms: "Kirana · Stalls · Markets" },
+  { label: "Daily Wage & Trades", platforms: "Construction · Craft Trades" },
+  { label: "Seasonal & Agro", platforms: "Harvest · Regional Trade" },
+];
+
+const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, delayMs }) => {
+  const { ref, value } = useCountUp(item.target, 850);
+  const formatted =
+    item.target === 0
+      ? `${item.prefix ?? ""}0`
+      : `${item.prefix ?? ""}${item.decimals ? value.toFixed(item.decimals) : Math.round(value)}${item.suffix ?? ""}`;
+
+  return (
+    <Reveal delayMs={delayMs} className="h-full">
+      <div
+        ref={ref}
+        className="flova-card-motion h-full bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 text-center flex flex-col justify-between"
+      >
+        <div>
+          <div className="text-4xl sm:text-5xl font-black text-[#0F5C4C] font-mono tabular-nums tracking-tight mb-2">
+            {formatted}
+          </div>
+          <div className="text-base font-bold text-[#16181D] mb-1">
+            {item.label}
+          </div>
+          <div className="text-xs text-[#5A635B]">
+            {item.subtext}
+          </div>
+        </div>
+        <div className="mt-4 pt-3 border-t border-[#F0ECE1] text-[11px] text-[#7A7468] font-medium">
+          Source: {item.source}
+        </div>
+      </div>
+    </Reveal>
+  );
+};
 
 export const FlovaIndiaContext: React.FC = () => {
-  const metrics = [
-    {
-      value: "12.5M+",
-      label: "Gig & Platform Delivery Workers",
-      subtext: "Actively delivering across Tier 1, 2, and 3 Indian cities",
-      source: "NITI Aayog (2022) Booming Gig Economy Study",
-    },
-    {
-      value: "34%",
-      label: "Average Income Volatility",
-      subtext: "Week-to-week fluctuation in take-home gig payouts",
-      source: "IDInsight 2024 Gig Worker Financial Study",
-    },
-    {
-      value: "₹0",
-      label: "Bank Passwords or UPI PINs",
-      subtext: "Zero banking data scraping; private client-side security",
-      source: "FLOVA Core Privacy Principle",
-    },
-  ];
-
-  const workProfiles = [
-    { label: "Food Delivery", platforms: "Zomato · Swiggy · Zepto", icon: "🛵" },
-    { label: "Cab / Auto Driver", platforms: "Uber · Ola · Rapido", icon: "🛺" },
-    { label: "Field & Home Tech", platforms: "Urban Company · Local Pros", icon: "🔧" },
-    { label: "Freelancer & Tech", platforms: "Upwork · Design · Code", icon: "💻" },
-    { label: "Small Shop & Vendor", platforms: "Kirana · Stalls · Markets", icon: "🏪" },
-    { label: "Daily Wage & Trades", platforms: "Construction · Craft Trades", icon: "🔨" },
-    { label: "Seasonal & Agro", platforms: "Harvest · Regional Trade", icon: "🌾" },
-  ];
-
   return (
     <section className="py-16 sm:py-20 bg-[#FAF7F2] border-b border-[#E5E2DC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="text-xs font-bold text-[#0F5C4C] uppercase tracking-wider block mb-2">
-            The Indian Reality
+        <Reveal className="text-center max-w-3xl mx-auto mb-12">
+          <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
+            The Indian reality
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-            Designed for India's Unpredictable Weekly Earnings
+            Designed for India&apos;s Unpredictable Weekly Earnings
           </h2>
           <p className="mt-3 text-base text-[#4A524C]">
             When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. FLOVA is purpose-built for the reality of Indian gig work.
           </p>
-        </div>
+        </Reveal>
 
-        {/* 3 Metric Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {metrics.map((m, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E2DC] shadow-xs text-center flex flex-col justify-between"
-            >
-              <div>
-                <div className="text-4xl sm:text-5xl font-black text-[#0F5C4C] font-mono tracking-tight mb-2">
-                  {m.value}
-                </div>
-                <div className="text-base font-bold text-[#16181D] mb-1">
-                  {m.label}
-                </div>
-                <div className="text-xs text-[#5A635B]">
-                  {m.subtext}
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-[#F0ECE1] text-[11px] text-[#7A7468] italic font-medium">
-                Source: {m.source}
-              </div>
-            </div>
+          {METRICS.map((m, idx) => (
+            <MetricCard key={m.label} item={m} delayMs={idx * 80} />
           ))}
         </div>
 
-        {/* Research Context Notice */}
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center max-w-3xl mx-auto mb-10">
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <strong className="text-slate-800">Research Transparency:</strong> Metrics above cite published economic studies (NITI Aayog 2022, IDInsight 2024, Economic Survey 2025-26). All app screenshots and dashboard previews demonstrate synthetic illustrative profiles.
+        <Reveal delayMs={140} className="p-4 rounded-xl bg-white/80 border border-[#E5E2DC] text-center max-w-3xl mx-auto mb-10">
+          <p className="text-xs text-[#4A524C] leading-relaxed">
+            <strong className="text-[#16181D]">Research transparency:</strong> Metrics above cite published economic studies (NITI Aayog 2022, IDInsight 2024, Economic Survey 2025-26). App previews demonstrate illustrative profiles.
           </p>
-        </div>
+        </Reveal>
 
-        {/* Work Category Pills */}
-        <div className="text-center">
-          <span className="text-xs font-bold text-[#7A7468] uppercase tracking-wider block mb-4">
-            Adaptive Profiles Supported
+        <Reveal delayMs={180} className="text-center">
+          <span className="text-xs font-bold text-[#7A7468] block mb-4">
+            Adaptive profiles supported
           </span>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {workProfiles.map((p, idx) => (
+            {WORK_PROFILES.map((p) => (
               <div
-                key={idx}
-                className="px-4 py-2.5 rounded-xl bg-white border border-[#E5E2DC] shadow-xs flex items-center gap-2.5 text-xs text-[#16181D]"
+                key={p.label}
+                className="flova-card-motion px-4 py-2.5 rounded-xl bg-white border border-[#E5E2DC] shadow-xs hover:border-[#0F5C4C]/30 flex items-center gap-2 text-xs text-[#16181D]"
               >
-                <span className="text-base">{p.icon}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C] shrink-0" aria-hidden="true" />
                 <span className="font-bold">{p.label}</span>
                 <span className="text-[#7A7468] hidden sm:inline">({p.platforms})</span>
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

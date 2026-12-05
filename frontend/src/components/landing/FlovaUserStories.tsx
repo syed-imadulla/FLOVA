@@ -1,4 +1,5 @@
 import React from "react";
+import { Reveal } from "./motion";
 
 export const FlovaUserStories: React.FC = () => {
   const stories = [
@@ -40,59 +41,54 @@ export const FlovaUserStories: React.FC = () => {
   return (
     <section id="stories" className="py-16 sm:py-24 bg-[#FAF7F2] border-b border-[#E5E2DC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-3">
-            <span>Illustrative Personas Derived from Indian Gig Research</span>
-          </div>
+        <Reveal className="text-center max-w-3xl mx-auto mb-14">
+          <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">
+            Illustrative personas derived from Indian gig research
+          </span>
           <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
             Built from Real Field Stories Across Indian Cities
           </h2>
           <p className="mt-3 text-base text-[#4A524C]">
             Representative scenarios modeled from Indian gig delivery worker research, demonstrating how FLOVA prevents cash traps.
           </p>
-        </div>
+        </Reveal>
 
-        {/* 3 User Story Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {stories.map((s, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-3xl p-7 border border-[#E5E2DC] shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                {/* Rider Header */}
-                <div className="flex items-center gap-3 mb-5">
-                  <div className={`w-11 h-11 rounded-full ${s.avatarBg} text-white flex items-center justify-center font-bold text-base shadow-xs`}>
-                    {s.initial}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-[#16181D] leading-snug">
-                      {s.name}
-                    </h3>
-                    <div className="text-xs text-[#5A635B]">
-                      {s.role} · {s.city}
+            <Reveal key={s.name} delayMs={idx * 80} className="h-full">
+              <div className="flova-card-motion h-full bg-white rounded-3xl p-7 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className={`w-11 h-11 rounded-full ${s.avatarBg} text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0`}>
+                      {s.initial}
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-[#16181D] leading-snug">
+                        {s.name}
+                      </h3>
+                      <div className="text-xs text-[#5A635B]">
+                        {s.role} · {s.city}
+                      </div>
                     </div>
                   </div>
+
+                  <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#FAF7F2] text-[#4A524C] border border-[#E5E2DC] mb-4">
+                    {s.platform}
+                  </span>
+
+                  <p className="text-sm text-[#333B37] leading-relaxed">
+                    &ldquo;{s.quote}&rdquo;
+                  </p>
                 </div>
 
-                {/* Platform Tag */}
-                <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-semibold bg-[#FAF7F2] text-[#4A524C] border border-[#E5E2DC] mb-4">
-                  {s.platform}
-                </span>
-
-                {/* Quote */}
-                <p className="text-sm text-[#333B37] leading-relaxed italic">
-                  "{s.quote}"
-                </p>
+                <div className="mt-6 pt-4 border-t border-[#F0ECE1] flex items-center gap-2 text-xs font-bold text-[#0F5C4C]">
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{s.highlight}</span>
+                </div>
               </div>
-
-              {/* Highlight footer */}
-              <div className="mt-6 pt-4 border-t border-[#F0ECE1] flex items-center gap-2 text-xs font-bold text-[#0F5C4C]">
-                <span>✓</span>
-                <span>{s.highlight}</span>
-              </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>

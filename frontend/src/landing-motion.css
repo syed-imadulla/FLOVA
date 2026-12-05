@@ -1,0 +1,116 @@
+/* FLOVA Landing Motion — PhonePe-inspired ease-out deceleration, GPU-only properties, reduced-motion safe */
+
+:root {
+  --flova-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --flova-dur-enter: 540ms;
+  --flova-dur-ui: 220ms;
+}
+
+.flova-landing {
+  overflow-x: clip;
+}
+
+.flova-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity var(--flova-dur-enter) var(--flova-ease),
+    transform var(--flova-dur-enter) var(--flova-ease);
+  will-change: opacity, transform;
+}
+
+.flova-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes flovaPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.flova-panel-enter {
+  animation: flovaPanelEnter 340ms var(--flova-ease) both;
+}
+
+@keyframes flovaHeroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.flova-hero-enter {
+  animation: flovaHeroEnter 560ms var(--flova-ease) both;
+}
+
+.flova-hero-enter-delay-1 {
+  animation: flovaHeroEnter 560ms var(--flova-ease) 90ms both;
+}
+
+.flova-hero-enter-delay-2 {
+  animation: flovaHeroEnter 560ms var(--flova-ease) 180ms both;
+}
+
+@keyframes flovaVoiceBar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.flova-voice-bar {
+  transform-origin: center;
+  animation: flovaVoiceBar 1.1s var(--flova-ease) infinite;
+}
+
+.flova-btn-motion {
+  transition:
+    transform 160ms var(--flova-ease),
+    background-color var(--flova-dur-ui) var(--flova-ease),
+    border-color var(--flova-dur-ui) var(--flova-ease),
+    box-shadow var(--flova-dur-ui) var(--flova-ease),
+    color var(--flova-dur-ui) var(--flova-ease);
+}
+
+.flova-card-motion {
+  transition:
+    transform 260ms var(--flova-ease),
+    border-color var(--flova-dur-ui) var(--flova-ease),
+    box-shadow 260ms var(--flova-ease),
+    background-color var(--flova-dur-ui) var(--flova-ease);
+}
+
+.flova-card-motion:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flova-reveal,
+  .flova-reveal[data-visible="true"],
+  .flova-panel-enter,
+  .flova-hero-enter,
+  .flova-hero-enter-delay-1,
+  .flova-hero-enter-delay-2,
+  .flova-voice-bar {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition: none;
+  }
+  .flova-card-motion:hover {
+    transform: none;
+  }
+}
