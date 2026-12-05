@@ -40,7 +40,7 @@ export const FlovaUserStories: React.FC = () => {
 
   return (
     <div id="stories" className="relative z-[15] lg:h-[235svh] lg:-mb-[100svh]">
-      <section className="lg:sticky lg:top-0 min-h-[100svh] flex items-center rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]">
+      <section className="lg:sticky lg:top-0 min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">
