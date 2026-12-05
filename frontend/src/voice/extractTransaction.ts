@@ -9,6 +9,7 @@
 
 import type { FinancialExtractionDTO, ExtractedTransactionData } from "../engine/extractionTypes";
 import { todayLocalISO } from "../data/dates";
+import { classifyMoneyMovementClause, isQuestionUtterance, type DetectedMoneyMovement } from "./moneyMovement";
 
 // Normalize Indic numerals (Devanagari, Kannada, Telugu, Eastern Arabic/Perso-Arabic) to ASCII 0-9
 function normalizeNumerals(str: string): string {
@@ -24,7 +25,7 @@ function normalizeNumerals(str: string): string {
 const AMOUNT_RE =
   /(?:rs\.?\s*|₹\s*|रुपये\s*|रूपಾಯಿ\s*|రూపాయలు\s*|روپے\s*|ரூபாய்\s*)?([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)(?:\s*(?:रुपये|रुपया|रूपಾಯಿ|ರೂಪಾಯಿ|రూపಾಯలు|روپے|ரூபாய்|rupees|rupaye|roopayi|rubai|rs))?/i;
 
-function extractAmount(text: string): string | null {
+export function extractAmount(text: string): string | null {
   const normalized = normalizeNumerals(text);
   const m = AMOUNT_RE.exec(normalized) || normalized.match(/(\d+(?:\.\d{1,2})?)/);
   if (!m) return null;
@@ -277,6 +278,42 @@ const QUERY_PATTERNS = [
 
 const CLAUSE_SPLIT_REGEX =
   /\s+(?:and\s+then|and|but|also|और\s+फिर|और|तथा|एवं|फिर|aur|ಮತ್ತು|ಹಾಗೂ|ಆಮೇಲೆ|mattu|మరియు|మరియును|తర్వాత|mariyu|மற்றும்|மேலும்|பிறகு|matrum|اور\s+پھر|اور|پھر)\s+|[,;]\s*|[.?!]\s+(?=[A-Za-z0-9\u0900-\u0D7F])/i;
+
+function splitClauses(text: string): string[] {
+  const clauses = text
+    .split(CLAUSE_SPLIT_REGEX)
+    .map((c) => (c ?? "").trim())
+    .filter((c) => c.length > 0);
+  return clauses.length > 0 ? clauses : [text.trim()];
+}
+
+/**
+ * Finds lending, borrowing, repayments and own-account transfers in an utterance.
+ * These must never be staged as income or expense. Questions return nothing.
+ */
+export function detectMoneyMovements(transcript: string): DetectedMoneyMovement[] {
+  const text = transcript.trim().replace(/(?<=\d),(?=\d)/g, "");
+  if (!text || isQuestionUtterance(text)) return [];
+  const found: DetectedMoneyMovement[] = [];
+  for (const clause of splitClauses(text)) {
+    const hit = classifyMoneyMovementClause(clause);
+    if (hit) found.push({ ...hit, amount: extractAmount(clause) });
+  }
+  return found;
+}
+
+/**
+ * True when the utterance records money ("Earned 850 today", "lent 300 to Ravi") rather
+ * than asking about it. Used so a statement is not answered as a money-flow question.
+ */
+export function isMoneyRecordStatement(transcript: string): boolean {
+  const text = transcript.trim();
+  if (!text || isQuestionUtterance(text)) return false;
+  if (detectMoneyMovements(text).length > 0) return true;
+  const dto = extractTransaction(text);
+  const list = dto.transactions?.length ? dto.transactions : dto.transaction ? [dto.transaction] : [];
+  return dto.entry_intent === "transaction" && list.some((t) => t.amount !== null && t.type !== null);
+}
 
 function extractClauseDate(text: string): string {
   const lower = text.toLowerCase();
@@ -574,7 +611,15 @@ export function extractTransaction(transcript: string, _language?: string): Fina
   // 4. Default: Transaction extraction across English and Indic scripts
   // Check for multi-clause transactions first (e.g. "I spent ₹250 on groceries and earned ₹800 from a freelance project")
   let txList: ExtractedTransactionData[] = [];
-  if (CLAUSE_SPLIT_REGEX.test(text)) {
+  const movements = detectMoneyMovements(text);
+  if (movements.length > 0) {
+    // Loans, repayments and transfers are not income or spending: keep only the other
+    // clauses, and only when they carry their own amount.
+    txList = splitClauses(text)
+      .filter((c) => classifyMoneyMovementClause(c) === null)
+      .map((c) => extractTransactionClause(c))
+      .filter((tx): tx is ExtractedTransactionData => tx !== null && tx.amount !== null);
+  } else if (CLAUSE_SPLIT_REGEX.test(text)) {
     const rawClauses = text
       .split(CLAUSE_SPLIT_REGEX)
       .map((c) => c.trim())
@@ -599,7 +644,7 @@ export function extractTransaction(transcript: string, _language?: string): Fina
   }
 
   // If not multiple distinct clauses, extract as a single transaction
-  if (txList.length === 0) {
+  if (txList.length === 0 && movements.length === 0) {
     const singleTx = extractTransactionClause(text);
     if (singleTx) {
       txList = [singleTx];
@@ -622,6 +667,9 @@ export function extractTransaction(transcript: string, _language?: string): Fina
   }
 
   const primaryTx = txList[0] || null;
+  if (txList.length === 0 && movements.length > 0) {
+    clarificationQuestions.push("This is a loan, repayment or transfer, not income or spending. Record loans in People.");
+  }
   const clarificationRequired = clarificationQuestions.length > 0;
   const certainty = txList.length === 0
     ? 0.1

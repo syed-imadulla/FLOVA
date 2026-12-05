@@ -9,7 +9,7 @@ import type { ActivityItem } from "../types/contracts";
  * any screen records a change through the data-version signal. Keeps the previous items
  * visible while refreshing, so lists never blank out and jump.
  */
-export function useActivity(opts: { limit?: number; includeExpectedPayouts?: boolean } = {}) {
+export function useActivity(opts: { from?: string; to?: string; limit?: number; includeExpectedPayouts?: boolean } = {}) {
   const { user } = useSession();
   const { version } = useDataVersion();
   const [items, setItems] = useState<ActivityItem[] | null>(null);
@@ -25,12 +25,17 @@ export function useActivity(opts: { limit?: number; includeExpectedPayouts?: boo
     const id = ++reqId.current;
     setError(null);
     try {
-      const data = await listActivityTimeline({ limit: opts.limit, includeExpectedPayouts: opts.includeExpectedPayouts });
+      const data = await listActivityTimeline({
+        from: opts.from,
+        to: opts.to,
+        limit: opts.limit,
+        includeExpectedPayouts: opts.includeExpectedPayouts,
+      });
       if (id === reqId.current) setItems(data);
     } catch (err) {
       if (id === reqId.current) setError(err instanceof Error ? err.message : "Could not load activity");
     }
-  }, [user, opts.limit, opts.includeExpectedPayouts]);
+  }, [user, opts.from, opts.to, opts.limit, opts.includeExpectedPayouts]);
 
   useEffect(() => {
     load();

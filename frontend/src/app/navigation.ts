@@ -20,7 +20,8 @@ const DEFAULT_PARENT_ROUTES: Array<[prefix: string, parent: string]> = [
   ["/invoices", "/more"],
   ["/payouts", "/more"],
   ["/profile", "/more"],
-  ["/insights", "/money"],
+  ["/money", "/more"],
+  ["/people", "/more"],
   ["/import", "/activity"],
 ];
 

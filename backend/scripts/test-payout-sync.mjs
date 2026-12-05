@@ -2,6 +2,7 @@
 // Usage: cd backend && node scripts/test-payout-sync.mjs
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
+import { setupPgliteSupabaseStubs } from "./pglite-stubs.mjs";
 
 let passCount = 0;
 let failCount = 0;
@@ -25,15 +26,8 @@ async function runTestSuite() {
   const USER_A = "11111111-1111-1111-1111-111111111111";
   const USER_B = "22222222-2222-2222-2222-222222222222";
 
-  // 1. Supabase Auth Stubs
-  await db.exec(`
-    create role anon nologin; create role authenticated nologin;
-    create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth to authenticated, anon;
-    grant execute on function auth.uid() to authenticated, anon;
-  `);
+  // 1. Supabase Auth & Storage Stubs
+  await setupPgliteSupabaseStubs(db);
 
   // 2. Apply all migrations in order
   const migrationsDir = new URL("../supabase/migrations", import.meta.url);

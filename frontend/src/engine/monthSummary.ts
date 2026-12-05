@@ -16,6 +16,8 @@ export interface MonthSummary {
   income: number;
   /** Confirmed earned income only (excludes gifts, donations, family support, pocket money). */
   earnedIncome: number;
+  /** Confirmed net earnings: earnedIncome - work expenses (paise). */
+  netEarnings: number;
   /** Confirmed non-earned inflows (family_support, pocket_money, gift, donation). */
   nonEarnedInflow: number;
   expense: number;
@@ -84,8 +86,9 @@ export function summarise(month: string, txs: Transaction[]): MonthSummary {
       cats.set(t.category || "other", (cats.get(t.category || "other") ?? 0) + amt);
     }
   }
+  const netEarnings = earnedIncome - work;
   const byCategory = [...cats.entries()]
     .map(([category, amount]) => ({ category, amount }))
     .sort((a, b) => b.amount - a.amount);
-  return { days, income, earnedIncome, nonEarnedInflow, expense, living, work, notMine, byCategory, count };
+  return { days, income, earnedIncome, netEarnings, nonEarnedInflow, expense, living, work, notMine, byCategory, count };
 }

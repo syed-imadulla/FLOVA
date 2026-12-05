@@ -11,6 +11,7 @@
 import { toPaise } from "../lib/money";
 import type { ISODate, Paise, WishGoal } from "../types/contracts";
 import { addDays } from "./runway";
+import type { SafeToSpendResult } from "./safeToSpend";
 import { isValidISODate, isValidPaise, safeAdd } from "./validation";
 
 export type WishGoalEngineStatus = "active" | "completed" | "paused" | "cancelled" | "archived";
@@ -315,5 +316,102 @@ export function analyzeWishGoals(input: WishIntelligenceInput): WishIntelligence
     goalNeedingAttention,
     goals: analyses,
     summary,
+  };
+}
+
+export type SavingsRecommendationMode =
+  | "strong_week"
+  | "normal_week"
+  | "pause"
+  | "insufficient_data";
+
+export interface SavingsRecommendationInput {
+  safeToSpend: SafeToSpendResult | null;
+  wishReport: WishIntelligenceReport;
+  earningsChangePercent?: number | null;
+  hasConfirmedShortage?: boolean;
+}
+
+export interface SavingsRecommendationResult {
+  mode: SavingsRecommendationMode;
+  canAffordToSave: boolean;
+  recommendedWeeklyPaise: Paise;
+  recommendedTodayPaise: Paise;
+  explanation: string;
+}
+
+/**
+ * Recommends an optional, conservative savings contribution grounded in
+ * Safe-to-Spend, upcoming obligations, and earning momentum.
+ * Never recommends saving when cash is tight, overdue bills exist, or data is insufficient.
+ */
+export function recommendAffordableSavings(
+  input: SavingsRecommendationInput
+): SavingsRecommendationResult {
+  const { safeToSpend, wishReport, earningsChangePercent, hasConfirmedShortage } = input;
+
+  if (!safeToSpend || safeToSpend.status !== "CONFIRMED") {
+    return {
+      mode: "insufficient_data",
+      canAffordToSave: false,
+      recommendedWeeklyPaise: 0,
+      recommendedTodayPaise: 0,
+      explanation: "Complete a balance check-in and daily expense estimate to see what you can safely set aside.",
+    };
+  }
+
+  const weeklyCapacity = safeToSpend.safeToSpendThisWeekPaise ?? 0;
+  if (
+    hasConfirmedShortage ||
+    safeToSpend.shortfallPaise > 0 ||
+    safeToSpend.inputs.overdueCommitmentsPaise > 0 ||
+    weeklyCapacity <= 0
+  ) {
+    return {
+      mode: "pause",
+      canAffordToSave: false,
+      recommendedWeeklyPaise: 0,
+      recommendedTodayPaise: 0,
+      explanation: "Keep your cash available right now to cover upcoming bills, debts, and safety cushion.",
+    };
+  }
+
+  if (wishReport.activeCount === 0 || wishReport.totalRemainingActivePaise <= 0) {
+    return {
+      mode: "pause",
+      canAffordToSave: false,
+      recommendedWeeklyPaise: 0,
+      recommendedTodayPaise: 0,
+      explanation: "No active savings goals remaining.",
+    };
+  }
+
+  const isStrongWeek = (earningsChangePercent ?? 0) >= 15;
+  const maxGuidelinePct = isStrongWeek ? 20 : 10;
+  const rawSuggested = Math.floor((weeklyCapacity * maxGuidelinePct) / 100);
+  const recommendedWeeklyPaise = Math.min(
+    wishReport.totalRemainingActivePaise,
+    Math.min(weeklyCapacity, rawSuggested)
+  );
+  const recommendedTodayPaise = Math.floor(recommendedWeeklyPaise / 7);
+
+  if (recommendedWeeklyPaise <= 0) {
+    return {
+      mode: "pause",
+      canAffordToSave: false,
+      recommendedWeeklyPaise: 0,
+      recommendedTodayPaise: 0,
+      explanation: "Your weekly safe-to-spend is small right now; skip saving this week.",
+    };
+  }
+
+  return {
+    mode: isStrongWeek ? "strong_week" : "normal_week",
+    canAffordToSave: true,
+    recommendedWeeklyPaise,
+    recommendedTodayPaise,
+    explanation: isStrongWeek
+      ? `Stronger earning week: you can optionally set aside up to ₹${Math.round(recommendedWeeklyPaise / 100).toLocaleString("en-IN")} (≤20% of weekly safe-to-spend) without risking bills.`
+      : `Optional guideline: up to ₹${Math.round(recommendedWeeklyPaise / 100).toLocaleString("en-IN")} this week (≤10% of weekly safe-to-spend) after bills and cushion.`,
   };
 }

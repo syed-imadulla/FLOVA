@@ -12,17 +12,32 @@
 
 import { todayLocalISO } from "../data/dates";
 import {
+  analyzeCashShortage,
+  analyzeMoneyFlowIntelligence,
   analyzeWishGoals,
   assessFinancialHealth,
   buildDebtRepaymentPlan,
+  calculateConfirmedBalance,
   calculateSafeToSpend,
+  generateIncomeForecast,
   normalizeWishGoalForEngine,
+  recommendAffordableSavings,
   type DebtRepaymentPlan,
   type FinancialHealthReport,
+  type IncomeForecastResult,
+  type MoneyFlowIntelligenceReport,
   type SafeToSpendResult,
   type WishGoalInput,
   type WishIntelligenceReport,
 } from "../engine";
+import type { MoneyFlowTransactionInput } from "../engine/moneyFlowIntelligence";
+import { toPaise } from "../lib/money";
+import { buildAdvisorBriefing, type AdvisorBriefing } from "./financialAdvisor";
+import { detectFinancialRisks, type FinancialRiskAssessment } from "./financialRiskDetection";
+import {
+  assessUpcomingExpenses,
+  type UpcomingExpenseAssessment,
+} from "./upcomingExpenseIntelligence";
 import { summarise, type MonthSummary } from "../engine/monthSummary";
 import { processRunwayFeed, type ProcessedRunway } from "../runway/adapter";
 import type {
@@ -58,10 +73,14 @@ export interface FinancialIntelligenceSnapshot {
   missingInputs: string[];
   reason?: string;
   confirmedCashPaise: Paise | null;
+  cashBalancePaise: Paise | null;
+  bankBalancePaise: Paise | null;
+  unallocatedDeltaPaise: number;
   availableLiquidityPaise: Paise | null;
   sustainableCapitalPaise: Paise | null;
   safetyCushionPaise: Paise;
   safeToSpendPaise: Paise | null;
+  safeToSpendThisWeekPaise: Paise | null;
   dailySpendingAllowancePaise: Paise | null;
   remainingMonthlyAllowancePaise: Paise | null;
   receivablesPaise: Paise;
@@ -72,11 +91,19 @@ export interface FinancialIntelligenceSnapshot {
   financialHealth: FinancialHealthReport | null;
   debtPlan: DebtRepaymentPlan | null;
   wishReport: WishIntelligenceReport;
+  moneyFlow: MoneyFlowIntelligenceReport | null;
+  incomeForecast: IncomeForecastResult | null;
+  advisorBriefing: AdvisorBriefing;
+  riskAssessment: FinancialRiskAssessment;
+  upcomingExpenses: UpcomingExpenseAssessment;
 }
 
 export interface ComposeFinancialIntelligenceParams {
   runwayInput: RunwayInput | null;
   monthTransactions?: Transaction[] | null;
+  /** Rolling 30-day transaction history used by Money Flow Intelligence and Income Forecast. */
+  historyTransactions?: MoneyFlowTransactionInput[] | null;
+  isPartialHistory?: boolean;
   wishGoals?: WishGoal[];
   localWish?: Wish | null;
   /** Explicit per-goal reservations in paise (never auto-derived from target amounts). */
@@ -174,16 +201,23 @@ export function composeFinancialIntelligence(
       todayISO,
       dailySafeToSpendPaise: null,
     });
-    return {
+    const unavailableSnapshot: Omit<
+      FinancialIntelligenceSnapshot,
+      "advisorBriefing" | "riskAssessment" | "upcomingExpenses"
+    > = {
       status: "unavailable",
       todayISO,
       missingInputs: runway.missingInputs,
       reason: runway.reason ?? "Financial data is unavailable.",
       confirmedCashPaise: null,
+      cashBalancePaise: null,
+      bankBalancePaise: null,
+      unallocatedDeltaPaise: 0,
       availableLiquidityPaise: null,
       sustainableCapitalPaise: null,
       safetyCushionPaise: 0,
       safeToSpendPaise: null,
+      safeToSpendThisWeekPaise: null,
       dailySpendingAllowancePaise: null,
       remainingMonthlyAllowancePaise: null,
       receivablesPaise: 0,
@@ -204,6 +238,24 @@ export function composeFinancialIntelligence(
       financialHealth: null,
       debtPlan: null,
       wishReport,
+      moneyFlow: null,
+      incomeForecast: null,
+    };
+    const unavailableWithAdvisor = {
+      ...unavailableSnapshot,
+      advisorBriefing: buildAdvisorBriefing(unavailableSnapshot as FinancialIntelligenceSnapshot),
+    };
+    const unavailableWithRisks = {
+      ...unavailableWithAdvisor,
+      riskAssessment: detectFinancialRisks(
+        unavailableWithAdvisor as FinancialIntelligenceSnapshot
+      ),
+    };
+    return {
+      ...unavailableWithRisks,
+      upcomingExpenses: assessUpcomingExpenses(
+        unavailableWithRisks as FinancialIntelligenceSnapshot
+      ),
     };
   }
 
@@ -214,6 +266,7 @@ export function composeFinancialIntelligence(
     conservativeFallbackDays: params.conservativeFallbackDays,
   });
 
+  const balBreakdown = calculateConfirmedBalance(params.runwayInput).breakdown;
   const confirmedCashPaise =
     safeToSpend.confirmedAvailableCashPaise ?? runway.confirmedBalancePaise;
 
@@ -239,6 +292,74 @@ export function composeFinancialIntelligence(
     todayISO,
     dailySafeToSpendPaise: safeToSpend.dailySpendingAllowancePaise,
   });
+
+  const historyTxs =
+    params.historyTransactions !== undefined
+      ? params.historyTransactions
+      : params.monthTransactions ?? null;
+
+  let incomeForecast: IncomeForecastResult | null = null;
+  let moneyFlow: MoneyFlowIntelligenceReport | null = null;
+
+  if (historyTxs !== null) {
+    const normalizedHistoryTxs = historyTxs.map((t) => ({
+      ...t,
+      amountPaise:
+        "amountPaise" in t && typeof t.amountPaise === "number"
+          ? t.amountPaise
+          : toPaise(t.amount),
+      date: ("date" in t && t.date ? t.date : t.transaction_date) ?? "",
+      expenseType:
+        "expenseType" in t && t.expenseType !== undefined
+          ? t.expenseType
+          : t.expense_type,
+      inflowCategory:
+        "inflowCategory" in t && t.inflowCategory !== undefined
+          ? t.inflowCategory
+          : t.inflow_category,
+    }));
+
+    incomeForecast = generateIncomeForecast({
+      transactions: normalizedHistoryTxs,
+      forecastHorizonDays: 7,
+      dailyWorkEstimatePaise: params.runwayInput.profile.dailyWorkEstimate ?? null,
+    });
+
+    const baseFlow = analyzeMoneyFlowIntelligence({
+      transactions: normalizedHistoryTxs,
+      runwayInput: params.runwayInput,
+      todayISO,
+      isPartialHistory: params.isPartialHistory,
+    });
+
+    const shortage = analyzeCashShortage({
+      runway,
+      commitments: params.runwayInput.commitments ?? [],
+      peerDebts: params.runwayInput.peerDebts,
+      netConservativeForecastPaise: incomeForecast.hasSufficientData
+        ? incomeForecast.netConservativePaise
+        : null,
+      netRealisticForecastPaise: incomeForecast.hasSufficientData
+        ? incomeForecast.netRealisticPaise
+        : null,
+    });
+
+    const savingsRec = recommendAffordableSavings({
+      safeToSpend,
+      wishReport,
+      earningsChangePercent: baseFlow.earnings.earningsChangePercent,
+      hasConfirmedShortage: shortage.hasConfirmedShortage,
+    });
+
+    moneyFlow = analyzeMoneyFlowIntelligence({
+      transactions: normalizedHistoryTxs,
+      runwayInput: params.runwayInput,
+      todayISO,
+      isPartialHistory: params.isPartialHistory,
+      wishReport,
+      savingsRecommendation: savingsRec,
+    });
+  }
 
   const overdueDebtCount = debtPlan.obligations.filter(
     (o) => o.urgency === "overdue"
@@ -271,13 +392,20 @@ export function composeFinancialIntelligence(
         ? "ready"
         : "insufficient_data";
 
-  return {
+  const baseSnapshot: Omit<
+    FinancialIntelligenceSnapshot,
+    "advisorBriefing" | "riskAssessment" | "upcomingExpenses"
+  > = {
     status,
     todayISO,
     missingInputs: runway.missingInputs,
     reason: safeToSpend.reason ?? runway.reason,
     confirmedCashPaise,
+    cashBalancePaise: balBreakdown?.cashBalancePaise ?? null,
+    bankBalancePaise: balBreakdown?.bankBalancePaise ?? null,
+    unallocatedDeltaPaise: balBreakdown?.unallocatedDeltaPaise ?? 0,
     availableLiquidityPaise:
+      safeToSpend.availableLiquidityPaise ??
       runway.availableLiquidityPaise ??
       runway.startingSpendableBalancePaise ??
       null,
@@ -290,6 +418,7 @@ export function composeFinancialIntelligence(
         ? safeToSpend.inputs.safeBufferPaise
         : runway.safeRunwayBufferPaise ?? 0,
     safeToSpendPaise: safeToSpend.safeToSpendUntilNextIncomePaise,
+    safeToSpendThisWeekPaise: safeToSpend.safeToSpendThisWeekPaise,
     dailySpendingAllowancePaise: safeToSpend.dailySpendingAllowancePaise,
     remainingMonthlyAllowancePaise: safeToSpend.remainingMonthlyAllowancePaise,
     receivablesPaise,
@@ -316,5 +445,33 @@ export function composeFinancialIntelligence(
     financialHealth,
     debtPlan,
     wishReport,
+    moneyFlow,
+    incomeForecast,
+  };
+
+  const withAdvisor = {
+    ...baseSnapshot,
+    advisorBriefing: buildAdvisorBriefing(
+      baseSnapshot as FinancialIntelligenceSnapshot,
+      {
+        peerDebts: params.runwayInput.peerDebts,
+        debtSettlements: params.runwayInput.debtSettlements,
+      }
+    ),
+  };
+
+  const withRisks = {
+    ...withAdvisor,
+    riskAssessment: detectFinancialRisks(
+      withAdvisor as FinancialIntelligenceSnapshot,
+      { incomeVariability: params.runwayInput.profile.incomeVariability }
+    ),
+  };
+
+  return {
+    ...withRisks,
+    upcomingExpenses: assessUpcomingExpenses(
+      withRisks as FinancialIntelligenceSnapshot
+    ),
   };
 }

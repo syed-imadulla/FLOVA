@@ -19,6 +19,30 @@ export type TransactionRecord = Partial<Transaction> & {
   inflowCategory?: Transaction["inflow_category"];
 };
 
+export const PROTECTED_ESSENTIAL_CATEGORIES = new Set<string>([
+  "food",
+  "groceries",
+  "rent",
+  "medical",
+  "healthcare",
+  "family",
+  "education",
+  "school",
+  "gift",
+  "donation",
+]);
+
+export const SMALL_EXPENSE_MAX_PAISE = 20000; // ₹200
+export const SMALL_EXPENSE_MIN_COUNT = 3;
+
+export interface FrequentSmallExpense {
+  category: string;
+  count: number;
+  totalPaise: Paise;
+  avgPaise: Paise;
+  isProtectedEssential: boolean;
+}
+
 export interface CategorySpending {
   category: string;
   totalPaise: Paise;
@@ -63,6 +87,7 @@ export interface SpendingIntelligenceReport {
   previousWeekExpensesPaise: Paise;
   weekOverWeekChangePercent: number | null;
   highSpendingSpikes: Array<{ id: string; category: string; amountPaise: Paise; description?: string; date: string }>;
+  frequentSmallExpenses: FrequentSmallExpense[];
   anomalies: SpendingAnomaly[];
   insights: string[];
 }
@@ -87,6 +112,7 @@ export function analyzeSpendingIntelligence(
   let workPaise: Paise = 0;
 
   const categoryMap: Record<string, { totalPaise: Paise; count: number }> = {};
+  const smallExpenseMap: Record<string, { totalPaise: Paise; count: number }> = {};
   const expenseAmounts: number[] = [];
 
   // Pure UTC ISO calendar-date windows:
@@ -130,6 +156,14 @@ export function analyzeSpendingIntelligence(
       }
       categoryMap[cat].totalPaise += amt;
       categoryMap[cat].count += 1;
+
+      if (amt > 0 && amt <= SMALL_EXPENSE_MAX_PAISE) {
+        if (!smallExpenseMap[cat]) {
+          smallExpenseMap[cat] = { totalPaise: 0, count: 0 };
+        }
+        smallExpenseMap[cat].totalPaise += amt;
+        smallExpenseMap[cat].count += 1;
+      }
 
       // Week-over-week window using pure ISO date string comparison
       if (date && date >= recentWindowStart && date <= todayISO) {
@@ -261,6 +295,17 @@ export function analyzeSpendingIntelligence(
     insights.push(`Detected ${highSpendingSpikes.length} unusually large expense(s) exceeding normal daily range.`);
   }
 
+  const frequentSmallExpenses: FrequentSmallExpense[] = Object.entries(smallExpenseMap)
+    .filter(([, s]) => s.count >= SMALL_EXPENSE_MIN_COUNT)
+    .map(([category, s]) => ({
+      category,
+      count: s.count,
+      totalPaise: s.totalPaise,
+      avgPaise: Math.round(s.totalPaise / s.count),
+      isProtectedEssential: PROTECTED_ESSENTIAL_CATEGORIES.has(category),
+    }))
+    .sort((a, b) => b.totalPaise - a.totalPaise);
+
   return {
     totalPersonalExpensesPaise,
     totalPersonalIncomePaise,
@@ -275,6 +320,7 @@ export function analyzeSpendingIntelligence(
     previousWeekExpensesPaise,
     weekOverWeekChangePercent,
     highSpendingSpikes,
+    frequentSmallExpenses,
     anomalies,
     insights,
   };

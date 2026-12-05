@@ -302,14 +302,15 @@ export function MoneyScreen() {
 
   return (
     <Screen
-      title="Money"
-      subtitle="Borrowing, lending and repayments"
+      title="Borrowing & lending"
+      subtitle="Loans, repayments & money tools"
+      back="/more"
       right={
         <button
           type="button"
           onClick={() => openNewRecord(tab === "receive" ? "they_owe" : "you_owe")}
           aria-label="Record borrow or lend"
-          className="h-9 px-3 rounded-full bg-brand-700 text-white text-[13px] font-semibold inline-flex items-center gap-1"
+          className="min-h-[44px] px-4 rounded-full bg-brand-700 text-white text-[13px] font-semibold inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
         >
           <IconPlus size={16} /> Record
         </button>
@@ -318,17 +319,24 @@ export function MoneyScreen() {
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       {/* Quick navigation pills so Insights, WISH, Groups, and Bills are 1-tap reachable */}
+      {/* Quick navigation pills so Money Flow, People, WISH, Groups, and Bills are 1-tap reachable */}
       <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
-        <Link to="/groups" className="shrink-0 h-8 px-3 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+        <Link to="/insights?tab=month" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+          Money Flow
+        </Link>
+        <Link to="/people" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+          People
+        </Link>
+        <Link to="/groups" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
           Groups
         </Link>
-        <Link to="/insights" className="shrink-0 h-8 px-3 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+        <Link to="/insights" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
           Insights
         </Link>
-        <Link to="/wish" className="shrink-0 h-8 px-3 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+        <Link to="/wish" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
           WISH goals
         </Link>
-        <Link to="/commitments" className="shrink-0 h-8 px-3 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
+        <Link to="/commitments" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
           Bills
         </Link>
       </div>

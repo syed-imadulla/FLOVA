@@ -71,3 +71,17 @@ Progress: [██████████████] 100.0% (19 phases complet
 - The landing navbar was rebuilt, and legacy global CSS is scoped away from the app and landing.
 - Verified: engine 113, services 76, standalone suites pass, production build passes, browser check at 375px.
 - Open: WISH is stored on the device only; receipt photo and real-device speech are not yet verified by the agent; the Groq free tier is rate-limited.
+
+## FLOVA 2.0 — Phase 7: Dedicated Azure Environment Initialization (2026-11-28)
+
+- Git baseline: `sprints` @ `5d96f7e` (Phases 1–6 frozen, complete, and pushed).
+- Azure subscription verified: `Azure for Students` (`36794f11-1aa5-4a25-a4aa-3b973c335e2d`), region `centralindia`. Existing `rg-tendersaathi` resources (12 resources) left untouched.
+- Created `rg-flova-v2` (`/subscriptions/36794f11-1aa5-4a25-a4aa-3b973c335e2d/resourceGroups/rg-flova-v2`) in `centralindia` with tags `Project=FLOVA`, `Environment=Phase7`, `Owner=FLOVA`, `Purpose=VoiceInfrastructure`, `ManagedBy=Antigravity`. Zero compute/ACR/billable resources created.
+- Verified `acrflovav2` name available (`acrflovav2.azurecr.io`); `Microsoft.KeyVault` provider currently `NotRegistered`.
+- Planning deliverables written in `.planning/phases/`: `PHASE7-AZURE-INFRASTRUCTURE-AUDIT.md`, `PHASE7-AZURE-RESOURCE-PLAN.md`, `PHASE7-AZURE-COST-ASSESSMENT.md`, `PHASE7-AZURE-SECURITY-PLAN.md`.
+- Voice Agent Audit & Planning deliverables written in `.planning/phases/`: `PHASE7-VOICE-AGENT-ARCHITECTURE.md`, `PHASE7-IMPLEMENTATION-PLAN.md`, `PHASE7-ACCEPTANCE-CRITERIA.md`, `PHASE7-RISKS-AND-COSTS.md`.
+- Key Phase 7 architectural decisions (awaiting user approval before implementation):
+  - Keep deterministic TypeScript/Edge state-machine orchestration (`sessionContext.ts` + `process-voice`); do not add a separate LangGraph Python service.
+  - Complete and benchmark IndicConformer STT locally (`7A`) before provisioning `acrflovav2` / `ca-flova-stt`.
+  - Defer Indic-Speak TTS (`~3.8B` GPU-bound, Indic Open Model License v1.0) to protect ₹6,257 student credits; harden browser `window.speechSynthesis` + Capacitor native Android TTS (`7C`).
+- Open gates before container provisioning: implement `IndicConformerEngine._decode_ctc_onnx()` + ONNX weights (`ai-engine/stt_service/conformer_engine.py`) and user approval for Workstreams 7A–7E.

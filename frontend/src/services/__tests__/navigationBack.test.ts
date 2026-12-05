@@ -76,7 +76,9 @@ test("Android hardware back aligns with canonical parent fallback when canGoBack
   assert.equal(resolveFallbackParent("/groups"), "/more");
   assert.equal(resolveFallbackParent("/groups/123"), "/groups");
   assert.equal(resolveFallbackParent("/people/456"), "/people");
-  assert.equal(resolveFallbackParent("/insights"), "/money");
+  assert.equal(resolveFallbackParent("/insights"), "/app");
+  assert.equal(resolveFallbackParent("/money"), "/more");
+  assert.equal(resolveFallbackParent("/people"), "/more");
   assert.equal(resolveFallbackParent("/invoices"), "/more");
   assert.equal(resolveFallbackParent("/checkin"), "/app");
 });

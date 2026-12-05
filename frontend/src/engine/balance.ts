@@ -6,7 +6,7 @@
 import type { Paise, RunwayInput } from "../types/contracts";
 import { calculateGroupCashAndBalances } from "./groupSplitEngine";
 import { calculatePeerDebtSummary } from "./peerDebtEngine";
-import { safeAdd, safeSub, validateBalanceCheckin, validatePayout } from "./validation";
+import { isAfterTimestamp, safeAdd, safeSub, validateBalanceCheckin, validatePayout } from "./validation";
 
 export type ConfirmedBalanceStatus =
   | "CONFIRMED"
@@ -15,6 +15,11 @@ export type ConfirmedBalanceStatus =
 
 export interface ConfirmedBalanceBreakdown {
   startingPersonalPaise: Paise;
+  startingCashPaise: Paise;
+  startingBankPaise: Paise;
+  cashBalancePaise: number;
+  bankBalancePaise: number;
+  unallocatedDeltaPaise: number;
   confirmedIncomePaise: Paise;
   earnedIncomePaise?: Paise;
   nonEarnedInflowPaise?: Paise;
@@ -22,6 +27,15 @@ export interface ConfirmedBalanceBreakdown {
   netTransactionsPaise: number;
   peerDebtCashDeltaPaise?: number;
   endingPersonalPaise: number;
+}
+
+function toLocalISODateFromTimestamp(ts: string): string {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return ts.slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export interface ConfirmedBalanceResult {
@@ -96,8 +110,12 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
 
   // Initial balances established at check-in moment
   const startingPersonal = safeSub(safeAdd(cash, bank), notMine);
+  const checkinLocalDate = toLocalISODateFromTimestamp(checkedAt);
   let runningPersonal: number = startingPersonal;
   let runningCustodial: number = notMine;
+  let cashDelta = 0;
+  let bankDelta = 0;
+  let unallocatedDelta = 0;
 
   let confirmedIncome = 0;
   let earnedIncome = 0;
@@ -116,14 +134,24 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
       }
       seenTransactionIds.add(tx.id);
 
-      // Timestamp gate: count only transactions created AFTER the check-in was captured
-      if (tx.createdAt <= checkedAt) {
+      // Gate: count only transactions created AFTER check-in AND dated on/after check-in local date
+      // (backdated historical entries created after a check-in must not inflate post-check-in cash).
+      if (!isAfterTimestamp(tx.createdAt, checkedAt) || tx.date < checkinLocalDate) {
         continue;
       }
 
       appliedCount++;
 
       if (tx.ownership === "mine") {
+        const delta = tx.type === "income" ? tx.amount : -tx.amount;
+        if (tx.paymentMethod === "cash") {
+          cashDelta = safeAdd(cashDelta, delta);
+        } else if (tx.paymentMethod === "bank" || tx.paymentMethod === "upi") {
+          bankDelta = safeAdd(bankDelta, delta);
+        } else {
+          unallocatedDelta = safeAdd(unallocatedDelta, delta);
+        }
+
         if (tx.type === "income") {
           confirmedIncome = safeAdd(confirmedIncome, tx.amount);
           const inflowCat = tx.inflowCategory ?? "earned";
@@ -173,6 +201,7 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
       peerLiabilityPaise = peerSummary.totalOwedByUserPaise;
       peerReceivablePaise = peerSummary.totalReceivablePaise;
       peerDebtCashDeltaPaise = peerSummary.netCashDeltaSinceCheckinPaise;
+      unallocatedDelta = safeAdd(unallocatedDelta, peerDebtCashDeltaPaise);
       runningPersonal = safeAdd(runningPersonal, peerDebtCashDeltaPaise);
     } catch (err) {
       return {
@@ -196,6 +225,7 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
     groupReceivablePaise = groupSummary.totalGroupReceivablePaise;
     peerLiabilityPaise = safeAdd(peerLiabilityPaise, groupLiabilityPaise);
     peerReceivablePaise = safeAdd(peerReceivablePaise, groupReceivablePaise);
+    unallocatedDelta = safeAdd(unallocatedDelta, groupSummary.netCashDeltaSinceCheckinPaise);
     runningPersonal = safeAdd(runningPersonal, groupSummary.netCashDeltaSinceCheckinPaise);
   }
 
@@ -209,6 +239,11 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
     groupReceivablePaise,
     breakdown: {
       startingPersonalPaise: startingPersonal,
+      startingCashPaise: cash,
+      startingBankPaise: bank,
+      cashBalancePaise: safeAdd(cash, cashDelta),
+      bankBalancePaise: safeAdd(bank, bankDelta),
+      unallocatedDeltaPaise: unallocatedDelta,
       confirmedIncomePaise: confirmedIncome,
       earnedIncomePaise: earnedIncome,
       nonEarnedInflowPaise: nonEarnedInflow,

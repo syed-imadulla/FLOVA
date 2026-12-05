@@ -46,7 +46,7 @@ export function Screen({ title, subtitle, back, right, children, header }: Scree
                 type="button"
                 onClick={goBack}
                 aria-label="Back"
-                className="-ml-2 w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-black/5 active:bg-black/10"
+                className="-ml-2 w-11 h-11 rounded-full flex items-center justify-center text-ink hover:bg-black/5 active:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
               >
                 <IconBack />
               </button>
@@ -117,7 +117,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       className={cx(
-        "h-12 w-full rounded-xl px-4 text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors select-none",
+        "h-12 w-full rounded-xl px-4 text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2",
         variants[variant],
         className
       )}
@@ -245,8 +245,8 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={cx(
-              "flex-1 rounded-full font-semibold transition-colors",
-              size === "sm" ? "h-8 text-[13px]" : "h-10 text-sm",
+              "flex-1 min-h-[44px] rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700",
+              size === "sm" ? "text-[13px] px-2" : "text-sm px-3",
               active ? "bg-brand-700 text-white shadow-sm" : "text-ink-soft hover:text-ink"
             )}
           >
@@ -258,19 +258,86 @@ export function Segmented<T extends string>({
   );
 }
 
-export function Chip({ active, onClick, children }: { active?: boolean; onClick?: () => void; children: React.ReactNode }) {
+export function Chip({
+  active,
+  disabled,
+  onClick,
+  className,
+  children,
+}: {
+  active?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        "h-8 px-3.5 rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors",
-        active ? "bg-brand-700 border-brand-700 text-white" : "bg-white border-line text-ink-soft hover:border-brand-200"
+        "shrink-0 min-h-[44px] min-w-[44px] px-4 inline-flex items-center justify-center rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed",
+        active ? "bg-brand-700 border-brand-700 text-white" : "bg-white border-line text-ink-soft hover:border-brand-200",
+        className
       )}
     >
       {children}
     </button>
+  );
+}
+
+export function IconButton({
+  "aria-label": ariaLabel,
+  className,
+  children,
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { "aria-label": string }) {
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      className={cx(
+        "min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full transition-colors hover:bg-black/5 active:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:pointer-events-none",
+        className
+      )}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}
+
+export type StatusBadgeVariant = "active" | "paused" | "completed" | "overdue" | "pending" | "warning" | "healthy" | "watch" | "attention" | "neutral";
+
+const STATUS_BADGE_MAP: Record<StatusBadgeVariant, { label: string; tone: string }> = {
+  active: { label: "Active", tone: "bg-brand-50 text-brand-800 border-brand-100" },
+  healthy: { label: "Healthy", tone: "bg-brand-50 text-brand-800 border-brand-100" },
+  completed: { label: "Completed", tone: "bg-brand-50 text-brand-800 border-brand-100" },
+  paused: { label: "Paused", tone: "bg-[#F1F3EE] text-ink-soft border-line" },
+  neutral: { label: "Neutral", tone: "bg-[#F1F3EE] text-ink-soft border-line" },
+  pending: { label: "Pending", tone: "bg-amber-50 text-amber-900 border-amber-100" },
+  warning: { label: "Watch", tone: "bg-amber-50 text-amber-900 border-amber-100" },
+  watch: { label: "Watch", tone: "bg-amber-50 text-amber-900 border-amber-100" },
+  overdue: { label: "Overdue", tone: "bg-red-50 text-red-800 border-red-100" },
+  attention: { label: "Attention", tone: "bg-red-50 text-red-800 border-red-100" },
+};
+
+export function StatusBadge({
+  status,
+  label,
+  className,
+}: {
+  status: StatusBadgeVariant;
+  label?: React.ReactNode;
+  className?: string;
+}) {
+  const cfg = STATUS_BADGE_MAP[status];
+  return (
+    <span className={cx("inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0", cfg.tone, className)}>
+      {label ?? cfg.label}
+    </span>
   );
 }
 
@@ -303,12 +370,25 @@ export function Skeleton({ className }: { className?: string }) {
   );
 }
 
-export function EmptyState({ icon, title, children, action }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+export function EmptyState({
+  icon,
+  title,
+  description,
+  children,
+  action,
+}: {
+  icon?: React.ReactNode;
+  title: string;
+  description?: React.ReactNode;
+  children?: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  const body = description ?? children;
   return (
     <div className="text-center py-10 px-6">
       {icon ? <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center">{icon}</div> : null}
       <p className="font-semibold text-ink">{title}</p>
-      {children ? <p className="mt-1 text-sm text-ink-muted">{children}</p> : null}
+      {body ? <p className="mt-1 text-sm text-ink-muted max-w-xs mx-auto">{body}</p> : null}
       {action ? <div className="mt-4 max-w-[240px] mx-auto">{action}</div> : null}
     </div>
   );
@@ -345,9 +425,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/10" />
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[17px] font-bold text-ink">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-black/5">
+          <IconButton onClick={onClose} aria-label="Close" className="-mr-2">
             <IconClose size={20} />
-          </button>
+          </IconButton>
         </div>
         {children}
       </div>

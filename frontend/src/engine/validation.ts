@@ -17,6 +17,14 @@ export interface ValidationResult {
   errors: string[];
 }
 
+/** Compares two ISO timestamps by epoch ms (immune to mixed Z vs +05:30 offsets). */
+export function isAfterTimestamp(ts: string, baseline: string): boolean {
+  const a = Date.parse(ts);
+  const b = Date.parse(baseline);
+  if (!Number.isNaN(a) && !Number.isNaN(b)) return a > b;
+  return ts > baseline;
+}
+
 /**
  * Validates that a value is a valid non-negative integer representing paise.
  */

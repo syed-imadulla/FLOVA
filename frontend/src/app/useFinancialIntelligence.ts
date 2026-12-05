@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "../auth/useSession";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
+import { addDays } from "../engine";
 import { monthRange } from "../engine/monthSummary";
 import { listTransactions, loadRunwayInput } from "../services/data";
 import { listGroupExpenses } from "../services/groupExpenses";
@@ -49,9 +50,13 @@ export interface UseFinancialIntelligenceOptions {
   month?: string;
 }
 
+const HISTORY_TX_LIMIT = 1000;
+
 interface LoadedIntelligenceState {
   runwayInput: RunwayInput;
   monthTransactions: Transaction[];
+  historyTransactions: Transaction[];
+  isPartialHistory: boolean;
   wishGoals: WishGoal[];
   localWish: Wish | null;
   creditorNamesById: Record<string, string>;
@@ -65,6 +70,8 @@ export interface UseFinancialIntelligenceResult {
   status: FinancialIntelligenceStatus | "loading";
   data: FinancialIntelligenceSnapshot | null;
   rawInput: RunwayInput | null;
+  /** Recent own transactions (30-day history plus current month); null while loading. */
+  transactions: Transaction[] | null;
   reload: () => Promise<void>;
 }
 
@@ -133,16 +140,27 @@ export function useFinancialIntelligence(
 
     const todayISO = todayLocalISO();
     const activeMonth = options.month ?? todayISO.slice(0, 7);
-    const { from, to } = monthRange(activeMonth);
+    const { from: monthFrom, to: monthTo } = monthRange(activeMonth);
+    const historyFrom = addDays(todayISO, -30);
+    const fetchFrom = historyFrom < monthFrom ? historyFrom : monthFrom;
+    const fetchTo = todayISO > monthTo ? todayISO : monthTo;
 
     try {
-      const [runwayInput, monthTransactions, wishGoals, groupExpenses] =
+      const [runwayInput, fetchedTransactions, wishGoals, groupExpenses] =
         await Promise.all([
           loadRunwayInput(),
-          listTransactions({ from, to }),
+          listTransactions({ from: fetchFrom, to: fetchTo, limit: HISTORY_TX_LIMIT }),
           listWishGoals().catch(() => [] as WishGoal[]),
           listGroupExpenses().catch(() => [] as GroupExpense[]),
         ]);
+
+      const monthTransactions = fetchedTransactions.filter(
+        (t) => t.transaction_date >= monthFrom && t.transaction_date <= monthTo
+      );
+      const historyTransactions = fetchedTransactions.filter(
+        (t) => t.transaction_date >= historyFrom && t.transaction_date <= todayISO
+      );
+      const isPartialHistory = fetchedTransactions.length >= HISTORY_TX_LIMIT;
 
       let localWish: Wish | null = null;
       if (wishGoals.length === 0) {
@@ -155,6 +173,8 @@ export function useFinancialIntelligence(
       setLoaded({
         runwayInput,
         monthTransactions,
+        historyTransactions,
+        isPartialHistory,
         wishGoals,
         localWish,
         creditorNamesById: buildCreditorNameMap(runwayInput, groupExpenses),
@@ -186,6 +206,8 @@ export function useFinancialIntelligence(
     return composeFinancialIntelligence({
       runwayInput: loaded.runwayInput,
       monthTransactions: loaded.monthTransactions,
+      historyTransactions: loaded.historyTransactions,
+      isPartialHistory: loaded.isPartialHistory,
       wishGoals: loaded.wishGoals,
       localWish: loaded.localWish,
       explicitReservedGoalsPaise: options.explicitReservedGoalsPaise,
@@ -206,6 +228,14 @@ export function useFinancialIntelligence(
     options.conservativeFallbackDays,
   ]);
 
+  // Recent own transactions (30-day history plus the whole current month), for read-only agents.
+  const transactions = useMemo(() => {
+    if (!loaded || error) return null;
+    const byId = new Map<string, (typeof loaded.historyTransactions)[number]>();
+    for (const t of [...loaded.historyTransactions, ...loaded.monthTransactions]) byId.set(t.id, t);
+    return [...byId.values()];
+  }, [loaded, error]);
+
   const status: FinancialIntelligenceStatus | "loading" = loading
     ? "loading"
     : error || !data
@@ -219,6 +249,7 @@ export function useFinancialIntelligence(
     status,
     data,
     rawInput: loaded?.runwayInput ?? null,
+    transactions,
     reload: load,
   };
 }

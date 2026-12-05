@@ -26,10 +26,14 @@ export interface SafeToSpendResult {
   status: ConfirmedBalanceStatus;
   /** Confirmed liquid personal cash (cash + bank - not_mine + post-checkin deltas). */
   confirmedAvailableCashPaise: Paise | null;
+  /** Available liquidity: max(0, C_owned - K_bills(H) - K_debt_due(H) - B). */
+  availableLiquidityPaise: Paise | null;
   /** Unencumbered capital: max(0, confirmed - peer/group liabilities - safeBuffer). */
   sustainableCapitalPaise: Paise | null;
   /** Safe-to-spend until next expected income date (or conservative horizon). */
   safeToSpendUntilNextIncomePaise: Paise | null;
+  /** Safe-to-spend for the next 7 days (today..today+6), deducting overdue + 7-day bills once. */
+  safeToSpendThisWeekPaise: Paise | null;
   /** Recommended daily spending allowance over the active planning horizon. */
   dailySpendingAllowancePaise: Paise | null;
   /** Safe-to-spend remaining for the rest of the calendar month. */
@@ -52,6 +56,7 @@ export interface SafeToSpendResult {
     safeBufferPaise: Paise;
     overdueCommitmentsPaise: Paise;
     upcomingCommitmentsUntilIncomePaise: Paise;
+    upcomingCommitmentsWeekPaise: Paise;
     upcomingCommitmentsMonthPaise: Paise;
     explicitReservedGoalsPaise: Paise;
   };
@@ -77,8 +82,10 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     return {
       status: "INVALID_INPUT",
       confirmedAvailableCashPaise: null,
+      availableLiquidityPaise: null,
       sustainableCapitalPaise: null,
       safeToSpendUntilNextIncomePaise: null,
+      safeToSpendThisWeekPaise: null,
       dailySpendingAllowancePaise: null,
       remainingMonthlyAllowancePaise: null,
       shortfallPaise: 0,
@@ -95,6 +102,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
         safeBufferPaise: 0,
         overdueCommitmentsPaise: 0,
         upcomingCommitmentsUntilIncomePaise: 0,
+        upcomingCommitmentsWeekPaise: 0,
         upcomingCommitmentsMonthPaise: 0,
         explicitReservedGoalsPaise: 0,
       },
@@ -108,8 +116,10 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     return {
       status: balanceRes.status,
       confirmedAvailableCashPaise: null,
+      availableLiquidityPaise: null,
       sustainableCapitalPaise: null,
       safeToSpendUntilNextIncomePaise: null,
+      safeToSpendThisWeekPaise: null,
       dailySpendingAllowancePaise: null,
       remainingMonthlyAllowancePaise: null,
       shortfallPaise: 0,
@@ -126,6 +136,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
         safeBufferPaise: 0,
         overdueCommitmentsPaise: 0,
         upcomingCommitmentsUntilIncomePaise: 0,
+        upcomingCommitmentsWeekPaise: 0,
         upcomingCommitmentsMonthPaise: 0,
         explicitReservedGoalsPaise: 0,
       },
@@ -184,6 +195,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
 
   const horizonEndDate = nextExpectedIncomeDate ?? addDays(todayISO, planningHorizonDays - 1);
 
+  const weekEndDate = addDays(todayISO, 6);
   const month = todayISO.slice(0, 7);
   const { to: monthEndDate, daysInMonth } = monthRange(month);
   const dayOfMonth = Number(todayISO.slice(8, 10));
@@ -192,6 +204,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   // Partition upcoming & overdue non-peer commitments (never double-counting peer/group debts)
   let overdueCommitmentsPaise: Paise = 0;
   let upcomingCommitmentsUntilIncomePaise: Paise = 0;
+  let upcomingCommitmentsWeekPaise: Paise = 0;
   let upcomingCommitmentsMonthPaise: Paise = 0;
 
   if (Array.isArray(runwayInput.commitments)) {
@@ -202,6 +215,9 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       } else {
         if (c.dueDate <= horizonEndDate) {
           upcomingCommitmentsUntilIncomePaise = safeAdd(upcomingCommitmentsUntilIncomePaise, c.amount);
+        }
+        if (c.dueDate <= weekEndDate) {
+          upcomingCommitmentsWeekPaise = safeAdd(upcomingCommitmentsWeekPaise, c.amount);
         }
         if (c.dueDate <= monthEndDate) {
           upcomingCommitmentsMonthPaise = safeAdd(upcomingCommitmentsMonthPaise, c.amount);
@@ -214,10 +230,37 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     safeAdd(overdueCommitmentsPaise, upcomingCommitmentsUntilIncomePaise),
     explicitReservedGoalsPaise
   );
+  // K_debt_due(H): unpaid you_owe peer debts due on or before horizonEndDate (including overdue)
+  let dueDebtInHorizonPaise: Paise = 0;
+  for (const d of runwayInput.peerDebts ?? []) {
+    if (
+      d &&
+      d.direction === "you_owe" &&
+      (d.status === "active" || d.status === "partially_settled") &&
+      d.remainingAmountPaise > 0 &&
+      d.dueDate &&
+      isValidISODate(d.dueDate) &&
+      d.dueDate <= horizonEndDate
+    ) {
+      dueDebtInHorizonPaise = safeAdd(dueDebtInHorizonPaise, d.remainingAmountPaise);
+    }
+  }
+  const availableLiquidityPaise = Math.max(
+    0,
+    safeSub(
+      confirmedAvailableCashPaise,
+      safeAdd(safeAdd(reservedUntilIncome, dueDebtInHorizonPaise), safeBufferPaise)
+    )
+  );
   const rawAfterCommitments = safeSub(sustainableCapitalRaw, reservedUntilIncome);
   const shortfallPaise = rawAfterCommitments < 0 ? Math.abs(rawAfterCommitments) : 0;
 
   const safeToSpendUntilNextIncomePaise = Math.max(0, safeSub(sustainableCapitalPaise, reservedUntilIncome));
+  const reservedForWeek = safeAdd(
+    safeAdd(overdueCommitmentsPaise, upcomingCommitmentsWeekPaise),
+    explicitReservedGoalsPaise
+  );
+  const safeToSpendThisWeekPaise = Math.max(0, safeSub(sustainableCapitalPaise, reservedForWeek));
   const dailyAllowanceOverHorizon = Math.floor(safeToSpendUntilNextIncomePaise / planningHorizonDays);
 
   const reservedForMonth = safeAdd(
@@ -281,8 +324,10 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   return {
     status: "CONFIRMED",
     confirmedAvailableCashPaise,
+    availableLiquidityPaise,
     sustainableCapitalPaise,
     safeToSpendUntilNextIncomePaise,
+    safeToSpendThisWeekPaise,
     dailySpendingAllowancePaise,
     remainingMonthlyAllowancePaise,
     shortfallPaise,
@@ -299,6 +344,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       safeBufferPaise,
       overdueCommitmentsPaise,
       upcomingCommitmentsUntilIncomePaise,
+      upcomingCommitmentsWeekPaise,
       upcomingCommitmentsMonthPaise,
       explicitReservedGoalsPaise,
     },

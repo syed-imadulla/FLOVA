@@ -3,16 +3,41 @@
 // Every result opens a review screen; nothing is saved here.
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  appendTurn,
+  applyCancelTransition,
+  applyClarifyTransition,
+  applyConfirmTransition,
+  applyCorrectionTransition,
+  applyLanguageContinuity,
+  getAssistantSession,
+  resolveConversationalQuery,
+  setAssistantSession,
+  stagePendingTransaction,
+  type AssistantSessionState,
+} from "../ai/sessionContext";
+import { confirmCandidateTransaction } from "../services/data";
+import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
 import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
+import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { useSession } from "../auth/useSession";
+import type { ExpenseType } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
 import type { CheckinPrefillState } from "./CheckinScreen";
+import type { CommitmentPrefillState } from "./CommitmentsScreen";
 import type { PayoutPrefillState } from "./PayoutsScreen";
 import { todayLocalISO } from "../data/dates";
-import { useRunway } from "../runway/useRunway";
 import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type VoiceProcessResult } from "../services/voice";
+import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
+import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
+import { detectBillSetup, detectPaidRepeatingBill } from "../voice/billSetup";
+import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
+import { askFlova, prefersAgentAnswer } from "../services/askFlova";
+import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
+import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
 import { IconImage, IconKeyboard, IconMic, IconSparkle, IconStop } from "../ui/icons";
 
 const LANGS = [
@@ -24,9 +49,9 @@ const LANGS = [
   { value: "te", label: "తెలుగు" },
   { value: "ml", label: "മലയാളം" },
   { value: "mr", label: "मराठी" },
-  { value: "bn", label: "বাংলা" },
   { value: "gu", label: "ગુજરાતી" },
-  { value: "ur", label: "اردو" },
+  { value: "pa", label: "ਪੰਜਾਬੀ" },
+  { value: "hinglish", label: "Hinglish" },
 ];
 const LANG_KEY = "flova.voiceLanguage";
 
@@ -47,24 +72,75 @@ function readLang(): string {
   }
 }
 
+const SUGGESTED_PROMPTS = [
+  "How did my day go?",
+  "How much did I earn today?",
+  "Where did my money go this week?",
+  "How can I save for upcoming bills?",
+];
+
+const DAY_SILENCE_MS = 4000;
+const DAY_MAX_SECONDS = 90;
+
 export function VoiceScreen() {
   const navigate = useNavigate();
+  const { user } = useSession();
+  const userId = user?.id ?? null;
   const [searchParams] = useSearchParams();
   const autoRecordGuardRef = useRef<boolean>(false);
+  const listeningRef = useRef<boolean>(false);
+  const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
-  const { runway, rawInput } = useRunway({ horizonDays: 7 });
+  const { data: intel, rawInput, transactions: recentTx } = useFinancialIntelligence({ horizonDays: 7 });
+  const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   const [lang, setLang] = useState<string>(readLang);
+  const [sessionState, setSessionState] = useState<AssistantSessionState>(() => getAssistantSession(userId, readLang()));
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<{ q: string; r: QueryResolutionResult } | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [unclear, setUnclear] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [movementNotice, setMovementNotice] = useState<{ text: string; people: boolean } | null>(null);
+  const [billOffer, setBillOffer] = useState<CommitmentPrefillState | null>(null);
+  const [dayMode, setDayMode] = useState(false);
   const [aiOffline, setAiOffline] = useState(false);
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
+  const greetedRef = useRef(false);
+  // What FLOVA said recently, so the mic never acts on FLOVA's own voice.
+  const spokenRef = useRef<SpokenLine[]>([]);
+  const ttsRef = useRef<ReturnType<typeof createTtsController> | null>(null);
+  if (!ttsRef.current) ttsRef.current = createTtsController();
+  const advisorGreeting = buildVoiceAdvisorGreeting(intel?.advisorBriefing ?? null);
+
+  // Sync ephemeral session with user identity & cancel TTS on unmount / background
+  useEffect(() => {
+    setSessionState(getAssistantSession(userId, lang));
+  }, [userId, lang]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        ttsRef.current?.stop();
+        setSpeaking(false);
+        speech.reset();
+        recorder.resetRecording();
+      }
+    };
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibility);
+    }
+    return () => {
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibility);
+      }
+      ttsRef.current?.cleanup();
+    };
+  }, []);
 
   // Prefer the browser recogniser (live transcript, many Indian languages); fall back to
   // recording audio for Groq Whisper on browsers without it.
@@ -72,19 +148,28 @@ export function VoiceScreen() {
 
   // Auto-record one-shot execution guard
   useEffect(() => {
-    const shouldAutoRecord = searchParams.get("autoRecord") === "true";
+    const isDay = searchParams.get("day") === "true";
+    const shouldAutoRecord = isDay || searchParams.get("autoRecord") === "true";
     if (shouldAutoRecord && !autoRecordGuardRef.current) {
       autoRecordGuardRef.current = true;
       // Strip autoRecord from URL immediately to prevent remount duplicate triggers
       navigate("/voice", { replace: true });
 
-      // Start recording once
+      if (isDay) {
+        startDayStory();
+        return;
+      }
+
+      // Start recording once, never while FLOVA is talking
+      ttsRef.current?.stop();
+      setSpeaking(false);
       if (useBrowserSpeech) {
         if (speech.status === "idle") speech.start(lang);
       } else {
         if (recorder.status === "idle") void recorder.startRecording();
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, navigate, useBrowserSpeech, lang, speech, recorder]);
 
   function chooseLang(v: string) {
@@ -96,10 +181,30 @@ export function VoiceScreen() {
     }
   }
 
+  // Speak the contextual advisor greeting once when VoiceScreen opens (never auto-starts mic)
+  useEffect(() => {
+    if (greetedRef.current || !advisorGreeting) return;
+    // The mic tab starts listening at once; speaking the greeting then would let the mic hear FLOVA.
+    if (searchParams.get("autoRecord") === "true" || searchParams.get("day") === "true" || autoRecordGuardRef.current || listeningRef.current) {
+      greetedRef.current = true;
+      return;
+    }
+    greetedRef.current = true;
+    const live = getAssistantSession(userId, lang);
+    if (live.turns.length === 0) {
+      updateSession(
+        appendTurn(live, { role: "assistant", text: advisorGreeting, intent: "financial_query", queryType: "advisor_briefing" })
+      );
+    }
+    void speakText(advisorGreeting);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [advisorGreeting]);
+
   // Browser speech finished → understand the transcript.
   useEffect(() => {
     if (speech.status === "done" && speech.finalText && handledSpeech.current !== speech.finalText) {
       handledSpeech.current = speech.finalText;
+      setDayMode(false);
       void run({ text: speech.finalText, spoken: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,48 +214,352 @@ export function VoiceScreen() {
   useEffect(() => {
     if (recorder.status === "stopped" && recorder.audioBlob && handledBlob.current !== recorder.audioBlob) {
       handledBlob.current = recorder.audioBlob;
+      setDayMode(false);
       void run({ blob: recorder.audioBlob, spoken: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recorder.status, recorder.audioBlob]);
 
+  function updateSession(next: AssistantSessionState) {
+    setAssistantSession(next);
+    setSessionState(next);
+  }
+
+  function speakAuto(txt: string, shouldSpeak: boolean, language?: string) {
+    if (!shouldSpeak || !txt.trim()) return;
+    void speakText(txt, language);
+  }
+
+  function openBillForm(rawText: string, spoken: boolean): boolean {
+    const bill = detectBillSetup(rawText, todayLocalISO());
+    if (!bill) return false;
+    const state: CommitmentPrefillState = {
+      aiNote: `FLOVA heard: “${rawText}”. Check the bill and tap Save. Nothing is saved yet.`,
+      prefill: {
+        title: bill.title,
+        amount: bill.amountRupees ?? undefined,
+        dueDate: bill.dueDate ?? undefined,
+        repeat: bill.repeat,
+        kind: bill.kind,
+      },
+    };
+    speakAuto("Check the bill details and tap Save.", spoken);
+    navigate("/commitments", { state });
+    return true;
+  }
+
+  // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
+  // `fixed` is the old deterministic answer, used when the AI is unavailable (it is more detailed
+  // than the agents' offline sentence).
+  async function answerWithAgents(question: string, spoken: boolean, seq: number, fixed?: QueryResolutionResult | null): Promise<boolean> {
+    const res = await askFlova({
+      question,
+      language: lang,
+      ctx: {
+        snapshot: intel,
+        runwayInput: rawInput,
+        transactions: recentTx,
+        todayISO: intel?.todayISO ?? todayLocalISO(),
+      },
+    });
+    if (seq !== requestSeqRef.current) return false;
+    const useFixed = res.source === "offline" && fixed ? fixed : null;
+    const r: QueryResolutionResult = useFixed ?? {
+      queryType: "ask_flova",
+      answer: res.answer,
+      details: [],
+      status: res.source === "ai" || res.missing.length === 0 ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+    };
+    let nextSess = appendTurn(
+      { ...getAssistantSession(userId, lang), pendingClarification: null },
+      { role: "user", text: question, intent: "financial_query", queryType: "ask_flova" }
+    );
+    nextSess = appendTurn(nextSess, { role: "assistant", text: r.answer, intent: "financial_query", queryType: r.queryType });
+    updateSession(nextSess);
+    setAnswer({ q: question, r });
+    speakAuto(r.answer, spoken, useFixed ? "en" : res.language);
+    return true;
+  }
+
   async function run(input: { blob?: Blob; text?: string; spoken?: boolean }) {
+    const seq = ++requestSeqRef.current;
+    const currentSession = getAssistantSession(userId, lang);
+    const trimmedText = input.text?.trim() ?? "";
+
     setBusy(true);
     setError(null);
     setAnswer(null);
     setUnclear(null);
+    setStatusNotice(null);
+    setMovementNotice(null);
+    setBillOffer(null);
+
     try {
+      let workingSession = currentSession;
+
+      // Echo guard: the mic heard FLOVA's own voice. Never act on it.
+      if (input.spoken && trimmedText && isEchoOfAssistant(trimmedText, spokenRef.current)) {
+        setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+        return;
+      }
+
+      // 0. Language continuity ("Tell me in Kannada", etc.)
+      if (trimmedText) {
+        const langRes = applyLanguageContinuity(workingSession, trimmedText);
+        if (langRes.switchedTo) {
+          workingSession = langRes.state;
+          chooseLang(langRes.switchedTo);
+          updateSession(workingSession);
+          const label = LANGS.find((l) => l.value === langRes.switchedTo)?.label ?? langRes.switchedTo;
+          const msg = `Language set to ${label}. Context preserved.`;
+          setStatusNotice(msg);
+          speakAuto(msg, Boolean(input.spoken));
+          return;
+        }
+      }
+
+      // 1. Pending action transitions (cancel, clarify, confirm, correct)
+      if (trimmedText && workingSession.pending_action) {
+        const cancelRes = applyCancelTransition(workingSession, trimmedText);
+        if (cancelRes.cancelled) {
+          updateSession(appendTurn(cancelRes.state, { role: "user", text: trimmedText, intent: "cancel" }));
+          const msg = "Cancelled. Nothing was saved.";
+          setStatusNotice(msg);
+          speakAuto(msg, Boolean(input.spoken));
+          return;
+        }
+
+        if (workingSession.confirmation_status === "clarifying") {
+          const clar = applyClarifyTransition(workingSession, trimmedText);
+          if (clar.status === "resolved") {
+            const updated = appendTurn(clar.state, { role: "user", text: trimmedText, intent: "clarification" });
+            updateSession(updated);
+            const msg = "Details completed. Say 'Yes, save it' or tap Confirm & Save.";
+            setStatusNotice(msg);
+            speakAuto(msg, Boolean(input.spoken));
+            return;
+          }
+          if (clar.status === "still_missing") {
+            const updated = appendTurn(clar.state, { role: "user", text: trimmedText, intent: "clarification" });
+            updateSession(updated);
+            const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
+            setUnclear(prompt);
+            speakAuto(prompt, Boolean(input.spoken));
+            return;
+          }
+          // new_intent: replace stale clarification
+          workingSession = { ...workingSession, pendingClarification: null, pending_action: null, missing_fields: [], confirmation_status: "idle" };
+          updateSession(workingSession);
+        } else if (workingSession.confirmation_status === "awaiting_confirmation") {
+          const confRes = await applyConfirmTransition(workingSession, trimmedText, confirmCandidateTransaction);
+          if (confRes.status === "confirmed") {
+            const savedAmt = workingSession.pending_action.draft.amount;
+            updateSession(appendTurn(confRes.state, { role: "user", text: trimmedText, intent: "confirm" }));
+            const msg = `Saved ₹${savedAmt} transaction.`;
+            setStatusNotice(msg);
+            speakAuto(msg, Boolean(input.spoken));
+            return;
+          }
+          if (confRes.status === "rejected_duplicate" || confRes.status === "persist_failed") {
+            setError(confRes.error || "Could not save transaction.");
+            return;
+          }
+
+          const corrRes = applyCorrectionTransition(workingSession, trimmedText);
+          if (corrRes.updatedFields.length > 0) {
+            updateSession(appendTurn(corrRes.state, { role: "user", text: trimmedText, intent: "correct" }));
+            const msg = `Updated draft to ₹${corrRes.state.pending_action?.draft.amount}. Please confirm before saving.`;
+            setStatusNotice(msg);
+            speakAuto(msg, Boolean(input.spoken));
+            return;
+          }
+          if (confRes.status === "rejected_ambiguous" && !/\b(spent|earned|paid|received|bought|what|how|show|tell)\b/i.test(trimmedText)) {
+            const msg = "Please say 'Confirm and save' or 'Yes, save it' to save, or 'Cancel' to discard.";
+            setUnclear(msg);
+            speakAuto(msg, Boolean(input.spoken));
+            return;
+          }
+        }
+      }
+
+      if (trimmedText && !input.blob && openBillForm(trimmedText, Boolean(input.spoken))) return;
+
+      // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
+      if (trimmedText && !input.blob) {
+        const convAnswer = resolveConversationalQuery({
+          text: trimmedText,
+          turns: workingSession.turns,
+          userId,
+          snapshot: intel,
+          runwayInput: rawInput,
+          processedRunway: runway,
+        });
+        // "Earned 850 today" or "Paid rent 3000" records money; it is not a question, whatever
+        // topic (earnings, bills, savings) the question matcher thought it was about.
+        const isRecordNotQuestion = isMoneyRecordStatement(trimmedText);
+        if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
+          // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
+          await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
+          return;
+        }
+        if (convAnswer && !isRecordNotQuestion) {
+          let nextSess = appendTurn({ ...workingSession, pendingClarification: null, last_tool_result: convAnswer }, { role: "user", text: trimmedText, intent: "financial_query", queryType: convAnswer.queryType });
+          nextSess = appendTurn(nextSess, { role: "assistant", text: convAnswer.answer, intent: "financial_query", queryType: convAnswer.queryType });
+          updateSession(nextSess);
+          setAnswer({ q: trimmedText, r: convAnswer });
+          speakAuto(convAnswer.answer, Boolean(input.spoken));
+          return;
+        }
+        // Any other money question: ask the agents (never for statements that record money).
+        if (isQuestionUtterance(trimmedText) && !isMoneyRecordStatement(trimmedText)) {
+          await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
+          return;
+        }
+      }
+
       const res: VoiceProcessResult = await processVoice({
         audioBlob: input.blob,
         mimeType: recorder.mimeType || undefined,
         text: input.text,
         language: lang === "auto" ? undefined : lang,
+        conversationId: workingSession.conversation_id,
+        pendingAction: workingSession.pending_action
+          ? {
+              candidateId: workingSession.pending_action.candidateId,
+              type: workingSession.pending_action.draft.type,
+              amount: workingSession.pending_action.draft.amount,
+              category: workingSession.pending_action.draft.category,
+              expenseType: workingSession.pending_action.draft.expenseType,
+            }
+          : undefined,
       });
+      if (seq !== requestSeqRef.current) return; // Ignore stale async response
+
       const offline = res.source !== "edge_function";
       setAiOffline(offline);
       if (input.blob && offline) {
         setError("The FLOVA voice AI service isn't reachable, so this recording couldn't be transcribed. Type it instead, or try again later.");
         return;
       }
-      routeResult(res, input.text ?? "", offline);
+      await routeResult(res, input.text ?? "", offline, Boolean(input.spoken));
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
-      setBusy(false);
-      recorder.resetRecording();
+      if (seq === requestSeqRef.current) {
+        setBusy(false);
+        recorder.resetRecording();
+      }
     }
   }
 
-  function routeResult(res: VoiceProcessResult, typed: string, offline: boolean) {
-    const said = res.transcript || typed;
+  async function routeResult(res: VoiceProcessResult, typed: string, offline: boolean, spoken = false) {
+    const seq = requestSeqRef.current;
+    const said = (res.transcript || typed).trim();
+    if (spoken && said && isEchoOfAssistant(said, spokenRef.current)) {
+      setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+      return;
+    }
     const dto = res.extraction;
     const intent = dto.entry_intent;
     const how = offline ? "Understood with basic on-device matching. Please check each field." : "Understood by FLOVA AI. Check the details below.";
     const aiNote = said ? `FLOVA heard: “${said}”. ${how}` : how;
 
+    // Handle pending-action turns returned from audio (Groq Whisper -> process-voice) path
+    const liveSession = getAssistantSession(userId, lang);
+    if (liveSession.pending_action && (said || res.turn_action)) {
+      const actionIntent = res.turn_action?.action_intent;
+      const cancelRes =
+        actionIntent === "cancel"
+          ? applyCancelTransition(liveSession)
+          : applyCancelTransition(liveSession, said);
+      if (cancelRes.cancelled) {
+        updateSession(appendTurn(cancelRes.state, { role: "user", text: said, intent: "cancel" }));
+        const msg = "Cancelled. Nothing was saved.";
+        setStatusNotice(msg);
+        speakAuto(msg, spoken);
+        return;
+      }
+
+      if (liveSession.confirmation_status === "clarifying" && said) {
+        const clar = applyClarifyTransition(liveSession, said);
+        if (clar.status === "resolved") {
+          updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
+          const msg = "Details completed. Say 'Yes, save it' or tap Confirm & Save.";
+          setStatusNotice(msg);
+          speakAuto(msg, spoken);
+          return;
+        }
+        if (clar.status === "still_missing") {
+          updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
+          const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
+          setUnclear(prompt);
+          speakAuto(prompt, spoken);
+          return;
+        }
+      } else if (liveSession.confirmation_status === "awaiting_confirmation") {
+        const confirmUtterance =
+          actionIntent === "confirm" && res.turn_action?.explicit_confirmation && said.split(/\s+/).filter(Boolean).length <= 6
+            ? "Yes, save it."
+            : said;
+        const confRes = await applyConfirmTransition(
+          liveSession,
+          confirmUtterance,
+          confirmCandidateTransaction
+        );
+        if (confRes.status === "confirmed") {
+          const savedAmt = liveSession.pending_action.draft.amount;
+          updateSession(appendTurn(confRes.state, { role: "user", text: said, intent: "confirm" }));
+          const msg = `Saved ₹${savedAmt} transaction.`;
+          setStatusNotice(msg);
+          speakAuto(msg, spoken);
+          return;
+        }
+        if (confRes.status === "rejected_duplicate" || confRes.status === "persist_failed") {
+          setError(confRes.error || "Could not save transaction.");
+          return;
+        }
+
+        const corrRes = applyCorrectionTransition(liveSession, said);
+        if (corrRes.updatedFields.length > 0) {
+          updateSession(appendTurn(corrRes.state, { role: "user", text: said, intent: "correct" }));
+          const msg = `Updated draft to ₹${corrRes.state.pending_action?.draft.amount}. Please confirm before saving.`;
+          setStatusNotice(msg);
+          speakAuto(msg, spoken);
+          return;
+        }
+        if (confRes.status === "rejected_ambiguous" && intent !== "financial_query" && intent !== "query") {
+          const msg = "Please say 'Confirm and save' or 'Yes, save it' to save, or 'Cancel' to discard.";
+          setUnclear(msg);
+          speakAuto(msg, spoken);
+          return;
+        }
+      }
+    }
+
+    if (said && (intent === "transaction" || intent === "unknown") && openBillForm(said, spoken)) return;
+
+    // V0 guard: lending, borrowing, repayments and own-account transfers are never income or
+    // spending. Applies to both the AI and the on-device result, whatever type they suggested.
+    let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
+    let txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
+    let movementNote = "";
+    if (intent === "transaction" || intent === "unknown") {
+      const movements = detectMoneyMovements(said);
+      if (movements.length > 0) {
+        const kept = stripMovementSuggestions(candidates, txList, movements);
+        candidates = kept.candidates;
+        txList = kept.transactions;
+        movementNote = describeMoneyMovements(movements);
+        setMovementNotice({ text: movementNote, people: movementsNeedPeople(movements) });
+        if (candidates.length === 0 && txList.length === 0) {
+          speakAuto(movementNote, spoken);
+          return;
+        }
+      }
+    }
+
     if (intent === "transaction") {
-      const candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
-      const txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
 
       if (candidates.length > 1) {
         // Multi-transaction utterance: Queue distinct transactions for batch & sequential review on /add
@@ -181,7 +590,7 @@ export function VoiceScreen() {
           origin: "voice",
           candidateId: first.id || first.candidate_id,
           transcript: said,
-          aiNote: `FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
+          aiNote: `${movementNote ? `${movementNote} ` : ""}FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
           batchCandidates: candidates,
           remainingCandidates,
           queueIndex: 1,
@@ -200,25 +609,48 @@ export function VoiceScreen() {
         return;
       }
 
-      const c = res.candidate;
-      const tx = dto.transaction;
+      const paidBill = said ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
+      if (paidBill) {
+        setBillOffer({
+          aiNote: `FLOVA heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
+          prefill: {
+            title: paidBill.title,
+            amount: paidBill.amountRupees ?? undefined,
+            dueDate: paidBill.dueDate ?? undefined,
+            repeat: paidBill.repeat,
+            kind: paidBill.kind,
+          },
+        });
+      }
+
+      const c = candidates[0] ?? null;
+      const tx = txList[0] ?? null;
       const type = c?.type ?? tx?.type ?? "expense";
-      const state: ReviewState = {
-        origin: "voice",
-        candidateId: c?.id || c?.candidate_id,
-        transcript: said,
-        aiNote,
-        draft: {
-          type,
-          amount: c ? paiseToInput(c.amountPaise ?? c.amount_paise ?? null) : rupeeStringToInput(tx?.amount),
-          category: c?.category || tx?.category || (type === "income" ? "earnings" : ""),
-          expenseType: (c?.expenseType ?? c?.expense_type ?? tx?.expense_type ?? "") || "",
-          ownership: c?.ownership ?? tx?.ownership ?? "mine",
-          date: c?.date || tx?.date || todayLocalISO(),
-          note: tx?.description || "",
-        },
+      const draft = {
+        type,
+        amount: c ? paiseToInput(c.amountPaise ?? c.amount_paise ?? null) : rupeeStringToInput(tx?.amount),
+        category: c?.category || tx?.category || (type === "income" ? "earnings" : ""),
+        expenseType: ((c?.expenseType ?? c?.expense_type ?? tx?.expense_type ?? "") || "") as ExpenseType | "",
+        ownership: c?.ownership ?? tx?.ownership ?? "mine",
+        date: c?.date || tx?.date || todayLocalISO(),
+        note: tx?.description || "",
       };
-      navigate("/add", { state });
+
+      const missing: Array<"amount" | "expenseType"> = [];
+      if (!draft.amount) missing.push("amount");
+      if (type === "expense" && draft.ownership === "mine" && !draft.expenseType) missing.push("expenseType");
+
+      const candId = c?.id || c?.candidate_id || `cand-${Date.now()}`;
+      const staged = stagePendingTransaction(getAssistantSession(userId, lang), candId, draft);
+      updateSession(appendTurn(staged, { role: "user", text: said, intent: "transaction" }));
+      if (staged.confirmation_status === "clarifying") {
+        const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
+        setUnclear(prompt);
+        speakAuto(`${movementNote} ${prompt}`.trim(), spoken);
+      } else {
+        setStatusNotice(aiNote);
+        speakAuto(`${movementNote} ${staged.pending_action?.prompt ?? aiNote}`.trim(), spoken);
+      }
       return;
     }
     if (intent === "expected_payout" && dto.expected_payout) {
@@ -240,55 +672,113 @@ export function VoiceScreen() {
       return;
     }
     if ((intent === "financial_query" || intent === "query") && (dto.financial_query || dto.query)) {
-      setAnswer({ q: said, r: resolveFinancialQuery((dto.financial_query || dto.query)!, rawInput, runway) });
+      const fq = (dto.financial_query || dto.query)!;
+      const unified = said
+        ? resolveConversationalQuery({
+            text: said,
+            turns: liveSession.turns,
+            userId,
+            snapshot: intel,
+            runwayInput: rawInput,
+            processedRunway: runway,
+            queryTypeHint: fq.query_type,
+            scenarioParams: fq.scenario_params,
+          })
+        : null;
+      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId);
+      const fixed = unified ?? deterministic;
+      // Phase B: every money question goes to the agents, except allocation and advisor follow-ups.
+      if (said && (!fixed || prefersAgentAnswer(fixed.queryType))) {
+        await answerWithAgents(said, spoken, seq, fixed && fixed.status === "CONFIRMED" ? fixed : null);
+        return;
+      }
+      const resolved = (unified ?? deterministic)!;
+      let nextSess = appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "financial_query", queryType: resolved.queryType });
+      nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+      updateSession(nextSess);
+      setAnswer({ q: said, r: resolved });
+      speakAuto(resolved.answer, spoken);
       return;
     }
-    setUnclear(
+    // Not a record and not a known question type: let the agents try to answer it.
+    if (said && !isMoneyRecordStatement(said)) {
+      await answerWithAgents(said, spoken, seq);
+      return;
+    }
+    const fallbackPrompt =
       dto.metadata?.clarification_questions?.[0] ||
         (said
           ? `FLOVA couldn't find an amount or transaction in “${said}”. Say the amount and what it was for${offline ? ", or type it" : ""}.`
-          : "FLOVA couldn't hear that clearly. Please try again.")
-    );
+          : "FLOVA couldn't hear that clearly. Please try again.");
+    setUnclear(fallbackPrompt);
+    speakAuto(fallbackPrompt, spoken);
   }
 
   const listening = useBrowserSpeech ? speech.status === "listening" : recorder.status === "recording" || recorder.status === "requesting_permission";
+  listeningRef.current = listening;
   const secs = useBrowserSpeech ? speech.seconds : recorder.durationSeconds;
   const canRecord = useBrowserSpeech || recorder.isSupported;
   const liveText = useBrowserSpeech ? `${speech.finalText} ${speech.interim}`.trim() : "";
   const micError = useBrowserSpeech ? (speech.status === "error" ? speech.error : null) : recorder.errorMessage;
   const examples = EXAMPLES[lang] ?? EXAMPLES.en;
 
-  function speakText(txt: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+  async function speakText(txt: string, language?: string) {
+    // Never talk while the mic is open: the mic would hear FLOVA. The text stays on screen.
+    if (listeningRef.current) return;
     if (speaking) {
+      ttsRef.current?.stop();
       setSpeaking(false);
       return;
     }
-    const utter = new SpeechSynthesisUtterance(txt);
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+    spokenRef.current = rememberSpoken(spokenRef.current, txt);
+    const res = await ttsRef.current!.speak(txt, language ?? lang);
+    setSpeaking(false);
+    if (!res.played && !res.interrupted && res.error) {
+      setStatusNotice(res.error);
+    }
+  }
+
+  function startDayStory() {
+    ttsRef.current?.stop();
+    setSpeaking(false);
+    setError(null);
+    setUnclear(null);
+    setAnswer(null);
+    setDayMode(true);
+    setMode("voice");
+    if (useBrowserSpeech) {
+      handledSpeech.current = "";
+      speech.start(lang, { silenceMs: DAY_SILENCE_MS, maxSeconds: DAY_MAX_SECONDS });
+    } else {
+      void recorder.startRecording();
+    }
   }
 
   function toggleMic() {
-    if (speaking && typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-    }
+    // Always silence FLOVA before listening (the speaking flag can lag behind native TTS).
+    ttsRef.current?.stop();
+    setSpeaking(false);
     setError(null);
     setUnclear(null);
     setAnswer(null);
     if (useBrowserSpeech) {
-      if (listening) speech.stop();
-      else {
+      if (listening) {
+        setDayMode(false);
+        speech.stop();
+      } else {
+        setDayMode(false);
         handledSpeech.current = "";
         speech.start(lang);
       }
     } else {
-      if (listening) recorder.stopRecording();
-      else void recorder.startRecording();
+      if (listening) {
+        setDayMode(false);
+        recorder.stopRecording();
+      } else {
+        setDayMode(false);
+        void recorder.startRecording();
+      }
     }
   }
 
@@ -313,6 +803,20 @@ export function VoiceScreen() {
           </Chip>
         ))}
       </div>
+
+      {advisorGreeting ? (
+        <Card tone="soft" className="px-4 py-3 flex items-center justify-between gap-3">
+          <p className="text-[13px] text-ink-soft leading-5">{advisorGreeting}</p>
+          <button
+            type="button"
+            onClick={() => void speakText(advisorGreeting)}
+            className="min-h-[44px] shrink-0 text-xs font-semibold text-brand-700 px-2.5 py-1 rounded-full bg-white border border-line"
+            aria-label={speaking ? "Stop greeting" : "Listen to greeting"}
+          >
+            {speaking ? "■ Stop" : "🔊"}
+          </button>
+        </Card>
+      ) : null}
 
       {mode === "voice" ? (
         <Card className="p-6 flex flex-col items-center text-center">
@@ -356,13 +860,20 @@ export function VoiceScreen() {
                     ))}
                   </div>
                 )}
-                <p className="mt-2 text-xs text-ink-muted">Tap the button when you're done</p>
+                <p className="mt-2 text-xs text-ink-muted">Speak naturally — stops automatically when you pause, or tap to stop</p>
               </>
             ) : (
               <p className="text-[15px] font-semibold text-ink-soft">{canRecord ? "Tap and speak" : "Voice isn't supported in this browser. Use Type."}</p>
             )}
           </div>
-          {micError ? <p className="mt-1 text-xs text-red-700">{micError}</p> : null}
+          {micError ? (
+            <div className="mt-2 flex flex-col items-center gap-1">
+              <p className="text-xs text-red-700">{micError}</p>
+              <button type="button" onClick={() => setMode("type")} className="text-xs font-semibold text-brand-700 underline">
+                Switch to Type
+              </button>
+            </div>
+          ) : null}
         </Card>
       ) : (
         <Card className="p-4 space-y-3">
@@ -384,28 +895,174 @@ export function VoiceScreen() {
         </Card>
       )}
 
+      {mode === "voice" ? (
+        dayMode && listening ? (
+          <Card tone="soft" className="p-4 space-y-1">
+            <p className="text-[13px] font-semibold text-ink">
+              Say everything you earned and spent today. Take your time; pause when you are done.
+            </p>
+            <p className="text-xs text-ink-muted">
+              e.g. “{EXAMPLES[lang] ? examples.slice(0, 2).join(", ") : "Earned 1200 from Swiggy, petrol 200, lunch 80"}”
+            </p>
+          </Card>
+        ) : (
+          <Button variant="secondary" disabled={busy || listening || !canRecord} onClick={startDayStory}>
+            Tell me your day
+          </Button>
+        )
+      ) : null}
+
       {aiOffline && !error ? (
         <Notice tone="warn" title="FLOVA AI is offline">
           Using basic on-device matching (English, Hindi, Kannada, Tamil, Telugu, Urdu). Simple phrases with an amount work best.
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
-      {unclear ? <Notice tone="warn" title="Let's try that again">{unclear}</Notice> : null}
+      {movementNotice ? (
+        <Notice
+          tone="warn"
+          title="Loan or transfer, not saved"
+          action={
+            movementNotice.people ? (
+              <Link
+                to="/people"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+              >
+                Open People →
+              </Link>
+            ) : undefined
+          }
+        >
+          {movementNotice.text}
+        </Notice>
+      ) : null}
+      {statusNotice ? <Notice tone="info" title="Voice assistant">{statusNotice}</Notice> : null}
+      {billOffer ? (
+        <Notice
+          tone="info"
+          action={
+            <Link
+              to="/commitments"
+              state={billOffer}
+              className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-line px-3.5 text-xs font-semibold text-ink"
+            >
+              Set up bill
+            </Link>
+          }
+        >
+          This comes back every time. Set it up as a repeating bill?
+        </Notice>
+      ) : null}
+      {sessionState.pending_action && sessionState.confirmation_status === "awaiting_confirmation" ? (
+        <Card tone="brand" className="p-4 space-y-3" aria-label="Pending transaction review">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-800">Review before saving</p>
+            <span className="text-xs text-ink-soft">{sessionState.pending_action.draft.date}</span>
+          </div>
+          <p className="text-[16px] font-bold text-ink">
+            {sessionState.pending_action.draft.type === "income" ? "Income" : "Expense"} · ₹{sessionState.pending_action.draft.amount}
+          </p>
+          <p className="text-[13px] text-ink-soft">
+            Category: {sessionState.pending_action.draft.category || "other"}
+            {sessionState.pending_action.draft.type === "expense" && sessionState.pending_action.draft.expenseType
+              ? ` · ${sessionState.pending_action.draft.expenseType}`
+              : ""}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={busy}
+              loading={busy}
+              onClick={async () => {
+                setBusy(true);
+                setError(null);
+                const res = await applyConfirmTransition(sessionState, "Yes, save it.", confirmCandidateTransaction);
+                setBusy(false);
+                if (res.status === "confirmed") {
+                  const amt = sessionState.pending_action?.draft.amount;
+                  updateSession(res.state);
+                  setStatusNotice(`Saved ₹${amt} transaction.`);
+                } else {
+                  setError(res.error || "Could not save transaction.");
+                }
+              }}
+            >
+              Confirm &amp; Save
+            </Button>
+            <Link
+              to="/add"
+              state={{
+                origin: "voice",
+                candidateId: sessionState.pending_action.candidateId,
+                draft: sessionState.pending_action.draft,
+                aiNote: "Review and edit before saving.",
+              } satisfies ReviewState}
+              className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-white px-3.5 text-xs font-semibold text-ink"
+            >
+              Edit details
+            </Link>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => {
+                const res = applyCancelTransition(sessionState, "Cancel");
+                updateSession(res.state);
+                setStatusNotice("Cancelled. Nothing was saved.");
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </Card>
+      ) : null}
+      {unclear ? (
+        <Notice
+          tone="warn"
+          title={sessionState.pendingClarification ? "One quick detail" : "Let's try that again"}
+          action={
+            sessionState.pendingClarification ? (
+              <Link
+                to="/add"
+                state={{
+                  origin: "voice",
+                  candidateId: sessionState.pendingClarification.candidateId,
+                  draft: sessionState.pendingClarification.draft,
+                  aiNote: "Review and fill in the missing details before saving.",
+                } satisfies ReviewState}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+              >
+                Review &amp; edit →
+              </Link>
+            ) : undefined
+          }
+        >
+          {unclear}
+        </Notice>
+      ) : null}
+
+      {/* Compact 3-chip suggested prompt strip (deterministic, zero API cost) */}
+      <div className="flex flex-wrap gap-2" aria-label="Suggested financial questions">
+        {SUGGESTED_PROMPTS.map((prompt) => (
+          <Chip
+            key={prompt}
+            onClick={() => void run({ text: prompt })}
+          >
+            {prompt}
+          </Chip>
+        ))}
+      </div>
 
       {answer ? (
         <Card tone="brand" className="p-4 space-y-2">
           <div className="flex items-center justify-between">
             {answer.q ? <p className="text-xs text-brand-800">You asked: “{answer.q}”</p> : <span />}
-            {typeof window !== "undefined" && "speechSynthesis" in window ? (
-              <button
-                type="button"
-                onClick={() => speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`)}
-                className="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-full flex items-center gap-1 border border-brand-200"
-                aria-label={speaking ? "Stop speaking" : "Listen to answer"}
-              >
-                {speaking ? "■ Stop" : "🔊 Listen"}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={() => void speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`)}
+              className="min-h-[44px] text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full flex items-center gap-1 border border-brand-200"
+              aria-label={speaking ? "Stop speaking" : "Listen to answer"}
+            >
+              {speaking ? "■ Stop" : "🔊 Listen"}
+            </button>
           </div>
           <p className="text-[15px] font-semibold text-ink">{answer.r.answer}</p>
           {answer.r.details.length ? (
@@ -416,6 +1073,13 @@ export function VoiceScreen() {
             </ul>
           ) : null}
         </Card>
+      ) : null}
+
+      {answer?.r.allocationResult ? (
+        <MoneyAllocationCard
+          allocation={answer.r.allocationResult}
+          title="Allocation breakdown"
+        />
       ) : null}
 
       <Card tone="soft" className="p-4">

@@ -31,7 +31,9 @@ export {
 
 export {
   addDays,
+  analyzeCashShortage,
   calculateDailyRunway,
+  type CashShortageAnalysis,
   type DailyProjectionEntry,
   type RunwayProjectionInput,
   type RunwayProjectionResult,
@@ -136,10 +138,25 @@ export {
 export {
   analyzeSpendingIntelligence,
   ANOMALY_THRESHOLDS,
+  PROTECTED_ESSENTIAL_CATEGORIES,
+  SMALL_EXPENSE_MAX_PAISE,
+  SMALL_EXPENSE_MIN_COUNT,
   type CategorySpending,
+  type FrequentSmallExpense,
   type SpendingAnomaly,
   type SpendingIntelligenceReport,
 } from "./spendingIntelligence";
+
+export {
+  analyzeMoneyFlowIntelligence,
+  type DebtPressureIntelligence,
+  type EarningsIntelligence,
+  type MoneyFlowIntelligenceInput,
+  type MoneyFlowIntelligenceReport,
+  type MoneyFlowStory,
+  type MoneyFlowSuggestion,
+  type MoneyFlowSummary,
+} from "./moneyFlowIntelligence";
 
 export {
   assessFinancialHealth,
@@ -152,7 +169,11 @@ export {
 export {
   analyzeWishGoals,
   normalizeWishGoalForEngine,
+  recommendAffordableSavings,
   simulateWishContribution,
+  type SavingsRecommendationInput,
+  type SavingsRecommendationMode,
+  type SavingsRecommendationResult,
   type WishContributionCadence,
   type WishGoalAnalysis,
   type WishGoalEngineStatus,

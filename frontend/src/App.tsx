@@ -1,37 +1,120 @@
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthed } from "./auth/RedirectIfAuthed";
 import { RequireAuth } from "./auth/RequireAuth";
 import { DataVersionProvider } from "./data/DataVersionProvider";
-import { OnboardingScreen } from "./screens/OnboardingScreen";
 import { LoginPage } from "./pages/auth/LoginPage";
-import { SignupPage } from "./pages/auth/SignupPage";
-import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
-import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { ProfileProvider } from "./profile/ProfileProvider";
 import { RequireOnboarded } from "./profile/RequireOnboarded";
-import { FlovaLandingPage } from "./components/landing/FlovaLandingPage";
 import { AppLayout } from "./app/AppLayout";
 import { HomeScreen } from "./screens/HomeScreen";
-import { ActivityScreen } from "./screens/ActivityScreen";
-import { VoiceScreen } from "./screens/VoiceScreen";
-import { InsightsScreen } from "./screens/InsightsScreen";
-import { MoreScreen } from "./screens/MoreScreen";
-import { CheckinScreen } from "./screens/CheckinScreen";
-import { AddScreen } from "./screens/AddScreen";
-import { CatchScreen } from "./screens/CatchScreen";
-import { PayoutsScreen } from "./screens/PayoutsScreen";
-import { CommitmentsScreen } from "./screens/CommitmentsScreen";
-import { WishScreen } from "./screens/WishScreen";
-import { InvoicesScreen } from "./screens/InvoicesScreen";
-import { ProfileScreen } from "./screens/ProfileScreen";
-import { PeopleScreen } from "./screens/PeopleScreen";
-import { MoneyScreen } from "./screens/MoneyScreen";
-import { GroupsScreen } from "./screens/GroupsScreen";
-import { ImportStatementScreen } from "./screens/ImportStatementScreen";
 import { AndroidBackButton } from "./native/AndroidBackButton";
 import { AppUrlListener } from "./native/AppUrlListener";
 import { APP_START_PATH, IS_NATIVE_APP } from "./native/platform";
+import { Splash } from "./ui/kit";
+
+// Lazy-loaded secondary, public, and feature routes to keep the initial Home/Login bundle lean.
+const FlovaLandingPage = lazy(() =>
+  import("./components/landing/FlovaLandingPage").then((m) => ({ default: m.FlovaLandingPage }))
+);
+const SignupPage = lazy(() =>
+  import("./pages/auth/SignupPage").then((m) => ({ default: m.SignupPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import("./pages/auth/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import("./pages/auth/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage }))
+);
+const OnboardingScreen = lazy(() =>
+  import("./screens/OnboardingScreen").then((m) => ({ default: m.OnboardingScreen }))
+);
+const ActivityScreen = lazy(() =>
+  import("./screens/ActivityScreen").then((m) => ({ default: m.ActivityScreen }))
+);
+const VoiceScreen = lazy(() =>
+  import("./screens/VoiceScreen").then((m) => ({ default: m.VoiceScreen }))
+);
+const InsightsScreen = lazy(() =>
+  import("./screens/InsightsScreen").then((m) => ({ default: m.InsightsScreen }))
+);
+const MoreScreen = lazy(() =>
+  import("./screens/MoreScreen").then((m) => ({ default: m.MoreScreen }))
+);
+const CheckinScreen = lazy(() =>
+  import("./screens/CheckinScreen").then((m) => ({ default: m.CheckinScreen }))
+);
+const AddScreen = lazy(() =>
+  import("./screens/AddScreen").then((m) => ({ default: m.AddScreen }))
+);
+const CatchScreen = lazy(() =>
+  import("./screens/CatchScreen").then((m) => ({ default: m.CatchScreen }))
+);
+const PayoutsScreen = lazy(() =>
+  import("./screens/PayoutsScreen").then((m) => ({ default: m.PayoutsScreen }))
+);
+const CommitmentsScreen = lazy(() =>
+  import("./screens/CommitmentsScreen").then((m) => ({ default: m.CommitmentsScreen }))
+);
+const WishScreen = lazy(() =>
+  import("./screens/WishScreen").then((m) => ({ default: m.WishScreen }))
+);
+const InvoicesScreen = lazy(() =>
+  import("./screens/InvoicesScreen").then((m) => ({ default: m.InvoicesScreen }))
+);
+const ProfileScreen = lazy(() =>
+  import("./screens/ProfileScreen").then((m) => ({ default: m.ProfileScreen }))
+);
+const PeopleScreen = lazy(() =>
+  import("./screens/PeopleScreen").then((m) => ({ default: m.PeopleScreen }))
+);
+const MoneyScreen = lazy(() =>
+  import("./screens/MoneyScreen").then((m) => ({ default: m.MoneyScreen }))
+);
+const GroupsScreen = lazy(() =>
+  import("./screens/GroupsScreen").then((m) => ({ default: m.GroupsScreen }))
+);
+const ImportStatementScreen = lazy(() =>
+  import("./screens/ImportStatementScreen").then((m) => ({ default: m.ImportStatementScreen }))
+);
+
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#0B0F17] text-white px-6">
+          <div className="max-w-sm w-full rounded-2xl border border-white/10 bg-[#121826] p-6 text-center space-y-3">
+            <h1 className="text-base font-semibold">Screen could not load</h1>
+            <p className="text-sm text-white/70">
+              Check your internet connection and reload to open this screen.
+            </p>
+            <div className="flex gap-2 justify-center pt-1">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 rounded-xl bg-emerald-500 text-black text-sm font-medium"
+              >
+                Reload
+              </button>
+              <a
+                href="/app"
+                className="px-4 py-2 rounded-xl border border-white/15 text-sm text-white/85"
+              >
+                Go Home
+              </a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function App() {
   return (
@@ -41,62 +124,66 @@ export default function App() {
       <AuthProvider>
         <ProfileProvider>
           <DataVersionProvider>
-            <Routes>
-              {/* Public */}
-              {/* The landing page is website-only; the Android app starts at login (→ /app if signed in). */}
-              <Route path="/" element={IS_NATIVE_APP ? <Navigate to={APP_START_PATH} replace /> : <FlovaLandingPage />} />
-              <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
-              <Route path="/signup" element={<RedirectIfAuthed><SignupPage /></RedirectIfAuthed>} />
-              <Route path="/forgot-password" element={<RedirectIfAuthed><ForgotPasswordPage /></RedirectIfAuthed>} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <RouteErrorBoundary>
+              <Suspense fallback={<Splash />}>
+              <Routes>
+                {/* Public */}
+                {/* The landing page is website-only; the Android app starts at login (→ /app if signed in). */}
+                <Route path="/" element={IS_NATIVE_APP ? <Navigate to={APP_START_PATH} replace /> : <FlovaLandingPage />} />
+                <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
+                <Route path="/signup" element={<RedirectIfAuthed><SignupPage /></RedirectIfAuthed>} />
+                <Route path="/forgot-password" element={<RedirectIfAuthed><ForgotPasswordPage /></RedirectIfAuthed>} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-              {/* Signed in, before onboarding */}
-              <Route path="/onboarding" element={<RequireAuth><OnboardingScreen /></RequireAuth>} />
+                {/* Signed in, before onboarding */}
+                <Route path="/onboarding" element={<RequireAuth><OnboardingScreen /></RequireAuth>} />
 
-              {/* The app: one persistent layout with the bottom navbar; screens swap inside it. */}
-              <Route
-                element={
-                  <RequireAuth>
-                    <RequireOnboarded>
-                      <AppLayout />
-                    </RequireOnboarded>
-                  </RequireAuth>
-                }
-              >
-                <Route path="/app" element={<HomeScreen />} />
-                <Route path="/activity" element={<ActivityScreen />} />
-                <Route path="/voice" element={<VoiceScreen />} />
-                <Route path="/people" element={<PeopleScreen />} />
-                <Route path="/people/:personId" element={<PeopleScreen />} />
-                <Route path="/money" element={<MoneyScreen />} />
-                <Route path="/groups" element={<GroupsScreen />} />
-                <Route path="/groups/:groupId" element={<GroupsScreen />} />
-                <Route path="/insights" element={<InsightsScreen />} />
-                <Route path="/more" element={<MoreScreen />} />
-                <Route path="/checkin" element={<CheckinScreen />} />
-                <Route path="/add" element={<AddScreen />} />
-                <Route path="/catch" element={<CatchScreen />} />
-                <Route path="/payouts" element={<PayoutsScreen />} />
-                <Route path="/commitments" element={<CommitmentsScreen />} />
-                <Route path="/invoices" element={<InvoicesScreen />} />
-                <Route path="/wish" element={<WishScreen />} />
-                <Route path="/profile" element={<ProfileScreen />} />
-                <Route path="/import" element={<ImportStatementScreen />} />
-              </Route>
+                {/* The app: one persistent layout with the bottom navbar; screens swap inside it. */}
+                <Route
+                  element={
+                    <RequireAuth>
+                      <RequireOnboarded>
+                        <AppLayout />
+                      </RequireOnboarded>
+                    </RequireAuth>
+                  }
+                >
+                  <Route path="/app" element={<HomeScreen />} />
+                  <Route path="/activity" element={<ActivityScreen />} />
+                  <Route path="/voice" element={<VoiceScreen />} />
+                  <Route path="/people" element={<PeopleScreen />} />
+                  <Route path="/people/:personId" element={<PeopleScreen />} />
+                  <Route path="/money" element={<MoneyScreen />} />
+                  <Route path="/groups" element={<GroupsScreen />} />
+                  <Route path="/groups/:groupId" element={<GroupsScreen />} />
+                  <Route path="/insights" element={<InsightsScreen />} />
+                  <Route path="/more" element={<MoreScreen />} />
+                  <Route path="/checkin" element={<CheckinScreen />} />
+                  <Route path="/add" element={<AddScreen />} />
+                  <Route path="/catch" element={<CatchScreen />} />
+                  <Route path="/payouts" element={<PayoutsScreen />} />
+                  <Route path="/commitments" element={<CommitmentsScreen />} />
+                  <Route path="/invoices" element={<InvoicesScreen />} />
+                  <Route path="/wish" element={<WishScreen />} />
+                  <Route path="/profile" element={<ProfileScreen />} />
+                  <Route path="/import" element={<ImportStatementScreen />} />
+                </Route>
 
-              {/* Legacy URLs → their single current screen */}
-              <Route path="/bills" element={<Navigate to="/invoices" replace />} />
-              <Route path="/dashboard" element={<Navigate to="/app" replace />} />
-              <Route path="/history" element={<Navigate to="/activity" replace />} />
-              <Route path="/transactions" element={<Navigate to="/activity" replace />} />
-              <Route path="/overview" element={<Navigate to="/insights" replace />} />
-              <Route path="/settings" element={<Navigate to="/profile" replace />} />
-              <Route path="/plan" element={<Navigate to="/commitments" replace />} />
-              <Route path="/quick-capture" element={<Navigate to="/add" replace />} />
-              <Route path="/voice-transcription" element={<Navigate to="/voice" replace />} />
-              <Route path="/catch-receipt" element={<Navigate to="/catch" replace />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+                {/* Legacy URLs → their single current screen */}
+                <Route path="/bills" element={<Navigate to="/invoices" replace />} />
+                <Route path="/dashboard" element={<Navigate to="/app" replace />} />
+                <Route path="/history" element={<Navigate to="/activity" replace />} />
+                <Route path="/transactions" element={<Navigate to="/activity" replace />} />
+                <Route path="/overview" element={<Navigate to="/insights" replace />} />
+                <Route path="/settings" element={<Navigate to="/profile" replace />} />
+                <Route path="/plan" element={<Navigate to="/commitments" replace />} />
+                <Route path="/quick-capture" element={<Navigate to="/add" replace />} />
+                <Route path="/voice-transcription" element={<Navigate to="/voice" replace />} />
+                <Route path="/catch-receipt" element={<Navigate to="/catch" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              </Suspense>
+            </RouteErrorBoundary>
           </DataVersionProvider>
         </ProfileProvider>
       </AuthProvider>

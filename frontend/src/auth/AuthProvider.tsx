@@ -1,5 +1,6 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { clearAssistantSession } from "../ai/sessionContext";
 import { getSession, onAuthChange } from "../services/auth";
 
 export interface AuthContextValue {
@@ -36,6 +37,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Subscribe to session changes (login, logout, token refresh)
     const unsubscribe = onAuthChange((newSession) => {
       if (!mounted) return;
+      if (!newSession) {
+        clearAssistantSession();
+      }
       setSession(newSession);
       setUser(newSession?.user ?? null);
       setLoading(false);

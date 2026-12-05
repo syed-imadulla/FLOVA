@@ -38,6 +38,9 @@ export const EXPENSE_CATEGORIES: CategoryOption[] = [
   { value: "vehicle", label: "Vehicle repair", suggests: "work" },
   { value: "tools", label: "Tools & equipment", suggests: "work" },
   { value: "stock", label: "Stock & supplies", suggests: "work" },
+  { value: "platform_fee", label: "Platform fee", suggests: "work" },
+  { value: "emi", label: "EMI" },
+  { value: "interest", label: "Interest" },
   { value: "other", label: "Other expense" },
 ];
 

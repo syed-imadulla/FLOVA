@@ -6,7 +6,10 @@
 
 import type { HealthIndicatorStatus } from "../engine";
 import type { ISODate, Paise } from "../types/contracts";
+import type { AdvisorBriefing } from "./financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "./financialIntelligence";
+import { allocateIncomingMoney, type MoneyAllocationResult } from "./moneyAllocation";
+import type { UpcomingExpenseAssessment } from "./upcomingExpenseIntelligence";
 
 export interface HomeSafetySummary {
   show: boolean;
@@ -31,13 +34,20 @@ export interface HomeDashboardModel {
   isUnavailable: boolean;
   hasConfirmedBalance: boolean;
   confirmedCashPaise: Paise | null;
+  cashBalancePaise: Paise | null;
+  bankBalancePaise: Paise | null;
+  unallocatedDeltaPaise: number;
   safeToSpendPaise: Paise | null;
+  safeToSpendThisWeekPaise: Paise | null;
+  safeToSpendExplanation: string[];
   dailyAllowancePaise: Paise | null;
   remainingMonthlyAllowancePaise: Paise | null;
   sustainableCapitalPaise: Paise | null;
   safetyCushionPaise: Paise;
   custodialOwedPaise: Paise;
   receivablesPaise: Paise;
+  expectedPayoutsPaise: Paise;
+  expectedPayoutsCount: number;
   nextExpectedIncomeDate: ISODate | null;
   isConservativeFallback: boolean;
   laterMonthCommitmentsPaise: Paise;
@@ -45,9 +55,15 @@ export interface HomeDashboardModel {
   healthSummary: HomeHealthSummary;
   monthlyOverview: {
     earnedIncomePaise: Paise | null;
+    workExpensePaise: Paise | null;
+    personalExpensePaise: Paise | null;
+    netEarningsPaise: Paise | null;
     nonEarnedInflowPaise: Paise | null;
     expensePaise: Paise | null;
   };
+  advisorBriefing: AdvisorBriefing | null;
+  defaultAllocation: MoneyAllocationResult | null;
+  upcomingExpenses: UpcomingExpenseAssessment | null;
 }
 
 function healthBadgeLabel(status: HealthIndicatorStatus): string {
@@ -71,13 +87,20 @@ export function buildHomeDashboardModel(
       isUnavailable: true,
       hasConfirmedBalance: false,
       confirmedCashPaise: null,
+      cashBalancePaise: null,
+      bankBalancePaise: null,
+      unallocatedDeltaPaise: 0,
       safeToSpendPaise: null,
+      safeToSpendThisWeekPaise: null,
+      safeToSpendExplanation: [],
       dailyAllowancePaise: null,
       remainingMonthlyAllowancePaise: null,
       sustainableCapitalPaise: null,
       safetyCushionPaise: 0,
       custodialOwedPaise: 0,
       receivablesPaise: 0,
+      expectedPayoutsPaise: 0,
+      expectedPayoutsCount: 0,
       nextExpectedIncomeDate: null,
       isConservativeFallback: true,
       laterMonthCommitmentsPaise: 0,
@@ -100,9 +123,15 @@ export function buildHomeDashboardModel(
       },
       monthlyOverview: {
         earnedIncomePaise: null,
+        workExpensePaise: null,
+        personalExpensePaise: null,
+        netEarningsPaise: null,
         nonEarnedInflowPaise: null,
         expensePaise: null,
       },
+      advisorBriefing: snapshot?.advisorBriefing ?? null,
+      defaultAllocation: null,
+      upcomingExpenses: snapshot?.upcomingExpenses ?? null,
     };
   }
 
@@ -138,13 +167,20 @@ export function buildHomeDashboardModel(
     isUnavailable: false,
     hasConfirmedBalance,
     confirmedCashPaise: snapshot.confirmedCashPaise,
+    cashBalancePaise: snapshot.cashBalancePaise,
+    bankBalancePaise: snapshot.bankBalancePaise,
+    unallocatedDeltaPaise: snapshot.unallocatedDeltaPaise,
     safeToSpendPaise: snapshot.safeToSpendPaise,
+    safeToSpendThisWeekPaise: snapshot.safeToSpendThisWeekPaise,
+    safeToSpendExplanation: snapshot.safeToSpend?.explanation ?? [],
     dailyAllowancePaise: snapshot.dailySpendingAllowancePaise,
     remainingMonthlyAllowancePaise: snapshot.remainingMonthlyAllowancePaise,
     sustainableCapitalPaise: snapshot.sustainableCapitalPaise,
     safetyCushionPaise: snapshot.safetyCushionPaise,
     custodialOwedPaise: snapshot.runway.custodialOwedPaise ?? 0,
     receivablesPaise: snapshot.receivablesPaise,
+    expectedPayoutsPaise: snapshot.runway.expectedPayouts.reduce((s, p) => s + p.expected, 0),
+    expectedPayoutsCount: snapshot.runway.expectedPayouts.length,
     nextExpectedIncomeDate:
       snapshot.safeToSpend?.nextExpectedIncomeDate ?? null,
     isConservativeFallback:
@@ -176,8 +212,18 @@ export function buildHomeDashboardModel(
     },
     monthlyOverview: {
       earnedIncomePaise: snapshot.monthSummary?.earnedIncome ?? null,
+      workExpensePaise: snapshot.monthSummary?.work ?? null,
+      personalExpensePaise: snapshot.monthSummary?.living ?? null,
+      netEarningsPaise: snapshot.monthSummary?.netEarnings ?? null,
       nonEarnedInflowPaise: snapshot.monthSummary?.nonEarnedInflow ?? null,
       expensePaise: snapshot.monthSummary?.expense ?? null,
     },
+    advisorBriefing: snapshot.advisorBriefing,
+    defaultAllocation: allocateIncomingMoney(
+      Math.max(1, snapshot.confirmedCashPaise ?? 0),
+      snapshot,
+      { moneySource: "existing_confirmed" }
+    ),
+    upcomingExpenses: snapshot.upcomingExpenses,
   };
 }

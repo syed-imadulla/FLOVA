@@ -5,24 +5,30 @@ import { useSession } from "../auth/useSession";
 import { useProfile } from "../profile/useProfile";
 import { signOut } from "../services/auth";
 import { Card, Notice, Screen } from "../ui/kit";
-import { IconCalendar, IconCamera, IconChevronRight, IconClock, IconLogout, IconPencil, IconReceipt, IconShield, IconTarget, IconUser, IconWallet } from "../ui/icons";
+import { IconCalendar, IconCamera, IconChart, IconChevronRight, IconClock, IconLogout, IconPencil, IconReceipt, IconShield, IconTarget, IconUser, IconWallet } from "../ui/icons";
 
 const GROUPS: Array<{ title: string; items: Array<{ to: string; icon: React.ReactNode; label: string; hint: string }> }> = [
   {
-    title: "Plan",
+    title: "Money",
     items: [
-      { to: "/people", icon: <IconUser size={20} />, label: "People", hint: "Who owes you and whom you owe" },
+      { to: "/insights?tab=month", icon: <IconChart size={20} />, label: "Money Flow", hint: "Monthly earnings, work costs and net" },
       { to: "/money", icon: <IconWallet size={20} />, label: "Borrowing & lending", hint: "Track loans and repayments" },
-      { to: "/groups", icon: <IconUser size={20} />, label: "Group expenses", hint: "Split bills & shared settlements" },
-      { to: "/wish", icon: <IconTarget size={20} />, label: "WISH savings goal", hint: "Save for what matters" },
-      { to: "/invoices", icon: <IconCalendar size={20} />, label: "Invoices & client bills", hint: "Track receivables and payables" },
-      { to: "/commitments", icon: <IconCalendar size={20} />, label: "Bills & debts", hint: "Rent, EMI, fees" },
+      { to: "/people", icon: <IconUser size={20} />, label: "People", hint: "Who owes you and whom you owe" },
+      { to: "/commitments", icon: <IconCalendar size={20} />, label: "Bills & commitments", hint: "Rent, EMI, fees" },
       { to: "/payouts", icon: <IconClock size={20} />, label: "Expected payments", hint: "Money you're owed" },
     ],
   },
   {
-    title: "Record",
+    title: "Savings",
     items: [
+      { to: "/wish", icon: <IconTarget size={20} />, label: "WISH goals", hint: "Build your safety net at your pace" },
+    ],
+  },
+  {
+    title: "Tools",
+    items: [
+      { to: "/groups", icon: <IconUser size={20} />, label: "Group expenses", hint: "Split bills & shared settlements" },
+      { to: "/invoices", icon: <IconCalendar size={20} />, label: "Invoices & client bills", hint: "Track receivables and payables" },
       { to: "/checkin", icon: <IconWallet size={20} />, label: "Balance check-in", hint: "Count cash and bank" },
       { to: "/add", icon: <IconPencil size={20} />, label: "Add income or expense", hint: "Manual entry" },
       { to: "/catch", icon: <IconCamera size={20} />, label: "Scan a receipt", hint: "Photo or SMS text" },

@@ -58,7 +58,7 @@ export function ActivityScreen() {
       right={
         <Link
           to="/import"
-          className="h-9 px-3 rounded-full bg-brand-50 border border-brand-100 text-brand-800 text-[12.5px] font-semibold inline-flex items-center"
+          className="min-h-[44px] px-3.5 rounded-full bg-brand-50 border border-brand-100 text-brand-800 text-[12.5px] font-semibold inline-flex items-center"
         >
           Import CSV
         </Link>

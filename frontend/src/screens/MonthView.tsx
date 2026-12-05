@@ -73,15 +73,25 @@ export function MonthView() {
           </div>
 
           <Card tone="soft" className="px-3.5 py-2.5 space-y-1">
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="text-ink-muted">Earned income: </span>
+                <span className="text-ink-muted">Earned: </span>
                 <strong className="tabular-nums text-brand-700">{formatINR(summary.earnedIncome)}</strong>
               </div>
-              <div className="text-right">
-                <span className="text-ink-muted">Non-earned inflows: </span>
-                <strong className="tabular-nums text-ink">{formatINR(summary.nonEarnedInflow)}</strong>
+              <div className="text-center">
+                <span className="text-ink-muted">Work cost: </span>
+                <strong className="tabular-nums text-ink">{formatINR(summary.work)}</strong>
               </div>
+              <div className="text-right">
+                <span className="text-ink-muted">Net earned: </span>
+                <strong className={cx("tabular-nums", summary.netEarnings < 0 ? "text-red-600" : "text-brand-700")}>
+                  {formatINR(summary.netEarnings)}
+                </strong>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-ink-muted">
+              <span>Non-earned inflows: {formatINR(summary.nonEarnedInflow)}</span>
+              <span>Personal spend: {formatINR(summary.living)}</span>
             </div>
             <p className="text-[11px] text-ink-muted">
               Gifts and family support are kept separate from earned income; borrowing is tracked in Money.

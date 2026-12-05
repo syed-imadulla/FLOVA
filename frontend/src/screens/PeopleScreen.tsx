@@ -491,12 +491,13 @@ export function PeopleScreen() {
     <Screen
       title="People"
       subtitle="Track who owes you and whom you owe"
+      back="/more"
       right={
         <button
           type="button"
           onClick={openAdd}
           aria-label="Add person"
-          className="h-9 px-3 rounded-full bg-brand-700 text-white text-[13px] font-semibold inline-flex items-center gap-1"
+          className="min-h-[44px] px-4 rounded-full bg-brand-700 text-white text-[13px] font-semibold inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
         >
           <IconPlus size={16} /> Add
         </button>
