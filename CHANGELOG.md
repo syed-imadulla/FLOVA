@@ -4,6 +4,21 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- **"Tell Me Your Day" Voice Capture (Phase E)**: Dedicated Home & Voice action opening a longer listening window (4s pause tolerance, 90s max) for speaking a full day's earnings and expenses into batch `/add` review, plus the `"How did my day go?"` prompt chip.
+- **Bills by Voice (Phase E)**: Voice/text setup detection (`"Rent 3000 every month on the 5th"`, `"School fee 4500 every 6 months due 10 June"`) that opens the Commitments form pre-filled for user confirmation without auto-saving.
+- **Multi-Agent Financial Q&A (`ask-flova`, Phases A–B)**: Read-only deterministic agents (`money_flow`, `future`, `savings`, `debt_people`, `capture`) with strict number grounding, language-script verification, and offline fallback.
+- **Repeating Commitments (Phase C)**: Weekly, monthly, quarterly, term, 6-monthly, and yearly bill recurrence with idempotent `close_commitment_occurrence` database handling.
+- **Savings Pots (Phase D)**: Purpose-aware savings goals (`kids_fees`, `festival`, `emergency`) with daily set-aside guidance.
+- **Smart CSV Bank Statement Import, Peer Debts & Group Splits**: Client-side CSV import review, personal lending/borrowing isolation, and group expense splitting.
+- **Native Android Release (`v2.0.0`)**: Signed production APK (`in.flova.app`, `versionCode 5`, `versionName 2.0.0`) signed with the permanent `flova-release` RSA 4096-bit keystore.
+
+### Fixed
+- **`ask-flova` Language Guard**: Rejects Indian-script replies when the user asked in English or Hinglish, falling back cleanly when needed.
+- **Dependency Security**: Patched `cross-spawn` and `tar` advisories in `frontend/package-lock.json` (0 high/critical npm vulnerabilities).
+
 ## [1.0.1] - 2026-11-24
 
 ### Added

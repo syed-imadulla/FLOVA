@@ -1,4 +1,4 @@
-# FLOVA backend (M1)
+# FLOVA Backend (Supabase)
 
 Supabase Auth + PostgreSQL with Row Level Security. There is no custom API server: the React app talks to Supabase
 through `frontend/src/services/`, and RLS makes sure each signed-in worker only ever reads or changes their own rows.
@@ -6,10 +6,10 @@ through `frontend/src/services/`, and RLS makes sure each signed-in worker only 
 
 | Path | What |
 |---|---|
-| `supabase/migrations/20261120000100_init_schema.sql` | enums, 5 tables, triggers, indexes, RLS policies |
-| `supabase/migrations/20261120000200_explicit_grants.sql` | explicit schema and table grants for authenticated role |
-| `scripts/test-db.mjs` | runs the migration on a local Postgres (PGlite) and tests RLS, constraints and payout sync: no Supabase needed |
-| `scripts/rls-live-check.mjs` | the same User A vs User B isolation checks against the real Supabase project |
+| `supabase/migrations/` | 18 SQL migrations (core schema, RLS, payouts, ₹10L daily limits, WISH 2.0, peer debts, group splits, rate limits, repeating commitments) |
+| `supabase/functions/` | Edge Functions (`process-voice`, `extract-receipt`, `ask-flova`, `speak-tts`) |
+| `scripts/test-db.mjs` | runs all 18 migrations on local Postgres (PGlite) and tests RLS, constraints, triggers, and repeating bills (154 checks) |
+| `scripts/test-rate-limit.mjs` | verifies Edge Function auth, payload bounds, and fail-closed rate limiting (54 checks) |
 | `../docs/CONTRACT.md` | field names, enums and recording rules for the whole team |
 | `../frontend/src/types/contracts.ts` | the same contract as TypeScript types |
 | `../frontend/src/services/` | auth and data functions the UI calls |
@@ -27,7 +27,9 @@ through `frontend/src/services/`, and RLS makes sure each signed-in worker only 
 ```bash
 cd backend
 npm install
-npm run test:db         # local: 22 checks, including User B cannot read/edit/delete/insert as User A
+npm run test:db         # local PGlite: 154 checks (RLS, limits, repeating commitments)
+npm run test:rate-limit # 54 checks (auth, streaming bounds, rate limiting)
+npm run test:deno       # Deno Edge Function hardening tests
 npm run test:rls-live   # real project: needs backend/.env.local filled in
 ```
 
