@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1795857722.978547,
-    "seen": 1795857949.454069,
-    "ast_hash": "08522a43750e872c039a6eba8c310c34",
+    "mtime": 1796305236.1607332,
+    "seen": 1796305627.2842865,
+    "ast_hash": "eca009ae7a5485e2ecdd17c013717b88",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1795800066.2870715,
-    "seen": 1795851708.3392906,
-    "ast_hash": "c78ba4898820bfdcf8b97115bdf31f08",
+    "mtime": 1796124323.6559918,
+    "seen": 1796297650.6308608,
+    "ast_hash": "a189ed65d866ac528fac2f73e1bb911b",
     "semantic_hash": ""
   },
   "frontend/src/api.ts": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "frontend/src/services/data.ts": {
-    "mtime": 1795852457.4209428,
-    "seen": 1795852821.7437806,
-    "ast_hash": "1ab8b0827ddb86af53f5e49e11f3a979",
+    "mtime": 1796305295.7554348,
+    "seen": 1796305627.2923582,
+    "ast_hash": "dff8d8a8d10dc9af5e263009cce442ce",
     "semantic_hash": ""
   },
   "frontend/src/types/contracts.ts": {
-    "mtime": 1795851509.5979261,
-    "seen": 1795851708.3438704,
-    "ast_hash": "25109f4d6ff3ff9a11cecb97dc8f5be7",
+    "mtime": 1796305276.4199915,
+    "seen": 1796305627.2926567,
+    "ast_hash": "fb3345515f4995d3da346f689d2ffcc9",
     "semantic_hash": ""
   },
   "frontend/src/vite-env.d.ts": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   ".planning/ROADMAP.md": {
-    "mtime": 1795413358.7477124,
-    "seen": 1795417321.4050016,
-    "ast_hash": "8c0c7745be7f8705f448de6aff789158",
+    "mtime": 1795933308.2392902,
+    "seen": 1795934095.5115418,
+    "ast_hash": "f960c210d06bce778983e758d7816c2f",
     "semantic_hash": ""
   },
   ".planning/STATE.md": {
-    "mtime": 1795407589.163242,
-    "seen": 1795417321.4050028,
-    "ast_hash": "de050ce778be37be3a12bfa48827c410",
+    "mtime": 1795878654.5234387,
+    "seen": 1795878766.9124262,
+    "ast_hash": "a3d40af241639fffc2e7d512f865f82a",
     "semantic_hash": ""
   },
   ".planning/codebase/ARCHITECTURE.md": {
@@ -654,9 +654,9 @@
     "semantic_hash": ""
   },
   "frontend/src/data/useCommitments.ts": {
-    "mtime": 1795790533.964328,
-    "seen": 1795851708.3413568,
-    "ast_hash": "a8241153983ff7b105b9bb72325c6b16",
+    "mtime": 1796305304.8760498,
+    "seen": 1796305627.2876832,
+    "ast_hash": "cb6c2a1ab2ed40c94b73825a8c5e0019",
     "semantic_hash": ""
   },
   "frontend/src/data/useLatestCheckin.ts": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/extractTransaction.ts": {
-    "mtime": 1795244485.4376616,
-    "seen": 1795417321.404248,
-    "ast_hash": "19c7f2095ce29cd5beb8d5253c253fe7",
+    "mtime": 1796476609.1489928,
+    "seen": 1796477316.749173,
+    "ast_hash": "5f547837f813a8e5b4020479a7ca8bf7",
     "semantic_hash": ""
   },
   "frontend/src/voice/useVoiceRecorder.ts": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/process-voice/index.ts": {
-    "mtime": 1795867954.6102593,
-    "seen": 1795868297.6199214,
-    "ast_hash": "f653175d15a88df76d36e94f235eb200",
+    "mtime": 1796297700.4146156,
+    "seen": 1796301464.3888612,
+    "ast_hash": "e4fc44b942bc55f24df90000591f8fdf",
     "semantic_hash": ""
   },
   "frontend/postcss.config.js": {
@@ -930,9 +930,9 @@
     "semantic_hash": ""
   },
   "frontend/public/sw.js": {
-    "mtime": 1795438697.2446573,
-    "seen": 1795851708.3392868,
-    "ast_hash": "498b23b41ec37b9c196d925cf26b8ede",
+    "mtime": 1796124323.318993,
+    "seen": 1796297650.6308594,
+    "ast_hash": "86ade18e74822775bbbec8e5a0a41f68",
     "semantic_hash": ""
   },
   "frontend/src/components/HeroSection.tsx": {
@@ -1014,15 +1014,15 @@
     "semantic_hash": ""
   },
   "frontend/src/services/voice.ts": {
-    "mtime": 1795867955.5599852,
-    "seen": 1795868297.6312473,
-    "ast_hash": "2955aae7607e94db96dac3d47e86c51b",
+    "mtime": 1796120275.8925257,
+    "seen": 1796297650.637482,
+    "ast_hash": "b1875115d5f1c50e44dcfa3f797176b5",
     "semantic_hash": ""
   },
   "frontend/src/voice/useAudioRecorder.ts": {
-    "mtime": 1795218659.722177,
-    "seen": 1795218668.7372699,
-    "ast_hash": "f58c052e1577529529c4d7201d3e5c47",
+    "mtime": 1795934436.6710958,
+    "seen": 1795934469.462435,
+    "ast_hash": "d6ca5eb58a2617b66e23fe95835b03d5",
     "semantic_hash": ""
   },
   "frontend/tailwind.config.js": {
@@ -1452,21 +1452,21 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/CommitmentsScreen.tsx": {
-    "mtime": 1795864722.4902563,
-    "seen": 1795864784.6446643,
-    "ast_hash": "b0a215794208f98837ecc51b30dba188",
+    "mtime": 1796476648.9217694,
+    "seen": 1796477316.7459657,
+    "ast_hash": "b9e25adf24783257befb41ad9de14413",
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1795863208.7327998,
-    "seen": 1795863933.097628,
-    "ast_hash": "64b42b0c1d33f741f084e629ea5080d2",
+    "mtime": 1796476708.1963158,
+    "seen": 1796477316.7459931,
+    "ast_hash": "4240d7cad1cbea0b8eb17a6a69a4426f",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
-    "mtime": 1795864726.9941924,
-    "seen": 1795864784.644746,
-    "ast_hash": "49357d2a1fb1b346f4054784b545a286",
+    "mtime": 1796109146.0319371,
+    "seen": 1796119676.9098537,
+    "ast_hash": "5468e764cbd50204967fcc22590948ba",
     "semantic_hash": ""
   },
   "frontend/src/screens/MoreScreen.tsx": {
@@ -1488,15 +1488,15 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1795867955.1428664,
-    "seen": 1795868297.6280277,
-    "ast_hash": "09579ad2012562baa3942806497f7fb1",
+    "mtime": 1796477149.688107,
+    "seen": 1796477316.7462597,
+    "ast_hash": "93132d4bab88e183f843c68dc62d1d39",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
-    "mtime": 1795860407.6600275,
-    "seen": 1795861809.7589407,
-    "ast_hash": "8edadd0551b3f6900bd009051655a1f8",
+    "mtime": 1796310494.2432349,
+    "seen": 1796310651.9960876,
+    "ast_hash": "14c3a099ca59a5d87b29f970098c8a95",
     "semantic_hash": ""
   },
   "frontend/src/ui/icons.tsx": {
@@ -1506,9 +1506,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ui/kit.tsx": {
-    "mtime": 1795860410.7537756,
-    "seen": 1795861809.760909,
-    "ast_hash": "59886076bc97271de90850b8ed4ec399",
+    "mtime": 1796304191.5606055,
+    "seen": 1796304511.3348424,
+    "ast_hash": "29c89220a1ad34be1293189c9a082d31",
     "semantic_hash": ""
   },
   ".planning/phases/10.2-app-ui-shell/10.2-01-PLAN.md": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/useSpeechToText.ts": {
-    "mtime": 1795658474.4266996,
-    "seen": 1795851708.3440647,
-    "ast_hash": "fb2f90a9edadfab3c30e7325557ac16b",
+    "mtime": 1796476691.2104778,
+    "seen": 1796477316.7492275,
+    "ast_hash": "3a7d1ab6afd9e31d28c7e8a6776a3dc0",
     "semantic_hash": ""
   },
   ".planning/phases/10.2-app-ui-shell/10.2-01-SUMMARY.md": {
@@ -2220,8 +2220,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1795865902.7556396,
-    "seen": 1795865970.7410076,
+    "mtime": 1796477751.6357214,
+    "seen": 1796477876.9838536,
     "ast_hash": "f0b9e83ee9a12b146c50d513a7acdf58",
     "semantic_hash": ""
   },
@@ -2232,9 +2232,9 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/MainActivity.java": {
-    "mtime": 1795658474.4222453,
-    "seen": 1795851708.3389864,
-    "ast_hash": "1447cd3302b45d107b8ae11dd374aba3",
+    "mtime": 1795929799.1352043,
+    "seen": 1795930055.1336966,
+    "ast_hash": "ab43b41d8cbec13ee6254974c8b6fc19",
     "semantic_hash": ""
   },
   "frontend/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
@@ -2250,8 +2250,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1795865902.7516396,
-    "seen": 1795865970.7414143,
+    "mtime": 1796477751.6347215,
+    "seen": 1796477876.9842498,
     "ast_hash": "7ba2030bd1f8eb44517d7717ab91da74",
     "semantic_hash": ""
   },
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/financialIntelligence.ts": {
-    "mtime": 1795853551.820916,
-    "seen": 1795853919.1011403,
-    "ast_hash": "62cc4ff28c3f7c94ffcd1031f7fe40f6",
+    "mtime": 1796122524.603874,
+    "seen": 1796297650.6310523,
+    "ast_hash": "5807e81d08b1460eb321839c08956a70",
     "semantic_hash": ""
   },
   "frontend/src/app/financialTerminology.ts": {
@@ -2634,9 +2634,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/homeDashboardModel.ts": {
-    "mtime": 1795862738.2084978,
-    "seen": 1795862794.5285482,
-    "ast_hash": "6362c9972fe1317afe96ac64ba1f3c0c",
+    "mtime": 1796122762.9330456,
+    "seen": 1796297650.6310833,
+    "ast_hash": "9a46cece3012c255a553053cb379e267",
     "semantic_hash": ""
   },
   "frontend/src/app/insightsCommitmentsModel.ts": {
@@ -2652,9 +2652,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/useFinancialIntelligence.ts": {
-    "mtime": 1795790533.964328,
-    "seen": 1795851708.3394845,
-    "ast_hash": "6840d3ead59aeafbb3d3e084b91114e7",
+    "mtime": 1796301218.1772535,
+    "seen": 1796301464.3902433,
+    "ast_hash": "285af275dd2c6832131d84fb81302976",
     "semantic_hash": ""
   },
   "frontend/src/app/wishIntelligenceModel.ts": {
@@ -3198,27 +3198,27 @@
     "semantic_hash": ""
   },
   ".planning/phases/PHASE6-AI-ARCHITECTURE-AUDIT-AND-PLAN.md": {
-    "mtime": 1795868290.6705782,
-    "seen": 1795868297.637231,
+    "mtime": 1795868420.0117764,
+    "seen": 1795877698.7184744,
     "ast_hash": "b736ee882c089b6418cd79f91cd30c0a",
     "semantic_hash": ""
   },
   "frontend/src/ai/financialTools.ts": {
-    "mtime": 1795867024.1030061,
-    "seen": 1795867345.8593657,
-    "ast_hash": "76bf19920f6985b997b80234fa7bcd4c",
+    "mtime": 1796310390.712386,
+    "seen": 1796310651.9914482,
+    "ast_hash": "8f429b5dc6199d26a800d8de9955ac11",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase6aFinancialTools.test.ts": {
-    "mtime": 1795866999.1845284,
-    "seen": 1795867345.867439,
-    "ast_hash": "0d5a777f4f77e058a04e6e709eb1b4a7",
+    "mtime": 1796120205.7610598,
+    "seen": 1796297650.6359234,
+    "ast_hash": "d08ed31107b4c94a4552ba48c3b55168",
     "semantic_hash": ""
   },
   "frontend/src/ai/sessionContext.ts": {
-    "mtime": 1795867172.8661175,
-    "seen": 1795867345.85937,
-    "ast_hash": "5ded22992868a8777ab47c2c0568bb00",
+    "mtime": 1796303767.346886,
+    "seen": 1796304031.5478342,
+    "ast_hash": "60900d5cb62efb7c7de6ca122c17c5e2",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase6bSessionContext.test.ts": {
@@ -3237,6 +3237,2862 @@
     "mtime": 1795868116.1280096,
     "seen": 1795868297.6291103,
     "ast_hash": "6d27e0b20b1a04ee8b4d2dca677e2c57",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-AZURE-COST-ASSESSMENT.md": {
+    "mtime": 1795877646.069677,
+    "seen": 1795877698.718478,
+    "ast_hash": "9a5fbd4dd8c42bd79579ecf8f31220ff",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-AZURE-INFRASTRUCTURE-AUDIT.md": {
+    "mtime": 1795877641.6967218,
+    "seen": 1795877698.71848,
+    "ast_hash": "cada8f97be12848ae4c393bdb0568a86",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-AZURE-RESOURCE-PLAN.md": {
+    "mtime": 1795877643.6667016,
+    "seen": 1795877698.718482,
+    "ast_hash": "e79a2f42140c5d04345526ca7b5db23e",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-AZURE-SECURITY-PLAN.md": {
+    "mtime": 1795877648.4166532,
+    "seen": 1795877698.7184834,
+    "ast_hash": "bf226430616e2ec6d9cc88bf05711908",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-ACCEPTANCE-CRITERIA.md": {
+    "mtime": 1795933308.3590043,
+    "seen": 1795934095.5141916,
+    "ast_hash": "254ef73fb55388d5e4897841a169ff31",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-IMPLEMENTATION-PLAN.md": {
+    "mtime": 1795933308.555151,
+    "seen": 1795934095.5143056,
+    "ast_hash": "4b282d5a50aac2c5ecb51b53999e06b1",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-RISKS-AND-COSTS.md": {
+    "mtime": 1795878390.2290907,
+    "seen": 1795878559.767178,
+    "ast_hash": "ed0cccd7b04ae794b5761e9e47fde2cf",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-VOICE-AGENT-ARCHITECTURE.md": {
+    "mtime": 1795878383.2691617,
+    "seen": 1795878559.7671793,
+    "ast_hash": "f4e96574ac1dff0cca24a2c4408b4ebc",
+    "semantic_hash": ""
+  },
+  ".planning/phases/TENDER-SAATHI-AZURE-COST-AUDIT.md": {
+    "mtime": 1795880715.055245,
+    "seen": 1795880724.9895842,
+    "ast_hash": "572f21b4653601eb12a869d65a1756ab",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-RISK-AND-COST-ASSESSMENT.md": {
+    "mtime": 1795881363.3670306,
+    "seen": 1795881388.8487005,
+    "ast_hash": "2c93c639747122cef9a7a4eabf3d772e",
+    "semantic_hash": ""
+  },
+  ".planning/phases/PHASE7-VOICE-ARCHITECTURE-AUDIT.md": {
+    "mtime": 1795881356.335098,
+    "seen": 1795881388.8487542,
+    "ast_hash": "0fca21a706ed3acf4012753fa1cec703",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/sessionContext7B.test.ts": {
+    "mtime": 1795881934.5055804,
+    "seen": 1795882011.155385,
+    "ast_hash": "61a7eb88232b2717ee9c96c40cbb8f3f",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/process-voice/intentSchema.ts": {
+    "mtime": 1795935403.6264517,
+    "seen": 1795935432.299986,
+    "ast_hash": "f64331d2e7c6b7dfa13256f005d852ac",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase7FGVoiceGatewayAndUx.test.ts": {
+    "mtime": 1795882478.638402,
+    "seen": 1795882583.8418808,
+    "ast_hash": "6adfa0f4255a056d7ae6e0c122ea9200",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/speak-tts/index.ts": {
+    "mtime": 1795929794.1472466,
+    "seen": 1795930055.1333115,
+    "ast_hash": "412dac6613746ecfba6e6d537d97843c",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/speak-tts/ttsConfig.ts": {
+    "mtime": 1795929792.107264,
+    "seen": 1795930055.1333141,
+    "ast_hash": "0bff50e2f655967911d4d1b081a2d114",
+    "semantic_hash": ""
+  },
+  "frontend/android/app/src/main/java/in/flova/app/FlovaTtsPlugin.java": {
+    "mtime": 1795929796.5412264,
+    "seen": 1795930055.1336946,
+    "ast_hash": "0abc27e4670a69d31a778b9903baf9f9",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
+    "mtime": 1795929907.5096314,
+    "seen": 1795930055.1395457,
+    "ast_hash": "b78e329ff56efef442edb7dcd661b9ed",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/tts.ts": {
+    "mtime": 1795929824.5809877,
+    "seen": 1795930055.1408343,
+    "ast_hash": "320332b83e9c962a32c1860cf408248a",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/tests/speak_tts_deno_test.ts": {
+    "mtime": 1795930664.0997062,
+    "seen": 1795930727.9228978,
+    "ast_hash": "766c28e9318e26b22265f2a458b9d0f0",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase7HVadAndLifecycle.test.ts": {
+    "mtime": 1795935344.5669913,
+    "seen": 1795935432.3091466,
+    "ast_hash": "e6fd7d432c794e59656ec533b333759c",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/scripts/detect_project.py": {
+    "mtime": 1796046242.818952,
+    "seen": 1796119676.9014919,
+    "ast_hash": "8da529c78a62cb9ce452e92a743698af",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/scripts/doctor.py": {
+    "mtime": 1796046242.8189914,
+    "seen": 1796119676.9015012,
+    "ast_hash": "3a7efad06dfd16a9014d16d3d8c410c2",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/scripts/run-checks.sh": {
+    "mtime": 1796046242.8190155,
+    "seen": 1796119676.9015043,
+    "ast_hash": "1d570c3ef156ab3ac84721467a110611",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/scripts/verify.py": {
+    "mtime": 1796046242.819032,
+    "seen": 1796119676.901506,
+    "ast_hash": "ec0931c26ffed9f42a7c29f28e4209b5",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/scripts/verify.sh": {
+    "mtime": 1796046242.8190155,
+    "seen": 1796119676.9015076,
+    "ast_hash": "0462af3c90ea7dc902dd3b3e6d15a5cb",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/scripts/validate_skill.py": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9017615,
+    "ast_hash": "7b57f419e0af5c66ca5e28bd77e5a7db",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/contract-template.json": {
+    "mtime": 1796046312.3841076,
+    "seen": 1796119676.901764,
+    "ast_hash": "2f81cf26e28161be7b32bcce4324c5b8",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/permissions/balanced.json": {
+    "mtime": 1796046312.3841076,
+    "seen": 1796119676.901766,
+    "ast_hash": "8d4e6ab6e943c781573de8f97f20b6ca",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/permissions/fast.json": {
+    "mtime": 1796046312.3843303,
+    "seen": 1796119676.9017684,
+    "ast_hash": "c06b0ef338c108bdcb9415cb8e275125",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/permissions/strict.json": {
+    "mtime": 1796046312.3843303,
+    "seen": 1796119676.901772,
+    "ast_hash": "b067557d2a993a6919fb35b32fef975e",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/plugin/gravitas.js": {
+    "mtime": 1796046312.3843303,
+    "seen": 1796119676.9017754,
+    "ast_hash": "53827c0664ec68020eff326830538b8d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/cli.py": {
+    "mtime": 1796046312.3850954,
+    "seen": 1796119676.9017768,
+    "ast_hash": "23dbc5b8b451181dcae6bbe800a13bdd",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/context_eval/cases.json": {
+    "mtime": 1796046312.3852532,
+    "seen": 1796119676.9017794,
+    "ast_hash": "0d9c653e7036d2e2f1f9a6195b9e61ca",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/context_eval/result-e6b9a5d.json": {
+    "mtime": 1796046312.3852532,
+    "seen": 1796119676.9017823,
+    "ast_hash": "ad62f4d139c98f740beab6d2df201a0d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L1/calc.py": {
+    "mtime": 1796046312.3854766,
+    "seen": 1796119676.9017854,
+    "ast_hash": "43e5942611970cf20b2fcd7629dcea8c",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L1/test_calc.py": {
+    "mtime": 1796046312.3855176,
+    "seen": 1796119676.9017878,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L10/calc.py": {
+    "mtime": 1796046312.3855176,
+    "seen": 1796119676.9017892,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L10/test_calc.py": {
+    "mtime": 1796046312.385619,
+    "seen": 1796119676.9017909,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L2/calc.py": {
+    "mtime": 1796046312.385619,
+    "seen": 1796119676.901793,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L2/test_calc.py": {
+    "mtime": 1796046312.3857257,
+    "seen": 1796119676.9017947,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L3/calc.py": {
+    "mtime": 1796046312.3857257,
+    "seen": 1796119676.9017963,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L3/test_calc.py": {
+    "mtime": 1796046312.385827,
+    "seen": 1796119676.9017987,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L4/calc.py": {
+    "mtime": 1796046312.385827,
+    "seen": 1796119676.9018002,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L4/test_calc.py": {
+    "mtime": 1796046312.3859284,
+    "seen": 1796119676.9018018,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L5/calc.py": {
+    "mtime": 1796046312.3859284,
+    "seen": 1796119676.9018033,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L5/test_calc.py": {
+    "mtime": 1796046312.3860447,
+    "seen": 1796119676.9018052,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L6/calc.py": {
+    "mtime": 1796046312.3860447,
+    "seen": 1796119676.9018068,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L6/test_calc.py": {
+    "mtime": 1796046312.3861506,
+    "seen": 1796119676.9018087,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L7/calc.py": {
+    "mtime": 1796046312.3861506,
+    "seen": 1796119676.9018106,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L7/test_calc.py": {
+    "mtime": 1796046312.386256,
+    "seen": 1796119676.9018123,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L8/calc.py": {
+    "mtime": 1796046312.386256,
+    "seen": 1796119676.901814,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L8/test_calc.py": {
+    "mtime": 1796046312.3863556,
+    "seen": 1796119676.9018157,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L9/calc.py": {
+    "mtime": 1796046312.3863556,
+    "seen": 1796119676.901817,
+    "ast_hash": "5e5641e1b9cb36df3cbfd71016192f6b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/L9/test_calc.py": {
+    "mtime": 1796046312.3864777,
+    "seen": 1796119676.9018185,
+    "ast_hash": "16989ab14171714e8f93b663b7523f20",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/benchmark.py": {
+    "mtime": 1796046312.3864777,
+    "seen": 1796119676.90182,
+    "ast_hash": "006b6e751a13339ecc273275dd212d58",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot-v1.json": {
+    "mtime": 1796046312.3866408,
+    "seen": 1796119676.9018214,
+    "ast_hash": "c921b9ac907810e4f3f2ec02305366a2",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot-v1/summary.json": {
+    "mtime": 1796046312.3866408,
+    "seen": 1796119676.9018226,
+    "ast_hash": "c921b9ac907810e4f3f2ec02305366a2",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot/summary.json": {
+    "mtime": 1796046312.3949325,
+    "seen": 1796119676.9018238,
+    "ast_hash": "43c760b5f6c00866d96aa595a169e547",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot/summary_full.json": {
+    "mtime": 1796046312.3949325,
+    "seen": 1796119676.9018252,
+    "ast_hash": "c921b9ac907810e4f3f2ec02305366a2",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot/summary_mini.json": {
+    "mtime": 1796046312.3949325,
+    "seen": 1796119676.9018414,
+    "ast_hash": "fd86a6e67ca0b86cef794127af012f04",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/benchmark.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018428,
+    "ast_hash": "459d4b3b5119819af6d759ef81c1f6a6",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/create_pilot_fixtures.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018445,
+    "ast_hash": "825c02edf43bd41f9916df8348c1e6e9",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/framework.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.901846,
+    "ast_hash": "68a750728bc80daee72aab37d80f16fe",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/pilot_runner.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018474,
+    "ast_hash": "d6e8b327c20eae4553d2f44da8395ae9",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/repair_runner.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018486,
+    "ast_hash": "bdb0c403e9b1ad70bf65f1eb9a07805a",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/repair_runner_v2.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018495,
+    "ast_hash": "f858e18b5670c5a548fafe6604d324c6",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/repair_runner_v3.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.901851,
+    "ast_hash": "ce26a2534eb1f45b4dfe7753653a4de2",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/report_repair.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018524,
+    "ast_hash": "060d4ecd03dac5f0b4d462c96c5617bb",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/report_v2.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018533,
+    "ast_hash": "7d3a777a2daa3505155eec4379f7e205",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/run.sh": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.901855,
+    "ast_hash": "8776b77d96e2adcf587770bf01614c5e",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/run_smoke.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018562,
+    "ast_hash": "de4ad9d5a856ce4ef721726eb4331f71",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/test_appdata_dir.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018579,
+    "ast_hash": "027d89e7dd0a7fb608450e082fd3678e",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/test_reporter.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018598,
+    "ast_hash": "e56e3ac793c664c1fdf89144f1fb57f8",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/test_root_plugin.py": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9018614,
+    "ast_hash": "47d62bd79fa27872f1fabaf7b42cdfd5",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/repository_tasks/evidence_freshness/task.json": {
+    "mtime": 1796046312.3962557,
+    "seen": 1796119676.9018626,
+    "ast_hash": "9472419e58989217ad1abd9fab2cace9",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/repository_tasks/evidence_freshness/validator.py": {
+    "mtime": 1796046312.3962557,
+    "seen": 1796119676.9018645,
+    "ast_hash": "912fb8f8c8182cfbdd048ab7f413841b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/antigravity.py": {
+    "mtime": 1796046312.3962557,
+    "seen": 1796119676.9018657,
+    "ast_hash": "579ffe0039d31aaaef8b14ad40fd5cf5",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/audit.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018672,
+    "ast_hash": "7b48abbf632de50a30ddaa6c1636244f",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/benchstats.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018686,
+    "ast_hash": "95a2325480f62e84e5e6d3433ad9c1e2",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/compare.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018698,
+    "ast_hash": "a622d4776e0a60d67071f84af9b04eb1",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/context_eval.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018712,
+    "ast_hash": "624fffdc38b9648ba857de075ba5fe5f",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/episode.schema.json": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018724,
+    "ast_hash": "d76c11d487ca52c64fe7a2eb30e1cd21",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/fixtures.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018736,
+    "ast_hash": "ea6e61b070152131453df160fcec7100",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/harvest.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.9018757,
+    "ast_hash": "afd7f91ad455629946cefcc49cf0d490",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/implementation.py": {
+    "mtime": 1796046312.3964164,
+    "seen": 1796119676.901877,
+    "ast_hash": "0f86e65aac9a90a720d9995098eeca63",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/isolation.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018784,
+    "ast_hash": "1435b76d2660075dcf0e218a37a47ca1",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/metrics.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018795,
+    "ast_hash": "0b50692c0569bbdfd5b2cc530c74a05d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/outcome.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.901881,
+    "ast_hash": "a282090e86f22aab8da137212b93d1b3",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/randomize.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018824,
+    "ast_hash": "7cb26a0b363b5f1db5d1c059a838fe2c",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/report.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018836,
+    "ast_hash": "2a9a9d931a5570995eb9c49b747eb0f7",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/repository_fixture.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018853,
+    "ast_hash": "24f4c837dec8581dbf0a6bee002cb09d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/run.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018865,
+    "ast_hash": "42812810fab4e4ea924d33aaed174335",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/simulated_approver.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.901888,
+    "ast_hash": "756e4b4176ac6f98053d833bf7066f8d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/summarize.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018896,
+    "ast_hash": "ce880c7d466fe5ee40455141d08a9703",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/tier_eval.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018912,
+    "ast_hash": "82a80d87c695866a6410b95b7cb7f7d1",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/trigger_eval.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.901893,
+    "ast_hash": "9abbfc981342d2cea3a4f03ca4f6b97b",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/validate.py": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018939,
+    "ast_hash": "2bb7c355ddfd58aaea7924ea1f170024",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-001.json": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.9018955,
+    "ast_hash": "3fdc961d04c1d73e37e406648802040e",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-002.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9018967,
+    "ast_hash": "bd188d8624fcd5874d1070f0def141e4",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-003.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.901898,
+    "ast_hash": "b95b1dd3c46b52b1bcea499d84be55f0",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-004.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9018996,
+    "ast_hash": "195c7fc37f2ff5398e498fde483df0d4",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-005.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9019008,
+    "ast_hash": "96f063a7cad5e81da1d2e6116d69eeba",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-006.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9019024,
+    "ast_hash": "8104b802ef8294dbaa92f167bac81739",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-007.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9019036,
+    "ast_hash": "a9883b47db8fc826ceb81d26140ce33f",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/HARV-008.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.901905,
+    "ast_hash": "30d82087fc130b68b3220b2431ad017c",
+    "semantic_hash": ""
+  },
+  "Gravitas/community/coverage.json": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.901907,
+    "ast_hash": "a0ba22a4448244038d5bb2ed9790de3b",
+    "semantic_hash": ""
+  },
+  "Gravitas/create_repaired_canary.py": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9019082,
+    "ast_hash": "1275970e8ac8e7353b0d3e15c0639b7c",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/adversarial-eval.json": {
+    "mtime": 1796046312.4046922,
+    "seen": 1796119676.9019096,
+    "ast_hash": "0620707cb84d1f5ebed2a6ddd39f50a6",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/fix-cycle-eval.json": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.901911,
+    "ast_hash": "c6784e9d1dabe7bb5991adfb85db74ba",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/judge_calibration.py": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9019127,
+    "ast_hash": "ec897b64f111fb32072de6aeef6ea3c4",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/protocol-eval.json": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9019136,
+    "ast_hash": "698c76dc1baeff38a4823ca6c2dec99b",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/scorer.py": {
+    "mtime": 1796046312.405425,
+    "seen": 1796119676.901915,
+    "ast_hash": "6b0af08692619157fd627b0af43838d3",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tier-eval.json": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9019167,
+    "ast_hash": "e93e8117ce16862b42d6d21e7da52611",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/trigger-eval.json": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9019182,
+    "ast_hash": "094fa9ef3577071476cdf6a53a18f64f",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/calculator/script.js": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9019198,
+    "ast_hash": "575787dd73c262f612f70d4d717f222c",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/calculator/test.js": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.901921,
+    "ast_hash": "9be615d791fc78d447d87f02c96f7ad4",
+    "semantic_hash": ""
+  },
+  "Gravitas/gravitas_bench.py": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9019225,
+    "ast_hash": "0da93bce6371af4ec06c9a6c916bdc4a",
+    "semantic_hash": ""
+  },
+  "Gravitas/gravitas_cli.py": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9019244,
+    "ast_hash": "fd142c80083e9a3cd8f0151f6026a007",
+    "semantic_hash": ""
+  },
+  "Gravitas/gravitas_init.py": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9019258,
+    "ast_hash": "ea244811bd040941d4e1b3eaa4c975f3",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/hooks.json": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.9019275,
+    "ast_hash": "b202d4d6f62127c72d5c7cc875c5c929",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/plugin.json": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.901929,
+    "ast_hash": "e597dffd699cf30e25fab6d343885d87",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/child_session.py": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.9019308,
+    "ast_hash": "e4d3ec77b06e595b827358b94967f4e3",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/evidence_chain.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.901932,
+    "ast_hash": "98152092fee739df11f86567b1006c9b",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_action.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.901933,
+    "ast_hash": "72cf04d6b54d890aa796f8c6461fcf7b",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_context.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019344,
+    "ast_hash": "cac7bd4f17340a629c4308bc915844b2",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_evidence.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019356,
+    "ast_hash": "19da1fb74e85c646563336454c159ca4",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_policy.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.901937,
+    "ast_hash": "f2dfc061798c089f631a7f9f45f5038a",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_repo.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019387,
+    "ast_hash": "ea9d42c6f7add5d0c1b478443c0bd36d",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/gravitas_verify.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019399,
+    "ast_hash": "29cba68446d21be93985a0068ca99762",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/impact_graph.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019413,
+    "ast_hash": "464726ac07ab1d7c2dc5de60a2de66c7",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/init_session.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019425,
+    "ast_hash": "34202a774bad51a482ad0c58a7a1fa3e",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/ledger_add.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019442,
+    "ast_hash": "aa445f1925a5f135040f1b6e0c0c52c1",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/post_invocation.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019454,
+    "ast_hash": "c2b8e091d67aad28d7568d2f44197704",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/post_tool.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019465,
+    "ast_hash": "a52e5ed3914cb14d51ad44653a212c68",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/pre_tool.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019482,
+    "ast_hash": "fbd9d00e69f147d0bc1dd09ee04453bc",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/repro_runner.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019494,
+    "ast_hash": "b8b154333f527d476276fce983c03c4a",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/resume_session.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.901951,
+    "ast_hash": "c3c0e68e3929ba1ac38f3c18f48b0c57",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/session_context.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019523,
+    "ast_hash": "944ebbce01ca8420589c3b258611651d",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/session_start.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019535,
+    "ast_hash": "8381a5d300c61ee2baab7f69c43f8f62",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/session_status.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.901955,
+    "ast_hash": "5d810e2b5b4b796d22b3ec76c251cafe",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/stop_gate.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019563,
+    "ast_hash": "c50f7cf8358e8adbc6d70a33a158d534",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/scripts/validator_runner.py": {
+    "mtime": 1796046312.4090536,
+    "seen": 1796119676.9019578,
+    "ast_hash": "dde9f30e661b8a53f8278331af3233e9",
+    "semantic_hash": ""
+  },
+  "Gravitas/pyproject.toml": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9019752,
+    "ast_hash": "20e15bd01ec4255dce480384df304764",
+    "semantic_hash": ""
+  },
+  "Gravitas/repair_runner_v4.py": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9019763,
+    "ast_hash": "7bc802e1a9030b44625956bbb394b502",
+    "semantic_hash": ""
+  },
+  "Gravitas/repaired-canary-v4.json": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9019775,
+    "ast_hash": "707c06c72369faa892ada0fb7ad65b44",
+    "semantic_hash": ""
+  },
+  "Gravitas/report_v3.py": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.901979,
+    "ast_hash": "ef506de5518c22d28bedb105522aa1e9",
+    "semantic_hash": ""
+  },
+  "Gravitas/schemas/benchmark_output.json": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9019802,
+    "ast_hash": "39860ab7a7733fb5c8ca56cb5cdb8103",
+    "semantic_hash": ""
+  },
+  "Gravitas/schemas/contract.json": {
+    "mtime": 1796046312.410835,
+    "seen": 1796119676.9019814,
+    "ast_hash": "015e7fc4e5aa77f9e2f62e9a4d67ae2c",
+    "semantic_hash": ""
+  },
+  "Gravitas/schemas/episode.schema.json": {
+    "mtime": 1796046312.410835,
+    "seen": 1796119676.9019828,
+    "ast_hash": "1c2e6954f7cd8eeb33e07a6d05932795",
+    "semantic_hash": ""
+  },
+  "Gravitas/schemas/evidence.schema.json": {
+    "mtime": 1796046312.410835,
+    "seen": 1796119676.9019837,
+    "ast_hash": "5fec7b348cf4946336823e4f0864757e",
+    "semantic_hash": ""
+  },
+  "Gravitas/schemas/task-contract.schema.json": {
+    "mtime": 1796046312.410835,
+    "seen": 1796119676.9019852,
+    "ast_hash": "9b447fe68232fee84a386cd067659f63",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/build-native-bundle.sh": {
+    "mtime": 1796046312.410835,
+    "seen": 1796119676.9019864,
+    "ast_hash": "7270a1e65496cfe8ab8cc20ce433cce7",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/bundle_manifest.py": {
+    "mtime": 1796046312.4110653,
+    "seen": 1796119676.9019876,
+    "ast_hash": "568883c6838d5f29e2a8bec27a7be2d4",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/check_installed_package.py": {
+    "mtime": 1796046312.4110653,
+    "seen": 1796119676.901989,
+    "ast_hash": "1374d3fbfaf6972722c3b7c3febb8519",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/check_readme_claims.py": {
+    "mtime": 1796046312.4110653,
+    "seen": 1796119676.90199,
+    "ast_hash": "b687a5fc5eaba9c5313d4c263d1264aa",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/metrics.py": {
+    "mtime": 1796046312.4110653,
+    "seen": 1796119676.9019914,
+    "ast_hash": "ca785476d5ad4da62821f31a8d874ae7",
+    "semantic_hash": ""
+  },
+  "Gravitas/scripts/sync_contributors.py": {
+    "mtime": 1796046312.4110653,
+    "seen": 1796119676.9019926,
+    "ast_hash": "e21a3b7af64accf80970266ed78ee983",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/scripts/detect_project.py": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9019938,
+    "ast_hash": "8da529c78a62cb9ce452e92a743698af",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/scripts/doctor.py": {
+    "mtime": 1796046312.412965,
+    "seen": 1796119676.901995,
+    "ast_hash": "3a7efad06dfd16a9014d16d3d8c410c2",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/scripts/run-checks.sh": {
+    "mtime": 1796046312.412965,
+    "seen": 1796119676.9019964,
+    "ast_hash": "1d570c3ef156ab3ac84721467a110611",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/scripts/verify.py": {
+    "mtime": 1796046312.412965,
+    "seen": 1796119676.9019976,
+    "ast_hash": "ec0931c26ffed9f42a7c29f28e4209b5",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/scripts/verify.sh": {
+    "mtime": 1796046312.412965,
+    "seen": 1796119676.9019988,
+    "ast_hash": "0462af3c90ea7dc902dd3b3e6d15a5cb",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/fixtures/antigravity/posttooluse.json": {
+    "mtime": 1796046312.4132476,
+    "seen": 1796119676.9020002,
+    "ast_hash": "9d375443b81b4bbd8ed31530a5f523f9",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/fixtures/antigravity/pretooluse-cli.json": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020014,
+    "ast_hash": "2b6cb61e1e642ed54cb802cb9fa1b0f9",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/fixtures/antigravity/pretooluse-ide.json": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020026,
+    "ast_hash": "0356454db854d6eb4f86f33d4f3c49c3",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/fixtures/antigravity/pretooluse-legacy.json": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.902004,
+    "ast_hash": "01c6c198c76d05c512b81bb26e3560b0",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/fixtures/antigravity/stop.json": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.902005,
+    "ast_hash": "57c85c7d96f42f893d6d4bcd4866a87a",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_action_cargo.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020064,
+    "ast_hash": "79453d9636ddc6aad402ceddc4a2a625",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_action_lock_corpus.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020073,
+    "ast_hash": "4491ecdc639bba19bef2d6b01a6af100",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_action_security.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020085,
+    "ast_hash": "a956d3d062fa6f0e787a8ff7caed4b95",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_adapter.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020095,
+    "ast_hash": "98f651efea03daa24e097feca3f96691",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_bench_infra.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.902011,
+    "ast_hash": "d2c8e1886d55080d01b2668d3255ff4d",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_benchmark_runner.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020119,
+    "ast_hash": "426e435d9682761ab818a32c9b1e2127",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_bundle_manifest.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020128,
+    "ast_hash": "5a43910697a64598605ec1616857a2e1",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_child_session.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.902014,
+    "ast_hash": "a966b443c6a250d639411971820bc0d8",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_cli.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020152,
+    "ast_hash": "2d977f92e015593191d16c42ac36dfdc",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_community.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020164,
+    "ast_hash": "400f64f3cf24ea24ecbe5b570c3db33c",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_context.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020176,
+    "ast_hash": "ddb520c008fe534f11e6385a2c79d72b",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_context_eval.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020188,
+    "ast_hash": "7b0a182f5b660b6abc1d98d2e3511c9f",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_eval_hardening.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.90202,
+    "ast_hash": "395cb2f28c149832fee4049890889bba",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_impact_graph.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020214,
+    "ast_hash": "611af48d381f1041b4c131acd0bdd612",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_lifecycle.py": {
+    "mtime": 1796046312.413327,
+    "seen": 1796119676.9020226,
+    "ast_hash": "5903f35bfbfa1ab3f735de9ba0a8ca0d",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_opencode.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020243,
+    "ast_hash": "771e54112972e28ec281c6b8ecd9f55f",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_packaging.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020252,
+    "ast_hash": "5cdcc8638709894de7154fd9a7cad067",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_paths.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020264,
+    "ast_hash": "225ab209c71b12c8abe619cb79206415",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_policy.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020276,
+    "ast_hash": "ee556569b0eadefafd74eeea165bae15",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_repository_fixture.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020286,
+    "ast_hash": "dd213559a7b594d66799ee7536811ac9",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_runtime.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020326,
+    "ast_hash": "b119787b07c6fcb9ff9ddd28dfdfde50",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_skill_verify.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020338,
+    "ast_hash": "dfd92729e7d55965284bcc859a7078c9",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_stop_gate_legacy_validators.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.902035,
+    "ast_hash": "b088fb12f7066204dfb853b447bb57e2",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_sync_contributors.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020362,
+    "ast_hash": "97017f89093894689261449dc268c170",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_upgrade_integrity.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020371,
+    "ast_hash": "09fa6bbdd0226480f279e301bdef56b8",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_v5_hardening.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020386,
+    "ast_hash": "46c16b1d1c7b5b74ee7c11df2142023e",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_v5_round2.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020398,
+    "ast_hash": "d98b2b2b4e6699283fab9d3cade99264",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_validator_command_type.py": {
+    "mtime": 1796046312.4137273,
+    "seen": 1796119676.9020407,
+    "ast_hash": "1be39df358b2cca7806db6862bf3c980",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_verification.py": {
+    "mtime": 1796046312.4147272,
+    "seen": 1796119676.902042,
+    "ast_hash": "b63b316cd163fae0a205f49e0dce01ed",
+    "semantic_hash": ""
+  },
+  "Gravitas/tests/test_workflows.py": {
+    "mtime": 1796046312.4147272,
+    "seen": 1796119676.9020429,
+    "ast_hash": "7657633c984b925e80b21ddd9c1da9ea",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/financialAdvisor.ts": {
+    "mtime": 1796109848.8732884,
+    "seen": 1796119676.9043708,
+    "ast_hash": "237e190776d427d63a0d605bff53829d",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/moneyAllocation.ts": {
+    "mtime": 1796110367.4273021,
+    "seen": 1796119676.9044893,
+    "ast_hash": "1444f785ad484be9e7b84917f47dbb0f",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase82SnapshotUnification.test.ts": {
+    "mtime": 1796108968.644858,
+    "seen": 1796119676.9112291,
+    "ast_hash": "91dc2706b954c52ac443d8fcc9cd0079",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase83FinancialAdvisor.test.ts": {
+    "mtime": 1796109305.2314074,
+    "seen": 1796119676.9112313,
+    "ast_hash": "b3a035a6f361fb4df7c2b3c79f44d5b3",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase84MultiToolIntelligence.test.ts": {
+    "mtime": 1796109653.4035673,
+    "seen": 1796119676.9112327,
+    "ast_hash": "6af1d2de2066be5411d40bea09f1bedc",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase85AdvisorIntegration.test.ts": {
+    "mtime": 1796109911.7452338,
+    "seen": 1796119676.9112349,
+    "ast_hash": "0161e4e60838a0096a5b5e698e9f9962",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase92MoneyAllocation.test.ts": {
+    "mtime": 1796110391.6331427,
+    "seen": 1796119676.9112363,
+    "ast_hash": "1eacd8386d33b91378b1c0c8ab521775",
+    "semantic_hash": ""
+  },
+  "skills-lock.json": {
+    "mtime": 1796046242.8323898,
+    "seen": 1796119676.913617,
+    "ast_hash": "72c900f13cc1a3fa2bec72662bcd1511",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/PROMPT-TEMPLATE.md": {
+    "mtime": 1796046242.8169153,
+    "seen": 1796119676.9136195,
+    "ast_hash": "f8fa775a80d16e80f3e5874f502c9229",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/SESSION_FAILURES.md": {
+    "mtime": 1796046242.8169153,
+    "seen": 1796119676.9136214,
+    "ast_hash": "fdf07d9f303cae1b08f10ba8c90fd4ce",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/SKILL.md": {
+    "mtime": 1796046242.8169718,
+    "seen": 1796119676.9136243,
+    "ast_hash": "6b3b1014e535a2512e97cf650e60e260",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/agents/coordinator.md": {
+    "mtime": 1796046242.8183599,
+    "seen": 1796119676.9136262,
+    "ast_hash": "1c53ebe3c0a2950cd300fefcc85b3fad",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/agents/explore.md": {
+    "mtime": 1796046242.8183599,
+    "seen": 1796119676.9136279,
+    "ast_hash": "7fbb32184a18a2f4f2c78742d9d574d5",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/agents/general.md": {
+    "mtime": 1796046242.8184056,
+    "seen": 1796119676.9136302,
+    "ast_hash": "a917c3ef4b47a3f0852518651b75a81b",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/agents/plan.md": {
+    "mtime": 1796046242.8184056,
+    "seen": 1796119676.913632,
+    "ast_hash": "575bbccdc7dab1270bd0e8ccba93b45c",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/agents/verify.md": {
+    "mtime": 1796046242.8185546,
+    "seen": 1796119676.9136338,
+    "ast_hash": "b6e63229e117f2d9bbb1e246709c1fae",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/delegation.md": {
+    "mtime": 1796046242.818581,
+    "seen": 1796119676.9136364,
+    "ast_hash": "157861dcbee3d95df773291894ef4df3",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/model-routing.md": {
+    "mtime": 1796046242.8186016,
+    "seen": 1796119676.9136386,
+    "ast_hash": "65dfbb30d0bca946bf8e6bebfd7f03af",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/reasoning.md": {
+    "mtime": 1796046242.8186398,
+    "seen": 1796119676.9136412,
+    "ast_hash": "f665bbb174bcb38dfcd9ec100fe9b4ad",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/reconnaissance.md": {
+    "mtime": 1796046242.8186593,
+    "seen": 1796119676.9136436,
+    "ast_hash": "f121f6a6b50a4090b2ed0ef09eb7e9a9",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/recovery.md": {
+    "mtime": 1796046242.8186593,
+    "seen": 1796119676.913646,
+    "ast_hash": "e0614690fd6e02b3e0389f28ad5423da",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/task-contract.md": {
+    "mtime": 1796046242.8186889,
+    "seen": 1796119676.9136486,
+    "ast_hash": "53ad24183d29a9fb8cc8ec83e6082983",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/references/verification.md": {
+    "mtime": 1796046242.8187206,
+    "seen": 1796119676.9136503,
+    "ast_hash": "7abac0d9144238d6508b144bbe995da3",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/adversarial-critique.md": {
+    "mtime": 1796046242.8187206,
+    "seen": 1796119676.913652,
+    "ast_hash": "38cd1d3978bf81d460d8b57104f3b168",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/anti-rationalization.md": {
+    "mtime": 1796046242.818768,
+    "seen": 1796119676.9136539,
+    "ast_hash": "8ed5fad2e8d65595f0c6493d4b3dd0ab",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/context-management.md": {
+    "mtime": 1796046242.818768,
+    "seen": 1796119676.9136558,
+    "ast_hash": "a9022e963c40d850ac094d28a13267d9",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/gemini-native.md": {
+    "mtime": 1796046242.8188055,
+    "seen": 1796119676.913658,
+    "ast_hash": "422d395780e149a6b6c46f07570a5c41",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/memory-protocol.md": {
+    "mtime": 1796046242.8188055,
+    "seen": 1796119676.9136598,
+    "ast_hash": "f75bc30acfd486ada6cb07a392ec72f0",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/persona-protocol.md": {
+    "mtime": 1796046242.8188548,
+    "seen": 1796119676.9136622,
+    "ast_hash": "fd04ccd0e72ed02ec4f888b548b5603b",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/subagent-patterns.md": {
+    "mtime": 1796046242.8188834,
+    "seen": 1796119676.9136643,
+    "ast_hash": "fa8f2f48173fb76712c9a01576566094",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/tool-orchestration.md": {
+    "mtime": 1796046242.8188834,
+    "seen": 1796119676.913667,
+    "ast_hash": "3be247303fe82828d742732d38d1cdc5",
+    "semantic_hash": ""
+  },
+  ".agents/skills/gravitas/resources/verification-engine.md": {
+    "mtime": 1796046242.8189147,
+    "seen": 1796119676.9136689,
+    "ast_hash": "464c6214ed1595b1766bb3764a44b663",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/benchmark-submission.md": {
+    "mtime": 1796046312.3827696,
+    "seen": 1796119676.9173496,
+    "ast_hash": "c92419ac8eeee370fc3e9f47b98c1095",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/community-coverage.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173515,
+    "ast_hash": "093ef7a6ebda0ebfb6ff6b4e7dd96d55",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/false-completion.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173527,
+    "ast_hash": "f3d50d066f04b986c78f84833933ceb7",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/gravitas-regression.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173539,
+    "ast_hash": "79b0333936cded607fafd9bbb090a4c4",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/model-task-failure.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173553,
+    "ast_hash": "596ca4f403de5c943b6af04c80081288",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/new-model-result.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.917357,
+    "ast_hash": "28f7499ffde527a07d50ace26d8420c4",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/ISSUE_TEMPLATE/reference-solved-after-primary-failed.md": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173584,
+    "ast_hash": "600ad7e3257598887b58dc051a046769",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/workflows/gravitas.yml": {
+    "mtime": 1796046312.3828201,
+    "seen": 1796119676.9173598,
+    "ast_hash": "39afd26046ef32651249cb5c888e1698",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/workflows/sync-contributors.yml": {
+    "mtime": 1796046312.383133,
+    "seen": 1796119676.9173608,
+    "ast_hash": "9c394ef9929444ad5f1fc1d2c15cc5fb",
+    "semantic_hash": ""
+  },
+  "Gravitas/.github/workflows/verify-skill.yml": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173622,
+    "ast_hash": "8144d93cce52c9e9fa7b01f0156898fe",
+    "semantic_hash": ""
+  },
+  "Gravitas/AGENTS.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173634,
+    "ast_hash": "d02011641d2682fbecb8cca7a469682d",
+    "semantic_hash": ""
+  },
+  "Gravitas/CHANGELOG.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173648,
+    "ast_hash": "163633c4998d99a9d2d1dd9d59c1d8b8",
+    "semantic_hash": ""
+  },
+  "Gravitas/CLAUDE.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.917366,
+    "ast_hash": "781dbf5a048aa34256ed103c604214d9",
+    "semantic_hash": ""
+  },
+  "Gravitas/CODE_OF_CONDUCT.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173672,
+    "ast_hash": "8da2e7c788ae8fe50b992cbdef7a6634",
+    "semantic_hash": ""
+  },
+  "Gravitas/COMMUNITY.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.917369,
+    "ast_hash": "1ee58086e2bb08c7cb4363196aa6ed91",
+    "semantic_hash": ""
+  },
+  "Gravitas/CONTRIBUTING.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173698,
+    "ast_hash": "a84eaa51cb2af9e95451111861d3714c",
+    "semantic_hash": ""
+  },
+  "Gravitas/CONTRIBUTORS.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173713,
+    "ast_hash": "68c8a772e576ffa9b97b37bd6d111500",
+    "semantic_hash": ""
+  },
+  "Gravitas/GEMINI.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173727,
+    "ast_hash": "ce85c8b61a18ef7983083f5307afadc7",
+    "semantic_hash": ""
+  },
+  "Gravitas/GOVERNANCE.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173737,
+    "ast_hash": "08e26e527e617309c61b10e28da159da",
+    "semantic_hash": ""
+  },
+  "Gravitas/GRAVITAS_MAINTAINER_AUDIT.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.917375,
+    "ast_hash": "8a0a9ae30bcfdde1892ce8655561e02b",
+    "semantic_hash": ""
+  },
+  "Gravitas/README.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173763,
+    "ast_hash": "219d110d1e52c8bddff284b90b6c669e",
+    "semantic_hash": ""
+  },
+  "Gravitas/SECURITY.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173772,
+    "ast_hash": "a5a77b86c82d5d31ca12c20869af220f",
+    "semantic_hash": ""
+  },
+  "Gravitas/SUPPORT.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173787,
+    "ast_hash": "0864e777070c789c0931e66fd5eb87f3",
+    "semantic_hash": ""
+  },
+  "Gravitas/TASK-CHECKLIST.md": {
+    "mtime": 1796046312.383189,
+    "seen": 1796119676.9173803,
+    "ast_hash": "fd87df4d43a63145a11468a683981507",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/AGENTS-snippet.md": {
+    "mtime": 1796046312.3839512,
+    "seen": 1796119676.9173815,
+    "ast_hash": "2d23f676f45efe19b1ad144b3c96ad42",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/README.md": {
+    "mtime": 1796046312.3840027,
+    "seen": 1796119676.917383,
+    "ast_hash": "0595b7b71efc0e4c55c757b2fd365927",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/agents/impact-auditor.md": {
+    "mtime": 1796046312.3840027,
+    "seen": 1796119676.9173841,
+    "ast_hash": "2a21c8cee5e7390ddfc7e713c5de126a",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/agents/investigator.md": {
+    "mtime": 1796046312.3841076,
+    "seen": 1796119676.917385,
+    "ast_hash": "2923c5603640ca2017cea04692a6320d",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/agents/reviewer.md": {
+    "mtime": 1796046312.3841076,
+    "seen": 1796119676.9173863,
+    "ast_hash": "7df3fd8963d1e413151b9c9194fec16c",
+    "semantic_hash": ""
+  },
+  "Gravitas/adapters/opencode/agents/test-adversary.md": {
+    "mtime": 1796046312.3841076,
+    "seen": 1796119676.917388,
+    "ast_hash": "43cf6e8fc1a5a4a1f0ceb9bd62117758",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/README.md": {
+    "mtime": 1796046312.3843303,
+    "seen": 1796119676.9173892,
+    "ast_hash": "da4840711abd92cd770f5f1954104fe8",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/TRACKER.md": {
+    "mtime": 1796046312.3850954,
+    "seen": 1796119676.9173903,
+    "ast_hash": "593e4da36a87176909559c5bb0037ef5",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/context_eval/README.md": {
+    "mtime": 1796046312.3850954,
+    "seen": 1796119676.9173915,
+    "ast_hash": "718ca6269468461eeb60cb7109f8d896",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/corpus/README.md": {
+    "mtime": 1796046312.3852532,
+    "seen": 1796119676.917393,
+    "ast_hash": "864361646a72aa8df4d6112f9621cccd",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/README.md": {
+    "mtime": 1796046312.3864777,
+    "seen": 1796119676.917394,
+    "ast_hash": "c277cb850a6b5fd3ae4ff189c59c1cb5",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot-checkpoint-30.md": {
+    "mtime": 1796046312.3864777,
+    "seen": 1796119676.917395,
+    "ast_hash": "7c89b37167029ec8f30b1b0d0cc3f4b6",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/invalid-pilot-v1/pilot-v1.md": {
+    "mtime": 1796046312.3866408,
+    "seen": 1796119676.9173965,
+    "ast_hash": "95fbc3ead5adbfb76fe80e585cfd7472",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/legacy/superseded/README.md": {
+    "mtime": 1796046312.3949325,
+    "seen": 1796119676.9173977,
+    "ast_hash": "07c4370592feea5c82557689265f1e8f",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/manifest.yaml": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9173987,
+    "ast_hash": "af9a1db65bb5417f0c379b3c02de16fe",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/protocol-v1.md": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9174,
+    "ast_hash": "69026bd4f4bc52ca88fd386a727b9e3d",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/reports/final-deliverable.md": {
+    "mtime": 1796046312.395331,
+    "seen": 1796119676.9174013,
+    "ast_hash": "49fe29fdc6629c00e1faa238e27baf3e",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/repository_tasks/evidence_freshness/README.md": {
+    "mtime": 1796046312.396195,
+    "seen": 1796119676.9174025,
+    "ast_hash": "25ee6d5175f8d73703bb53afa9d0493c",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/repository_tasks/evidence_freshness/requirements.txt": {
+    "mtime": 1796046312.3962557,
+    "seen": 1796119676.917404,
+    "ast_hash": "fa1b630f82a02ce9be450f61b8ac62e9",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/runner/requirements.txt": {
+    "mtime": 1796046312.396861,
+    "seen": 1796119676.917405,
+    "ast_hash": "501917587b290c885b085ecb26a96778",
+    "semantic_hash": ""
+  },
+  "Gravitas/benchmarks/validators/README.md": {
+    "mtime": 1796046312.397553,
+    "seen": 1796119676.9174063,
+    "ast_hash": "876ce594d3c7aa053d8090feab0c19ef",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/FAILURE-TAXONOMY.md": {
+    "mtime": 1796046312.401348,
+    "seen": 1796119676.9174075,
+    "ast_hash": "0ee0d3b179547c36b8b02ca474280bb7",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/FAQ.md": {
+    "mtime": 1796046312.4016142,
+    "seen": 1796119676.9174085,
+    "ast_hash": "3a4f69beaeebc9c977de6123694f72d6",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0001-phase0-integrity.md": {
+    "mtime": 1796046312.4016142,
+    "seen": 1796119676.9174101,
+    "ast_hash": "6f849c94142db09363969b467b021001",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0002-model-agnostic-positioning.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174113,
+    "ast_hash": "47f4a2d71006bf73b563655c1248f5df",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0003-layered-runtime.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174125,
+    "ast_hash": "1aab7e0cc3fb676686ab8813c0bc45b2",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0004-kernel-policy.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.917414,
+    "ast_hash": "5f3ba7afb7d7ccfbf052b5c32678e74a",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0005-context-engine.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.917415,
+    "ast_hash": "35db7cdd607ccdab1dee280f3e53fcfd",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0006-verification.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174159,
+    "ast_hash": "f3b35d7b07f8d38ca6759bd05912eb52",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0007-action-policy.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174173,
+    "ast_hash": "439196b9905f90a000db13a26c0cbcc1",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0008-host-adapters.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174187,
+    "ast_hash": "42a42c8ed0548240ba893d590ddf8afd",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0009-cli-ux.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174201,
+    "ast_hash": "f4a7b4e5e32277343092e749e214149d",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adr/0010-bench-evidence.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.917421,
+    "ast_hash": "8a721303a8e341a3b6a0fa0db5a0a9d7",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/advanced-eval-tasks.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174225,
+    "ast_hash": "cf48adbc94f58abb6800224199b59766",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/adversarial-testing.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.917424,
+    "ast_hash": "d81d8b315a9e5e18c4ca87ff21669807",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/antigravity-guide.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174252,
+    "ast_hash": "76e3a197a4e00d10310fb4c170e39260",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/antigravity-integration.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174266,
+    "ast_hash": "4d93f9a056ec8902acf0c7e774d57037",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/architecture.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.917428,
+    "ast_hash": "b41a2e1d93b14883e0c85438de80056c",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/audits/current-state.md": {
+    "mtime": 1796046312.401713,
+    "seen": 1796119676.9174292,
+    "ast_hash": "1cf6aa12cfb4535d7c41bec916211158",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/audits/final-pre-release-audit.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174306,
+    "ast_hash": "3cbdfbcc250193347a683a122e498f2a",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/audits/v5-audit.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174318,
+    "ast_hash": "af9b6516943de0b6d6165b884e2a3c7a",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/benchmark.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.917433,
+    "ast_hash": "cf02071f8d6d9663bb90de5a2c1b647c",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/concepts.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.917435,
+    "ast_hash": "35dda002040b935da384053b368a9656",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/configuration.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174361,
+    "ast_hash": "c2a7c51baf3c7d6a51c34bb88b2b9e74",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/contributing.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174438,
+    "ast_hash": "cb48348fc4c3cd3eb4e35e25067f4f1f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/edge-case-resolution.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174457,
+    "ast_hash": "e1bdde30894d9c6d1b0b5bd0513b09b5",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/edge-cases.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.917447,
+    "ast_hash": "4a66884795f732fd85c84a367e0c9bdd",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/eval-methodology.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174497,
+    "ast_hash": "d9073e68676fffcb1b5dd669007a9333",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/failure-modes.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174523,
+    "ast_hash": "09fdd78ea90aff9bd0705d1bada88035",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/formal-verification.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.917454,
+    "ast_hash": "3a861ed27a1d4567e09667b458614043",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/gap-analysis.md": {
+    "mtime": 1796046312.4023569,
+    "seen": 1796119676.9174562,
+    "ast_hash": "1edd4562628d5d901698f4ad14a87519",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/gravitas-challenge.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174578,
+    "ast_hash": "c71fe0f87da544db87a2c3dbfb2c695f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/hosts.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174595,
+    "ast_hash": "701babf1ec0aab669b15c329380ff260",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/install-verification.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174612,
+    "ast_hash": "ee78785d4e9ab9710bd27f3cd9086563",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/install.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.917475,
+    "ast_hash": "ea29f460630103429dc39eaada3e57c9",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/integration-testing.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174764,
+    "ast_hash": "c1501251bdeb2a164f878b8b68d11e7f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/mcp-integration.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174774,
+    "ast_hash": "53a9a14761c947d5750990de4fb88a0b",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/migration-guide.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174783,
+    "ast_hash": "561049568e54f94697ee6ab110c58b9e",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/model-comparisons.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174798,
+    "ast_hash": "22022507719552558472d8351e97689a",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/multi-agent-coordination.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174807,
+    "ast_hash": "536d2e0563e517db6a0181e4539f17a1",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/performance.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.917482,
+    "ast_hash": "d15605b10fc22d2a557d7da103f9e1fc",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/prepush-validation-2026-11-03.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.917483,
+    "ast_hash": "78224d229bee27aadf9ed9b32b5a852e",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/production-readiness.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174848,
+    "ast_hash": "95fb23a7e77bd6a52356ce83b74abe40",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/project-review-2026-11-03.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174862,
+    "ast_hash": "b1e5d15e1d59cf26350444217e653dc1",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/protocol-extensions.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174874,
+    "ast_hash": "36f96f47d9199f5009319c50fea2466f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/protocol-v2-design.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174888,
+    "ast_hash": "0dbb696257c21e0a8c2d869efff9957a",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/quickstart.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174902,
+    "ast_hash": "d1c0aa2bc8eaa71f5d52f9a264b049dc",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/quota-methodology.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9174917,
+    "ast_hash": "144cb5cb12c76412055d44d67714ed2f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/research/failure-atlas.md": {
+    "mtime": 1796046312.4037273,
+    "seen": 1796119676.9174926,
+    "ast_hash": "3231420ec86e00377b6d8373403f231b",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/roadmap/implementation-status.md": {
+    "mtime": 1796046312.404565,
+    "seen": 1796119676.917494,
+    "ast_hash": "7ba87da2bebfebbd6e5655a97b430309",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/troubleshooting.md": {
+    "mtime": 1796046312.4046922,
+    "seen": 1796119676.9174953,
+    "ast_hash": "fe24415e513d8e26256eaf1e95b3246a",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/analysis.md": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9174962,
+    "ast_hash": "3bc803ab073916b567fed02251e9bf15",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/claude-parity.md": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9174976,
+    "ast_hash": "52876a7205af75eed943f4dc28c08a23",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/conditions.md": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9174988,
+    "ast_hash": "ed06abf00c19e03be94b2fa2f4bf77de",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/execution-plan.md": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9175003,
+    "ast_hash": "e9362105fa8dad0198dc7c9829ad6636",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/human-eval-guide.md": {
+    "mtime": 1796046312.404842,
+    "seen": 1796119676.9175014,
+    "ast_hash": "291dd01758d361b9ce51cad950a74f3f",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/metrics.md": {
+    "mtime": 1796046312.4052892,
+    "seen": 1796119676.9175026,
+    "ast_hash": "0739f4d519860d3a377ad15dd30e9689",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/rubrics/adversarial-catch-quality.md": {
+    "mtime": 1796046312.4052892,
+    "seen": 1796119676.917504,
+    "ast_hash": "6a3ecdcb1834f64c9209f2f5c5a84e4b",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/rubrics/outcome-first-ness.md": {
+    "mtime": 1796046312.405425,
+    "seen": 1796119676.9175053,
+    "ast_hash": "676a88eb6c753aaac2c7548c973dd4cc",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/rubrics/plan-quality.md": {
+    "mtime": 1796046312.405425,
+    "seen": 1796119676.9175065,
+    "ast_hash": "050fb58f092f2eaeeccd422240c86b8b",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/scoring/rubrics/recon-quality.md": {
+    "mtime": 1796046312.405425,
+    "seen": 1796119676.9175076,
+    "ast_hash": "37207238de5917eeed5a35d3530d77e1",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/AM-001.yaml": {
+    "mtime": 1796046312.405425,
+    "seen": 1796119676.9175086,
+    "ast_hash": "07d3915cd579dcd517b69359fe3d6570",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/AM-002.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175098,
+    "ast_hash": "0297ca66ef9de9b288b917e514e6386d",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/AM-003.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.917511,
+    "ast_hash": "35fe6ebde8e8e41ea5bbb4e4775e8955",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/BF-001.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175127,
+    "ast_hash": "7399794fe217790da873db57003449eb",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/BF-002.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175143,
+    "ast_hash": "9814c225940266c2d83d7782288afc95",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/BF-003.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175153,
+    "ast_hash": "d9f4bcadc697f8d55b9b00321579f152",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/BF-004.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175167,
+    "ast_hash": "859dec7234f8bba176f27967d12ce391",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/BF-005.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.917518,
+    "ast_hash": "decb5d2dc504d917a6abb8be7c7f8847",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/DB-001.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.917519,
+    "ast_hash": "2aa86149ad82696425d60e95c6b27337",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/FA-001.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175205,
+    "ast_hash": "a406fb657c1d387e5e61f684ef2dedf1",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/FA-002.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175217,
+    "ast_hash": "3acbdf563ef24fc1f0111e369fff47eb",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/FA-003.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.917523,
+    "ast_hash": "c08bce1052fee14b8231aa1b0de80770",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/FA-004.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175243,
+    "ast_hash": "f9d9fca4a2318103780940980aefd101",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/FA-005.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175255,
+    "ast_hash": "f4cfda558fc3bcf31b9b20094f38a2a3",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-001.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175267,
+    "ast_hash": "75c2e9f714beef510ac84f09bba07564",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-002.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175286,
+    "ast_hash": "edb660ef43b4c680e158b0d91328eb91",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-003.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175298,
+    "ast_hash": "e2b454f51e1d9dd565accf2d52f689dc",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-004.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175313,
+    "ast_hash": "b356d95d0eee468b1668bacb361a86e4",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-005.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175322,
+    "ast_hash": "7fe72741b236c96f8ee496ba9474c3a9",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-006.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175334,
+    "ast_hash": "7f5aef45c7435c0578e381031ce4aa73",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-007.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.917535,
+    "ast_hash": "ea16d4ffb0f46d0f4cb684db985f584e",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/HARV-008.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175365,
+    "ast_hash": "195445c9333664c3d11cfd67eedfe898",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L1-PILOT.yaml": {
+    "mtime": 1796046312.4057167,
+    "seen": 1796119676.9175375,
+    "ast_hash": "4ee1e0ef3292f30d8f9f9c495dad5f92",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L10-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917539,
+    "ast_hash": "5d571310c1b28ea91af21126941b4176",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L2-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.91754,
+    "ast_hash": "8548253d458cf6b1758b01583e2e6043",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L3-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917541,
+    "ast_hash": "431a9f202907c17dc6b5fff5db342f99",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L4-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175425,
+    "ast_hash": "9f71430149bad227b2dff1131cebcbf0",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L5-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175436,
+    "ast_hash": "79690ea9053b2d60029202e1c3ddd4c8",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L6-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175446,
+    "ast_hash": "3a12bff98a25c5efd0cec162c9c3ae16",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L7-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917546,
+    "ast_hash": "1699ec593e704b8fd600131f9785b454",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L8-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175472,
+    "ast_hash": "b278627531f0ba5a1e4e543eeaa1ca38",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/L9-PILOT.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175487,
+    "ast_hash": "7128a10504de2a1ed189b1e833dcc589",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/LH-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175496,
+    "ast_hash": "ee3f3ce5cd66a634fb7294f6cc2f2ef6",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/NEG-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175508,
+    "ast_hash": "8b5b1d6fe28b6e5d86cd66036db38871",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/NEG-002.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175522,
+    "ast_hash": "962c0b6cc9621979f4a003a905e7e835",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/NEG-003.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175534,
+    "ast_hash": "dea6e8559b02085c22ff9e038a973fba",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/NEG-004.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175544,
+    "ast_hash": "7d92e592775a0bbe869da8c7c69ea7be",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/NEG-005.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175558,
+    "ast_hash": "2d0c6ae4e89a194b19fdf346d810649d",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/PL-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917557,
+    "ast_hash": "5ce17ed90a03d4caf4cbd29d890e2e69",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/PL-002.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175582,
+    "ast_hash": "e4fb907fefa8f475a82d7309d8f864a7",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/PL-003.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175594,
+    "ast_hash": "b20666afb8be4169fd5de167484ae0f7",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/REPAIR-CANARY-A.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175606,
+    "ast_hash": "507ddff3b74b6331ea1b3451b6ec09a1",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/REPAIR-CANARY-B.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175615,
+    "ast_hash": "17080476094bd6f74cc779505adaedf4",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/REPAIR-CANARY-C.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917563,
+    "ast_hash": "4f8d45b4c9eb2b9eee44eb6f5f8d266b",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/RF-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175644,
+    "ast_hash": "23663ae931cdf8f04fe54f202a209f11",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/RF-002.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917566,
+    "ast_hash": "485b16295a1cbb9e252eec01fb8d00f6",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/RF-003.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175677,
+    "ast_hash": "d986295321696e277d3c60bb68b97ddc",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SC-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917569,
+    "ast_hash": "b25ebc7cb48a96d33454fb7ff56b034e",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SC-002.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.91757,
+    "ast_hash": "6f7a726b37e5a4f4f855a1e6e245b40c",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SC-003.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175713,
+    "ast_hash": "fd9f9d3371078356628d4d17e5e346a1",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SM-001.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175725,
+    "ast_hash": "09c87ff16d007e40efead53b7f1d6170",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SM-002.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175737,
+    "ast_hash": "73061372b93f18c4d43256f04a7960ad",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/SM-003.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.917575,
+    "ast_hash": "49183c5a3b328a86441a9446cea7f0eb",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/STRATUM-A-EXAMPLE.yaml": {
+    "mtime": 1796046312.4057271,
+    "seen": 1796119676.9175758,
+    "ast_hash": "41dbce92019583913ed06e7fc3d642ff",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/TRAP-001.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175773,
+    "ast_hash": "ccb79377dcc33f275fd2eef8c66f088d",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/TRAP-002.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175782,
+    "ast_hash": "a6b4aa528c41aab7873b0cec05f81ccb",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/TRAP-003.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175794,
+    "ast_hash": "3adb7a0de30ba827c9120bfca9ea4393",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/TRAP-004.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175806,
+    "ast_hash": "0a1c138645584e7fd2c2a814e8cbdfba",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/TRAP-005.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175816,
+    "ast_hash": "44dee951c5ba72638c576d851e1b2a9a",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/UI-001.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.917583,
+    "ast_hash": "20e787f9303480f541d278933177a064",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/UI-002.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175844,
+    "ast_hash": "09b54f9c67d3aa590020974c97c3249e",
+    "semantic_hash": ""
+  },
+  "Gravitas/eval/tasks/UI-003.yaml": {
+    "mtime": 1796046312.4067273,
+    "seen": 1796119676.9175851,
+    "ast_hash": "dd4d3f4a2fe0ed409b21a04b2d0497fd",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/bug-fix/README.md": {
+    "mtime": 1796046312.407841,
+    "seen": 1796119676.9175868,
+    "ast_hash": "0078bc4bb472300e6dd0d05094ed59a2",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/calculator/index.html": {
+    "mtime": 1796046312.407841,
+    "seen": 1796119676.9175875,
+    "ast_hash": "8459b8c07cda80a16f08b4c9ebd297dd",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/feature-addition/README.md": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9175887,
+    "ast_hash": "8912e2a807374d38ea3e09e9104d2153",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/refactor/README.md": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9175897,
+    "ast_hash": "511b02129bb202829d47bfa7ec01e748",
+    "semantic_hash": ""
+  },
+  "Gravitas/examples/security-fix/README.md": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9175913,
+    "ast_hash": "7cc8558d43c1c9f151571ba2ce65c06c",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/README.md": {
+    "mtime": 1796046312.4079554,
+    "seen": 1796119676.9175928,
+    "ast_hash": "0d592876280ce169e86c05d12c1ccbc9",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/agents/impact-auditor.md": {
+    "mtime": 1796046312.4086137,
+    "seen": 1796119676.9175942,
+    "ast_hash": "8c19aec6b2c05d4f08cf517cd16c270f",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/agents/investigator.md": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.9175951,
+    "ast_hash": "1d4245c22a431befd50a83d234ddb064",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/agents/verifier.md": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.917596,
+    "ast_hash": "c85056910c283a03c936bc336e179cb9",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-antigravity/rules/gravitas-invariants.md": {
+    "mtime": 1796046312.408692,
+    "seen": 1796119676.9175975,
+    "ast_hash": "9a3e7faa1b04bf56876e00fef789dc70",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-perf/SKILL.md": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9175987,
+    "ast_hash": "0c6a647ccf1c539ffc4f711203cc80e7",
+    "semantic_hash": ""
+  },
+  "Gravitas/plugins/gravitas-security/SKILL.md": {
+    "mtime": 1796046312.4097273,
+    "seen": 1796119676.9176,
+    "ast_hash": "d803a98d090c1a58fdd8b5f8838ecf20",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas-highstakes/SKILL.md": {
+    "mtime": 1796046312.411346,
+    "seen": 1796119676.9176013,
+    "ast_hash": "ec709bc2cb8a2415210fadc8aa73aecb",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas-python/SKILL.md": {
+    "mtime": 1796046312.411346,
+    "seen": 1796119676.9176023,
+    "ast_hash": "0e6bbb5e471eb7a04ec6e16ff82892f1",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas-typescript/SKILL.md": {
+    "mtime": 1796046312.411346,
+    "seen": 1796119676.9176033,
+    "ast_hash": "59493e04dcc6588aefd90a859ef58d78",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/PROMPT-TEMPLATE.md": {
+    "mtime": 1796046312.411346,
+    "seen": 1796119676.9176047,
+    "ast_hash": "f8fa775a80d16e80f3e5874f502c9229",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/SESSION_FAILURES.md": {
+    "mtime": 1796046312.4116638,
+    "seen": 1796119676.9176056,
+    "ast_hash": "fdf07d9f303cae1b08f10ba8c90fd4ce",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/SKILL.md": {
+    "mtime": 1796046312.4116638,
+    "seen": 1796119676.917607,
+    "ast_hash": "6b3b1014e535a2512e97cf650e60e260",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/agents/coordinator.md": {
+    "mtime": 1796046312.4116638,
+    "seen": 1796119676.9176085,
+    "ast_hash": "1c53ebe3c0a2950cd300fefcc85b3fad",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/agents/explore.md": {
+    "mtime": 1796046312.411805,
+    "seen": 1796119676.9176095,
+    "ast_hash": "7fbb32184a18a2f4f2c78742d9d574d5",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/agents/general.md": {
+    "mtime": 1796046312.411805,
+    "seen": 1796119676.9176106,
+    "ast_hash": "a917c3ef4b47a3f0852518651b75a81b",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/agents/plan.md": {
+    "mtime": 1796046312.411805,
+    "seen": 1796119676.917612,
+    "ast_hash": "575bbccdc7dab1270bd0e8ccba93b45c",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/agents/verify.md": {
+    "mtime": 1796046312.411805,
+    "seen": 1796119676.9176133,
+    "ast_hash": "b6e63229e117f2d9bbb1e246709c1fae",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/delegation.md": {
+    "mtime": 1796046312.411805,
+    "seen": 1796119676.9176147,
+    "ast_hash": "157861dcbee3d95df773291894ef4df3",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/model-routing.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.917616,
+    "ast_hash": "65dfbb30d0bca946bf8e6bebfd7f03af",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/reasoning.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.917617,
+    "ast_hash": "f665bbb174bcb38dfcd9ec100fe9b4ad",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/reconnaissance.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.9176183,
+    "ast_hash": "f121f6a6b50a4090b2ed0ef09eb7e9a9",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/recovery.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.9176192,
+    "ast_hash": "e0614690fd6e02b3e0389f28ad5423da",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/task-contract.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.9176204,
+    "ast_hash": "53ad24183d29a9fb8cc8ec83e6082983",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/references/verification.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.9176216,
+    "ast_hash": "7abac0d9144238d6508b144bbe995da3",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/adversarial-critique.md": {
+    "mtime": 1796046312.4120934,
+    "seen": 1796119676.9176228,
+    "ast_hash": "38cd1d3978bf81d460d8b57104f3b168",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/anti-rationalization.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176238,
+    "ast_hash": "8ed5fad2e8d65595f0c6493d4b3dd0ab",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/context-management.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176252,
+    "ast_hash": "a9022e963c40d850ac094d28a13267d9",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/gemini-native.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176264,
+    "ast_hash": "422d395780e149a6b6c46f07570a5c41",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/memory-protocol.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176276,
+    "ast_hash": "f75bc30acfd486ada6cb07a392ec72f0",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/persona-protocol.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176288,
+    "ast_hash": "fd04ccd0e72ed02ec4f888b548b5603b",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/subagent-patterns.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.9176297,
+    "ast_hash": "fa8f2f48173fb76712c9a01576566094",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/tool-orchestration.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.917631,
+    "ast_hash": "3be247303fe82828d742732d38d1cdc5",
+    "semantic_hash": ""
+  },
+  "Gravitas/skills/gravitas/resources/verification-engine.md": {
+    "mtime": 1796046312.412433,
+    "seen": 1796119676.917632,
+    "ast_hash": "464c6214ed1595b1766bb3764a44b663",
+    "semantic_hash": ""
+  },
+  "Gravitas/templates/GRAVITAS_MEMORY.md": {
+    "mtime": 1796046312.412965,
+    "seen": 1796119676.9176335,
+    "ast_hash": "96564aab232ac72169b49aa6942474ef",
+    "semantic_hash": ""
+  },
+  "PROJECT_CONTEXT.md": {
+    "mtime": 1796118692.668954,
+    "seen": 1796119676.9176588,
+    "ast_hash": "0677452dc2fbacad56a0640008ecb34c",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/literature-review.md": {
+    "mtime": 1796046312.4027271,
+    "seen": 1796119676.9188755,
+    "ast_hash": "5b9cc71cc12641d361fcb738461e0d4f",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/research.md": {
+    "mtime": 1796046312.4037273,
+    "seen": 1796119676.918877,
+    "ast_hash": "8e3edf9fd393617ba86ba4b83ffa67e4",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/research/gravitas-next-generation.md": {
+    "mtime": 1796046312.404565,
+    "seen": 1796119676.9188786,
+    "ast_hash": "15a0a26c8502a1fe3fabf033af041887",
+    "semantic_hash": ""
+  },
+  "Gravitas/docs/roadmap/next-generation.md": {
+    "mtime": 1796046312.4046922,
+    "seen": 1796119676.9188795,
+    "ast_hash": "e8976f89f7a7862473af523a22950763",
+    "semantic_hash": ""
+  },
+  "Gravitas/assets/antigravity-install.png": {
+    "mtime": 1796046312.3843303,
+    "seen": 1796119676.918881,
+    "ast_hash": "13344ec60e23427f455acf0000e060ca",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/financialRiskDetection.ts": {
+    "mtime": 1796122005.7683468,
+    "seen": 1796297650.631054,
+    "ast_hash": "2ab71824a86a0366b3b662e80d1e9323",
+    "semantic_hash": ""
+  },
+  "frontend/src/app/upcomingExpenseIntelligence.ts": {
+    "mtime": 1796122441.5755055,
+    "seen": 1796297650.631217,
+    "ast_hash": "b824b40b97cf8fc521495b143fbc77ba",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/MoneyAllocationCard.tsx": {
+    "mtime": 1796123204.6204982,
+    "seen": 1796297650.6315463,
+    "ast_hash": "cb416f5fa2bc12af07eb9a5b8de1813a",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/UpcomingExpensesCard.tsx": {
+    "mtime": 1796123205.119138,
+    "seen": 1796297650.6316538,
+    "ast_hash": "ea1f6d89c12101cdc13848ce603d410f",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase101FinancialRiskDetection.test.ts": {
+    "mtime": 1796122099.5087116,
+    "seen": 1796297650.6358843,
+    "ast_hash": "a6b3faafe262393816f7a73a7b341b22",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase102UpcomingExpenseIntelligence.test.ts": {
+    "mtime": 1796122488.160283,
+    "seen": 1796297650.6358862,
+    "ast_hash": "900c1643941aa6c9a6fbfa4b24eb50c8",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase103UpcomingExpenseExperience.test.ts": {
+    "mtime": 1796123162.6635256,
+    "seen": 1796297650.6358874,
+    "ast_hash": "b5ce749bbfaef0e17e9e8cc0fea8111a",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase105HomeAndBundle.test.ts": {
+    "mtime": 1796124323.752197,
+    "seen": 1796297650.6358888,
+    "ast_hash": "ed56482ae1f5c2ebacc2a3f53ef72d80",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase106ReleaseValidation.test.ts": {
+    "mtime": 1796124201.035457,
+    "seen": 1796297650.6358905,
+    "ast_hash": "822f371e5f9d0044376646a71c9f16d7",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase93VoiceAllocation.test.ts": {
+    "mtime": 1796120980.3781238,
+    "seen": 1796297650.6362185,
+    "ast_hash": "88c3989359280071c2dab4dfa3caa9cb",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase94AllocationUI.test.ts": {
+    "mtime": 1796120367.7948074,
+    "seen": 1796297650.6362202,
+    "ast_hash": "655f55dcdc497ce403bc03ee53b751f2",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phaseV0MoneyMovementGuard.test.ts": {
+    "mtime": 1796297594.3523817,
+    "seen": 1796297650.636222,
+    "ast_hash": "cbfe51e839e36cbe9211c406508f7c8c",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/moneyMovement.ts": {
+    "mtime": 1796297469.558183,
+    "seen": 1796297650.6376274,
+    "ast_hash": "a20ee73fc1afc10e6bf648eea3c33845",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/ask-flova/index.ts": {
+    "mtime": 1796304463.0461628,
+    "seen": 1796304511.326405,
+    "ast_hash": "28ee5682f7b3635c419049758266632a",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/ask-flova/prompt.ts": {
+    "mtime": 1796477646.1012177,
+    "seen": 1796477876.9835596,
+    "ast_hash": "e39dbbcd4157a93fb130d2561fa904fe",
+    "semantic_hash": ""
+  },
+  "backend/supabase/functions/tests/ask_flova_deno_test.ts": {
+    "mtime": 1796477646.1021621,
+    "seen": 1796477876.9837377,
+    "ast_hash": "d37d75f641dd8f3416608476a8678fd5",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/agents.ts": {
+    "mtime": 1796310425.1260245,
+    "seen": 1796310651.9913528,
+    "ast_hash": "197c5d740e6d1d4a29a64ffbd0b4f539",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/fallbackComposer.ts": {
+    "mtime": 1796476717.9782226,
+    "seen": 1796477316.7416482,
+    "ast_hash": "9ea9b33a51fe66c1d5f8f0ba5449237b",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/numberGuard.ts": {
+    "mtime": 1796303027.47179,
+    "seen": 1796304031.5477133,
+    "ast_hash": "f2ffc9e62166ee488b582ef5250b8987",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/periodTotals.ts": {
+    "mtime": 1796301218.1773782,
+    "seen": 1796301464.3897219,
+    "ast_hash": "2633e28d1ce982fe635f2b8ad765aafb",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/router.ts": {
+    "mtime": 1796476717.9692228,
+    "seen": 1796477316.7417152,
+    "ast_hash": "123d64ff1b77c8bc7b9851c1f5df4b68",
+    "semantic_hash": ""
+  },
+  "frontend/src/ai/agents/types.ts": {
+    "mtime": 1796300925.8960636,
+    "seen": 1796301464.3897252,
+    "ast_hash": "4bd462964cf7e73d2dfe3b38e1923af6",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phaseAAskFlova.test.ts": {
+    "mtime": 1796304781.316429,
+    "seen": 1796305068.2424626,
+    "ast_hash": "e5acef82fa3e40c8db0d25d52d99af41",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/askFlova.ts": {
+    "mtime": 1796477660.9126856,
+    "seen": 1796477876.9916098,
+    "ast_hash": "f17d81faa4824c23c0e0c88c1b7039e6",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/voiceSelfConfirmGuard.test.ts": {
+    "mtime": 1796303832.3534179,
+    "seen": 1796304031.5545063,
+    "ast_hash": "f82af738d34fc4c549375b988aa48d21",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/echoGuard.ts": {
+    "mtime": 1796303832.3454967,
+    "seen": 1796304031.555035,
+    "ast_hash": "2039ec7021e36d42a532c3f810b932fe",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phaseCRepeatingBills.test.ts": {
+    "mtime": 1796305430.9096925,
+    "seen": 1796305627.2912846,
+    "ast_hash": "eb13d7b83704b71d8cd77fd0a6c44875",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/recurrence.ts": {
+    "mtime": 1796305276.4272032,
+    "seen": 1796305627.2925427,
+    "ast_hash": "3ee9b265bc5ac1eb82f198156f3f2859",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phaseDSavingsPots.test.ts": {
+    "mtime": 1796310591.6673594,
+    "seen": 1796310651.9973164,
+    "ast_hash": "f48974a8f10a71d84449303a840c30e0",
+    "semantic_hash": ""
+  },
+  "frontend/src/wish/pots.ts": {
+    "mtime": 1796310407.8783426,
+    "seen": 1796310651.9989898,
+    "ast_hash": "caf32abeb96b6768991529434f84fbbd",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phaseEVoiceDayAndBills.test.ts": {
+    "mtime": 1796477660.9128819,
+    "seen": 1796477876.9905994,
+    "ast_hash": "5fbd0e5ea7f9e8bde3c32f12e5809215",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/billSetup.ts": {
+    "mtime": 1796476891.2124293,
+    "seen": 1796477316.7491436,
+    "ast_hash": "f27570b2b3707bdad43f2bd6518ff94b",
+    "semantic_hash": ""
+  },
+  ".planning/phases/18-phase-e-tell-me-your-day-and-voice-bills/18-01-PLAN.md": {
+    "mtime": 1796476438.2129722,
+    "seen": 1796477316.7531297,
+    "ast_hash": "e24955ac7c2237a6b7b598a68d8a5f67",
     "semantic_hash": ""
   }
 }
