@@ -58,3 +58,11 @@ Deno.test("answerInLanguage checks the script of the requested language", () => 
   assert(answerInLanguage("You earned ₹500.", "en"));
   assert(answerInLanguage("Aaj ₹500 kamaye.", "hinglish"));
 });
+
+Deno.test("answerInLanguage rejects an Indian-script answer to an English or Hinglish question", () => {
+  assert(!answerInLanguage("₹4,500 का किराया अभी बकाया है।", "en"));
+  assert(!answerInLanguage("ಈ ಸಮಯದಲ್ಲಿ ಉಳಿಸಬೇಕಾದ ಹಣ ಇಲ್ಲ.", "en"));
+  assert(!answerInLanguage("आज ₹500 कमाए।", "hinglish"));
+  // A bill name in its own script inside an English sentence is fine.
+  assert(answerInLanguage("Your किराया of ₹3,000 is due on the 5th, so keep ₹100 aside each day.", "en"));
+});

@@ -138,10 +138,21 @@ const SCRIPT_RANGES: Record<string, RegExp> = {
   ur: /[\u0600-\u06FF]/,
 };
 
-/** True when the answer is written in the requested language's script (English and Hinglish always pass). */
+// Any Indian or Arabic-script letter (Devanagari through Malayalam, plus Urdu).
+const NON_LATIN_LETTER = /[\u0900-\u0D7F\u0600-\u06FF]/gu;
+const LATIN_LETTER = /[A-Za-z]/g;
+
+/**
+ * True when the answer is written in the requested language's script.
+ * English and Hinglish are written in Latin letters: an answer that is mostly Indian script fails
+ * (a quoted bill name such as "किराया" inside an English sentence is fine).
+ */
 export function answerInLanguage(answer: string, language: string): boolean {
   const re = SCRIPT_RANGES[language];
-  return re ? re.test(answer) : true;
+  if (re) return re.test(answer);
+  const nonLatin = (answer.match(NON_LATIN_LETTER) ?? []).length;
+  const latin = (answer.match(LATIN_LETTER) ?? []).length;
+  return nonLatin <= latin * 0.3;
 }
 
 export interface AskReply {

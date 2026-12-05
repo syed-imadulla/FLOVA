@@ -42,7 +42,7 @@ export interface AskFlovaResult {
   facts: Fact[];
   missing: string[];
   /** Why the offline answer was used, when it was. */
-  fallbackReason?: "ai_unavailable" | "invented_number" | "no_facts";
+  fallbackReason?: "ai_unavailable" | "invented_number" | "no_facts" | "wrong_language";
   rejectedNumbers?: number[];
 }
 
@@ -50,6 +50,9 @@ export interface AskFlovaDeps {
   invoke?: (body: unknown) => Promise<{ data: unknown; error: unknown }>;
   timeoutMs?: number;
 }
+
+/** Any Indian or Arabic-script letter. */
+const INDIAN_SCRIPT = /[\u0900-\u0D7F\u0600-\u06FF]/;
 
 const SCRIPT_LANGS: Array<[RegExp, string]> = [
   [/[\u0C80-\u0CFF]/, "kn"],
@@ -144,9 +147,12 @@ export async function askFlova(
       deps.timeoutMs ?? ASK_FLOVA_TIMEOUT_MS
     );
     if (res === "timeout" || res.error) return offline("ai_unavailable");
-    const data = res.data as { answer?: unknown } | null;
+    const data = res.data as { answer?: unknown; language_mismatch?: unknown } | null;
     const answer = typeof data?.answer === "string" ? data.answer.trim() : "";
     if (!answer) return offline("ai_unavailable");
+    // Every model missed the language. An English answer is still readable; an answer in another
+    // Indian script (Hindi for an English or Kannada question) is not, so use the plain offline one.
+    if (data?.language_mismatch === true && INDIAN_SCRIPT.test(answer)) return offline("wrong_language");
 
     const check = checkAnswerNumbers(answer, facts, input.question);
     if (!check.ok) return offline("invented_number", check.unknown);
