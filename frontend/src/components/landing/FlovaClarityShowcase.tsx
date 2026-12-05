@@ -55,10 +55,10 @@ export const FlovaClarityShowcase: React.FC = () => {
                   <div className="flex items-start justify-between flex-wrap gap-4">
                     <div>
                       <span className="text-xs font-bold text-amber-800 block mb-1">
-                        Problem: ₹2,000 cash in pocket, ₹1,500 is customer COD
+                        ₹2,000 cash in pocket — ₹1,500 belongs to the platform
                       </span>
                       <h3 className="text-2xl font-black text-[#16181D]">
-                        Accidental Spending of Company Money
+                        Never Spend Company COD by Mistake
                       </h3>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
@@ -105,10 +105,10 @@ export const FlovaClarityShowcase: React.FC = () => {
                   <div className="flex items-start justify-between flex-wrap gap-4">
                     <div>
                       <span className="text-xs font-bold text-indigo-700 block mb-1">
-                        Problem: Rent of ₹4,500 due on 1st, Bike EMI of ₹2,800 due on 10th
+                        ₹6,000 in the bank, with ₹2,800 bike EMI due in 4 days
                       </span>
                       <h3 className="text-2xl font-black text-[#16181D]">
-                        Protecting High-Stakes Obligations
+                        Lock Rent &amp; EMIs Out of Daily Spend
                       </h3>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
@@ -146,10 +146,10 @@ export const FlovaClarityShowcase: React.FC = () => {
                   <div className="flex items-start justify-between flex-wrap gap-4">
                     <div>
                       <span className="text-xs font-bold text-rose-700 block mb-1">
-                        Problem: Apps guessing numbers or displaying fake ₹0 zeros
+                        Just getting started? No fake ₹0s or invented forecasts
                       </span>
                       <h3 className="text-2xl font-black text-[#16181D]">
-                        Honest Alerts or &quot;Not Enough Information Yet&quot;
+                        Honest Alerts When Data Is Missing
                       </h3>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900 border border-rose-200">
