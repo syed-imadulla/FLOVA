@@ -1,6 +1,6 @@
 import React from "react";
 import { promptInstall, useInstallState } from "../../pwa/installPrompt";
-import { Reveal } from "./motion";
+import { Reveal, Tilt3D } from "./motion";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
@@ -98,16 +98,18 @@ export const FlovaInstallApp: React.FC = () => {
           </Reveal>
 
           <Reveal delayMs={120} className="flex justify-center">
-            <div className="flova-card-motion w-56 sm:w-64 rounded-[2.25rem] border-[10px] border-[#16181D] bg-[#F6F7F4] shadow-2xl p-5 aspect-[9/18] flex flex-col items-center justify-center gap-4">
-              <img src="/icon-512.png" alt="FLOVA App" width={96} height={96} className="w-24 h-24 rounded-3xl shadow-md" />
-              <div className="text-center">
-                <p className="text-xl font-black text-[#16181D]">FLOVA</p>
-                <p className="text-xs text-[#5D6B66] mt-1">Native Android Companion</p>
-                <span className="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                  v2.0.0 Verified APK
-                </span>
+            <Tilt3D maxDeg={8}>
+              <div className="w-56 sm:w-64 rounded-[2.25rem] border-[10px] border-[#16181D] bg-[#F6F7F4] shadow-2xl p-5 aspect-[9/18] flex flex-col items-center justify-center gap-4">
+                <img src="/icon-512.png" alt="FLOVA App" width={96} height={96} className="flova-float-3d w-24 h-24 rounded-3xl shadow-md" />
+                <div className="flova-tilt-layer-1 text-center">
+                  <p className="text-xl font-black text-[#16181D]">FLOVA</p>
+                  <p className="text-xs text-[#5D6B66] mt-1">Native Android Companion</p>
+                  <span className="inline-block mt-3 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                    v2.0.0 Verified APK
+                  </span>
+                </div>
               </div>
-            </div>
+            </Tilt3D>
           </Reveal>
         </div>
       </div>

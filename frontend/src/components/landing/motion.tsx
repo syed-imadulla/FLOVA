@@ -6,7 +6,7 @@ interface RevealProps {
   delayMs?: number;
 }
 
-/** Smooth scroll-triggered entrance using IntersectionObserver; stays visible if reduced-motion is on. */
+/** Smooth scroll-triggered 3D-perspective entrance using IntersectionObserver. */
 export const Reveal: React.FC<RevealProps> = ({ children, className = "", delayMs = 0 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
@@ -35,7 +35,7 @@ export const Reveal: React.FC<RevealProps> = ({ children, className = "", delayM
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.1, rootMargin: "0px 0px -30px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -47,6 +47,47 @@ export const Reveal: React.FC<RevealProps> = ({ children, className = "", delayM
       data-visible={visible ? "true" : "false"}
       style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={`flova-reveal ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+interface Tilt3DProps {
+  children: React.ReactNode;
+  className?: string;
+  maxDeg?: number;
+}
+
+/** Pointer-reactive 3D perspective tilt card; resets smoothly on leave and respects reduced-motion. */
+export const Tilt3D: React.FC<Tilt3DProps> = ({ children, className = "", maxDeg = 6 }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [transform, setTransform] = useState("perspective(1100px) rotateX(0deg) rotateY(0deg)");
+
+  function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const rx = (-y * maxDeg).toFixed(2);
+    const ry = (x * maxDeg).toFixed(2);
+    setTransform(`perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`);
+  }
+
+  function onLeave() {
+    setTransform("perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0px)");
+  }
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      style={{ transform }}
+      className={`flova-tilt-3d ${className}`}
     >
       {children}
     </div>
