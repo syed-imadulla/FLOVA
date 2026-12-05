@@ -26,11 +26,11 @@ const SECURITY_ITEMS = [
 
 export const FlovaFooter: React.FC = () => {
   return (
-    <footer className="relative z-[18] -mt-6 rounded-t-2xl sm:rounded-t-3xl bg-[#16181D] text-zinc-300 pt-16 pb-12 shadow-[0_-20px_50px_rgba(0,0,0,0.28)]">
-      <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+    <footer className="relative z-[18] rounded-t-2xl sm:rounded-t-3xl bg-[#16181D] text-zinc-300 pt-10 pb-8 shadow-[0_-20px_50px_rgba(0,0,0,0.28)]">
+      <Reveal className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 pb-6 border-b border-white/10">
           {/* Brand Info */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-2.5">
             <div className="flex items-center gap-3">
               <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
@@ -49,10 +49,10 @@ export const FlovaFooter: React.FC = () => {
 
           {/* Explore */}
           <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2.5">
               Explore
             </h4>
-            <ul className="space-y-2.5 text-xs">
+            <ul className="space-y-1.5 text-xs">
               {EXPLORE_LINKS.map((item) => (
                 <li key={item.href}>
                   <a href={item.href} className="text-zinc-400 hover:text-white transition-colors">
@@ -65,10 +65,10 @@ export const FlovaFooter: React.FC = () => {
 
           {/* Application */}
           <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2.5">
               Application
             </h4>
-            <ul className="space-y-2.5 text-xs">
+            <ul className="space-y-1.5 text-xs">
               {APP_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link to={item.to} className="text-zinc-400 hover:text-white transition-colors">
@@ -81,10 +81,10 @@ export const FlovaFooter: React.FC = () => {
 
           {/* Security Standards */}
           <div className="lg:col-span-3">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2.5">
               Security Standards
             </h4>
-            <ul className="space-y-2.5 text-xs text-zinc-400">
+            <ul className="space-y-1.5 text-xs text-zinc-400">
               {SECURITY_ITEMS.map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
@@ -98,7 +98,7 @@ export const FlovaFooter: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-3">
           <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
           <p className="text-[11px] text-zinc-500 text-center sm:text-right">
             Projections are computed using deterministic integer paise math from user-confirmed entries.

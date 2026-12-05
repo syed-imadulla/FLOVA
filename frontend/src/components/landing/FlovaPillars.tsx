@@ -1,5 +1,5 @@
-import React from "react";
-import { MaskReveal } from "./motion";
+import React, { useRef } from "react";
+import { MaskReveal, useScrollProgress, useSettledAtTop } from "./motion";
 
 const PILLARS = [
   {
@@ -65,61 +65,108 @@ const PILLARS = [
 ];
 
 export const FlovaPillars: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const progress = useScrollProgress(sectionRef);
+  const settled = useSettledAtTop(sectionRef);
+  // Complete all 4 card transitions within the first 140svh of the 240svh net scroll
+  const deckProgress = Math.min(1, progress * (240 / 140));
+
   return (
     <section
+      ref={sectionRef}
       id="features"
-      className="relative z-[11] min-h-[100svh] rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white pb-40 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
+      className={`relative z-[11] bg-[#0F5C4C] text-white min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.18)] transition-[border-radius] duration-200 ${
+        settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+      }`}
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top: Fixed/sticky header clearing navbar (pt-20), never clipping cards below */}
-        <div className="lg:sticky lg:top-0 z-20 bg-[#0F5C4C] pt-20 pb-5 text-center">
-          <span className="text-xs font-bold text-emerald-200 block mb-1">
-            The FLOVA difference
-          </span>
-          <MaskReveal
-            lines={["Financial Guardrails Built for the Real World"]}
-            className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight"
-          />
-          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
-            Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
-          </p>
-        </div>
+      <div className="lg:sticky lg:top-0 lg:h-[100svh] flex flex-col justify-center py-16 lg:pt-20 lg:pb-10">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          {/* Top: Always-visible header inside pinned stage */}
+          <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10">
+            <span className="text-xs font-bold text-emerald-200 block mb-1.5">
+              The FLOVA difference
+            </span>
+            <MaskReveal
+              lines={["Financial Guardrails Built for the Real World"]}
+              className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+            />
+            <p className="mt-2.5 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
+            </p>
+          </div>
 
-        {/* Below: Overlapping card stack — sits cleanly below the 204px header */}
-        <div className="max-w-3xl mx-auto space-y-20 pt-4">
-          {PILLARS.map((p, idx) => (
-            <div
-              key={p.id}
-              style={{ top: `${228 + idx * 12}px` }}
-              className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.32)]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5E2DC]">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
-                    {p.badge}
+          {/* Desktop: Scroll-choreographed overlapping card deck (zero clipping under header) */}
+          <div className="hidden lg:block relative max-w-3xl mx-auto h-[270px]">
+            {PILLARS.map((p, idx) => {
+              // Card 0 starts visible; Cards 1..3 slide up smoothly between deckProgress 0.15..0.90
+              const start = idx === 0 ? 0 : 0.12 + (idx - 1) * 0.26;
+              const end = idx === 0 ? 0 : start + 0.24;
+              const t = idx === 0 ? 1 : Math.min(1, Math.max(0, (deckProgress - start) / (end - start)));
+              const yOffset = idx * 12 + (1 - t) * 320;
+              const scale = 1 - (PILLARS.length - 1 - idx) * 0.015 * (1 - (1 - t));
+              return (
+                <div
+                  key={p.id}
+                  style={{
+                    transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
+                    opacity: idx === 0 ? 1 : Math.min(1, t * 2.2),
+                    zIndex: idx + 1,
+                  }}
+                  className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] will-change-transform"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
+                        {p.badge}
+                      </span>
+                      <h3 className="text-xl font-black text-[#16181D]">{p.title}</h3>
+                    </div>
+                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
+                      {p.tag}
+                    </span>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-5">
+                    <div className="space-y-2">
+                      <p className="text-sm text-[#374151] leading-relaxed">
+                        {p.description}
+                      </p>
+                      <p className="text-xs font-semibold text-[#0F5C4C]">
+                        {p.detail}
+                      </p>
+                    </div>
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
+                      {p.icon}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile/tablet: Clean vertical card list */}
+          <div className="lg:hidden space-y-4">
+            {PILLARS.map((p) => (
+              <div
+                key={p.id}
+                className="bg-[#FAF7F2] text-[#16181D] rounded-2xl p-5 border border-[#E5E2DC] shadow-md"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E5E2DC]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-black font-mono px-2 py-0.5 rounded-md bg-[#0F5C4C] text-white">
+                      {p.badge}
+                    </span>
+                    <h3 className="text-base font-black text-[#16181D]">{p.title}</h3>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${p.accent}`}>
+                    {p.tag}
                   </span>
-                  <h3 className="text-base sm:text-xl font-black text-[#16181D]">{p.title}</h3>
                 </div>
-                <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
-                  {p.tag}
-                </span>
+                <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">{p.description}</p>
+                <p className="mt-2 text-xs font-semibold text-[#0F5C4C]">{p.detail}</p>
               </div>
-
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-2">
-                  <p className="text-sm text-[#374151] leading-relaxed">
-                    {p.description}
-                  </p>
-                  <p className="text-xs font-semibold text-[#0F5C4C]">
-                    {p.detail}
-                  </p>
-                </div>
-                <div className="w-11 h-11 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
-                  {p.icon}
-                </div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

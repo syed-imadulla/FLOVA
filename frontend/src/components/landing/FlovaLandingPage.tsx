@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { FlovaNavbar } from "./FlovaNavbar";
 import { FlovaHero } from "./FlovaHero";
 import { FlovaPillars } from "./FlovaPillars";
@@ -9,8 +9,12 @@ import { FlovaUserStories } from "./FlovaUserStories";
 import { FlovaBottomCTA } from "./FlovaBottomCTA";
 import { FlovaInstallApp } from "./FlovaInstallApp";
 import { FlovaFooter } from "./FlovaFooter";
+import { useSettledAtTop } from "./motion";
 
 export const FlovaLandingPage: React.FC = () => {
+  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const bottomSettled = useSettledAtTop(bottomRef);
+
   return (
     <div className="flova-landing min-h-screen bg-[#FAF7F2] text-[#16181D] font-sans selection:bg-[#0F5C4C] selection:text-white">
       {/* 1. Top Navigation Bar */}
@@ -37,13 +41,18 @@ export const FlovaLandingPage: React.FC = () => {
 
         {/* 8. Install the app (PWA install / Google Play) */}
         <FlovaInstallApp />
-
-        {/* 9. Bottom CTA Banner */}
-        <FlovaBottomCTA />
       </main>
 
-      {/* 9. Clean FLOVA Footer */}
-      <FlovaFooter />
+      {/* 9. Bottom CTA + Footer together fill one full 100svh screen at any viewport height */}
+      <div
+        ref={bottomRef}
+        className={`relative z-[17] min-h-[100svh] flex flex-col justify-between bg-[#0F5C4C] shadow-[0_-20px_50px_rgba(10,30,24,0.20)] overflow-hidden transition-[border-radius] duration-200 ${
+          bottomSettled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+        }`}
+      >
+        <FlovaBottomCTA />
+        <FlovaFooter />
+      </div>
     </div>
   );
 };

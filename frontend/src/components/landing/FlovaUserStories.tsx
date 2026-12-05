@@ -1,7 +1,9 @@
-import React from "react";
-import { MaskReveal, Reveal } from "./motion";
+import React, { useRef } from "react";
+import { MaskReveal, Reveal, useSettledAtTop } from "./motion";
 
 export const FlovaUserStories: React.FC = () => {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const settled = useSettledAtTop(wrapRef);
   const stories = [
     {
       name: "Ravi Kumar",
@@ -39,8 +41,12 @@ export const FlovaUserStories: React.FC = () => {
   ];
 
   return (
-    <div id="stories" className="relative z-[15] lg:h-[235svh] lg:-mb-[100svh]">
-      <section className="lg:sticky lg:top-0 min-h-[100svh] flex items-center rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]">
+    <div ref={wrapRef} id="stories" className="relative z-[15] lg:h-[235svh] lg:-mb-[100svh]">
+      <section
+        className={`lg:sticky lg:top-0 min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)] transition-[border-radius] duration-200 ${
+          settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+        }`}
+      >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">

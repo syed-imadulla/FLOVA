@@ -228,3 +228,32 @@ export function useCountUp(target: number, durationMs = 900) {
 
   return { ref, value };
 }
+
+/** Returns true once an element's top reaches or passes the viewport top (so rounded corners flatten edge-to-edge). */
+export function useSettledAtTop(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      setSettled(el.getBoundingClientRect().top <= 16);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+
+  return settled;
+}

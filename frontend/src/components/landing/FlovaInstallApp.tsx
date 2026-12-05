@@ -1,12 +1,14 @@
-import React from "react";
+import React, { useRef } from "react";
 import { promptInstall, useInstallState } from "../../pwa/installPrompt";
-import { MaskReveal, Reveal, Tilt3D } from "./motion";
+import { MaskReveal, Reveal, Tilt3D, useSettledAtTop } from "./motion";
 import { PhoneAppPreview } from "./PhoneAppPreview";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
 
 export const FlovaInstallApp: React.FC = () => {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const settled = useSettledAtTop(wrapRef);
   const state = useInstallState();
 
   async function install() {
@@ -14,8 +16,12 @@ export const FlovaInstallApp: React.FC = () => {
   }
 
   return (
-    <div id="install" className="relative z-[16] scroll-mt-16 lg:h-[235svh] lg:-mb-[100svh]">
-      <section className="lg:sticky lg:top-0 min-h-[100svh] flex items-center rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-white shadow-[0_-20px_50px_rgba(22,24,29,0.08)]">
+    <div ref={wrapRef} id="install" className="relative z-[16] scroll-mt-16 lg:h-[235svh] lg:-mb-[100svh]">
+      <section
+        className={`lg:sticky lg:top-0 min-h-[100svh] flex items-center py-16 sm:py-20 bg-white shadow-[0_-20px_50px_rgba(22,24,29,0.08)] transition-[border-radius] duration-200 ${
+          settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+        }`}
+      >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <Reveal>
