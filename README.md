@@ -39,7 +39,6 @@
   <a href="#testing-suite">Testing</a> •
   <a href="#deployment">Deployment</a> •
   <a href="#security">Security</a> •
-  <a href="#roadmap">Roadmap</a> •
   <a href="#contributing">Contributing</a> •
   <a href="#license">License</a>
 </p>
@@ -386,32 +385,6 @@ FLOVA enforces defense-in-depth principles:
 - **Zero Exposed Secrets:** Service-role keys and signing keystores are strictly excluded from code repositories and client distribution bundles.
 
 Report vulnerabilities responsibly to the repository maintainer. For full details, see [SECURITY.md](docs/SECURITY.md).
-
----
-
-## Roadmap
-
-### Implemented (v2.0.0)
-- [x] "Tell me your day" longer listening mode & batch `/add` review
-- [x] Bills by voice pre-fill (`Rent 3000 every month on the 5th`)
-- [x] Multi-agent `ask-flova` Q&A with number grounding & language-script guard
-- [x] Repeating commitments, Savings Pots, peer debts, group splits, and Smart CSV import
-
-### Implemented (v1.0.0 – v1.0.1)
-- [x] Pure integer paise deterministic financial engine
-- [x] Day-by-day 30-day forward cash runway simulation
-- [x] Custodial cash isolation (`not_mine` / COD)
-- [x] Multilingual voice transcription via Groq Whisper Large v3 Turbo
-- [x] Smart capture OCR with receipt line items and UPI UTR de-duplication
-- [x] Accounts receivable/payable with partial settlements
-- [x] WISH 2.0 persistent micro-savings goals
-- [x] Signed Android native APK distribution with Android App Links
-
-### Planned
-- [ ] On-device speech recognition via compressed WebAssembly / ONNX models
-- [ ] Bank statement PDF reconciliation parser
-- [ ] Direct UPI payment deep-linking
-- [ ] Multi-device sync indicators with offline-first write queue
 
 ---
 
