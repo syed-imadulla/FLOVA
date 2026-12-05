@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../auth/useSession";
-import { addCommitment, listCommitments, setCommitmentStatus } from "../services/data";
-import type { Commitment, CommitmentStatus, NewCommitment } from "../types/contracts";
+import { addCommitment, closeCommitmentOccurrence, listCommitments, setCommitmentStatus, updateCommitment } from "../services/data";
+import type { Commitment, CommitmentKind, CommitmentStatus, ISODate, NewCommitment, Paise, RepeatRule } from "../types/contracts";
 import { useDataVersion } from "./DataVersionProvider";
 
 export function useCommitments(filter: CommitmentStatus | "all" = "upcoming") {
@@ -65,5 +65,28 @@ export function useCommitments(filter: CommitmentStatus | "all" = "upcoming") {
     [bump]
   );
 
-  return { items, loading, error, add, setStatus, reload: fetchCommitments };
+  const update = useCallback(
+    async (
+      id: string,
+      patch: { title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; category?: string; repeat?: RepeatRule | null },
+      existing?: Pick<Commitment, "series_id" | "series_start" | "due_date">
+    ): Promise<Commitment> => {
+      const updated = await updateCommitment(id, patch, existing);
+      bump();
+      return updated;
+    },
+    [bump]
+  );
+
+  /** Paid or cancelled; a repeating bill gets its next occurrence unless createNext is false. */
+  const close = useCallback(
+    async (id: string, status: "paid" | "cancelled", createNext = true) => {
+      const res = await closeCommitmentOccurrence(id, status, createNext);
+      bump();
+      return res;
+    },
+    [bump]
+  );
+
+  return { items, loading, error, add, update, setStatus, close, reload: fetchCommitments };
 }

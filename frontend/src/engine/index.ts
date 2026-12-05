@@ -10,8 +10,30 @@ export {
 } from "./balance";
 
 export {
+  calculatePeerDebtSummary,
+  validateAndApplySettlement,
+  validatePeerDebt,
+  type PeerDebtSummary,
+  type SettlementApplicationResult,
+} from "./peerDebtEngine";
+
+export {
+  calculateGroupCashAndBalances,
+  computeGroupExpenseAccounting,
+  splitCustom,
+  splitEqual,
+  splitPercentage,
+  type ComputedSplitShare,
+  type GroupAccountingSplit,
+  type GroupCashAndBalanceSummary,
+  type SplitParticipant,
+} from "./groupSplitEngine";
+
+export {
   addDays,
+  analyzeCashShortage,
   calculateDailyRunway,
+  type CashShortageAnalysis,
   type DailyProjectionEntry,
   type RunwayProjectionInput,
   type RunwayProjectionResult,
@@ -115,6 +137,64 @@ export {
 
 export {
   analyzeSpendingIntelligence,
+  ANOMALY_THRESHOLDS,
+  PROTECTED_ESSENTIAL_CATEGORIES,
+  SMALL_EXPENSE_MAX_PAISE,
+  SMALL_EXPENSE_MIN_COUNT,
   type CategorySpending,
+  type FrequentSmallExpense,
+  type SpendingAnomaly,
   type SpendingIntelligenceReport,
 } from "./spendingIntelligence";
+
+export {
+  analyzeMoneyFlowIntelligence,
+  type DebtPressureIntelligence,
+  type EarningsIntelligence,
+  type MoneyFlowIntelligenceInput,
+  type MoneyFlowIntelligenceReport,
+  type MoneyFlowStory,
+  type MoneyFlowSuggestion,
+  type MoneyFlowSummary,
+} from "./moneyFlowIntelligence";
+
+export {
+  assessFinancialHealth,
+  type FinancialHealthIndicator,
+  type FinancialHealthInput,
+  type FinancialHealthReport,
+  type HealthIndicatorStatus,
+} from "./financialHealth";
+
+export {
+  analyzeWishGoals,
+  normalizeWishGoalForEngine,
+  recommendAffordableSavings,
+  simulateWishContribution,
+  type SavingsRecommendationInput,
+  type SavingsRecommendationMode,
+  type SavingsRecommendationResult,
+  type WishContributionCadence,
+  type WishGoalAnalysis,
+  type WishGoalEngineStatus,
+  type WishGoalInput,
+  type WishIntelligenceInput,
+  type WishIntelligenceReport,
+} from "./wishIntelligence";
+
+export {
+  calculateSafeToSpend,
+  type SafeToSpendInput,
+  type SafeToSpendResult,
+} from "./safeToSpend";
+
+export {
+  buildDebtRepaymentPlan,
+  compareRepaymentBudgets,
+  type CreditorDebtSummary,
+  type DebtObligationItem,
+  type DebtRepaymentPlan,
+  type DebtRepaymentPlannerInput,
+  type DebtUrgency,
+  type RepaymentBudgetComparison,
+} from "./debtRepaymentPlanner";

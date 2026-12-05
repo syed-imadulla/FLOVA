@@ -1,0 +1,264 @@
+// =====================================================================
+// FLOVA 2.0 | Phase 7D: Multilingual TTS Service & Fallback Hierarchy
+// Hierarchy: Sarvam Bulbul (Edge) -> Android Native TTS -> Browser Speech -> Text-only
+// Zero API keys in frontend. Prevents overlapping playback and silent language swaps.
+// =====================================================================
+
+import { Capacitor } from "@capacitor/core";
+import { supabase } from "../lib/supabase";
+import { resolveSpeechLocale } from "../ai/sessionContext";
+
+export type TtsProvider = "sarvam_bulbul" | "android_native" | "browser_speech" | "text_only";
+
+export interface TtsSpeakResult {
+  played: boolean;
+  provider: TtsProvider;
+  locale: string;
+  interrupted?: boolean;
+  error?: string;
+}
+
+export interface TtsDeps {
+  invokeSarvam?: (text: string, language: string) => Promise<{ audioBase64: string; mimeType?: string } | null>;
+  playAudioDataUrl?: (dataUrl: string, signal: AbortSignal) => Promise<void>;
+  androidSpeak?: (text: string, locale: string) => Promise<void>;
+  androidStop?: () => Promise<void>;
+  browserSpeak?: (text: string, locale: string, signal: AbortSignal) => Promise<void>;
+  browserStop?: () => void;
+  isAndroidNative?: () => boolean;
+}
+
+export const SUPPORTED_TTS_LANGUAGES = new Set([
+  "auto",
+  "kn",
+  "hi",
+  "te",
+  "ta",
+  "ml",
+  "en",
+  "mr",
+  "gu",
+  "pa",
+  "hinglish",
+]);
+
+export function isSupportedTtsLanguage(lang: string): boolean {
+  const norm = lang.trim().toLowerCase().replace(/-in$/, "");
+  return SUPPORTED_TTS_LANGUAGES.has(norm);
+}
+
+function defaultIsAndroidNative(): boolean {
+  try {
+    return typeof Capacitor !== "undefined" && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+  } catch {
+    return false;
+  }
+}
+
+async function defaultInvokeSarvam(text: string, language: string) {
+  const { data, error } = await supabase.functions.invoke("speak-tts", {
+    body: { text, language },
+  });
+  if (error || !data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
+    return null;
+  }
+  return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/wav" };
+}
+
+function defaultPlayAudioDataUrl(dataUrl: string, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof Audio === "undefined") {
+      reject(new Error("HTMLAudioElement unavailable."));
+      return;
+    }
+    const audio = new Audio(dataUrl);
+    const onAbort = () => {
+      audio.pause();
+      audio.src = "";
+      reject(new Error("INTERRUPTED"));
+    };
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    audio.onended = () => {
+      signal.removeEventListener("abort", onAbort);
+      audio.src = "";
+      resolve();
+    };
+    audio.onerror = () => {
+      signal.removeEventListener("abort", onAbort);
+      audio.src = "";
+      reject(new Error("Audio playback error."));
+    };
+    void audio.play().catch((err) => {
+      signal.removeEventListener("abort", onAbort);
+      audio.src = "";
+      reject(err);
+    });
+  });
+}
+
+async function defaultAndroidSpeak(text: string, locale: string): Promise<void> {
+  const plugin = (Capacitor as any)?.Plugins?.FlovaTts;
+  if (!plugin || typeof plugin.speak !== "function") {
+    throw new Error("FlovaTts plugin unavailable.");
+  }
+  await plugin.speak({ text, locale });
+}
+
+async function defaultAndroidStop(): Promise<void> {
+  try {
+    const plugin = (Capacitor as any)?.Plugins?.FlovaTts;
+    if (plugin && typeof plugin.stop === "function") {
+      await plugin.stop();
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+function defaultBrowserSpeak(text: string, locale: string, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      reject(new Error("Browser speechSynthesis unavailable."));
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = locale;
+    const onAbort = () => {
+      window.speechSynthesis.cancel();
+      reject(new Error("INTERRUPTED"));
+    };
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    utter.onend = () => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    utter.onerror = () => {
+      signal.removeEventListener("abort", onAbort);
+      reject(new Error("Browser TTS error."));
+    };
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+function defaultBrowserStop(): void {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+/**
+ * Stateful TTS controller guaranteeing single active playback, immediate interruption,
+ * deterministic fallback hierarchy, and full resource cleanup.
+ */
+export function createTtsController(deps: TtsDeps = {}) {
+  let seq = 0;
+  let activeAbort: AbortController | null = null;
+
+  const invokeSarvam = deps.invokeSarvam ?? defaultInvokeSarvam;
+  const playAudioDataUrl = deps.playAudioDataUrl ?? defaultPlayAudioDataUrl;
+  const androidSpeak = deps.androidSpeak ?? defaultAndroidSpeak;
+  const androidStop = deps.androidStop ?? defaultAndroidStop;
+  const browserSpeak = deps.browserSpeak ?? defaultBrowserSpeak;
+  const browserStop = deps.browserStop ?? defaultBrowserStop;
+  const isAndroidNative = deps.isAndroidNative ?? defaultIsAndroidNative;
+
+  function stop(): void {
+    seq += 1;
+    if (activeAbort) {
+      activeAbort.abort();
+      activeAbort = null;
+    }
+    browserStop();
+    void androidStop();
+  }
+
+  async function speak(text: string, language = "auto"): Promise<TtsSpeakResult> {
+    const clean = text.trim();
+    if (!clean) {
+      return { played: false, provider: "text_only", locale: "en-IN", error: "Empty text." };
+    }
+
+    stop();
+    const mySeq = seq;
+    const controller = new AbortController();
+    activeAbort = controller;
+
+    if (!isSupportedTtsLanguage(language)) {
+      return {
+        played: false,
+        provider: "text_only",
+        locale: language,
+        error: `Unsupported language '${language}'. Showing text response instead.`,
+      };
+    }
+
+    const locale = resolveSpeechLocale(
+      language,
+      typeof navigator !== "undefined" ? navigator.language : undefined
+    );
+
+    // 1. Primary: Sarvam Bulbul (server-side)
+    try {
+      const sarvam = await invokeSarvam(clean, language);
+      if (mySeq !== seq || controller.signal.aborted) {
+        return { played: false, provider: "sarvam_bulbul", locale, interrupted: true };
+      }
+      if (sarvam?.audioBase64) {
+        const mime = sarvam.mimeType || "audio/wav";
+        await playAudioDataUrl(`data:${mime};base64,${sarvam.audioBase64}`, controller.signal);
+        return { played: true, provider: "sarvam_bulbul", locale };
+      }
+    } catch (err) {
+      if (mySeq !== seq || controller.signal.aborted || (err instanceof Error && err.message === "INTERRUPTED")) {
+        return { played: false, provider: "sarvam_bulbul", locale, interrupted: true };
+      }
+    }
+
+    // 2. Fallback: Android Native TextToSpeech
+    if (isAndroidNative()) {
+      try {
+        await androidSpeak(clean, locale);
+        if (mySeq !== seq || controller.signal.aborted) {
+          return { played: false, provider: "android_native", locale, interrupted: true };
+        }
+        return { played: true, provider: "android_native", locale };
+      } catch (err) {
+        if (mySeq !== seq || controller.signal.aborted || (err instanceof Error && err.message === "INTERRUPTED")) {
+          return { played: false, provider: "android_native", locale, interrupted: true };
+        }
+      }
+    }
+
+    // 3. Secondary Fallback: Browser Web Speech API
+    try {
+      await browserSpeak(clean, locale, controller.signal);
+      if (mySeq !== seq || controller.signal.aborted) {
+        return { played: false, provider: "browser_speech", locale, interrupted: true };
+      }
+      return { played: true, provider: "browser_speech", locale };
+    } catch (err) {
+      if (mySeq !== seq || controller.signal.aborted || (err instanceof Error && err.message === "INTERRUPTED")) {
+        return { played: false, provider: "browser_speech", locale, interrupted: true };
+      }
+    }
+
+    // 4. Text-only fallback
+    return {
+      played: false,
+      provider: "text_only",
+      locale,
+      error: "Voice playback unavailable on this device. Showing text response.",
+    };
+  }
+
+  return { speak, stop, cleanup: stop };
+}

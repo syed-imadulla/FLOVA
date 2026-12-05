@@ -4,7 +4,9 @@
 // =====================================================================
 
 import type { Paise, RunwayInput } from "../types/contracts";
-import { safeAdd, safeSub, validateBalanceCheckin, validatePayout } from "./validation";
+import { calculateGroupCashAndBalances } from "./groupSplitEngine";
+import { calculatePeerDebtSummary } from "./peerDebtEngine";
+import { isAfterTimestamp, safeAdd, safeSub, validateBalanceCheckin, validatePayout } from "./validation";
 
 export type ConfirmedBalanceStatus =
   | "CONFIRMED"
@@ -13,16 +15,37 @@ export type ConfirmedBalanceStatus =
 
 export interface ConfirmedBalanceBreakdown {
   startingPersonalPaise: Paise;
+  startingCashPaise: Paise;
+  startingBankPaise: Paise;
+  cashBalancePaise: number;
+  bankBalancePaise: number;
+  unallocatedDeltaPaise: number;
   confirmedIncomePaise: Paise;
+  earnedIncomePaise?: Paise;
+  nonEarnedInflowPaise?: Paise;
   confirmedExpensePaise: Paise;
   netTransactionsPaise: number;
+  peerDebtCashDeltaPaise?: number;
   endingPersonalPaise: number;
+}
+
+function toLocalISODateFromTimestamp(ts: string): string {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return ts.slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export interface ConfirmedBalanceResult {
   status: ConfirmedBalanceStatus;
   confirmedBalancePaise: number | null;
   custodialOwedPaise: number | null;
+  peerLiabilityPaise?: Paise;
+  peerReceivablePaise?: Paise;
+  groupLiabilityPaise?: Paise;
+  groupReceivablePaise?: Paise;
   breakdown?: ConfirmedBalanceBreakdown;
   reason?: string;
   appliedTransactionCount?: number;
@@ -87,10 +110,16 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
 
   // Initial balances established at check-in moment
   const startingPersonal = safeSub(safeAdd(cash, bank), notMine);
+  const checkinLocalDate = toLocalISODateFromTimestamp(checkedAt);
   let runningPersonal: number = startingPersonal;
   let runningCustodial: number = notMine;
+  let cashDelta = 0;
+  let bankDelta = 0;
+  let unallocatedDelta = 0;
 
   let confirmedIncome = 0;
+  let earnedIncome = 0;
+  let nonEarnedInflow = 0;
   let confirmedExpense = 0;
   let appliedCount = 0;
 
@@ -105,16 +134,32 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
       }
       seenTransactionIds.add(tx.id);
 
-      // Timestamp gate: count only transactions created AFTER the check-in was captured
-      if (tx.createdAt <= checkedAt) {
+      // Gate: count only transactions created AFTER check-in AND dated on/after check-in local date
+      // (backdated historical entries created after a check-in must not inflate post-check-in cash).
+      if (!isAfterTimestamp(tx.createdAt, checkedAt) || tx.date < checkinLocalDate) {
         continue;
       }
 
       appliedCount++;
 
       if (tx.ownership === "mine") {
+        const delta = tx.type === "income" ? tx.amount : -tx.amount;
+        if (tx.paymentMethod === "cash") {
+          cashDelta = safeAdd(cashDelta, delta);
+        } else if (tx.paymentMethod === "bank" || tx.paymentMethod === "upi") {
+          bankDelta = safeAdd(bankDelta, delta);
+        } else {
+          unallocatedDelta = safeAdd(unallocatedDelta, delta);
+        }
+
         if (tx.type === "income") {
           confirmedIncome = safeAdd(confirmedIncome, tx.amount);
+          const inflowCat = tx.inflowCategory ?? "earned";
+          if (inflowCat === "earned") {
+            earnedIncome = safeAdd(earnedIncome, tx.amount);
+          } else {
+            nonEarnedInflow = safeAdd(nonEarnedInflow, tx.amount);
+          }
           runningPersonal = safeAdd(runningPersonal, tx.amount);
         } else if (tx.type === "expense") {
           confirmedExpense = safeAdd(confirmedExpense, tx.amount);
@@ -141,15 +186,70 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
     }
   }
 
+  // Integrate peer debt cash movements (borrowed, lent, repayments) created AFTER latest check-in.
+  // Single source of truth: these are never duplicated in transactions.
+  let peerLiabilityPaise: Paise = 0;
+  let peerReceivablePaise: Paise = 0;
+  let peerDebtCashDeltaPaise = 0;
+  if ((input.peerDebts && input.peerDebts.length > 0) || (input.debtSettlements && input.debtSettlements.length > 0)) {
+    try {
+      const peerSummary = calculatePeerDebtSummary({
+        peerDebts: input.peerDebts,
+        debtSettlements: input.debtSettlements,
+        checkedAt,
+      });
+      peerLiabilityPaise = peerSummary.totalOwedByUserPaise;
+      peerReceivablePaise = peerSummary.totalReceivablePaise;
+      peerDebtCashDeltaPaise = peerSummary.netCashDeltaSinceCheckinPaise;
+      unallocatedDelta = safeAdd(unallocatedDelta, peerDebtCashDeltaPaise);
+      runningPersonal = safeAdd(runningPersonal, peerDebtCashDeltaPaise);
+    } catch (err) {
+      return {
+        status: "INVALID_INPUT",
+        confirmedBalancePaise: null,
+        custodialOwedPaise: null,
+        reason: err instanceof Error ? err.message : "Invalid peer debt input.",
+      };
+    }
+  }
+
+  let groupLiabilityPaise: Paise = 0;
+  let groupReceivablePaise: Paise = 0;
+  if ((input.groupSplits && input.groupSplits.length > 0) || (input.groupSettlements && input.groupSettlements.length > 0)) {
+    const groupSummary = calculateGroupCashAndBalances({
+      groupSplits: input.groupSplits,
+      groupSettlements: input.groupSettlements,
+      checkedAt,
+    });
+    groupLiabilityPaise = groupSummary.totalGroupLiabilityPaise;
+    groupReceivablePaise = groupSummary.totalGroupReceivablePaise;
+    peerLiabilityPaise = safeAdd(peerLiabilityPaise, groupLiabilityPaise);
+    peerReceivablePaise = safeAdd(peerReceivablePaise, groupReceivablePaise);
+    unallocatedDelta = safeAdd(unallocatedDelta, groupSummary.netCashDeltaSinceCheckinPaise);
+    runningPersonal = safeAdd(runningPersonal, groupSummary.netCashDeltaSinceCheckinPaise);
+  }
+
   return {
     status: "CONFIRMED",
     confirmedBalancePaise: runningPersonal,
     custodialOwedPaise: runningCustodial,
+    peerLiabilityPaise,
+    peerReceivablePaise,
+    groupLiabilityPaise,
+    groupReceivablePaise,
     breakdown: {
       startingPersonalPaise: startingPersonal,
+      startingCashPaise: cash,
+      startingBankPaise: bank,
+      cashBalancePaise: safeAdd(cash, cashDelta),
+      bankBalancePaise: safeAdd(bank, bankDelta),
+      unallocatedDeltaPaise: unallocatedDelta,
       confirmedIncomePaise: confirmedIncome,
+      earnedIncomePaise: earnedIncome,
+      nonEarnedInflowPaise: nonEarnedInflow,
       confirmedExpensePaise: confirmedExpense,
       netTransactionsPaise: safeSub(confirmedIncome, confirmedExpense),
+      peerDebtCashDeltaPaise,
       endingPersonalPaise: runningPersonal,
     },
     appliedTransactionCount: appliedCount,

@@ -13,6 +13,7 @@ import {
   MAX_TEXT_LENGTH,
   type ValidatedAudioResult,
 } from "../_shared/payload-validator.ts";
+import { sanitizeVoiceExtraction } from "./intentSchema.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +28,14 @@ interface ProcessVoiceRequest {
   text?: string;
   candidateId?: string;
   language?: string;
+  conversationId?: string;
+  pendingAction?: {
+    candidateId?: string;
+    type?: string;
+    amount?: string;
+    category?: string;
+    expenseType?: string;
+  };
 }
 
 // ---------- Groq model selection (self-healing) ----------
@@ -413,13 +422,18 @@ Follow these strict rules:
      - NEVER duplicate or copy an amount across transactions. In "I spent ₹250 on groceries and earned ₹800 from a freelance project", the expense has amount="250" (groceries, living) and the income has amount="800" (freelance).
      - NEVER reuse an amount from one clause for another unless explicitly stated by the user. If an event has no amount mentioned, set its amount to null and clarification_required to true.
      - Also set "transaction" to the first transaction object for backwards compatibility.
-   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", or "general"), and leave transaction=null.
+   - LOANS, REPAYMENTS & OWN-ACCOUNT TRANSFERS ARE NOT INCOME OR EXPENSES (CRITICAL):
+     - Borrowing (e.g. "borrowed 2000 from my brother", "took a loan", "उधार लिया", "कर्ज लिया", "ಸಾಲ ತಗೊಂಡೆ", "అప్పు తీసుకున్నాను", "கடன் வாங்கினேன்", "കടം വാങ്ങി", "ادھار لیا"), lending (e.g. "lent 500 to Ravi", "उधार दिया", "ಸಾಲ ಕೊಟ್ಟೆ", "అప్పు ఇచ్చాను", "கடன் கொடுத்தேன்"), paying a person back, being paid back, and moving money between the user's own cash, bank or wallet (ATM withdrawal, cash deposit, "moved 500 from bank to cash") MUST NOT be returned as income or expense.
+     - Leave these events out of "transactions". Keep any other real income or expense from the same utterance (e.g. in "Earned 900 and lent 300 to Ravi", return only the ₹900 income).
+     - If nothing else remains, set entry_intent="unknown", transactions=[], transaction=null, clarification_required=true, and add the question "Is this a loan you took, a loan you gave, or money moved between your own accounts?".
+     - EMI or instalment payments (e.g. "paid 2000 bike EMI") remain normal expenses.
+   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "debt_overview", "what_if", or "general"), and leave transaction=null. For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
    - All amounts in the DTO MUST be decimal rupee strings (e.g. "120" or "450.50") or null.
 
 4. Output Schema (JSON only):
 {
   "entry_intent": "transaction" | "expected_payout" | "balance_checkin" | "financial_query" | "unknown",
-  "action_intent": "create" | "correct" | "clarify" | "cancel" | "unknown",
+  "action_intent": "create" | "correct" | "clarify" | "cancel" | "confirm" | "unknown",
   "target_id": null,
   "transactions": [
     {
@@ -457,9 +471,15 @@ Follow these strict rules:
     "checked_at": string | null
   } | null,
   "financial_query": {
-    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "general",
+    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "safe_to_spend" | "wish_status" | "debt_overview" | "what_if" | "general",
     "target_date": string | null,
-    "target_entity": string | null
+    "target_entity": string | null,
+    "scenario_params": {
+      "income_change_percent": number | null,
+      "payout_delay_days": number | null,
+      "one_time_expense_rupees": number | null,
+      "one_time_income_rupees": number | null
+    } | null
   } | null,
   "metadata": {
     "certainty": number,
@@ -469,6 +489,10 @@ Follow these strict rules:
     "raw_utterance": string
   }
 }`;
+
+    const pendingContext = body.pendingAction
+      ? `\n\nPending transaction awaiting user review/confirmation: type=${body.pendingAction.type || "unknown"}, amount=₹${body.pendingAction.amount || "?"}, category=${body.pendingAction.category || "other"}, expenseType=${body.pendingAction.expenseType || "?"}. If the user explicitly confirms/saves it, set entry_intent="transaction" and action_intent="confirm". If they cancel/discard it, set action_intent="cancel". If they correct a field, set action_intent="correct".`
+      : "";
 
     const { res: groqRes } = await groqWithModelFallback(groqApiKey, "chat", (model) =>
       fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -481,7 +505,7 @@ Follow these strict rules:
           model,
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: `${todayContext()}\n\nSpoken utterance:\n"${transcript}"` },
+            { role: "user", content: `${todayContext()}${pendingContext}\n\nSpoken utterance:\n"${transcript}"` },
           ],
           response_format: { type: "json_object" },
           temperature: 0.1,
@@ -522,14 +546,8 @@ Follow these strict rules:
       );
     }
 
-    extraction.metadata = extraction.metadata || {
-      certainty: 0.7,
-      clarification_required: false,
-      clarification_reason: null,
-      clarification_questions: [],
-      raw_utterance: transcript,
-    };
-    extraction.metadata.raw_utterance = transcript;
+    const { extraction: sanitizedExtraction, turnAction } = sanitizeVoiceExtraction(extraction, transcript);
+    extraction = sanitizedExtraction;
 
     // 7. Construct candidates for transaction intents
     let candidate = null;
@@ -538,7 +556,12 @@ Follow these strict rules:
       ? extraction.transactions
       : extraction.transaction ? [extraction.transaction] : [];
 
-    if (extraction.entry_intent === "transaction" && txList.length > 0) {
+    if (
+      extraction.entry_intent === "transaction" &&
+      turnAction.action_intent !== "cancel" &&
+      turnAction.action_intent !== "confirm" &&
+      txList.length > 0
+    ) {
       for (let i = 0; i < txList.length; i++) {
         const tx = txList[i];
         let amountPaise: number | null = null;
@@ -593,6 +616,7 @@ Follow these strict rules:
         transcript,
         stt_provider: sttProvider,
         extraction,
+        turn_action: turnAction,
         candidate,
         candidates,
       }),

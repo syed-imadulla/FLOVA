@@ -6,16 +6,23 @@
 // =====================================================================
 
 import type { RunwayInput, Paise, ISODate } from "../types/contracts";
-import { calculateDailyRunway } from "./runway";
+import { addDays, calculateDailyRunway } from "./runway";
 import { calculateConfirmedBalance } from "./balance";
+import { todayLocalISO } from "../data/dates";
 
 export interface ScenarioParameters {
-  incomeChangePercent?: number; // e.g. -30 (30% less income), +20 (20% bonus)
+  incomeChangePercent?: number; // e.g. -20 (20% less income), +20 (20% bonus)
+  /** Optional forecasted income basis (paise) when no pending payouts exist. */
+  expectedIncomeBasisPaise?: Paise;
   dailySpendingChangePaise?: Paise; // e.g. -10000 (spend ₹100 less each day)
   payoutDelayDays?: number; // e.g. 7 (upcoming payouts delayed by 1 week)
-  oneTimeExpensePaise?: Paise; // e.g. 300000 (unexpected ₹3,000 emergency expense)
+  oneTimeExpensePaise?: Paise; // e.g. 100000 (unexpected ₹1,000 emergency expense)
   oneTimeIncomePaise?: Paise; // e.g. 200000 (unexpected ₹2,000 extra payment)
   oneTimeEventDate?: ISODate;
+  /** Optional commitment ID to simulate paying today instead of on its due date (no double-count). */
+  payCommitmentEarlyId?: string;
+  /** Optional local YYYY-MM-DD anchor date (defaults to todayLocalISO()). */
+  todayISO?: ISODate;
 }
 
 export interface ScenarioSimulationResult {
@@ -70,20 +77,50 @@ export function simulateScenario(
     }
   }
 
-  // B. Adjust payout delay
-  if (params.payoutDelayDays && params.payoutDelayDays > 0) {
-    for (const p of modifiedInput.payouts) {
-      if (p.expectedDate) {
-        const d = new Date(p.expectedDate + "T00:00:00Z");
-        d.setUTCDate(d.getUTCDate() + params.payoutDelayDays);
-        p.expectedDate = d.toISOString().split("T")[0];
+  // B. Capture baseline earliest payout before applying delay
+  let originalExpectedBasis = 0;
+  let originalEarliestPayoutDate: ISODate | null = null;
+  for (const p of input.payouts) {
+    if (p.status === "cancelled" || p.status === "settled" || p.status === "unearned") continue;
+    const rem = Math.max(0, (p.expected ?? 0) - (p.received ?? 0));
+    if (rem > 0) {
+      originalExpectedBasis += rem;
+      if (p.expectedDate && (!originalEarliestPayoutDate || p.expectedDate < originalEarliestPayoutDate)) {
+        originalEarliestPayoutDate = p.expectedDate;
       }
     }
   }
 
-  // C. Add one-time hypothetical expense / income
-  const todayISO = new Date().toISOString().split("T")[0];
+  // Adjust payout delay on cloned payouts
+  if (params.payoutDelayDays && params.payoutDelayDays > 0) {
+    for (const p of modifiedInput.payouts) {
+      if (p.expectedDate) {
+        p.expectedDate = addDays(p.expectedDate, params.payoutDelayDays);
+      }
+    }
+  }
+
+  // C. Add one-time hypothetical expense / income (and optional early commitment payment)
+  const todayISO = params.todayISO || todayLocalISO();
   const eventDate = params.oneTimeEventDate || todayISO;
+  const simNowISO = new Date().toISOString();
+
+  if (params.payCommitmentEarlyId) {
+    const idx = modifiedInput.commitments.findIndex((c) => c.id === params.payCommitmentEarlyId);
+    if (idx !== -1) {
+      const [earlyComm] = modifiedInput.commitments.splice(idx, 1);
+      modifiedInput.transactionsSinceCheckin.push({
+        id: `sim-early-comm-${earlyComm.id}`,
+        type: "expense",
+        amount: earlyComm.amount,
+        ownership: "mine",
+        expenseType: "living",
+        payoutId: null,
+        date: eventDate,
+        createdAt: simNowISO,
+      });
+    }
+  }
 
   if (params.oneTimeExpensePaise && params.oneTimeExpensePaise > 0) {
     modifiedInput.transactionsSinceCheckin.push({
@@ -94,7 +131,7 @@ export function simulateScenario(
       expenseType: "living",
       payoutId: null,
       date: eventDate,
-      createdAt: new Date().toISOString(),
+      createdAt: simNowISO,
     });
   }
 
@@ -107,35 +144,115 @@ export function simulateScenario(
       expenseType: null,
       payoutId: null,
       date: eventDate,
-      createdAt: new Date().toISOString(),
+      createdAt: simNowISO,
     });
   }
 
-  // D. Adjust future expected payouts by percent
-  if (params.incomeChangePercent && params.incomeChangePercent !== 0) {
-    const factor = 1 + params.incomeChangePercent / 100;
-    for (const p of modifiedInput.payouts) {
-      p.expected = Math.max(0, Math.round(p.expected * factor));
+  // D. Compute expected-income shift basis WITHOUT altering confirmedBalancePaise
+  let expectedIncomeBasis = 0;
+  let earliestPayoutDate: ISODate | null = null;
+  for (const p of modifiedInput.payouts) {
+    if (p.status === "cancelled" || p.status === "settled" || p.status === "unearned") continue;
+    const rem = Math.max(0, (p.expected ?? 0) - (p.received ?? 0));
+    if (rem > 0) {
+      expectedIncomeBasis += rem;
+      if (p.expectedDate && (!earliestPayoutDate || p.expectedDate < earliestPayoutDate)) {
+        earliestPayoutDate = p.expectedDate;
+      }
     }
   }
+  if (expectedIncomeBasis === 0 && params.expectedIncomeBasisPaise && params.expectedIncomeBasisPaise > 0) {
+    expectedIncomeBasis = params.expectedIncomeBasisPaise;
+  }
 
-  // 3. Calculate simulated runway
+  const hasIncomeShift = Boolean(params.incomeChangePercent && params.incomeChangePercent !== 0);
+  const projectedIncomeDeltaPaise =
+    hasIncomeShift && expectedIncomeBasis > 0
+      ? Math.round(expectedIncomeBasis * (params.incomeChangePercent! / 100))
+      : 0;
+
+  // 3. Calculate simulated runway (confirmed cash remains strictly separated from forecasted income)
   const simulatedBalanceRes = calculateConfirmedBalance(modifiedInput);
   const simulatedRunway = calculateDailyRunway(modifiedInput);
 
   const simulatedConfirmedPaise = simulatedBalanceRes.confirmedBalancePaise ?? 0;
-  const simulatedProjections = simulatedRunway.projections;
+  const simulatedProjections = simulatedRunway.projections.map((entry) => ({ ...entry }));
+
+  let simulatedFirstShortfall = simulatedRunway.firstShortfallDate;
+  let simulatedFirstBufferShortfall = simulatedRunway.firstBufferShortfallDate ?? null;
+  let simulatedRunwayDays = simulatedRunway.runwayDays ?? 0;
+
+  // When payoutDelayDays > 0 and an expected payout was scheduled within the horizon,
+  // simulate the cash gap during the delay window (between original date and delayed date)
+  // without mutating confirmedBalancePaise.
+  const delayGapPaise =
+    params.payoutDelayDays && params.payoutDelayDays > 0 && originalExpectedBasis > 0 && originalEarliestPayoutDate
+      ? originalExpectedBasis
+      : 0;
+
+  if ((projectedIncomeDeltaPaise !== 0 || delayGapPaise > 0) && simulatedProjections.length > 0) {
+    const startIdx = earliestPayoutDate
+      ? Math.max(0, simulatedProjections.findIndex((d) => d.date >= earliestPayoutDate!))
+      : 0;
+    const origIdx = originalEarliestPayoutDate
+      ? simulatedProjections.findIndex((d) => d.date >= originalEarliestPayoutDate!)
+      : -1;
+    const delayedIdx =
+      originalEarliestPayoutDate && params.payoutDelayDays
+        ? simulatedProjections.findIndex((d) => d.date >= addDays(originalEarliestPayoutDate!, params.payoutDelayDays!))
+        : -1;
+    const safeBuffer = simulatedRunway.safeRunwayBufferPaise ?? 0;
+
+    simulatedFirstShortfall = null;
+    simulatedFirstBufferShortfall = null;
+    let coveredDays = 0;
+    let hitZero = false;
+
+    for (let i = 0; i < simulatedProjections.length; i++) {
+      if (projectedIncomeDeltaPaise !== 0 && i >= startIdx) {
+        simulatedProjections[i].closingBalancePaise += projectedIncomeDeltaPaise;
+        if (i > startIdx) {
+          simulatedProjections[i].openingBalancePaise += projectedIncomeDeltaPaise;
+        }
+      }
+      // During [origIdx, delayedIdx), the expected payout has NOT arrived yet -> cash is lower by delayGapPaise
+      if (delayGapPaise > 0 && origIdx !== -1 && i >= origIdx && (delayedIdx === -1 || i < delayedIdx)) {
+        simulatedProjections[i].closingBalancePaise -= delayGapPaise;
+        if (i > origIdx) {
+          simulatedProjections[i].openingBalancePaise -= delayGapPaise;
+        }
+      }
+      const close = simulatedProjections[i].closingBalancePaise;
+      if (!hitZero && close < 0) {
+        hitZero = true;
+        simulatedFirstShortfall = simulatedProjections[i].date;
+      }
+      if (!hitZero) {
+        coveredDays++;
+      }
+      if (safeBuffer > 0 && simulatedFirstBufferShortfall === null && close < safeBuffer) {
+        simulatedFirstBufferShortfall = simulatedProjections[i].date;
+      }
+    }
+    simulatedRunwayDays = coveredDays;
+  }
+
   const simulatedLastEntry = simulatedProjections[simulatedProjections.length - 1];
-  const simulatedClosingPaise = simulatedLastEntry ? simulatedLastEntry.closingBalancePaise : simulatedConfirmedPaise;
-  const simulatedRunwayDays = simulatedRunway.runwayDays ?? 0;
+  const simulatedClosingPaise = simulatedLastEntry
+    ? simulatedLastEntry.closingBalancePaise
+    : simulatedConfirmedPaise + projectedIncomeDeltaPaise;
 
   const deltaClosingBalancePaise = simulatedClosingPaise - baselineClosingPaise;
   const runwayDaysDelta = simulatedRunwayDays - baselineRunwayDays;
 
   // 4. Generate plain-English explanation
   const parts: string[] = [];
-  if (params.incomeChangePercent) {
-    parts.push(`income changes by ${params.incomeChangePercent > 0 ? "+" : ""}${params.incomeChangePercent}%`);
+  if (hasIncomeShift) {
+    if (expectedIncomeBasis > 0) {
+      parts.push(`expected income changes by ${params.incomeChangePercent! > 0 ? "+" : ""}${params.incomeChangePercent}%`);
+    } else {
+      parts.push("no expected payouts or forecast basis available for income shift");
+    }
   }
   if (params.dailySpendingChangePaise) {
     const dir = params.dailySpendingChangePaise < 0 ? "spending ₹" + Math.abs(params.dailySpendingChangePaise / 100) + " less/day" : "spending ₹" + (params.dailySpendingChangePaise / 100) + " more/day";
@@ -146,6 +263,9 @@ export function simulateScenario(
   }
   if (params.payoutDelayDays) {
     parts.push(`payouts delayed by ${params.payoutDelayDays} days`);
+  }
+  if (params.payCommitmentEarlyId) {
+    parts.push("paying an upcoming commitment early");
   }
 
   const scenarioDesc = parts.length > 0 ? parts.join(", ") : "custom adjustments";
@@ -173,8 +293,8 @@ export function simulateScenario(
       confirmedBalancePaise: simulatedConfirmedPaise,
       closingBalancePaise: simulatedClosingPaise,
       runwayDays: simulatedRunwayDays,
-      firstShortfallDate: simulatedRunway.firstShortfallDate,
-      firstBufferShortfallDate: simulatedRunway.firstBufferShortfallDate ?? null,
+      firstShortfallDate: simulatedFirstShortfall,
+      firstBufferShortfallDate: simulatedFirstBufferShortfall,
     },
     deltaClosingBalancePaise,
     runwayDaysDelta,

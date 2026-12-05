@@ -51,6 +51,33 @@ export function detectSupportedMimeType(): string | null {
 
 const MAX_RECORDING_SECONDS = 60; // 60 seconds max voice note limit
 const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024; // 10MB limit
+export const VAD_SPEECH_RMS = 0.025;
+export const VAD_SILENCE_RMS = 0.015;
+export const VAD_SILENCE_STOP_MS = 1600;
+
+/**
+ * Stateful RMS silence detector: prevents premature stops before speech begins
+ * or during brief mid-sentence pauses (< silenceMs), and stops once silence
+ * persists for `silenceMs` after speech was detected.
+ */
+export function createVadTracker(silenceMs = VAD_SILENCE_STOP_MS) {
+  let heardSpeech = false;
+  let lastSpeechAt = 0;
+
+  return {
+    sample(rms: number, now = Date.now()): { heardSpeech: boolean; shouldStop: boolean } {
+      if (rms > VAD_SPEECH_RMS) {
+        heardSpeech = true;
+        lastSpeechAt = now;
+        return { heardSpeech, shouldStop: false };
+      }
+      if (heardSpeech && rms < VAD_SILENCE_RMS && now - lastSpeechAt >= silenceMs) {
+        return { heardSpeech, shouldStop: true };
+      }
+      return { heardSpeech, shouldStop: false };
+    },
+  };
+}
 
 export function useAudioRecorder(): AudioRecorderResult {
   const [status, setStatus] = useState<RecorderStatus>("idle");
@@ -63,6 +90,8 @@ export function useAudioRecorder(): AudioRecorderResult {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const vadTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const startTimeRef = useRef<number>(0);
 
   const isSupported = typeof window !== "undefined" && typeof navigator?.mediaDevices?.getUserMedia === "function" && typeof MediaRecorder !== "undefined";
@@ -72,9 +101,21 @@ export function useAudioRecorder(): AudioRecorderResult {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (vadTimerRef.current) {
+      clearInterval(vadTimerRef.current);
+      vadTimerRef.current = null;
+    }
   }, []);
 
   const cleanupStream = useCallback(() => {
+    if (audioCtxRef.current) {
+      try {
+        void audioCtxRef.current.close();
+      } catch {
+        // ignore
+      }
+      audioCtxRef.current = null;
+    }
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach((track) => {
         try {
@@ -174,6 +215,35 @@ export function useAudioRecorder(): AudioRecorderResult {
           stopRecording();
         }
       }, 500);
+
+      // Automatic end-of-speech silence detection (1.6s post-speech silence)
+      try {
+        const AudioCtx = (window as any).AudioContext || (window as any).webkitAudioContext;
+        if (AudioCtx) {
+          const ctx: AudioContext = new AudioCtx();
+          audioCtxRef.current = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          const buf = new Uint8Array(analyser.fftSize);
+          const vad = createVadTracker(VAD_SILENCE_STOP_MS);
+          vadTimerRef.current = setInterval(() => {
+            analyser.getByteTimeDomainData(buf);
+            let sumSq = 0;
+            for (let i = 0; i < buf.length; i++) {
+              const v = (buf[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / buf.length);
+            if (vad.sample(rms).shouldStop) {
+              stopRecording();
+            }
+          }, 150);
+        }
+      } catch {
+        // Fallback cleanly to manual stop if AudioContext is unavailable
+      }
     } catch (err: any) {
       clearTimer();
       cleanupStream();

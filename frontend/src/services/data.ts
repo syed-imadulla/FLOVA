@@ -1,12 +1,17 @@
 // Data services (owner: M1). Every call runs as the signed-in user; RLS on the
 // database guarantees users only ever touch their own rows. Inputs are in paise.
 import { supabase, unwrap } from "../lib/supabase";
-import { paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/money";
+import { assertPaise, paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/money";
 import { LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE } from "../lib/limits";
+import { isoTimestampToLocalDate, todayLocalISO } from "../data/dates";
+import { expandUpcomingCommitments } from "./recurrence";
 import type {
-  ActivityItem, BalanceCheckin, Commitment, CommitmentStatus, ExtractedReceiptCandidate,
+  ActivityItem, BalanceCheckin, Commitment, CommitmentKind, CommitmentStatus,
+  DebtSettlementEngineItem, ExtractedReceiptCandidate,
+  GroupSettlementEngineItem, GroupSplitEngineItem, ISODate,
   NewBalanceCheckin, NewCommitment, NewPayout, NewTransaction,
-  Payout, PayoutStatus, Profile, ProfileUpdate, RunwayInput, Transaction, VoiceTransactionCandidate,
+  Paise, PaymentMethod, Payout, PayoutStatus, PeerDebtEngineItem, Profile, ProfileUpdate,
+  RunwayInput, Transaction, VoiceTransactionCandidate,
 } from "../types/contracts";
 
 const money = (p: number | null | undefined) => (p === null || p === undefined ? p : paiseToRupeeString(p));
@@ -58,10 +63,14 @@ export async function addTransaction(t: NewTransaction): Promise<Transaction> {
   }
 
   const expectedExpenseType = t.type === "expense" && ownership === "mine" ? t.expenseType : null;
+  const expectedInflowCategory = t.type === "income" && ownership === "mine" ? (t.inflowCategory ?? null) : null;
   const insertRes = await supabase.from("transactions").insert({
     id: t.id,
     type: t.type, amount: money(t.amount), category: t.category ?? "other", description: t.description ?? null,
     expense_type: expectedExpenseType,
+    ...(expectedInflowCategory ? { inflow_category: expectedInflowCategory } : {}),
+    ...(t.paymentMethod ? { payment_method: t.paymentMethod } : {}),
+    ...(t.receiptPath ? { receipt_path: t.receiptPath } : {}),
     ownership, payout_id: t.payoutId ?? null, source: t.source ?? "manual",
     ...(t.date ? { transaction_date: t.date } : {}),
   }).select().single();
@@ -126,9 +135,22 @@ export async function updateTransaction(id: string, t: Partial<NewTransaction>):
     row.expense_type = null;
     if (isNotMine) {
       row.payout_id = null;
+      row.inflow_category = null;
+    } else if ("inflowCategory" in t) {
+      row.inflow_category = t.inflowCategory ?? null;
     }
-  } else if (t.expenseType !== undefined) {
-    row.expense_type = t.expenseType ?? null;
+  } else {
+    row.inflow_category = null;
+    if (t.expenseType !== undefined) {
+      row.expense_type = t.expenseType ?? null;
+    }
+  }
+
+  if ("paymentMethod" in t) {
+    row.payment_method = t.paymentMethod ?? null;
+  }
+  if ("receiptPath" in t) {
+    row.receipt_path = t.receiptPath ?? null;
   }
 
   if (t.payoutId !== undefined && !isNotMine) {
@@ -156,8 +178,23 @@ export async function listPayouts(): Promise<Payout[]> {
 }
 
 /** Record money actually received against a payout. The DB trigger updates received_amount and partial/settled. */
-export async function receivePayout(payoutId: string, amount: number, date?: string, idempotencyId?: string): Promise<Transaction> {
-  return addTransaction({ id: idempotencyId, type: "income", amount, category: "payout", payoutId, date });
+export async function receivePayout(
+  payoutId: string,
+  amount: number,
+  date?: string,
+  idempotencyId?: string,
+  paymentMethod: PaymentMethod = "bank"
+): Promise<Transaction> {
+  return addTransaction({
+    id: idempotencyId,
+    type: "income",
+    amount,
+    category: "payout",
+    inflowCategory: "earned",
+    paymentMethod,
+    payoutId,
+    date,
+  });
 }
 
 export async function setPayoutStatus(id: string, status: Extract<PayoutStatus, "scheduled" | "estimated" | "unearned" | "cancelled">): Promise<Payout> {
@@ -165,16 +202,85 @@ export async function setPayoutStatus(id: string, status: Extract<PayoutStatus, 
 }
 
 // ---------- commitments ----------
+function newSeriesId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (ch) =>
+        (Number(ch) ^ (Math.random() * 16) >> (Number(ch) / 4)).toString(16)
+      );
+}
+
+/** Columns for a repeat rule; a repeating bill starts a new series on its due date. */
+function repeatColumns(repeat: NewCommitment["repeat"], dueDate: string, existing?: Pick<Commitment, "series_id" | "series_start" | "due_date">) {
+  if (!repeat) return { repeat_unit: null, repeat_every: null, series_id: existing?.series_id ?? null, series_start: existing?.series_id ? existing.series_start ?? null : null };
+  if (!["week", "month", "year"].includes(repeat.unit) || !Number.isInteger(repeat.every) || repeat.every < 1 || repeat.every > 12) {
+    throw new Error("Choose how often this bill repeats.");
+  }
+  const keepSeries = existing?.series_id && existing.due_date === dueDate;
+  return {
+    repeat_unit: repeat.unit,
+    repeat_every: repeat.every,
+    series_id: existing?.series_id ?? newSeriesId(),
+    // Moving the due date restarts the schedule from the new date.
+    series_start: keepSeries ? existing!.series_start ?? dueDate : dueDate,
+  };
+}
+
 export async function addCommitment(c: NewCommitment): Promise<Commitment> {
   return unwrap(await supabase.from("commitments").insert({
     title: c.title, amount: money(c.amount), due_date: c.dueDate, category: c.category ?? "other", kind: c.kind ?? "bill",
+    ...(c.repeat ? repeatColumns(c.repeat, c.dueDate) : {}),
   }).select().single(), "Save commitment");
+}
+
+export async function updateCommitment(
+  id: string,
+  patch: { title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; category?: string; repeat?: NewCommitment["repeat"] },
+  existing?: Pick<Commitment, "series_id" | "series_start" | "due_date">
+): Promise<Commitment> {
+  const title = patch.title.trim();
+  if (!title) throw new Error("Enter a commitment title.");
+  if (!Number.isSafeInteger(patch.amount) || patch.amount <= 0) {
+    throw new Error("Commitment amount must be greater than ₹0.");
+  }
+  if (!patch.dueDate) throw new Error("Choose a due date.");
+
+  return unwrap(
+    await supabase
+      .from("commitments")
+      .update({
+        title,
+        amount: money(patch.amount),
+        due_date: patch.dueDate,
+        kind: patch.kind,
+        category: patch.category ?? "other",
+        ...(patch.repeat !== undefined ? repeatColumns(patch.repeat, patch.dueDate, existing) : {}),
+      })
+      .eq("id", id)
+      .select()
+      .single(),
+    "Update commitment"
+  );
 }
 
 export async function listCommitments(status: CommitmentStatus | "all" = "upcoming"): Promise<Commitment[]> {
   let q = supabase.from("commitments").select("*").order("due_date", { ascending: true });
   if (status !== "all") q = q.eq("status", status);
   return unwrap(await q, "Load commitments");
+}
+
+/**
+ * Closes one bill as paid or cancelled. For a repeating bill the database creates the next one in
+ * the same step (unless createNext is false, which stops the series). Safe to call twice.
+ */
+export async function closeCommitmentOccurrence(
+  id: string,
+  status: "paid" | "cancelled",
+  createNext = true
+): Promise<{ closedId: string; nextId: string | null; nextDue: ISODate | null }> {
+  const res = await supabase.rpc("close_commitment_occurrence", { p_id: id, p_status: status, p_create_next: createNext });
+  const data = unwrap(res, "Update commitment") as { closed_id: string; next_id: string | null; next_due: string | null };
+  return { closedId: data.closed_id, nextId: data.next_id ?? null, nextDue: data.next_due ?? null };
 }
 
 export async function setCommitmentStatus(id: string, status: CommitmentStatus): Promise<Commitment> {
@@ -185,13 +291,75 @@ export async function setCommitmentStatus(id: string, status: CommitmentStatus):
 /** Loads everything the engine needs, converted to paise. Missing data stays null (never silently 0). */
 export async function loadRunwayInput(): Promise<RunwayInput> {
   const [profile, checkin] = await Promise.all([getMyProfile(), getLatestCheckin()]);
-  const since = checkin ? checkin.checked_at.slice(0, 10) : undefined;
-  const [txs, payouts, commitments] = await Promise.all([
+  const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
+  const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes] = await Promise.all([
     since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
           : Promise.resolve([] as Transaction[]),
     listPayouts(),
     listCommitments("upcoming"),
+    supabase.from("peer_debts").select("*, person:people(name)"),
+    since ? supabase.from("debt_settlements").select("*").gte("created_at", checkin!.checked_at)
+          : Promise.resolve({ data: [], error: null }),
+    supabase.from("group_expense_splits").select("*"),
+    since ? supabase.from("group_settlements").select("*").gte("created_at", checkin!.checked_at)
+          : Promise.resolve({ data: [], error: null }),
   ]);
+
+  // Graceful fallback when peer_debts/debt_settlements tables are not yet migrated (v1.0.1 compatibility)
+  const peerDebts: PeerDebtEngineItem[] =
+    !peerDebtsRes.error && Array.isArray(peerDebtsRes.data)
+      ? peerDebtsRes.data.map((d: any) => ({
+          id: d.id,
+          personId: d.person_id,
+          personName: d.person?.name ?? undefined,
+          direction: d.direction,
+          totalAmountPaise: assertPaise(d.total_amount_paise),
+          remainingAmountPaise: assertPaise(d.remaining_amount_paise),
+          status: d.status,
+          dueDate: d.due_date ?? null,
+          createdAt: d.created_at,
+        }))
+      : [];
+
+  const debtSettlements: DebtSettlementEngineItem[] =
+    !settlementsRes.error && Array.isArray(settlementsRes.data)
+      ? settlementsRes.data.map((s: any) => ({
+          id: s.id,
+          debtId: s.debt_id,
+          direction: s.direction,
+          amountPaise: assertPaise(s.amount_paise),
+          settledAt: s.settled_at,
+          createdAt: s.created_at,
+        }))
+      : [];
+
+  const groupSplits: GroupSplitEngineItem[] =
+    !groupSplitsRes.error && Array.isArray(groupSplitsRes.data)
+      ? groupSplitsRes.data.map((sp: any) => ({
+          id: sp.id,
+          groupExpenseId: sp.group_expense_id,
+          isSelf: Boolean(sp.is_self),
+          personId: sp.person_id ?? null,
+          direction: sp.direction,
+          shareAmountPaise: assertPaise(sp.share_amount_paise),
+          remainingAmountPaise: assertPaise(sp.remaining_amount_paise),
+          status: sp.status,
+          createdAt: sp.created_at,
+        }))
+      : [];
+
+  const groupSettlements: GroupSettlementEngineItem[] =
+    !groupSettlementsRes.error && Array.isArray(groupSettlementsRes.data)
+      ? groupSettlementsRes.data.map((gs: any) => ({
+          id: gs.id,
+          groupExpenseSplitId: gs.group_expense_split_id,
+          direction: gs.direction,
+          amountPaise: assertPaise(gs.amount_paise),
+          settledAt: gs.settled_at,
+          createdAt: gs.created_at,
+        }))
+      : [];
+
   return {
     profile: {
       workProfile: profile.work_profile,
@@ -209,13 +377,20 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     // includes same-day rows; M3 compares createdAt with checkedAt to skip anything already in the check-in
     transactionsSinceCheckin: (txs as Transaction[]).map((t) => ({
       id: t.id, type: t.type, amount: toPaise(t.amount), ownership: t.ownership, expenseType: t.expense_type,
+      inflowCategory: t.inflow_category ?? null,
+      paymentMethod: t.payment_method ?? null,
       payoutId: t.payout_id, date: t.transaction_date, createdAt: t.created_at,
     })),
     payouts: payouts.filter((p) => p.status !== "cancelled").map((p) => ({
       id: p.id, kind: p.kind, expected: toPaise(p.expected_amount), received: toPaise(p.received_amount),
       expectedDate: p.expected_date, status: p.status,
     })),
-    commitments: commitments.map((c) => ({ id: c.id, title: c.title, amount: toPaise(c.amount), dueDate: c.due_date, kind: c.kind })),
+    // Repeating bills also add their later occurrences inside the planning window (never stored).
+    commitments: expandUpcomingCommitments(commitments, todayLocalISO()),
+    peerDebts,
+    debtSettlements,
+    groupSplits,
+    groupSettlements,
   };
 }
 
@@ -277,6 +452,9 @@ export async function listActivityTimeline(opts: {
       category: t.category,
       ownership: t.ownership,
       expenseType: t.expense_type,
+      inflowCategory: t.inflow_category ?? null,
+      paymentMethod: t.payment_method ?? null,
+      receiptPath: t.receipt_path ?? null,
       amountPaise: toPaise(t.amount),
       rupeeAmount: t.amount,
       payoutId: t.payout_id,
@@ -390,6 +568,8 @@ export async function confirmCandidateTransaction(
       category: rc.category || "other",
       description,
       expenseType: txType === "expense" ? (expenseType ?? undefined) : undefined,
+      paymentMethod: rc.paymentMethod ?? undefined,
+      receiptPath: rc.receiptPath ?? undefined,
       ownership: rc.ownership ?? "mine",
       date: rc.date ?? undefined,
       source: "ai_suggestion",

@@ -3,6 +3,7 @@
 // Usage: cd backend && npm install && npm run test:db
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
+import { setupPgliteSupabaseStubs } from "./pglite-stubs.mjs";
 
 const db = new PGlite();
 const A = "11111111-1111-1111-1111-111111111111";
@@ -12,14 +13,7 @@ const ok = (c, m) => { if (c) { pass++; console.log("  PASS", m); } else { fail+
 async function expectError(sql, m) { try { await db.exec(sql); ok(false, m + " (no error)"); } catch (e) { ok(true, m + " -> " + e.message.split("\n")[0]); } }
 
 // --- Supabase stand-ins ---
-await db.exec(`
-  create role anon nologin; create role authenticated nologin;
-  create schema auth;
-  create table auth.users (id uuid primary key, raw_user_meta_data jsonb default '{}'::jsonb);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth to authenticated, anon;
-  grant execute on function auth.uid() to authenticated, anon;
-`);
+await setupPgliteSupabaseStubs(db);
 
 const migrationsDir = new URL("../supabase/migrations", import.meta.url);
 const files = fs.readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
@@ -279,7 +273,9 @@ await expectError(`insert into public.transactions (type, amount, category) valu
 
 // 1. Seeded configurations exist
 const configs = await db.query(`select function_name, short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs order by function_name`);
-ok(configs.rows.length === 2 && configs.rows[0].function_name === "extract-receipt" && configs.rows[1].function_name === "process-voice", "SEC-03: rate limit configs seeded for extract-receipt and process-voice");
+ok(configs.rows.length === 3 && configs.rows[0].function_name === "ask-flova" && configs.rows[1].function_name === "extract-receipt" && configs.rows[2].function_name === "process-voice", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt and process-voice");
+ok(configs.rows[0].short_max_calls === 30 && configs.rows[0].daily_max_calls === 200, "SEC-03: ask-flova has its own bucket (30 per 10 min, 200 per day)");
+ok(configs.rows[2].short_max_calls === 10 && configs.rows[2].daily_max_calls === 50, "SEC-03: process-voice limits unchanged (10 per 10 min, 50 per day)");
 
 // 2. Anon cannot execute check_and_consume_rate_limit
 await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
@@ -423,6 +419,80 @@ ok(!anonFuturePriv, "ALTER DEFAULT PRIVILEGES: anon has no execute on future fun
 const authFuturePriv = (await db.query(`select has_function_privilege('authenticated', 'public.test_future_security_func()', 'EXECUTE') as priv`)).rows[0].priv;
 ok(!authFuturePriv, "ALTER DEFAULT PRIVILEGES: authenticated has no execute on future functions unless explicitly granted");
 await db.exec(`reset role; drop function public.test_future_security_func();`);
+
+// 11. Phase 4 WISH 2.0: idempotency, paused/cancelled goal lifecycle, and RLS isolation
+const wActive = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, category) values ('${A}', 'Rainy-Day Reserve', 1000.00, 'emergency_reserve') returning id`)).rows[0].id;
+const wPaused = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, status) values ('${A}', 'Paused Goal', 500.00, 'paused') returning id`)).rows[0].id;
+const wCancelled = (await as(A, `insert into public.wish_goals (user_id, title, target_amount, status) values ('${A}', 'Cancelled Goal', 500.00, 'cancelled') returning id`)).rows[0].id;
+
+const contribId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+await as(A, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${A}', 1000.00)`);
+const activeAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wActive}'`)).rows[0];
+ok(activeAfter.s === "1000.00" && activeAfter.status === "completed", "WISH: active goal completes when contributions reach target");
+
+await asError(A, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${A}', 250.00)`, "WISH: duplicate contribution UUID rejected atomically by PK");
+await asError(B, `insert into public.wish_contributions (id, goal_id, user_id, amount) values ('${contribId}', '${wActive}', '${B}', 1000.00)`, "WISH: User B cannot collide with or read User A's contribution");
+
+await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${wPaused}', '${A}', 600.00)`);
+const pausedAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wPaused}'`)).rows[0];
+ok(pausedAfter.s === "600.00" && pausedAfter.status === "paused", "WISH: paused goal stays paused even when contribution reaches target");
+
+await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${wCancelled}', '${A}', 600.00)`);
+const cancelledAfter = (await as(A, `select saved_amount::text s, status from public.wish_goals where id = '${wCancelled}'`)).rows[0];
+ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH: cancelled goal stays cancelled");
+
+// =====================================================================
+// Phase C: repeating bills
+// =====================================================================
+{
+  const S1 = "11111111-2222-3333-4444-555555555555";
+  // next due counts from the series start, so month-end dates do not drift
+  const nd = async (start, unit, every, after) =>
+    (await as(A, `select public.commitment_next_due('${start}'::date, '${unit}', ${every}::smallint, '${after}'::date)::text d`)).rows[0].d;
+  ok((await nd("2027-01-31", "month", 1, "2027-01-31")) === "2027-02-28", "repeat: 31 Jan + 1 month = 28 Feb");
+  ok((await nd("2027-01-31", "month", 1, "2027-02-28")) === "2027-03-31", "repeat: next after 28 Feb is 31 Mar (no drift)");
+  ok((await nd("2027-06-10", "month", 6, "2027-06-10")) === "2027-12-10", "repeat: school fee every 6 months");
+  ok((await nd("2027-01-04", "week", 1, "2027-01-04")) === "2027-01-11", "repeat: weekly");
+  ok((await nd("2026-11-08", "year", 1, "2026-11-08")) === "2027-11-08", "repeat: yearly festival");
+
+  await expectError(
+    `insert into public.commitments (user_id, title, amount, due_date, repeat_unit, repeat_every) values ('${A}', 'Bad', 100, '2027-01-01', 'month', 1)`,
+    "repeat: repeat rule needs a series id and start"
+  );
+  await expectError(
+    `insert into public.commitments (user_id, title, amount, due_date, repeat_unit, repeat_every, series_id, series_start) values ('${A}', 'Bad', 100, '2027-01-01', 'day', 1, '${S1}', '2027-01-01')`,
+    "repeat: only week, month or year"
+  );
+
+  const rent = await as(A, `insert into public.commitments (title, amount, due_date, category, repeat_unit, repeat_every, series_id, series_start)
+    values ('Room rent', 3000, '2027-01-31', 'rent', 'month', 1, '${S1}', '2027-01-31') returning id`);
+  const rentId = rent.rows[0].id;
+
+  const r1 = (await as(A, `select public.close_commitment_occurrence('${rentId}', 'paid') r`)).rows[0].r;
+  ok(r1.next_due === "2027-02-28" && r1.next_id, "repeat: paying creates the next month's bill");
+  const r2 = (await as(A, `select public.close_commitment_occurrence('${rentId}', 'paid') r`)).rows[0].r;
+  ok(r2.next_id === r1.next_id, "repeat: paying twice does not create a second next bill");
+  const series = (await as(A, `select status::text, due_date::text from public.commitments where series_id = '${S1}' order by due_date`)).rows;
+  ok(series.length === 2 && series[0].status === "paid" && series[1].status === "upcoming" && series[1].due_date === "2027-02-28",
+    "repeat: one paid row and exactly one upcoming row");
+
+  const r3 = (await as(A, `select public.close_commitment_occurrence('${r1.next_id}', 'cancelled', true) r`)).rows[0].r;
+  ok(r3.next_due === "2027-03-31", "repeat: skipping one month keeps the series going");
+  const r4 = (await as(A, `select public.close_commitment_occurrence('${r3.next_id}', 'cancelled', false) r`)).rows[0].r;
+  ok(r4.next_id === null, "repeat: stopping the series creates no next bill");
+  ok((await as(A, `select count(*)::int c from public.commitments where series_id = '${S1}' and status = 'upcoming'`)).rows[0].c === 0,
+    "repeat: nothing upcoming after the series is stopped");
+
+  const once = (await as(A, `insert into public.commitments (title, amount, due_date) values ('Repair', 800, '2027-01-05') returning id`)).rows[0].id;
+  const r5 = (await as(A, `select public.close_commitment_occurrence('${once}', 'paid') r`)).rows[0].r;
+  ok(r5.next_id === null, "repeat: a one-time bill is just closed");
+
+  await asError(B, `select public.close_commitment_occurrence('${rentId}', 'paid')`, "repeat: another user cannot close someone else's bill");
+  await asError(A, `select public.close_commitment_occurrence('${rentId}', 'upcoming')`, "repeat: only paid or cancelled");
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
+  await expectError(`select public.close_commitment_occurrence('${rentId}', 'paid')`, "repeat: anon cannot call close_commitment_occurrence");
+  await db.exec(`reset role;`);
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

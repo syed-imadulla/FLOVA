@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FlovaSharePlugin.class);
+        registerPlugin(FlovaTtsPlugin.class);
         super.onCreate(savedInstanceState);
         handleSendIntent(getIntent());
     }

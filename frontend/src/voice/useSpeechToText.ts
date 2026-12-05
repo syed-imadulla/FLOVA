@@ -10,11 +10,11 @@ export const SPEECH_LOCALES: Record<string, string> = {
   kn: "kn-IN",
   ta: "ta-IN",
   te: "te-IN",
-  ur: "ur-IN",
   mr: "mr-IN",
-  bn: "bn-IN",
   ml: "ml-IN",
   gu: "gu-IN",
+  pa: "pa-IN",
+  hinglish: "hi-IN",
 };
 
 type Recognition = {
@@ -49,10 +49,13 @@ export function useSpeechToText() {
   const recRef = useRef<Recognition | null>(null);
   const finalRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = null;
+    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    silenceTimerRef.current = null;
   };
 
   useEffect(
@@ -64,8 +67,10 @@ export function useSpeechToText() {
   );
 
   const start = useCallback(
-    (lang: string) => {
+    (lang: string, opts?: { silenceMs?: number; maxSeconds?: number }) => {
       if (!Ctor) return;
+      const silenceMs = opts?.silenceMs ?? 1600;
+      const maxSeconds = opts?.maxSeconds ?? 45;
       recRef.current?.abort();
       finalRef.current = "";
       setFinalText("");
@@ -86,7 +91,7 @@ export function useSpeechToText() {
         timerRef.current = setInterval(() => {
           const s = Math.floor((Date.now() - t0) / 1000);
           setSeconds(s);
-          if (s >= 45) rec.stop(); // keep notes short and bounded
+          if (s >= maxSeconds) rec.stop(); // keep notes short and bounded
         }, 250);
       };
       rec.onresult = (e: any) => {
@@ -98,6 +103,16 @@ export function useSpeechToText() {
         }
         setFinalText(finalRef.current);
         setInterim(live);
+        if (finalRef.current || live) {
+          if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+          silenceTimerRef.current = setTimeout(() => {
+            try {
+              rec.stop();
+            } catch {
+              /* ignore */
+            }
+          }, silenceMs);
+        }
       };
       rec.onerror = (e: any) => {
         const code = e?.error as string;
