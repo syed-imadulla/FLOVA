@@ -49,7 +49,7 @@ export const FlovaHero: React.FC = () => {
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       setSlotIdx((i) => (i + 1) % HERO_SLOTS.length);
-    }, 3800);
+    }, 2000);
     return () => window.clearInterval(id);
   }, [paused]);
 

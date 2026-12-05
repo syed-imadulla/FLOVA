@@ -68,29 +68,29 @@ export const FlovaPillars: React.FC = () => {
   return (
     <section
       id="features"
-      className="relative z-[11] min-h-[100svh] rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white pb-20 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
+      className="relative z-[11] min-h-[100svh] rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white pb-40 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top: Natural-flow header (scrolls away cleanly so cards never clip underneath) */}
-        <div className="pt-24 pb-8 text-center">
-          <span className="text-xs font-bold text-emerald-200 block mb-1.5">
+        {/* Top: Fixed/sticky header clearing navbar (pt-20), never clipping cards below */}
+        <div className="lg:sticky lg:top-0 z-20 bg-[#0F5C4C] pt-20 pb-5 text-center">
+          <span className="text-xs font-bold text-emerald-200 block mb-1">
             The FLOVA difference
           </span>
           <MaskReveal
             lines={["Financial Guardrails Built for the Real World"]}
-            className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+            className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight"
           />
-          <p className="mt-2.5 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-2 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
             Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
           </p>
         </div>
 
-        {/* Below: Overlapping card stack — cards stack cleanly below navbar */}
-        <div className="max-w-3xl mx-auto space-y-14 pt-2">
+        {/* Below: Overlapping card stack — sits cleanly below the 204px header */}
+        <div className="max-w-3xl mx-auto space-y-20 pt-4">
           {PILLARS.map((p, idx) => (
             <div
               key={p.id}
-              style={{ top: `${92 + idx * 16}px` }}
+              style={{ top: `${228 + idx * 12}px` }}
               className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.32)]"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5E2DC]">
