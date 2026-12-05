@@ -14,7 +14,7 @@ export const FlovaInstallApp: React.FC = () => {
   }
 
   return (
-    <section id="install" className="scroll-mt-24 py-16 sm:py-24 bg-white border-t border-[#E7E4DD]">
+    <section id="install" className="scroll-mt-16 min-h-[100svh] flex items-center py-16 sm:py-20 bg-white border-b border-[#E5E2DC]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <Reveal>

@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useSession } from "../../auth/useSession";
 
 const LINKS = [
   { id: "features", label: "Features" },
   { id: "how-it-works", label: "How it works" },
+  { id: "reality", label: "Reality" },
   { id: "clarity", label: "Clarity" },
   { id: "stories", label: "Stories" },
   { id: "install", label: "Install app" },
@@ -13,22 +14,20 @@ const LINKS = [
 export const FlovaNavbar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState<string>("features");
-  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; opacity: number }>({
-    left: 0,
-    width: 0,
-    opacity: 0,
-  });
-  const navRef = useRef<HTMLElement | null>(null);
-  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [activeId, setActiveId] = useState<string>("");
   const navigate = useNavigate();
   const { session } = useSession();
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-      const threshold = window.innerHeight * 0.36;
-      let current = LINKS[0].id;
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (y < 180) {
+        setActiveId("");
+        return;
+      }
+      const threshold = window.innerHeight * 0.4;
+      let current = "";
       for (const l of LINKS) {
         const el = document.getElementById(l.id);
         if (el && el.getBoundingClientRect().top <= threshold) {
@@ -41,18 +40,6 @@ export const FlovaNavbar: React.FC = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Stride-inspired sliding active highlight inside the nav pill
-  useEffect(() => {
-    const btn = btnRefs.current[activeId];
-    const nav = navRef.current;
-    if (!btn || !nav) return;
-    setPillStyle({
-      left: btn.offsetLeft,
-      width: btn.offsetWidth,
-      opacity: scrolled ? 1 : 0,
-    });
-  }, [activeId, scrolled]);
 
   useEffect(() => {
     if (!open) return;
@@ -72,10 +59,12 @@ export const FlovaNavbar: React.FC = () => {
   return (
     <header
       className={`sticky top-[var(--sat)] z-50 w-full transition-[background-color,box-shadow,border-color] duration-200 border-b ${
-        scrolled || open ? "bg-white/90 backdrop-blur-md border-[#E7E4DD] shadow-[0_1px_12px_rgba(22,24,29,0.06)]" : "bg-[#FAF7F2]/80 backdrop-blur-sm border-transparent"
+        scrolled || open
+          ? "bg-white/95 backdrop-blur-md border-[#E5E2DC] shadow-[0_4px_20px_rgba(22,24,29,0.07)]"
+          : "bg-[#FAF7F2]/95 backdrop-blur-sm border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" onClick={() => setOpen(false)} className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="FLOVA home">
           <img src="/favicon.svg" alt="FLOVA" className="h-9 w-9 shrink-0 rounded-xl object-contain shadow-xs" />
           <span className="flex flex-col leading-none">
@@ -84,42 +73,34 @@ export const FlovaNavbar: React.FC = () => {
           </span>
         </Link>
 
-        {/* Desktop links with Stride-style sliding pill highlight */}
-        <nav
-          ref={navRef}
-          aria-label="Sections"
-          className="relative hidden items-center gap-1 rounded-full border border-[#E7E4DD] bg-white/75 p-1 lg:flex"
-        >
-          <span
-            aria-hidden="true"
-            style={{
-              transform: `translate3d(${pillStyle.left - 4}px, 0, 0)`,
-              width: `${pillStyle.width}px`,
-              opacity: pillStyle.opacity,
-            }}
-            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-[#0F5C4C]/10 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.22,0.8,0.24,1)]"
-          />
+        {/* Clean PhonePe-style flat nav links with crisp active underline */}
+        <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => {
-            const isActive = scrolled && activeId === l.id;
+            const isActive = activeId === l.id;
             return (
               <button
                 key={l.id}
-                ref={(el) => {
-                  btnRefs.current[l.id] = el;
-                }}
                 type="button"
                 onClick={() => scrollTo(l.id)}
-                className={`relative z-10 whitespace-nowrap rounded-full px-4 py-1.5 text-[13.5px] transition-colors hover:text-[#0F5C4C] cursor-pointer ${
-                  isActive ? "font-bold text-[#0F5C4C]" : "font-semibold text-[#4A524C]"
+                className={`relative whitespace-nowrap px-3.5 py-2 text-[13.5px] transition-colors cursor-pointer rounded-lg ${
+                  isActive
+                    ? "font-bold text-[#0F5C4C] bg-[#0F5C4C]/[0.07]"
+                    : "font-semibold text-[#4A524C] hover:text-[#16181D] hover:bg-black/[0.03]"
                 }`}
               >
                 {l.label}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-3.5 right-3.5 bottom-1 h-[2px] rounded-full bg-[#0F5C4C] transition-transform duration-300 ease-[cubic-bezier(0.22,0.8,0.24,1)] origin-center ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
               </button>
             );
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2.5">
           {!session ? (
             <Link to="/login" className="hidden rounded-xl px-3.5 py-2 text-sm font-semibold text-[#16181D] transition-colors hover:bg-black/[0.04] sm:inline-flex">
               Sign in
@@ -148,7 +129,7 @@ export const FlovaNavbar: React.FC = () => {
 
       {open ? (
         <div className="border-t border-[#E7E4DD] bg-white lg:hidden">
-          <div className="mx-auto max-w-6xl space-y-1 px-4 py-3">
+          <div className="mx-auto max-w-7xl space-y-1 px-4 py-3">
             {LINKS.map((l) => (
               <button
                 key={l.id}

@@ -138,6 +138,42 @@ export const Tilt3D: React.FC<Tilt3DProps> = ({ children, className = "", maxDeg
   );
 };
 
+/** Returns 0..1 scroll progress through a tall sticky/scroll-choreographed container. */
+export function useScrollProgress(ref: React.RefObject<HTMLElement | null>): number {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -rect.top / total));
+      setProgress(p);
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [ref]);
+
+  return progress;
+}
+
 /** Counts smoothly from 0 to `target` once the returned ref enters the viewport. */
 export function useCountUp(target: number, durationMs = 900) {
   const ref = useRef<HTMLDivElement | null>(null);
