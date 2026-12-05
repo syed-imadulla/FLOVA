@@ -41,10 +41,10 @@ export const FlovaUserStories: React.FC = () => {
   return (
     <section
       id="stories"
-      className="relative lg:sticky lg:top-0 z-[15] rounded-t-[2rem] sm:rounded-t-[2.75rem] min-h-[100svh] flex items-center pt-20 pb-20 sm:pt-24 sm:pb-24 bg-[#EEF4EC] shadow-[0_-24px_60px_rgba(22,24,29,0.10)]"
+      className="relative z-[15] -mt-6 rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="text-center max-w-3xl mx-auto mb-14">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">
             Illustrative personas derived from Indian gig research
           </span>
