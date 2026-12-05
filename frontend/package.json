@@ -33,6 +33,7 @@
   },
   "license": "MIT",
   "overrides": {
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "tar": "^8.1.3"
   }
 }
