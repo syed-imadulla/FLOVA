@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Tilt3D, useScrollProgress } from "./motion";
 import { PhoneAppPreview, type PhoneScreenMode } from "./PhoneAppPreview";
 
@@ -38,7 +37,6 @@ const HERO_SLOTS: HeroSlot[] = [
 ];
 
 export const FlovaHero: React.FC = () => {
-  const navigate = useNavigate();
   const heroRef = useRef<HTMLElement | null>(null);
   const progress = useScrollProgress(heroRef);
   const [slotIdx, setSlotIdx] = useState(0);
@@ -167,13 +165,6 @@ export const FlovaHero: React.FC = () => {
               </button>
             );
           })}
-          <button
-            type="button"
-            onClick={() => navigate("/signup")}
-            className="flova-btn-motion rounded-full bg-[#0F5C4C] hover:bg-[#0c4a3d] text-white px-4 sm:px-5 py-2 text-[11.5px] sm:text-xs font-bold shadow-xs active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C]"
-          >
-            Start free runway →
-          </button>
         </div>
 
         <div className="hidden lg:block justify-self-end text-right">
