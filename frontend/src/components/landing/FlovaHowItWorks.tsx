@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Reveal } from "./motion";
+import { Reveal, Tilt3D } from "./motion";
 
 export const FlovaHowItWorks: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
@@ -136,9 +136,10 @@ export const FlovaHowItWorks: React.FC = () => {
             })}
           </Reveal>
 
-          {/* Right Column: Animated Device Screen Preview */}
+          {/* Right Column: Animated 3D Device Screen Preview */}
           <Reveal delayMs={120} className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#DDE7DA] relative">
+            <Tilt3D maxDeg={5} className="w-full max-w-md">
+              <div className="w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-[#DDE7DA] relative">
               {/* Step progress rail */}
               <div className="grid grid-cols-3 gap-2 mb-6" aria-hidden="true">
                 {steps.map((s, idx) => (
@@ -179,7 +180,7 @@ export const FlovaHowItWorks: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#0F5C4C] text-white">
+                <div className="flova-tilt-layer-1 p-4 rounded-2xl bg-[#0F5C4C] text-white">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-200 mb-1">
                     <span>Deterministic calculation</span>
                   </div>
@@ -188,7 +189,8 @@ export const FlovaHowItWorks: React.FC = () => {
                   </p>
                 </div>
               </div>
-            </div>
+              </div>
+            </Tilt3D>
           </Reveal>
         </div>
       </div>

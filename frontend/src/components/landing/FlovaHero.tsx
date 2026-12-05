@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Tilt3D } from "./motion";
 
 type HeroScenarioId = "day" | "cod" | "bill";
 
@@ -144,99 +145,120 @@ export const FlovaHero: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Interactive Live Product Simulator */}
+          {/* Right Column: Interactive 3D-Tilted Live Product Simulator */}
           <div
-            className="lg:col-span-5 flex justify-center flova-hero-enter-delay-1"
+            className="lg:col-span-5 flex justify-center flova-hero-enter-delay-1 relative"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
-            <div className="w-full max-w-md bg-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_48px_rgba(22,24,29,0.08)] border border-[#E5E2DC]">
-              {/* Interactive Scenario Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] mb-4" role="tablist" aria-label="FLOVA live scenarios">
-                {SCENARIOS.map((s) => {
-                  const selected = s.id === active;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => {
-                        setPaused(true);
-                        setActive(s.id);
-                      }}
-                      className={`flova-btn-motion flex-1 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
-                        selected
-                          ? "bg-[#0F5C4C] text-white shadow-xs"
-                          : "text-[#4A524C] hover:text-[#16181D]"
-                      }`}
-                    >
-                      {s.tab}
-                    </button>
-                  );
-                })}
+            {/* Subtle 2D SVG orbiting ring + flow line behind the 3D card */}
+            <svg
+              className="pointer-events-none absolute -top-8 -right-6 w-40 h-40 text-[#0F5C4C]/15 flova-orbit-slow"
+              viewBox="0 0 160 160"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="80" cy="80" r="68" stroke="currentColor" strokeWidth="1.25" className="flova-flow-dash" />
+              <circle cx="80" cy="12" r="4" fill="#0F5C4C" fillOpacity="0.35" />
+            </svg>
+
+            <Tilt3D maxDeg={7} className="w-full max-w-md relative">
+              {/* Floating 3D ₹ emblem */}
+              <div
+                aria-hidden="true"
+                className="flova-float-3d hidden sm:flex absolute -top-4 -right-3 z-20 w-11 h-11 rounded-2xl bg-[#0F5C4C] text-white font-black text-lg items-center justify-center shadow-[0_12px_24px_rgba(15,92,76,0.28)] border border-white/20"
+              >
+                ₹
               </div>
 
-              <div key={scenario.id} className="flova-panel-enter">
-                {/* Spoken / Input Strip */}
-                <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] mb-4">
-                  <div className="flex items-center gap-[2.5px] h-4 shrink-0" aria-hidden="true">
-                    {[0, 1, 2, 3, 4].map((bar) => (
-                      <span
-                        key={bar}
-                        className="w-[2.5px] h-full rounded-full bg-[#0F5C4C] flova-voice-bar"
-                        style={{ animationDelay: `${bar * 120}ms` }}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-xs font-medium text-[#16181D] truncate">{scenario.quote}</p>
-                </div>
-
-                {/* Headline Metric Card */}
-                <div className="p-4 rounded-2xl bg-[#0F5C4C]/10 border border-[#0F5C4C]/20 mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-bold text-[#0F5C4C]">FLOVA Runway Engine</span>
-                    <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0F5C4C] text-white">
-                      {scenario.badge}
-                    </span>
-                  </div>
-                  <div className="text-2xl font-black text-[#0F5C4C] font-mono tabular-nums">
-                    {scenario.headline}
-                  </div>
-                  <p className="text-[11.5px] text-[#4A524C] mt-1">{scenario.subline}</p>
-                </div>
-
-                {/* Segregated Rows */}
-                <div className="space-y-2.5">
-                  {scenario.rows.map((row) => {
-                    const toneClasses =
-                      row.tone === "emerald"
-                        ? "border-emerald-200 bg-emerald-50/50 text-emerald-950"
-                        : row.tone === "amber"
-                          ? "border-amber-200 bg-amber-50/60 text-amber-950"
-                          : "border-[#E5E2DC] bg-[#FAF7F2]/60 text-[#16181D]";
+              <div className="w-full bg-white rounded-3xl p-5 sm:p-6 shadow-[0_22px_54px_rgba(22,24,29,0.10)] border border-[#E5E2DC]">
+                {/* Interactive Scenario Switcher */}
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] mb-4" role="tablist" aria-label="FLOVA live scenarios">
+                  {SCENARIOS.map((s) => {
+                    const selected = s.id === active;
                     return (
-                      <div
-                        key={row.label}
-                        className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 ${toneClasses}`}
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setPaused(true);
+                          setActive(s.id);
+                        }}
+                        className={`flova-btn-motion flex-1 rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
+                          selected
+                            ? "bg-[#0F5C4C] text-white shadow-xs"
+                            : "text-[#4A524C] hover:text-[#16181D]"
+                        }`}
                       >
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold truncate">{row.label}</div>
-                          <div className="text-[11px] opacity-75 truncate">{row.meta}</div>
-                        </div>
-                        <span className="text-sm font-black font-mono tabular-nums shrink-0">
-                          {row.amount}
-                        </span>
-                      </div>
+                        {s.tab}
+                      </button>
                     );
                   })}
                 </div>
 
-                <p className="mt-3.5 text-center text-[11px] font-medium text-[#5D6B66]">
-                  {scenario.footer}
-                </p>
+                <div key={scenario.id} className="flova-panel-enter">
+                  {/* Spoken / Input Strip */}
+                  <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] mb-4">
+                    <div className="flex items-center gap-[2.5px] h-4 shrink-0" aria-hidden="true">
+                      {[0, 1, 2, 3, 4].map((bar) => (
+                        <span
+                          key={bar}
+                          className="w-[2.5px] h-full rounded-full bg-[#0F5C4C] flova-voice-bar"
+                          style={{ animationDelay: `${bar * 120}ms` }}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs font-medium text-[#16181D] truncate">{scenario.quote}</p>
+                  </div>
+
+                  {/* Headline Metric Card (elevated 3D layer) */}
+                  <div className="flova-tilt-layer-2 p-4 rounded-2xl bg-[#0F5C4C]/10 border border-[#0F5C4C]/20 mb-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-bold text-[#0F5C4C]">FLOVA Runway Engine</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#0F5C4C] text-white">
+                        {scenario.badge}
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-[#0F5C4C] font-mono tabular-nums">
+                      {scenario.headline}
+                    </div>
+                    <p className="text-[11.5px] text-[#4A524C] mt-1">{scenario.subline}</p>
+                  </div>
+
+                  {/* Segregated Rows (mid 3D layer) */}
+                  <div className="flova-tilt-layer-1 space-y-2.5">
+                    {scenario.rows.map((row) => {
+                      const toneClasses =
+                        row.tone === "emerald"
+                          ? "border-emerald-200 bg-emerald-50/50 text-emerald-950"
+                          : row.tone === "amber"
+                            ? "border-amber-200 bg-amber-50/60 text-amber-950"
+                            : "border-[#E5E2DC] bg-[#FAF7F2]/60 text-[#16181D]";
+                      return (
+                        <div
+                          key={row.label}
+                          className={`px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 ${toneClasses}`}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold truncate">{row.label}</div>
+                            <div className="text-[11px] opacity-75 truncate">{row.meta}</div>
+                          </div>
+                          <span className="text-sm font-black font-mono tabular-nums shrink-0">
+                            {row.amount}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mt-3.5 text-center text-[11px] font-medium text-[#5D6B66]">
+                    {scenario.footer}
+                  </p>
+                </div>
               </div>
-            </div>
+            </Tilt3D>
           </div>
         </div>
       </div>
