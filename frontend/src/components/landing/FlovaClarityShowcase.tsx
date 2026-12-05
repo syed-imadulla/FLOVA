@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Reveal } from "./motion";
+import { MaskReveal, Reveal } from "./motion";
 
 export const FlovaClarityShowcase: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"cod" | "commitments" | "alerts">("cod");
@@ -11,15 +11,19 @@ export const FlovaClarityShowcase: React.FC = () => {
   ];
 
   return (
-    <section id="clarity" className="min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#F4EFE6] border-b border-[#E5E2DC]">
+    <section
+      id="clarity"
+      className="relative z-[14] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] min-h-[100svh] flex items-center pt-20 pb-24 sm:pt-24 sm:pb-28 bg-[#F4EFE6] shadow-[0_-18px_48px_rgba(22,24,29,0.06)]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-12">
           <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
             Designed for clarity
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-            Three Common Traps FLOVA Prevents
-          </h2>
+          <MaskReveal
+            lines={["Three Common Traps", "FLOVA Prevents"]}
+            className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight leading-tight"
+          />
           <p className="mt-3 text-base text-[#4A524C]">
             See how FLOVA handles the subtle financial edge cases that trip up gig delivery partners and freelancers every week.
           </p>

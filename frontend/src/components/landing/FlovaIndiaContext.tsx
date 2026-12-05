@@ -86,26 +86,11 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
 
 export const FlovaIndiaContext: React.FC = () => {
   return (
-    <section id="reality" className="relative bg-white border-b border-[#E5E2DC] min-h-[100svh] flex flex-col justify-between pb-16 sm:pb-20">
-      {/* Vela-style S-curve SVG notch transitioning from the sage How-It-Works band */}
-      <div className="w-full bg-[#EEF4EC] relative overflow-hidden">
-        <svg
-          viewBox="0 0 1440 44"
-          preserveAspectRatio="none"
-          className="block w-full h-8 sm:h-11 text-white"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            d="M0 44 H1062 C1092 44 1098 38 1116 24 C1138 7 1146 1 1178 1 H1440 V44 Z"
-          />
-        </svg>
-        <span className="hidden lg:block absolute right-8 bottom-1.5 text-[11px] font-medium text-[#5D6B66]">
-          ↓ Real Indian context
-        </span>
-      </div>
-
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
+    <section
+      id="reality"
+      className="relative z-[13] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-white min-h-[100svh] flex flex-col justify-between pt-20 pb-24 sm:pt-24 sm:pb-28 shadow-[0_-18px_48px_rgba(22,24,29,0.06)]"
+    >
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
             The Indian reality

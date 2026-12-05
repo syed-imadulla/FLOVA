@@ -1,76 +1,110 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { Reveal } from "./motion";
+
+const EXPLORE_LINKS = [
+  { href: "#features", label: "Guardrails" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#reality", label: "Indian reality" },
+  { href: "#clarity", label: "Cash traps" },
+  { href: "#install", label: "Android & PWA" },
+];
+
+const APP_LINKS = [
+  { to: "/app", label: "Runway Dashboard" },
+  { to: "/voice", label: "Add by Voice" },
+  { to: "/commitments", label: "Commitments & Rent" },
+  { to: "/payouts", label: "Weekly Payouts" },
+];
+
+const SECURITY_ITEMS = [
+  "No bank login or password",
+  "No UPI PIN or OTP requested",
+  "Customer COD & parts cash isolated",
+  "Postgres Row-Level Security",
+];
 
 export const FlovaFooter: React.FC = () => {
   return (
-    <footer className="bg-[#FAF7F2] border-t border-[#E5E2DC] py-12 text-[#4A524C]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+    <footer className="relative z-[18] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#16181D] text-zinc-300 pt-16 pb-12 shadow-[0_-18px_48px_rgba(0,0,0,0.22)]">
+      <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Info */}
-          <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <img src="/favicon.svg" alt="FLOVA" className="w-8 h-8 rounded-lg object-contain shadow-xs" />
-              <span className="text-xl font-black text-[#16181D] tracking-tight">FLOVA</span>
+          <div className="lg:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
+              <div>
+                <span className="text-xl font-black text-white tracking-tight block leading-none">FLOVA</span>
+                <span className="text-[11px] font-mono text-emerald-300/80">v2.0.0 · Every rupee has a story</span>
+              </div>
             </div>
-            <p className="text-xs text-[#5A635B] max-w-sm leading-relaxed">
-              Deterministic financial runway planner engineered for gig delivery partners, cab drivers, and irregular earners across India.
+            <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
+              Deterministic financial runway planner engineered for mechanics, plumbers, cab &amp; auto drivers, freelancers, local vendors, and delivery workers across India.
             </p>
-            <div className="text-[11px] text-[#7A7468]">
-              Verified Row-Level Security · Zero Banking Credentials · Real Cash Math
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-zinc-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span>Integer paise math · Zero banking credentials</span>
             </div>
           </div>
 
-          {/* Navigation Column */}
-          <div>
-            <h4 className="text-xs font-bold text-[#16181D] uppercase tracking-wider mb-3">
-              Application
+          {/* Explore */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
+              Explore
             </h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link to="/app" className="hover:text-[#0F5C4C] transition-colors">
-                  Runway Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link to="/voice" className="hover:text-[#0F5C4C] transition-colors">
-                  Add Transaction / Voice
-                </Link>
-              </li>
-              <li>
-                <Link to="/commitments" className="hover:text-[#0F5C4C] transition-colors">
-                  Commitments & Rent
-                </Link>
-              </li>
-              <li>
-                <Link to="/payouts" className="hover:text-[#0F5C4C] transition-colors">
-                  Weekly Payouts
-                </Link>
-              </li>
+            <ul className="space-y-2.5 text-xs">
+              {EXPLORE_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className="text-zinc-400 hover:text-white transition-colors">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Privacy & Trust */}
-          <div>
-            <h4 className="text-xs font-bold text-[#16181D] uppercase tracking-wider mb-3">
+          {/* Application */}
+          <div className="lg:col-span-2">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
+              Application
+            </h4>
+            <ul className="space-y-2.5 text-xs">
+              {APP_LINKS.map((item) => (
+                <li key={item.to}>
+                  <Link to={item.to} className="text-zinc-400 hover:text-white transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Security Standards */}
+          <div className="lg:col-span-3">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
               Security Standards
             </h4>
-            <ul className="space-y-2 text-xs text-[#5A635B]">
-              <li>✓ No bank login or password</li>
-              <li>✓ No UPI PIN requested</li>
-              <li>✓ Customer COD kept separate</li>
-              <li>✓ Cloud-connected Postgres RLS</li>
+            <ul className="space-y-2.5 text-xs text-zinc-400">
+              {SECURITY_ITEMS.map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 border-t border-[#E5E2DC] flex flex-col sm:flex-row items-center justify-between text-xs text-[#7A7468] gap-4">
-          <p>© {new Date().getFullYear()} FLOVA. Engineered for India's irregular-income workforce.</p>
-          <p className="text-[11px]">
-            Financial projections are computed using deterministic integer math based on user-entered transactions.
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-4">
+          <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
+          <p className="text-[11px] text-zinc-500 text-center sm:text-right">
+            Projections are computed using deterministic integer paise math from user-confirmed entries.
           </p>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 };
