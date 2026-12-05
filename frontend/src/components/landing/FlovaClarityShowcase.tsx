@@ -13,7 +13,7 @@ export const FlovaClarityShowcase: React.FC = () => {
   return (
     <section
       id="clarity"
-      className="relative z-[14] -mt-6 rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-[#F4EFE6] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
+      className="relative lg:sticky lg:top-0 z-[14] rounded-t-2xl sm:rounded-t-3xl min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#F4EFE6] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-8">
@@ -182,6 +182,20 @@ export const FlovaClarityShowcase: React.FC = () => {
               )}
             </div>
           </div>
+        </Reveal>
+
+        {/* Deterministic rules strip */}
+        <Reveal delayMs={140} className="max-w-4xl mx-auto mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { title: "Integer Paise Math", desc: "Zero floating-point rounding drift across every rupee." },
+            { title: "Custodial COD Ledger", desc: "Platform & customer cash isolated in Postgres RLS." },
+            { title: "30-Day Runway Horizon", desc: "Early shortfall alerts 3–5 days before due dates." },
+          ].map((rule) => (
+            <div key={rule.title} className="rounded-2xl bg-white/75 border border-[#E5E2DC] px-4 py-3.5">
+              <div className="text-xs font-black text-[#16181D]">{rule.title}</div>
+              <div className="text-[11px] text-[#5A635B] mt-0.5 leading-relaxed">{rule.desc}</div>
+            </div>
+          ))}
         </Reveal>
       </div>
     </section>
