@@ -6,13 +6,13 @@ export const FlovaUserStories: React.FC = () => {
     {
       name: "Ravi Kumar",
       city: "Bengaluru (Koramangala)",
-      role: "Delivery Partner",
-      platform: "Swiggy & Zomato",
+      role: "Two-Wheeler Mechanic",
+      platform: "Independent Garage",
       avatarBg: "bg-emerald-700",
       initial: "R",
       quote:
-        "For the first time, I never accidentally spend restaurant COD money on bike petrol. FLOVA keeps company collections ringfenced in a separate box so my Friday payout isn't wiped out by deductions.",
-      highlight: "Saved ₹2,500 from accidental COD spending",
+        "Parts money from customers sits in the same pocket as my labour earnings. FLOVA keeps supplier and parts money separate so I never spend shop cash by mistake.",
+      highlight: "Protected ₹2,500 in spare-parts cash",
     },
     {
       name: "Sunita Murthy",
@@ -28,13 +28,13 @@ export const FlovaUserStories: React.FC = () => {
     {
       name: "Arjun Patil",
       city: "Pune (Viman Nagar)",
-      role: "Quick Commerce Rider",
-      platform: "Zepto & Blinkit",
+      role: "Plumber & Field Technician",
+      platform: "Urban Company & Local Calls",
       avatarBg: "bg-slate-700",
       initial: "A",
       quote:
-        "I have a monthly bike EMI of ₹3,400. FLOVA deducts upcoming bills from my daily spending runway. When I see a yellow warning, I put in a 3-hour evening surge shift to maintain my buffer.",
-      highlight: "Protected bike EMI with zero missed mandates",
+        "My tool EMI of ₹3,400 hits on the 10th. FLOVA deducts upcoming bills from my daily spending runway—when I see a yellow warning, I take two extra evening repair calls.",
+      highlight: "Protected tool EMI with zero missed payments",
     },
   ];
 

@@ -143,6 +143,43 @@
   transform-style: preserve-3d;
 }
 
+/* Slow luxury float for the centered hero phone */
+@keyframes flovaHeroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.flova-hero-float {
+  animation: flovaHeroFloat 5.6s ease-in-out infinite;
+}
+
+/* Diagonal metallic light sweep across the hero phone */
+@keyframes flovaSheenSweep {
+  0% {
+    transform: translate3d(-140%, -30%, 0) rotate(22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(160%, 30%, 0) rotate(22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(160%, 30%, 0) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+.flova-sheen-sweep {
+  animation: flovaSheenSweep 6.4s cubic-bezier(0.22, 0.8, 0.24, 1) infinite;
+}
+
 /* PhonePe-style continuous horizontal marquee */
 @keyframes flovaMarqueeLeft {
   0% { transform: translate3d(0, 0, 0); }

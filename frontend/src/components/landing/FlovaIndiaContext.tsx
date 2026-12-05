@@ -16,8 +16,8 @@ const METRICS: MetricItem[] = [
     target: 12.5,
     decimals: 1,
     suffix: "M+",
-    label: "Gig & Platform Delivery Workers",
-    subtext: "Actively delivering across Tier 1, 2, and 3 Indian cities",
+    label: "Irregular & Independent Workers",
+    subtext: "Mechanics, plumbers, drivers, freelancers, vendors & delivery across India",
     source: "NITI Aayog (2022) Booming Gig Economy Study",
   },
   {
@@ -39,17 +39,17 @@ const METRICS: MetricItem[] = [
 ];
 
 const ROW_1 = [
-  { label: "Food Delivery", platforms: "Zomato · Swiggy · Zepto" },
-  { label: "Cab / Auto Driver", platforms: "Uber · Ola · Rapido" },
-  { label: "Field & Home Tech", platforms: "Urban Company · Local Pros" },
-  { label: "Quick Commerce", platforms: "Blinkit · Instamart · BigBasket" },
+  { label: "Mechanics & Auto Repair", platforms: "Two-wheeler · Car · Garage" },
+  { label: "Plumbers & Electricians", platforms: "Home visits · Urban Company" },
+  { label: "Cab & Auto Drivers", platforms: "Uber · Ola · Rapido" },
+  { label: "Food & Quick Delivery", platforms: "Zomato · Swiggy · Zepto" },
 ];
 
 const ROW_2 = [
-  { label: "Freelancer & Tech", platforms: "Upwork · Design · Code" },
-  { label: "Small Shop & Vendor", platforms: "Kirana · Stalls · Markets" },
-  { label: "Daily Wage & Trades", platforms: "Construction · Craft Trades" },
-  { label: "Seasonal & Agro", platforms: "Harvest · Regional Trade" },
+  { label: "Freelancers & Tech", platforms: "Design · Code · Consulting" },
+  { label: "Kirana & Local Vendors", platforms: "Daily cash · UPI stalls" },
+  { label: "Carpenters & Trades", platforms: "Site work · Daily wages" },
+  { label: "Seasonal & Agro", platforms: "Harvest · Regional trade" },
 ];
 
 const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, delayMs }) => {
