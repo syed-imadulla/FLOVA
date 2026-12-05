@@ -95,59 +95,59 @@ export const FlovaPillars: React.FC = () => {
             </p>
           </div>
 
-          {/* Desktop: Scroll-choreographed overlapping card deck (zero clipping under header) */}
-          <div className="hidden lg:block relative max-w-3xl mx-auto h-[450px]">
-            {PILLARS.map((p, idx) => {
-              // Card 0 starts visible; Cards 1..3 wait visibly below the active card and slide up to overlap it
-              const cardT = (i: number) => {
-                if (i === 0) return 1;
-                const s = 0.08 + (i - 1) * 0.28;
-                return Math.min(1, Math.max(0, (deckProgress - s) / 0.26));
-              };
-              const t = cardT(idx);
-              const prevT = idx <= 1 ? 1 : cardT(idx - 1);
-              const yOffset = idx * 12 + (1 - t) * 232;
-              const scale = 1 - (PILLARS.length - 1 - idx) * 0.015 * t;
-              const isVisible = idx <= 1 || prevT >= 0.82;
-              return (
-                <div
-                  key={p.id}
-                  style={{
-                    transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
-                    opacity: isVisible ? 1 : 0,
-                    zIndex: idx + 1,
-                    pointerEvents: isVisible ? "auto" : "none",
-                  }}
-                  className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] transition-opacity duration-200 will-change-transform"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
-                        {p.badge}
+          {/* Desktop: Two-pile card deck — Top Pile (overlapped) + Bottom Pile (waiting stack 02, 03, 04) */}
+          <div className="hidden lg:block relative max-w-3xl mx-auto h-[465px]">
+            {(() => {
+              const seg = (s: number, e: number) => Math.min(1, Math.max(0, (deckProgress - s) / (e - s)));
+              // Hold plateaus at stage=1 (0.22..0.36) and stage=2 (0.58..0.72) so each card rests for reading
+              const stage = seg(0.0, 0.22) + seg(0.36, 0.58) + seg(0.72, 0.94);
+              return PILLARS.map((p, idx) => {
+                const t = idx === 0 ? 1 : Math.min(1, Math.max(0, stage - (idx - 1)));
+                const bottomDepth = idx === 0 ? 0 : Math.max(0, idx - 1 - stage);
+                const topY = idx * 10;
+                const bottomY = 232 + bottomDepth * 10;
+                const yOffset = idx === 0 ? 0 : bottomY * (1 - t) + topY * t;
+                const topDepth = Math.max(0, Math.min(PILLARS.length - 1, stage) - idx);
+                const scale = t === 1 ? 1 - topDepth * 0.012 : 1 - bottomDepth * 0.015 * (1 - t);
+                const zIndex = idx === 0 ? 20 : stage > idx - 1 ? 20 + idx : 10 - idx;
+                return (
+                  <div
+                    key={p.id}
+                    style={{
+                      transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
+                      zIndex,
+                    }}
+                    className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] will-change-transform"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
+                          {p.badge}
+                        </span>
+                        <h3 className="text-xl font-black text-[#16181D]">{p.title}</h3>
+                      </div>
+                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
+                        {p.tag}
                       </span>
-                      <h3 className="text-xl font-black text-[#16181D]">{p.title}</h3>
                     </div>
-                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
-                      {p.tag}
-                    </span>
-                  </div>
 
-                  <div className="flex items-start justify-between gap-5">
-                    <div className="space-y-2">
-                      <p className="text-sm text-[#374151] leading-relaxed">
-                        {p.description}
-                      </p>
-                      <p className="text-xs font-semibold text-[#0F5C4C]">
-                        {p.detail}
-                      </p>
-                    </div>
-                    <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
-                      {p.icon}
+                    <div className="flex items-start justify-between gap-5">
+                      <div className="space-y-2">
+                        <p className="text-sm text-[#374151] leading-relaxed">
+                          {p.description}
+                        </p>
+                        <p className="text-xs font-semibold text-[#0F5C4C]">
+                          {p.detail}
+                        </p>
+                      </div>
+                      <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
+                        {p.icon}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              });
+            })()}
           </div>
 
           {/* Mobile/tablet: Clean vertical card list */}
