@@ -41,7 +41,7 @@ export const FlovaUserStories: React.FC = () => {
   return (
     <section
       id="stories"
-      className="relative z-[15] -mt-6 rounded-t-2xl sm:rounded-t-3xl py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
+      className="relative lg:sticky lg:top-0 z-[15] rounded-t-2xl sm:rounded-t-3xl min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#EEF4EC] shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
@@ -95,6 +95,21 @@ export const FlovaUserStories: React.FC = () => {
             </Reveal>
           ))}
         </div>
+
+        {/* Adaptive trade coverage strip */}
+        <Reveal delayMs={200} className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { trade: "Mechanics & Garages", focus: "Spare-parts cash vs labour margin" },
+            { trade: "Plumbers & Electricians", focus: "Tool EMIs & site-visit expenses" },
+            { trade: "Cab & Auto Drivers", focus: "Daily CNG, rental & Friday payouts" },
+            { trade: "Freelancers & Vendors", focus: "Pending invoices & UPI stall cashflow" },
+          ].map((item) => (
+            <div key={item.trade} className="rounded-2xl bg-white/80 border border-[#DDE7DA] px-4 py-3">
+              <div className="text-xs font-black text-[#16181D]">{item.trade}</div>
+              <div className="text-[11px] text-[#5A635B] mt-0.5">{item.focus}</div>
+            </div>
+          ))}
+        </Reveal>
       </div>
     </section>
   );

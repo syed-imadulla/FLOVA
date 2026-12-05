@@ -16,7 +16,7 @@ export const FlovaInstallApp: React.FC = () => {
   return (
     <section
       id="install"
-      className="relative z-[16] -mt-6 rounded-t-2xl sm:rounded-t-3xl scroll-mt-16 py-16 sm:py-20 bg-white shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
+      className="relative lg:sticky lg:top-0 z-[16] rounded-t-2xl sm:rounded-t-3xl scroll-mt-16 min-h-[100svh] flex items-center py-16 sm:py-20 bg-white shadow-[0_-20px_50px_rgba(22,24,29,0.08)]"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
@@ -61,6 +61,19 @@ export const FlovaInstallApp: React.FC = () => {
                 >
                   Release notes
                 </a>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                {[
+                  { title: "Offline Voice", sub: "Log in 10+ languages" },
+                  { title: "Receipt OCR", sub: "Scan fuel & parts bills" },
+                  { title: "Zero Bank Login", sub: "Private RLS isolation" },
+                ].map((cap) => (
+                  <div key={cap.title} className="rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] px-3 py-2.5">
+                    <div className="text-xs font-bold text-[#16181D]">{cap.title}</div>
+                    <div className="text-[11px] text-[#5D6B66] mt-0.5">{cap.sub}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
