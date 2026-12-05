@@ -69,9 +69,9 @@ export const FlovaHowItWorks: React.FC = () => {
     <section
       ref={containerRef}
       id="how-it-works"
-      className="relative z-[12] bg-[#EEF4EC] min-h-[100svh] lg:h-[210svh] shadow-[0_-20px_50px_rgba(10,30,24,0.14)]"
+      className="relative z-[12] rounded-t-2xl sm:rounded-t-3xl bg-[#EEF4EC] min-h-[100svh] lg:h-[280svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.14)]"
     >
-      <div className="lg:sticky lg:top-16 lg:h-[calc(100svh-64px)] flex items-center py-14 lg:py-0">
+      <div className="lg:sticky lg:top-0 lg:h-[100svh] flex items-center py-14 lg:py-0">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10">
             <span className="text-xs font-bold text-[#0F5C4C] block mb-1.5">
