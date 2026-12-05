@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { MaskReveal, Tilt3D, useScrollProgress } from "./motion";
+import { MaskReveal, Tilt3D, useScrollProgress, useSettledAtTop } from "./motion";
 import { PhoneAppPreview, type PhoneScreenMode } from "./PhoneAppPreview";
 
 const STEPS: Array<{
@@ -54,6 +54,7 @@ const STEPS: Array<{
 export const FlovaHowItWorks: React.FC = () => {
   const containerRef = useRef<HTMLElement | null>(null);
   const progress = useScrollProgress(containerRef);
+  const settled = useSettledAtTop(containerRef);
   const [manualStep, setManualStep] = useState<number | null>(null);
 
   // Map steps across the first 140svh (before #reality starts rising at 140svh of the 240svh net scroll)
@@ -70,7 +71,9 @@ export const FlovaHowItWorks: React.FC = () => {
     <section
       ref={containerRef}
       id="how-it-works"
-      className="relative z-[12] rounded-t-2xl sm:rounded-t-3xl bg-[#EEF4EC] min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.14)]"
+      className={`relative z-[12] bg-[#EEF4EC] min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.14)] transition-[border-radius] duration-200 ${
+        settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+      }`}
     >
       <div className="lg:sticky lg:top-0 lg:h-[100svh] flex items-center py-14 lg:pt-20 lg:pb-8">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">

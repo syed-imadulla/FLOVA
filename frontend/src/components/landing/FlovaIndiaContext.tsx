@@ -1,5 +1,5 @@
-import React from "react";
-import { MaskReveal, Reveal, useCountUp } from "./motion";
+import React, { useRef } from "react";
+import { MaskReveal, Reveal, useCountUp, useSettledAtTop } from "./motion";
 
 interface MetricItem {
   target: number;
@@ -85,9 +85,16 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
 };
 
 export const FlovaIndiaContext: React.FC = () => {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const settled = useSettledAtTop(wrapRef);
+
   return (
-    <div id="reality" className="relative z-[13] lg:h-[235svh] lg:-mb-[100svh]">
-      <section className="lg:sticky lg:top-0 min-h-[100svh] flex flex-col justify-center rounded-t-2xl sm:rounded-t-3xl bg-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(22,24,29,0.08)]">
+    <div ref={wrapRef} id="reality" className="relative z-[13] lg:h-[235svh] lg:-mb-[100svh]">
+      <section
+        className={`lg:sticky lg:top-0 min-h-[100svh] flex flex-col justify-center bg-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(22,24,29,0.08)] transition-[border-radius] duration-200 ${
+          settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
+        }`}
+      >
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
