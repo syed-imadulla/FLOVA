@@ -26,7 +26,7 @@ const SECURITY_ITEMS = [
 
 export const FlovaFooter: React.FC = () => {
   return (
-    <footer className="relative z-[18] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#16181D] text-zinc-300 pt-16 pb-12 shadow-[0_-18px_48px_rgba(0,0,0,0.22)]">
+    <footer className="relative z-[18] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#16181D] text-zinc-300 pt-16 pb-12 shadow-[0_-24px_60px_rgba(0,0,0,0.28)]">
       <Reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Brand Info */}

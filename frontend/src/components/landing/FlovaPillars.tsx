@@ -73,7 +73,7 @@ export const FlovaPillars: React.FC = () => {
     <section
       ref={sectionRef}
       id="features"
-      className="relative z-10 -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#0F5C4C] text-white pt-20 pb-24 sm:pt-24 sm:pb-28 shadow-[0_-18px_48px_rgba(10,30,24,0.14)]"
+      className="relative z-[11] rounded-t-[2rem] sm:rounded-t-[2.75rem] bg-[#0F5C4C] text-white pt-20 pb-24 sm:pt-24 sm:pb-28 shadow-[0_-24px_60px_rgba(10,30,24,0.22)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

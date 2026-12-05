@@ -41,7 +41,7 @@ export const FlovaUserStories: React.FC = () => {
   return (
     <section
       id="stories"
-      className="relative z-[15] -mt-6 rounded-t-[2rem] sm:rounded-t-[2.75rem] min-h-[100svh] flex items-center pt-20 pb-24 sm:pt-24 sm:pb-28 bg-[#EEF4EC] shadow-[0_-18px_48px_rgba(22,24,29,0.06)]"
+      className="relative lg:sticky lg:top-0 z-[15] rounded-t-[2rem] sm:rounded-t-[2.75rem] min-h-[100svh] flex items-center pt-20 pb-20 sm:pt-24 sm:pb-24 bg-[#EEF4EC] shadow-[0_-24px_60px_rgba(22,24,29,0.10)]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-14">
