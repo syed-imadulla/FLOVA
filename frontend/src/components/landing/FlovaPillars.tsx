@@ -68,7 +68,7 @@ export const FlovaPillars: React.FC = () => {
   return (
     <section
       id="features"
-      className="relative z-[11] bg-[#0F5C4C] text-white pb-20 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
+      className="relative z-[11] min-h-[100svh] rounded-t-2xl sm:rounded-t-3xl bg-[#0F5C4C] text-white pb-20 shadow-[0_-20px_50px_rgba(10,30,24,0.18)]"
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top: Compact sticky header (never overlaps cards below) */}
