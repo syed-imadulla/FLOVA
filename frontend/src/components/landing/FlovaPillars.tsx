@@ -66,59 +66,59 @@ const PILLARS = [
 
 export const FlovaPillars: React.FC = () => {
   return (
-    <section id="features" className="bg-[#0F5C4C] text-white pt-10 pb-24 sm:pt-14 sm:pb-28">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Sticky section header pinned cleanly under the 64px navbar so it stays visible */}
-        <div className="sticky top-16 z-10 bg-[#0F5C4C] pt-4 pb-5 text-center">
-          <span className="text-xs font-bold text-emerald-200 block mb-1">
-            The FLOVA difference
-          </span>
-          <MaskReveal
-            lines={["Financial Guardrails Built for the Real World"]}
-            className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
-          />
-          <p className="mt-2 text-sm text-emerald-100/90 max-w-2xl mx-auto">
-            Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow.
-          </p>
-        </div>
+    <section id="features" className="bg-[#0F5C4C] text-white py-16 sm:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left column: sticky section header that stays visible alongside the card stack */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
+            <span className="text-xs font-bold text-emerald-200 block">
+              The FLOVA difference
+            </span>
+            <MaskReveal
+              lines={["Financial Guardrails", "Built for the Real World"]}
+              className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-tight"
+            />
+            <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
+            </p>
+          </div>
 
-        {/* PhonePe-style sticky stacking cards below the pinned header */}
-        <div className="space-y-8 pt-2 pb-10">
-          {PILLARS.map((p, idx) => (
-            <div
-              key={p.id}
-              style={{ top: `${232 + idx * 24}px` }}
-              className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-8 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.28)]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#E5E2DC]">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
-                    {p.badge}
+          {/* Right column: PhonePe-style sticky stacking cards */}
+          <div className="lg:col-span-7 space-y-8 pb-6">
+            {PILLARS.map((p, idx) => (
+              <div
+                key={p.id}
+                style={{ top: `${96 + idx * 24}px` }}
+                className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.28)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
+                      {p.badge}
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-black text-[#16181D]">{p.title}</h3>
+                  </div>
+                  <span className={`text-xs font-bold px-3 py-1 rounded-full border ${p.accent}`}>
+                    {p.tag}
                   </span>
-                  <h3 className="text-lg sm:text-2xl font-black text-[#16181D]">{p.title}</h3>
                 </div>
-                <span className={`text-xs font-bold px-3 py-1 rounded-full border ${p.accent}`}>
-                  {p.tag}
-                </span>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div className="md:col-span-9 space-y-2">
-                  <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-                    {p.description}
-                  </p>
-                  <p className="text-xs font-semibold text-[#0F5C4C]">
-                    {p.detail}
-                  </p>
-                </div>
-                <div className="md:col-span-3 flex md:justify-end">
-                  <div className="w-14 h-14 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center">
+                <div className="flex items-start justify-between gap-5">
+                  <div className="space-y-2">
+                    <p className="text-sm sm:text-[15px] text-[#374151] leading-relaxed">
+                      {p.description}
+                    </p>
+                    <p className="text-xs font-semibold text-[#0F5C4C]">
+                      {p.detail}
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
                     {p.icon}
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
