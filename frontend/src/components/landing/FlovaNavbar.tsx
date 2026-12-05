@@ -64,13 +64,13 @@ export const FlovaNavbar: React.FC = () => {
   return (
     <header className="fixed top-[calc(var(--sat)+12px)] left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pointer-events-none">
       <div className="mx-auto max-w-7xl">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
           {/* Left: Standalone FLOVA Logo */}
           <Link
             to="/"
             onClick={() => setOpen(false)}
             aria-label="FLOVA home"
-            className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
+            className={`pointer-events-auto justify-self-start inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
             <img src="/favicon.svg" alt="FLOVA" className="h-7 w-7 rounded-full object-contain" />
             <span className="text-[15px] font-black tracking-tight text-[#16181D]">FLOVA</span>
@@ -102,7 +102,7 @@ export const FlovaNavbar: React.FC = () => {
 
           {/* Right: Separate Sign-in & CTA Capsule */}
           <div
-            className={`pointer-events-auto flex items-center gap-1.5 rounded-full border p-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
+            className={`pointer-events-auto justify-self-end flex items-center gap-1.5 rounded-full border p-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
             {!session ? (
               <Link
