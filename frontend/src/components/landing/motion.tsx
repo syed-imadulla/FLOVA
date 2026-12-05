@@ -53,6 +53,50 @@ export const Reveal: React.FC<RevealProps> = ({ children, className = "", delayM
   );
 };
 
+/** Stride-inspired line-by-line overflow mask reveal for display headings. */
+export const MaskReveal: React.FC<{ lines: string[]; className?: string }> = ({ lines, className = "" }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.18 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={className}>
+      {lines.map((line, i) => (
+        <span key={line} data-visible={visible ? "true" : "false"} className="flova-mask-line">
+          <span
+            className="flova-mask-inner"
+            style={i > 0 ? { transitionDelay: `${i * 80}ms` } : undefined}
+          >
+            {line}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+};
+
 interface Tilt3DProps {
   children: React.ReactNode;
   className?: string;
