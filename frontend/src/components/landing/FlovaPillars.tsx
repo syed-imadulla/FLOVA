@@ -69,15 +69,15 @@ export const FlovaPillars: React.FC = () => {
     <section id="features" className="bg-[#0F5C4C] text-white pt-10 pb-24 sm:pt-14 sm:pb-28">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Sticky section header pinned cleanly under the 64px navbar so it stays visible */}
-        <div className="sticky top-16 z-10 bg-[#0F5C4C] pt-6 pb-8 text-center">
-          <span className="text-xs font-bold text-emerald-200 block mb-1.5">
+        <div className="sticky top-16 z-10 bg-[#0F5C4C] pt-4 pb-5 text-center">
+          <span className="text-xs font-bold text-emerald-200 block mb-1">
             The FLOVA difference
           </span>
           <MaskReveal
             lines={["Financial Guardrails Built for the Real World"]}
             className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
           />
-          <p className="mt-2.5 text-sm sm:text-base text-emerald-100/90 max-w-2xl mx-auto">
+          <p className="mt-2 text-sm text-emerald-100/90 max-w-2xl mx-auto">
             Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow.
           </p>
         </div>
@@ -87,7 +87,7 @@ export const FlovaPillars: React.FC = () => {
           {PILLARS.map((p, idx) => (
             <div
               key={p.id}
-              style={{ top: `${212 + idx * 22}px` }}
+              style={{ top: `${232 + idx * 24}px` }}
               className="sticky bg-[#FAF7F2] text-[#16181D] rounded-3xl p-6 sm:p-8 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.28)]"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#E5E2DC]">
