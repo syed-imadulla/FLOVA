@@ -1,5 +1,5 @@
 import React from "react";
-import { Reveal, useCountUp } from "./motion";
+import { MaskReveal, Reveal, useCountUp } from "./motion";
 
 interface MetricItem {
   target: number;
@@ -38,10 +38,14 @@ const METRICS: MetricItem[] = [
   },
 ];
 
-const WORK_PROFILES = [
+const ROW_1 = [
   { label: "Food Delivery", platforms: "Zomato · Swiggy · Zepto" },
   { label: "Cab / Auto Driver", platforms: "Uber · Ola · Rapido" },
   { label: "Field & Home Tech", platforms: "Urban Company · Local Pros" },
+  { label: "Quick Commerce", platforms: "Blinkit · Instamart · BigBasket" },
+];
+
+const ROW_2 = [
   { label: "Freelancer & Tech", platforms: "Upwork · Design · Code" },
   { label: "Small Shop & Vendor", platforms: "Kirana · Stalls · Markets" },
   { label: "Daily Wage & Trades", platforms: "Construction · Craft Trades" },
@@ -59,7 +63,7 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
     <Reveal delayMs={delayMs} className="h-full">
       <div
         ref={ref}
-        className="flova-card-motion h-full bg-white rounded-2xl p-6 sm:p-8 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 text-center flex flex-col justify-between"
+        className="flova-card-motion h-full bg-[#FAF7F2] rounded-2xl p-6 sm:p-8 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 text-center flex flex-col justify-between"
       >
         <div>
           <div className="text-4xl sm:text-5xl font-black text-[#0F5C4C] font-mono tabular-nums tracking-tight mb-2">
@@ -72,7 +76,7 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
             {item.subtext}
           </div>
         </div>
-        <div className="mt-4 pt-3 border-t border-[#F0ECE1] text-[11px] text-[#7A7468] font-medium">
+        <div className="mt-4 pt-3 border-t border-[#E5E2DC] text-[11px] text-[#7A7468] font-medium">
           Source: {item.source}
         </div>
       </div>
@@ -82,13 +86,13 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
 
 export const FlovaIndiaContext: React.FC = () => {
   return (
-    <section className="relative bg-[#FAF7F2] border-b border-[#E5E2DC] pb-16 sm:pb-20">
-      {/* Vela-style S-curve SVG notch transitioning from the sage band */}
+    <section id="reality" className="relative bg-white border-b border-[#E5E2DC] min-h-[100svh] flex flex-col justify-between pb-16 sm:pb-20">
+      {/* Vela-style S-curve SVG notch transitioning from the sage How-It-Works band */}
       <div className="w-full bg-[#EEF4EC] relative overflow-hidden">
         <svg
           viewBox="0 0 1440 44"
           preserveAspectRatio="none"
-          className="block w-full h-8 sm:h-11 text-[#FAF7F2]"
+          className="block w-full h-8 sm:h-11 text-white"
           aria-hidden="true"
         >
           <path
@@ -101,48 +105,53 @@ export const FlovaIndiaContext: React.FC = () => {
         </span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
-        <Reveal className="text-center max-w-3xl mx-auto mb-12">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
+        <Reveal className="text-center max-w-3xl mx-auto mb-10">
           <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
             The Indian reality
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight">
-            Designed for India&apos;s Unpredictable Weekly Earnings
-          </h2>
+          <MaskReveal
+            lines={["Designed for India's", "Unpredictable Weekly Earnings"]}
+            className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight"
+          />
           <p className="mt-3 text-base text-[#4A524C]">
-            When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. FLOVA is purpose-built for the reality of Indian gig work.
+            When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. FLOVA is purpose-built for Indian gig work.
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
           {METRICS.map((m, idx) => (
             <MetricCard key={m.label} item={m} delayMs={idx * 80} />
           ))}
         </div>
+      </div>
 
-        <Reveal delayMs={140} className="p-4 rounded-xl bg-white/80 border border-[#E5E2DC] text-center max-w-3xl mx-auto mb-10">
-          <p className="text-xs text-[#4A524C] leading-relaxed">
-            <strong className="text-[#16181D]">Research transparency:</strong> Metrics above cite published economic studies (NITI Aayog 2022, IDInsight 2024, Economic Survey 2025-26). App previews demonstrate illustrative profiles.
-          </p>
-        </Reveal>
-
-        <Reveal delayMs={180} className="text-center">
-          <span className="text-xs font-bold text-[#7A7468] block mb-4">
-            Adaptive profiles supported
-          </span>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {WORK_PROFILES.map((p) => (
-              <div
-                key={p.label}
-                className="flova-card-motion px-4 py-2.5 rounded-xl bg-white border border-[#E5E2DC] shadow-xs hover:border-[#0F5C4C]/30 flex items-center gap-2 text-xs text-[#16181D]"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C] shrink-0" aria-hidden="true" />
-                <span className="font-bold">{p.label}</span>
-                <span className="text-[#7A7468] hidden sm:inline">({p.platforms})</span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
+      {/* PhonePe-style dual-row horizontal pill marquee */}
+      <div className="w-full overflow-hidden flova-marquee-wrap space-y-3 py-2" aria-label="Adaptive work profiles supported">
+        <div className="flova-marquee-left gap-3">
+          {[...ROW_1, ...ROW_1].map((p, i) => (
+            <div
+              key={`${p.label}-${i}`}
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] flex items-center gap-2 text-xs text-[#16181D] shrink-0"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C]" aria-hidden="true" />
+              <span className="font-bold">{p.label}</span>
+              <span className="text-[#7A7468]">({p.platforms})</span>
+            </div>
+          ))}
+        </div>
+        <div className="flova-marquee-right gap-3">
+          {[...ROW_2, ...ROW_2].map((p, i) => (
+            <div
+              key={`${p.label}-${i}`}
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#EEF4EC] border border-[#DDE7DA] flex items-center gap-2 text-xs text-[#16181D] shrink-0"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C]" aria-hidden="true" />
+              <span className="font-bold">{p.label}</span>
+              <span className="text-[#5D6B66]">({p.platforms})</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

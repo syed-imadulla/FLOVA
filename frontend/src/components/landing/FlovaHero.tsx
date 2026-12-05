@@ -39,7 +39,7 @@ export const FlovaHero: React.FC = () => {
   };
 
   return (
-    <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-24 bg-gradient-to-b from-[#F4F6F0] via-[#FAF7F2] to-[#FAF7F2]">
+    <section className="relative overflow-hidden min-h-[calc(100svh-64px)] flex items-center py-8 sm:py-12 bg-gradient-to-b from-[#F4F6F0] via-[#FAF7F2] to-[#FAF7F2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Column: Vela-inspired cycling verb headline + CTAs */}

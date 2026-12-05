@@ -39,7 +39,7 @@ export const FlovaUserStories: React.FC = () => {
   ];
 
   return (
-    <section id="stories" className="py-16 sm:py-24 bg-[#FAF7F2] border-b border-[#E5E2DC]">
+    <section id="stories" className="min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#EEF4EC] border-b border-[#DDE7DA]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto mb-14">
           <span className="inline-block px-3 py-1 rounded-full bg-white border border-[#E5E2DC] text-[#4A524C] text-xs font-semibold mb-3">

@@ -1,4 +1,4 @@
-/* FLOVA Landing Motion — Adapted from Stride & Vela motion specs (GPU-composited, reduced-motion safe) */
+/* FLOVA Landing Motion — PhonePe scroll choreography + Stride/Vela transitions */
 
 :root {
   --flova-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -66,7 +66,7 @@
 @keyframes flovaPhoneFlip {
   0% {
     opacity: 0.25;
-    transform: perspective(1000px) rotateY(-24deg) scale(0.95);
+    transform: perspective(1000px) rotateY(-24deg) scale(0.96);
   }
   60% {
     opacity: 1;
@@ -119,12 +119,8 @@
 
 /* Smooth 2D voice equalizer bars */
 @keyframes flovaVoiceBar {
-  0%, 100% {
-    transform: scaleY(0.28);
-  }
-  50% {
-    transform: scaleY(1);
-  }
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
 }
 
 .flova-voice-bar {
@@ -147,16 +143,32 @@
   transform-style: preserve-3d;
 }
 
-/* Stride-style squash poke on click */
-@keyframes flovaPoke {
-  0% { transform: scale(1, 1); }
-  30% { transform: scale(1.05, 0.94); }
-  60% { transform: scale(0.97, 1.03); }
-  100% { transform: scale(1, 1); }
+/* PhonePe-style continuous horizontal marquee */
+@keyframes flovaMarqueeLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
-.flova-poke {
-  animation: flovaPoke 480ms var(--flova-ease);
+@keyframes flovaMarqueeRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.flova-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: flovaMarqueeLeft 30s linear infinite;
+}
+
+.flova-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: flovaMarqueeRight 34s linear infinite;
+}
+
+.flova-marquee-wrap:hover .flova-marquee-left,
+.flova-marquee-wrap:hover .flova-marquee-right {
+  animation-play-state: paused;
 }
 
 /* Smooth 2D SVG dashed flow path & slow orbit */
@@ -185,9 +197,6 @@
   transition: transform 280ms var(--flova-ease);
   will-change: transform;
 }
-
-.flova-tilt-layer-1 { transform: translateZ(14px); }
-.flova-tilt-layer-2 { transform: translateZ(26px); }
 
 .flova-btn-motion {
   transition:
@@ -222,7 +231,8 @@
   .flova-hero-enter-delay-1,
   .flova-voice-bar,
   .flova-float-3d,
-  .flova-poke,
+  .flova-marquee-left,
+  .flova-marquee-right,
   .flova-flow-dash,
   .flova-orbit-slow,
   .flova-tilt-3d {
