@@ -1,6 +1,6 @@
 // Bills & debts — upcoming commitments the runway deducts on their due date.
 import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { buildCommitmentsIntelligenceModel } from "../app/insightsCommitmentsModel";
 import { paiseToInput } from "../app/moneyText";
 import {
@@ -35,12 +35,18 @@ function repeatValue(rule: RepeatRule | null): string {
 }
 import { IconCalendar, IconPlus } from "../ui/icons";
 
+export interface CommitmentPrefillState {
+  prefill: { title?: string; amount?: string; dueDate?: string; repeat?: RepeatRule | null; kind?: CommitmentKind };
+  aiNote?: string;
+}
+
 export function CommitmentsScreen() {
   const navigate = useNavigate();
+  const nav = (useLocation().state as CommitmentPrefillState | null) ?? null;
   const [filter, setFilter] = useState<CommitmentStatus | "all">("upcoming");
   const { items, loading, error, add, update, setStatus, close } = useCommitments(filter);
   const { data: intel } = useFinancialIntelligence({ horizonDays: 30 });
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState<boolean>(!!nav?.prefill);
   const [editing, setEditing] = useState<Commitment | null>(null);
   const [selected, setSelected] = useState<Commitment | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,6 +83,7 @@ export function CommitmentsScreen() {
 
   return (
     <Screen title="Bills & debts" subtitle="Planned payments FLOVA keeps aside for" back="/more">
+      {nav?.aiNote ? <Notice tone="info">{nav.aiNote}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       <Card className="p-4 flex items-center gap-3">
@@ -133,9 +140,11 @@ export function CommitmentsScreen() {
       {formOpen || editing ? (
         <CommitmentForm
           initial={editing ?? undefined}
+          prefill={editing ? undefined : nav?.prefill}
           onCancel={() => {
             setFormOpen(false);
             setEditing(null);
+            if (nav?.prefill) navigate("/commitments", { replace: true, state: null });
           }}
           onSave={async (c) => {
             if (editing) {
@@ -144,6 +153,7 @@ export function CommitmentsScreen() {
             } else {
               await add(c);
               setFormOpen(false);
+              if (nav?.prefill) navigate("/commitments", { replace: true, state: null });
             }
           }}
         />
@@ -274,18 +284,20 @@ export function CommitmentsScreen() {
 
 function CommitmentForm({
   initial,
+  prefill,
   onSave,
   onCancel,
 }: {
   initial?: Commitment;
+  prefill?: CommitmentPrefillState["prefill"];
   onSave: (c: { title: string; amount: number; dueDate: string; kind: CommitmentKind; repeat: RepeatRule | null }) => Promise<void>;
   onCancel: () => void;
 }) {
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [amount, setAmount] = useState(initial ? paiseToInput(toPaise(initial.amount)) : "");
-  const [due, setDue] = useState(initial?.due_date ?? todayLocalISO());
-  const [kind, setKind] = useState<CommitmentKind>(initial?.kind ?? "bill");
-  const [repeat, setRepeat] = useState<string>(repeatValue(initial ? repeatRuleOf(initial) : null));
+  const [title, setTitle] = useState(initial?.title ?? prefill?.title ?? "");
+  const [amount, setAmount] = useState(initial ? paiseToInput(toPaise(initial.amount)) : prefill?.amount ?? "");
+  const [due, setDue] = useState(initial?.due_date ?? prefill?.dueDate ?? todayLocalISO());
+  const [kind, setKind] = useState<CommitmentKind>(initial?.kind ?? prefill?.kind ?? "bill");
+  const [repeat, setRepeat] = useState<string>(repeatValue(initial ? repeatRuleOf(initial) : prefill?.repeat ?? null));
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);

@@ -25,7 +25,7 @@ function normalizeNumerals(str: string): string {
 const AMOUNT_RE =
   /(?:rs\.?\s*|₹\s*|रुपये\s*|रूपಾಯಿ\s*|రూపాయలు\s*|روپے\s*|ரூபாய்\s*)?([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)(?:\s*(?:रुपये|रुपया|रूपಾಯಿ|ರೂಪಾಯಿ|రూపಾಯలు|روپے|ரூபாய்|rupees|rupaye|roopayi|rubai|rs))?/i;
 
-function extractAmount(text: string): string | null {
+export function extractAmount(text: string): string | null {
   const normalized = normalizeNumerals(text);
   const m = AMOUNT_RE.exec(normalized) || normalized.match(/(\d+(?:\.\d{1,2})?)/);
   if (!m) return null;

@@ -24,6 +24,7 @@ import { useSession } from "../auth/useSession";
 import type { ExpenseType } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
 import type { CheckinPrefillState } from "./CheckinScreen";
+import type { CommitmentPrefillState } from "./CommitmentsScreen";
 import type { PayoutPrefillState } from "./PayoutsScreen";
 import { todayLocalISO } from "../data/dates";
 import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type VoiceProcessResult } from "../services/voice";
@@ -31,6 +32,7 @@ import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
 import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
+import { detectBillSetup, detectPaidRepeatingBill } from "../voice/billSetup";
 import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
@@ -71,10 +73,14 @@ function readLang(): string {
 }
 
 const SUGGESTED_PROMPTS = [
+  "How did my day go?",
   "How much did I earn today?",
   "Where did my money go this week?",
   "How can I save for upcoming bills?",
 ];
+
+const DAY_SILENCE_MS = 4000;
+const DAY_MAX_SECONDS = 90;
 
 export function VoiceScreen() {
   const navigate = useNavigate();
@@ -99,6 +105,8 @@ export function VoiceScreen() {
   const [unclear, setUnclear] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [movementNotice, setMovementNotice] = useState<{ text: string; people: boolean } | null>(null);
+  const [billOffer, setBillOffer] = useState<CommitmentPrefillState | null>(null);
+  const [dayMode, setDayMode] = useState(false);
   const [aiOffline, setAiOffline] = useState(false);
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
@@ -140,11 +148,17 @@ export function VoiceScreen() {
 
   // Auto-record one-shot execution guard
   useEffect(() => {
-    const shouldAutoRecord = searchParams.get("autoRecord") === "true";
+    const isDay = searchParams.get("day") === "true";
+    const shouldAutoRecord = isDay || searchParams.get("autoRecord") === "true";
     if (shouldAutoRecord && !autoRecordGuardRef.current) {
       autoRecordGuardRef.current = true;
       // Strip autoRecord from URL immediately to prevent remount duplicate triggers
       navigate("/voice", { replace: true });
+
+      if (isDay) {
+        startDayStory();
+        return;
+      }
 
       // Start recording once, never while FLOVA is talking
       ttsRef.current?.stop();
@@ -155,6 +169,7 @@ export function VoiceScreen() {
         if (recorder.status === "idle") void recorder.startRecording();
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, navigate, useBrowserSpeech, lang, speech, recorder]);
 
   function chooseLang(v: string) {
@@ -170,7 +185,7 @@ export function VoiceScreen() {
   useEffect(() => {
     if (greetedRef.current || !advisorGreeting) return;
     // The mic tab starts listening at once; speaking the greeting then would let the mic hear FLOVA.
-    if (searchParams.get("autoRecord") === "true" || autoRecordGuardRef.current || listeningRef.current) {
+    if (searchParams.get("autoRecord") === "true" || searchParams.get("day") === "true" || autoRecordGuardRef.current || listeningRef.current) {
       greetedRef.current = true;
       return;
     }
@@ -189,6 +204,7 @@ export function VoiceScreen() {
   useEffect(() => {
     if (speech.status === "done" && speech.finalText && handledSpeech.current !== speech.finalText) {
       handledSpeech.current = speech.finalText;
+      setDayMode(false);
       void run({ text: speech.finalText, spoken: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,6 +214,7 @@ export function VoiceScreen() {
   useEffect(() => {
     if (recorder.status === "stopped" && recorder.audioBlob && handledBlob.current !== recorder.audioBlob) {
       handledBlob.current = recorder.audioBlob;
+      setDayMode(false);
       void run({ blob: recorder.audioBlob, spoken: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,6 +228,24 @@ export function VoiceScreen() {
   function speakAuto(txt: string, shouldSpeak: boolean, language?: string) {
     if (!shouldSpeak || !txt.trim()) return;
     void speakText(txt, language);
+  }
+
+  function openBillForm(rawText: string, spoken: boolean): boolean {
+    const bill = detectBillSetup(rawText, todayLocalISO());
+    if (!bill) return false;
+    const state: CommitmentPrefillState = {
+      aiNote: `FLOVA heard: “${rawText}”. Check the bill and tap Save. Nothing is saved yet.`,
+      prefill: {
+        title: bill.title,
+        amount: bill.amountRupees ?? undefined,
+        dueDate: bill.dueDate ?? undefined,
+        repeat: bill.repeat,
+        kind: bill.kind,
+      },
+    };
+    speakAuto("Check the bill details and tap Save.", spoken);
+    navigate("/commitments", { state });
+    return true;
   }
 
   // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
@@ -257,6 +292,7 @@ export function VoiceScreen() {
     setUnclear(null);
     setStatusNotice(null);
     setMovementNotice(null);
+    setBillOffer(null);
 
     try {
       let workingSession = currentSession;
@@ -346,6 +382,8 @@ export function VoiceScreen() {
         }
       }
 
+      if (trimmedText && !input.blob && openBillForm(trimmedText, Boolean(input.spoken))) return;
+
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
         const convAnswer = resolveConversationalQuery({
@@ -356,8 +394,9 @@ export function VoiceScreen() {
           runwayInput: rawInput,
           processedRunway: runway,
         });
-        // "Earned 850 today" records money; it is not a money-flow question.
-        const isRecordNotQuestion = convAnswer?.queryType === "money_flow" && isMoneyRecordStatement(trimmedText);
+        // "Earned 850 today" or "Paid rent 3000" records money; it is not a question, whatever
+        // topic (earnings, bills, savings) the question matcher thought it was about.
+        const isRecordNotQuestion = isMoneyRecordStatement(trimmedText);
         if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
           // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
@@ -498,6 +537,8 @@ export function VoiceScreen() {
       }
     }
 
+    if (said && (intent === "transaction" || intent === "unknown") && openBillForm(said, spoken)) return;
+
     // V0 guard: lending, borrowing, repayments and own-account transfers are never income or
     // spending. Applies to both the AI and the on-device result, whatever type they suggested.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
@@ -566,6 +607,20 @@ export function VoiceScreen() {
         };
         navigate("/add", { state });
         return;
+      }
+
+      const paidBill = said ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
+      if (paidBill) {
+        setBillOffer({
+          aiNote: `FLOVA heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
+          prefill: {
+            title: paidBill.title,
+            amount: paidBill.amountRupees ?? undefined,
+            dueDate: paidBill.dueDate ?? undefined,
+            repeat: paidBill.repeat,
+            kind: paidBill.kind,
+          },
+        });
       }
 
       const c = candidates[0] ?? null;
@@ -684,6 +739,22 @@ export function VoiceScreen() {
     }
   }
 
+  function startDayStory() {
+    ttsRef.current?.stop();
+    setSpeaking(false);
+    setError(null);
+    setUnclear(null);
+    setAnswer(null);
+    setDayMode(true);
+    setMode("voice");
+    if (useBrowserSpeech) {
+      handledSpeech.current = "";
+      speech.start(lang, { silenceMs: DAY_SILENCE_MS, maxSeconds: DAY_MAX_SECONDS });
+    } else {
+      void recorder.startRecording();
+    }
+  }
+
   function toggleMic() {
     // Always silence FLOVA before listening (the speaking flag can lag behind native TTS).
     ttsRef.current?.stop();
@@ -692,14 +763,22 @@ export function VoiceScreen() {
     setUnclear(null);
     setAnswer(null);
     if (useBrowserSpeech) {
-      if (listening) speech.stop();
-      else {
+      if (listening) {
+        setDayMode(false);
+        speech.stop();
+      } else {
+        setDayMode(false);
         handledSpeech.current = "";
         speech.start(lang);
       }
     } else {
-      if (listening) recorder.stopRecording();
-      else void recorder.startRecording();
+      if (listening) {
+        setDayMode(false);
+        recorder.stopRecording();
+      } else {
+        setDayMode(false);
+        void recorder.startRecording();
+      }
     }
   }
 
@@ -816,6 +895,23 @@ export function VoiceScreen() {
         </Card>
       )}
 
+      {mode === "voice" ? (
+        dayMode && listening ? (
+          <Card tone="soft" className="p-4 space-y-1">
+            <p className="text-[13px] font-semibold text-ink">
+              Say everything you earned and spent today. Take your time; pause when you are done.
+            </p>
+            <p className="text-xs text-ink-muted">
+              e.g. “{EXAMPLES[lang] ? examples.slice(0, 2).join(", ") : "Earned 1200 from Swiggy, petrol 200, lunch 80"}”
+            </p>
+          </Card>
+        ) : (
+          <Button variant="secondary" disabled={busy || listening || !canRecord} onClick={startDayStory}>
+            Tell me your day
+          </Button>
+        )
+      ) : null}
+
       {aiOffline && !error ? (
         <Notice tone="warn" title="FLOVA AI is offline">
           Using basic on-device matching (English, Hindi, Kannada, Tamil, Telugu, Urdu). Simple phrases with an amount work best.
@@ -841,6 +937,22 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
       {statusNotice ? <Notice tone="info" title="Voice assistant">{statusNotice}</Notice> : null}
+      {billOffer ? (
+        <Notice
+          tone="info"
+          action={
+            <Link
+              to="/commitments"
+              state={billOffer}
+              className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-line px-3.5 text-xs font-semibold text-ink"
+            >
+              Set up bill
+            </Link>
+          }
+        >
+          This comes back every time. Set it up as a repeating bill?
+        </Notice>
+      ) : null}
       {sessionState.pending_action && sessionState.confirmation_status === "awaiting_confirmation" ? (
         <Card tone="brand" className="p-4 space-y-3" aria-label="Pending transaction review">
           <div className="flex items-center justify-between">

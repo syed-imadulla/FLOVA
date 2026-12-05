@@ -246,6 +246,7 @@ export function HomeScreen() {
 
         {/* 2. Quick Actions (elevated near top for 1-tap access) */}
         <div className="grid grid-cols-2 gap-3">
+          <QuickAction to="/voice?day=true" icon={<IconMic size={22} />} label="Tell me your day" />
           <QuickAction to="/voice" icon={<IconMic size={22} />} label="Add by voice" />
           <QuickAction to="/catch" icon={<IconCamera size={22} />} label="Scan receipt" />
           <QuickAction to="/add" icon={<IconPencil size={22} />} label="Add income / expense" />

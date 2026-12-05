@@ -67,8 +67,10 @@ export function useSpeechToText() {
   );
 
   const start = useCallback(
-    (lang: string) => {
+    (lang: string, opts?: { silenceMs?: number; maxSeconds?: number }) => {
       if (!Ctor) return;
+      const silenceMs = opts?.silenceMs ?? 1600;
+      const maxSeconds = opts?.maxSeconds ?? 45;
       recRef.current?.abort();
       finalRef.current = "";
       setFinalText("");
@@ -89,7 +91,7 @@ export function useSpeechToText() {
         timerRef.current = setInterval(() => {
           const s = Math.floor((Date.now() - t0) / 1000);
           setSeconds(s);
-          if (s >= 45) rec.stop(); // keep notes short and bounded
+          if (s >= maxSeconds) rec.stop(); // keep notes short and bounded
         }, 250);
       };
       rec.onresult = (e: any) => {
@@ -109,7 +111,7 @@ export function useSpeechToText() {
             } catch {
               /* ignore */
             }
-          }, 1600);
+          }, silenceMs);
         }
       };
       rec.onerror = (e: any) => {

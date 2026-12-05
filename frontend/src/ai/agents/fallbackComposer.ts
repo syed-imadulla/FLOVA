@@ -14,7 +14,7 @@ const MAX_SENTENCES = 4;
 
 export function detectPeriod(question: string): Period | null {
   const q = question.toLowerCase();
-  if (/\b(today|todays|today's)\b|आज|ಇವತ್ತು|ಇಂದು|ఈరోజు|ఈ రోజు|இன்று|ഇന്ന്|آج/.test(q)) return "today";
+  if (/\b(today|todays|today's|my day)\b|आज|ಇವತ್ತು|ಇಂದು|ఈరోజు|ఈ రోజు|இன்று|ഇന്ന്|آج/.test(q)) return "today";
   if (/\b(month|monthly)\b|महीने|महीना|ತಿಂಗಳ|నెల|மாத|മാസ|مہینے/.test(q)) return "month";
   if (/\b(week|weekly)\b|हफ्ते|सप्ताह|ವಾರ|వారం|வாரம்|ആഴ്ച|ہفتے/.test(q)) return "week";
   return null;

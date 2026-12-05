@@ -15,7 +15,7 @@ interface RouteRule {
 const RULES: RouteRule[] = [
   {
     agent: "money_flow",
-    en: /\b(earn(ed|ing|ings)?|income|spen[dt]|spending|expenses?|where (did|does|has) (my )?money|money go|went|kept|profit|petrol|fuel|food|category|categories|today'?s|this week|this month|last week|payouts? (came|received))\b/i,
+    en: /\b(earn(ed|ing|ings)?|income|spen[dt]|spending|expenses?|where (did|does|has) (my )?money|money go|went|kept|profit|petrol|fuel|food|category|categories|today'?s|my day|the day go|this week|this month|last week|payouts? (came|received))\b/i,
     words: [
       "कमाई", "कमाए", "कमाया", "खर्च", "खर्चा", "पैसा कहाँ", "आमदनी",
       "ಗಳಿಕೆ", "ಗಳಿಸಿದೆ", "ಸಂಪಾದನೆ", "ಖರ್ಚು", "ಹಣ ಎಲ್ಲಿ", "ದುಡ್ಡು ಎಲ್ಲಿ", "ಆದಾಯ",
