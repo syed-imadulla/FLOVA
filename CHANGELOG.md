@@ -4,6 +4,19 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-06
+
+### Added
+- **Follow-Up Conversations & Auto-Listen (Phase E2)**: Contextual follow-ups (*"and this week?"*, *"why?"*) over the last 3 `financial_query` exchanges (numbers strictly grounded in current facts), plus quiet post-TTS mic reopening and multilingual end-of-conversation phrases.
+- **Reply Language by Voice (Phase E2)**: Voice commands (*"Reply in Kannada"*, *"हिंदी में बताओ"*, *"Reply in my language"*) set the reply language independently of input recognition.
+- **Any-Script Voice Commands & Localised Status Prompts (Phase E3)**: Normalises Indian-script spellings of English command words (*"कन्फर्म एंड सेव"*, *"डिस्कार्ड"*, *"ರಿಪ್ಲೈ..."*) and speaks draft confirm/saved/cancelled prompts in all 10 supported languages.
+- **404 NotFoundScreen**: Unknown routes render `NotFoundScreen` with a role-aware *"Go to home"* action instead of silently redirecting to `/`.
+
+### Fixed
+- **Voice Confirmation & Discard Safety (QA-1)**: Utterances mentioning digits/amounts (e.g. *"confirm and save 500"*) never trigger confirmation, polite/negated discard phrases (*"अभी सेव मत करो"*, *"no please don't save"*) reliably cancel drafts, and `draftSummary` guards non-numeric amounts safely.
+- **Advisor Greeting & Speaker UI (QA-1)**: `buildVoiceAdvisorGreeting` now reflects `imminent_commitment`, `affordable_debt`, and `low_income_protection` accurately, and only the actively speaking card shows `"■ Stop"`.
+- **Mobile & Laptop Layout Polish (QA-1 & Landing)**: Improved `AppLayout` bottom mic clearance (`112px`), added `"No date (optional)"` hint + Clear button on `WishScreen`, added `maxLength` bounds on auth inputs, made `FlovaPillars` opaque with reading dwell plateaus, added scroll-driven switching to `FlovaClarityShowcase`, and tightened `Clarity` and `Stories` vertical spacing to fit `650px+` laptop viewports.
+
 ## [2.0.0] - 2026-12-05
 
 ### Added
