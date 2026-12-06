@@ -312,7 +312,7 @@ FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releas
 ### Downloading the APK
 - Download the official release APK: [**FLOVA v2.1.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.1.0/FLOVA-v2.1.0-android.apk)
 - Package Identifier: `in.flova.app`
-- Version: `2.0.0` (versionCode `5`)
+- Version: `2.1.0` (versionCode `6`)
 - Minimum Android Version: Android 7.0 (API 24)
 - Target Android Version: Android 15/16 (API 36)
 
