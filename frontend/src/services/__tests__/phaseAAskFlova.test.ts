@@ -266,7 +266,8 @@ describe("Phase A: ask-flova client", () => {
     assert.equal(resolveAnswerLanguage("auto", "How much?"), "en");
     assert.equal(resolveAnswerLanguage("ta", "How much?"), "ta");
     assert.equal(resolveAnswerLanguage("hinglish", "ನಾನು ಯಾರಿಗೆ ಸಾಲ ಕೊಡಬೇಕು?"), "kn", "the question's script wins over the chip");
-    assert.equal(resolveAnswerLanguage("hinglish", "क्या मैं ₹500 खर्च कर सकता हूँ?"), "hi");
+    // Phase E3: the Hinglish chip listens in hi-IN, so Hinglish speech arrives in Hindi letters. Answer in Hinglish.
+    assert.equal(resolveAnswerLanguage("hinglish", "क्या मैं ₹500 खर्च कर सकता हूँ?"), "hinglish");
     assert.equal(resolveAnswerLanguage("mr", "मी किती कमावले?"), "mr");
     assert.equal(resolveAnswerLanguage("hinglish", "How am I doing?"), "hinglish");
   });

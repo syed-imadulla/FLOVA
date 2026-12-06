@@ -66,3 +66,62 @@ Deno.test("answerInLanguage rejects an Indian-script answer to an English or Hin
   // A bill name in its own script inside an English sentence is fine.
   assert(answerInLanguage("Your किराया of ₹3,000 is due on the 5th, so keep ₹100 aside each day.", "en"));
 });
+
+Deno.test("parseAskInput keeps at most 3 history items, trims long ones, and drops invalid entries", () => {
+  const longQ = "q".repeat(400);
+  const longA = "a".repeat(500);
+  const withHistory = parseAskInput({
+    question: "and this week?",
+    language: "en",
+    facts: [],
+    history: [
+      { question: "Q1", answer: "A1" },
+      { question: "", answer: "missing q" },
+      { question: "missing a" },
+      { question: "Q2", answer: "A2" },
+      { question: "Q3", answer: "A3" },
+      { question: longQ, answer: longA },
+    ],
+  });
+  assert(typeof withHistory !== "string");
+  assertEquals(withHistory.history.length, 3);
+  assertEquals(withHistory.history[0], { question: "Q2", answer: "A2" });
+  assertEquals(withHistory.history[1], { question: "Q3", answer: "A3" });
+  assertEquals(withHistory.history[2].question.length, 300);
+  assertEquals(withHistory.history[2].answer.length, 400);
+
+  const withoutHistory = parseAskInput({
+    question: "How much?",
+    language: "en",
+    facts: [],
+  });
+  assert(typeof withoutHistory !== "string");
+  assertEquals(withoutHistory.history, []);
+});
+
+Deno.test("buildUserPrompt includes EARLIER IN THIS CONVERSATION only when history is present", () => {
+  const withHist = parseAskInput({
+    question: "and this week?",
+    language: "en",
+    facts: [],
+    history: [{ question: "How much did I earn today?", answer: "Today you earned ₹900." }],
+  });
+  assert(typeof withHist !== "string");
+  const pWith = buildUserPrompt(withHist);
+  assert(pWith.includes("EARLIER IN THIS CONVERSATION"));
+  assert(pWith.includes("Q: How much did I earn today?"));
+
+  const withoutHist = parseAskInput({
+    question: "How much did I earn today?",
+    language: "en",
+    facts: [],
+  });
+  assert(typeof withoutHist !== "string");
+  const pWithout = buildUserPrompt(withoutHist);
+  assert(pWithout.startsWith("QUESTION:"));
+});
+
+Deno.test("buildSystemPrompt includes rule 10 for follow-ups", () => {
+  const sys = buildSystemPrompt("en");
+  assert(sys.includes("10. If the question is short"));
+});

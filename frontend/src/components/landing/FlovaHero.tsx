@@ -91,12 +91,12 @@ export const FlovaHero: React.FC = () => {
       </div>
 
       {/* Center Stage: Edge-to-Edge Bold Typeface + Dead-Center Floating Phone Overlapping It */}
-      <div className="relative flex-1 flex items-center justify-center my-2">
+      <div className="relative flex-1 min-h-[min(62svh,520px)] lg:min-h-0 flex items-center justify-center my-2">
         {/* 1. Scale 1 bold typeface, edge-to-edge */}
         <h1
           aria-label="FLOVA — Every rupee has a story"
           style={{ transform: wordmarkTransform, opacity: Math.max(0.25, 1 - progress * 0.7) }}
-          className="pointer-events-none select-none w-full text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#16181D]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
+          className="pointer-events-none select-none absolute lg:static inset-x-0 text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#16181D]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
         >
           FLOVA
         </h1>
@@ -104,10 +104,10 @@ export const FlovaHero: React.FC = () => {
         {/* 2. Float the product dead center, overlapping the headline for real depth */}
         <div
           style={{ transform: phoneScrollTransform }}
-          className="absolute inset-0 flex flex-col items-center justify-center z-10 will-change-transform pointer-events-none"
+          className="relative h-[516px] sm:h-[606px] lg:h-auto lg:absolute lg:inset-0 flex flex-col items-center justify-center z-10 will-change-transform pointer-events-none"
         >
           <div
-            className="flova-hero-float relative pointer-events-auto"
+            className="flova-hero-float relative pointer-events-auto origin-center scale-[0.68] sm:scale-[0.80] lg:scale-100"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >

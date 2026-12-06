@@ -516,7 +516,20 @@ export function buildVoiceAdvisorGreeting(briefing: AdvisorBriefing | null): str
   }
 
   if (briefing.overallStatus === "watch") {
-    return "You have a few upcoming obligations to keep in mind. Would you like me to explain what to prioritize?";
+    if (briefing.priorityCategory === "imminent_commitment") {
+      return "You have a few upcoming payments to keep in mind. Would you like me to explain what to prioritize?";
+    }
+    if (briefing.priorityCategory === "affordable_debt") {
+      return "You have some money to pay back. Would you like me to explain a safe way to repay it?";
+    }
+    if (briefing.priorityCategory === "low_income_protection") {
+      // This category also covers a weak week or falling earnings; say "no safety money" only when that is the reason.
+      if (briefing.nextBestAction.startsWith("Set a small safety cushion")) {
+        return "Your bills are fine, but you have no safety money for slow days yet. Would you like me to explain how to build some?";
+      }
+      return "Your bills are fine, but a slower week could make money tight. Would you like me to explain how to keep a small reserve?";
+    }
+    return "Your money needs a little care this week. Would you like me to explain?";
   }
 
   return "Your finances look stable this week. What would you like to understand?";

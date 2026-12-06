@@ -1045,8 +1045,19 @@ const LANGUAGE_PATTERNS: Array<{ code: string; re: RegExp }> = [
 const CANCEL_RE =
   /^\s*(?:cancel(?:\s+that|\s+it)?|never\s*mind|discard|forget\s+it|stop|abort|don'?t\s+save|छोड़ो|रद्द(?:\s+करो)?|ಬೇಡ|ರದ್ದು(?:\s+ಮಾಡಿ)?|వద్దు|వేண்டாம்|വേണ്ട)\s*[.!?]*\s*$/i;
 
-const HEDGE_OR_NEGATION_RE =
-  /\b(no|not|don'?t|do\s+not|never|cancel|discard|maybe|might|perhaps|think|guess|later|wait|hold|check|change|edit|instead|actually|नहीं|मत|ಬೇಡ|వద్దు|வேண்டாம்|വേണ്ട)\b/i;
+// English hedges and "no" words. \b only works around English letters.
+const HEDGE_OR_NEGATION_LATIN_RE =
+  /\b(no|not|don'?t|do\s+not|never|cancel|discard|maybe|might|perhaps|think|guess|later|wait|hold|check|change|edit|instead|actually|nahi|nahin|mat)\b/i;
+// "No" words in Indian scripts, as whole words (\b does not work around these letters, so
+// "मत सेव करो" (don't save) used to pass as a yes).
+const NEGATION_INDIC_WORD_RE =
+  /(?<![\p{L}\p{M}])(?:नहीं|नही|मत|नको|नाही|వద్దు|కాదు|வேண்டாம்|வேணாம்|இல்லை|ഇല്ല|નહીં|ના|ਨਹੀਂ|ਨਾ|ਮਤ)(?![\p{L}\p{M}])/u;
+// Kannada and Malayalam add "don't" as a word ending ("ಮಾಡಬೇಡ", "വേണ്ടെങ്കിൽ"), so these match inside words.
+const NEGATION_INDIC_PART_RE = /ಬೇಡ|ಇಲ್ಲ|വേണ്ട/u;
+
+function hasHedgeOrNegation(text: string): boolean {
+  return HEDGE_OR_NEGATION_LATIN_RE.test(text) || NEGATION_INDIC_WORD_RE.test(text) || NEGATION_INDIC_PART_RE.test(text);
+}
 
 const EXPLICIT_CONFIRM_RE =
   /(?:\b(?:confirm(?:\s+(?:and|&)\s+save)?|save(?:\s+(?:it|this(?:\s+transaction)?|the\s+transaction))?|proceed)\b|हाँ|सेव\s*करो|ಹೌದು|ಸೇವ್\s*ಮಾಡಿ|అవును|ஆம்|അതെ)/i;
@@ -1059,7 +1070,7 @@ const ASSISTANT_INSTRUCTION_RE =
 
 export function isExplicitConfirmationUtterance(utterance: string): boolean {
   const trimmed = utterance.trim();
-  if (!trimmed || HEDGE_OR_NEGATION_RE.test(trimmed)) return false;
+  if (!trimmed || hasHedgeOrNegation(trimmed)) return false;
   if (trimmed.split(/\s+/).filter(Boolean).length > CONFIRM_MAX_WORDS) return false;
   if (ASSISTANT_INSTRUCTION_RE.test(trimmed)) return false;
   return EXPLICIT_CONFIRM_RE.test(trimmed);

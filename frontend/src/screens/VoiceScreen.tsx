@@ -9,19 +9,20 @@ import {
   applyClarifyTransition,
   applyConfirmTransition,
   applyCorrectionTransition,
-  applyLanguageContinuity,
   getAssistantSession,
   resolveConversationalQuery,
   setAssistantSession,
   stagePendingTransaction,
   type AssistantSessionState,
 } from "../ai/sessionContext";
+import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
 import { confirmCandidateTransaction } from "../services/data";
+import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
 import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useSession } from "../auth/useSession";
-import type { ExpenseType } from "../types/contracts";
+import type { ExpenseType, Paise } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
 import type { CheckinPrefillState } from "./CheckinScreen";
 import type { CommitmentPrefillState } from "./CommitmentsScreen";
@@ -34,8 +35,40 @@ import { useSpeechToText } from "../voice/useSpeechToText";
 import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
 import { detectBillSetup, detectPaidRepeatingBill } from "../voice/billSetup";
 import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
-import { askFlova, prefersAgentAnswer } from "../services/askFlova";
+import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
+import {
+  detectReplyLanguageCommand,
+  readReplyLanguage,
+  REPLY_LANGUAGES,
+  replyLanguageConfirmation,
+  saveReplyLanguage,
+} from "../voice/replyLanguage";
+import {
+  FOLLOW_UP_LISTEN,
+  conversationEndKind,
+  MAX_AUTO_LISTENS,
+  readKeepListening,
+  saveKeepListening,
+  shouldListenAgain,
+  shouldListenForReply,
+} from "../voice/conversationMode";
+import {
+  hasNegation,
+  isBareYes,
+  isConfirmCommand,
+  isDiscardCommand,
+  mayBypassEchoGuard,
+  mentionsAmount,
+  normalizeCommandText,
+} from "../voice/spokenCommands";
+import {
+  cancelledLine,
+  confirmOrDiscardLine,
+  goodbyeLine,
+  savedLine,
+  type DraftKind,
+} from "../voice/voiceMessages";
 import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
 import { IconImage, IconKeyboard, IconMic, IconSparkle, IconStop } from "../ui/icons";
@@ -102,12 +135,18 @@ export function VoiceScreen() {
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<{ q: string; r: QueryResolutionResult } | null>(null);
   const [speaking, setSpeaking] = useState(false);
+  const [speakingWhat, setSpeakingWhat] = useState<"greeting" | "answer" | "other" | null>(null);
   const [unclear, setUnclear] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [movementNotice, setMovementNotice] = useState<{ text: string; people: boolean } | null>(null);
   const [billOffer, setBillOffer] = useState<CommitmentPrefillState | null>(null);
   const [dayMode, setDayMode] = useState(false);
   const [aiOffline, setAiOffline] = useState(false);
+  const [replyLang, setReplyLang] = useState<string | null>(readReplyLanguage);
+  const [keepListening, setKeepListening] = useState<boolean>(readKeepListening);
+  const autoListensRef = useRef(0);
+  const lastSpeechEndedAtRef = useRef(0);
+  const listenStartedAtRef = useRef(0);
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
   const greetedRef = useRef(false);
@@ -127,6 +166,7 @@ export function VoiceScreen() {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") {
         ttsRef.current?.stop();
         setSpeaking(false);
+        setSpeakingWhat(null);
         speech.reset();
         recorder.resetRecording();
       }
@@ -163,6 +203,7 @@ export function VoiceScreen() {
       // Start recording once, never while FLOVA is talking
       ttsRef.current?.stop();
       setSpeaking(false);
+      setSpeakingWhat(null);
       if (useBrowserSpeech) {
         if (speech.status === "idle") speech.start(lang);
       } else {
@@ -191,12 +232,32 @@ export function VoiceScreen() {
     }
     greetedRef.current = true;
     const live = getAssistantSession(userId, lang);
-    if (live.turns.length === 0) {
+    const lastAssistant = [...live.turns].reverse().find((t) => t.role === "assistant");
+    if (lastAssistant?.text !== advisorGreeting) {
       updateSession(
         appendTurn(live, { role: "assistant", text: advisorGreeting, intent: "financial_query", queryType: "advisor_briefing" })
       );
     }
-    void speakText(advisorGreeting);
+    void (async () => {
+      const played = await speakText(advisorGreeting, undefined, "greeting");
+      if (!played || listeningRef.current) return;
+      if (
+        !shouldListenForReply({
+          spoken: true,
+          keepListening,
+          played,
+          voiceMode: mode === "voice",
+          browserSpeech: useBrowserSpeech,
+          visible: typeof document === "undefined" || document.visibilityState === "visible",
+          autoListens: autoListensRef.current,
+        })
+      ) {
+        return;
+      }
+      autoListensRef.current += 1;
+      handledSpeech.current = "";
+      speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [advisorGreeting]);
 
@@ -225,9 +286,65 @@ export function VoiceScreen() {
     setSessionState(next);
   }
 
+  function messageLang(said: string): string {
+    return resolveAnswerLanguage(lang, said, replyLang);
+  }
+
+  function draftSummary(draft: { type: string; amount: string }): { kind: DraftKind; amount: Paise } {
+    let amount: Paise = 0;
+    try {
+      amount = toPaise(draft.amount.trim() === "" ? "" : draft.amount);
+    } catch {
+      amount = 0; // an odd amount never breaks the voice flow; the card still shows what was heard
+    }
+    return { kind: draft.type === "income" ? "income" : "expense", amount };
+  }
+
   function speakAuto(txt: string, shouldSpeak: boolean, language?: string) {
     if (!shouldSpeak || !txt.trim()) return;
     void speakText(txt, language);
+  }
+
+  async function speakAndListen(txt: string, spoken: boolean, language?: string) {
+    if (!spoken || !txt.trim()) return;
+    const played = await speakText(txt, language);
+    if (
+      !shouldListenForReply({
+        spoken,
+        keepListening,
+        played,
+        voiceMode: mode === "voice",
+        browserSpeech: useBrowserSpeech,
+        visible: typeof document === "undefined" || document.visibilityState === "visible",
+        autoListens: autoListensRef.current,
+      })
+    ) {
+      return;
+    }
+    if (listeningRef.current) return;
+    autoListensRef.current += 1;
+    handledSpeech.current = "";
+    speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
+  }
+
+  async function speakAnswer(txt: string, spoken: boolean, language?: string) {
+    if (!spoken || !txt.trim()) return;
+    const played = await speakText(txt, language);
+    const live = getAssistantSession(userId, lang);
+    const go = shouldListenAgain({
+      spoken,
+      keepListening,
+      played,
+      hasPendingAction: Boolean(live.pending_action),
+      voiceMode: mode === "voice",
+      browserSpeech: useBrowserSpeech,
+      visible: typeof document === "undefined" || document.visibilityState === "visible",
+      autoListens: autoListensRef.current,
+    });
+    if (!go || listeningRef.current) return;
+    autoListensRef.current += 1;
+    handledSpeech.current = "";
+    speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
   }
 
   function openBillForm(rawText: string, spoken: boolean): boolean {
@@ -251,7 +368,13 @@ export function VoiceScreen() {
   // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
   // `fixed` is the old deterministic answer, used when the AI is unavailable (it is more detailed
   // than the agents' offline sentence).
-  async function answerWithAgents(question: string, spoken: boolean, seq: number, fixed?: QueryResolutionResult | null): Promise<boolean> {
+  async function answerWithAgents(
+    question: string,
+    spoken: boolean,
+    seq: number,
+    fixed?: QueryResolutionResult | null,
+    replyOverride?: string | null
+  ): Promise<boolean> {
     const res = await askFlova({
       question,
       language: lang,
@@ -261,6 +384,8 @@ export function VoiceScreen() {
         transactions: recentTx,
         todayISO: intel?.todayISO ?? todayLocalISO(),
       },
+      history: recentExchanges(getAssistantSession(userId, lang).turns, Date.now()),
+      replyLanguage: replyOverride !== undefined ? replyOverride : replyLang,
     });
     if (seq !== requestSeqRef.current) return false;
     const useFixed = res.source === "offline" && fixed ? fixed : null;
@@ -277,7 +402,7 @@ export function VoiceScreen() {
     nextSess = appendTurn(nextSess, { role: "assistant", text: r.answer, intent: "financial_query", queryType: r.queryType });
     updateSession(nextSess);
     setAnswer({ q: question, r });
-    speakAuto(r.answer, spoken, useFixed ? "en" : res.language);
+    void speakAnswer(r.answer, spoken, useFixed ? "en" : res.language);
     return true;
   }
 
@@ -285,6 +410,7 @@ export function VoiceScreen() {
     const seq = ++requestSeqRef.current;
     const currentSession = getAssistantSession(userId, lang);
     const trimmedText = input.text?.trim() ?? "";
+    const commandText = normalizeCommandText(trimmedText);
 
     setBusy(true);
     setError(null);
@@ -298,34 +424,78 @@ export function VoiceScreen() {
       let workingSession = currentSession;
 
       // Echo guard: the mic heard FLOVA's own voice. Never act on it.
-      if (input.spoken && trimmedText && isEchoOfAssistant(trimmedText, spokenRef.current)) {
+      if (
+        input.spoken &&
+        trimmedText &&
+        isEchoOfAssistant(trimmedText, spokenRef.current) &&
+        !mayBypassEchoGuard({
+          normalised: commandText,
+          listenStartedAt: listenStartedAtRef.current,
+          lastSpeechEndedAt: lastSpeechEndedAtRef.current,
+        })
+      ) {
         setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
         return;
       }
 
-      // 0. Language continuity ("Tell me in Kannada", etc.)
+      // Goodbye: "thank you", "धन्यवाद", "bye", "stop", or a plain "ठीक है" / "ok" after an answer.
+      // A plain "ok" right after the greeting's offer means yes, so it is handled later as a yes.
+      if (trimmedText && !workingSession.pending_action) {
+        const endKind = conversationEndKind(commandText);
+        const lastAssistant = [...workingSession.turns].reverse().find((t) => t.role === "assistant");
+        const offerOpen = lastAssistant?.queryType === "advisor_briefing";
+        if (endKind && !(endKind === "ok" && offerOpen)) {
+          autoListensRef.current = MAX_AUTO_LISTENS; // no more auto-listening until the next tap
+          if (listeningRef.current) speech.stop();
+          const line = goodbyeLine(messageLang(trimmedText), endKind);
+          updateSession(appendTurn(workingSession, { role: "user", text: trimmedText, intent: "conversation_end" }));
+          setStatusNotice(line);
+          speakAuto(line, Boolean(input.spoken), messageLang(trimmedText));
+          return;
+        }
+      }
+
+      // 0. Reply language by voice ("reply in Kannada"). Changes only the reply language, never the input chip.
       if (trimmedText) {
-        const langRes = applyLanguageContinuity(workingSession, trimmedText);
-        if (langRes.switchedTo) {
-          workingSession = langRes.state;
-          chooseLang(langRes.switchedTo);
-          updateSession(workingSession);
-          const label = LANGS.find((l) => l.value === langRes.switchedTo)?.label ?? langRes.switchedTo;
-          const msg = `Language set to ${label}. Context preserved.`;
+        const cmd = detectReplyLanguageCommand(commandText);
+        if (cmd) {
+          const code = cmd.kind === "set" ? cmd.code : null;
+          saveReplyLanguage(code);
+          setReplyLang(code);
+          const msg = replyLanguageConfirmation(code);
+          if (cmd.remaining.split(/\s+/).filter(Boolean).length < 2) {
+            if (workingSession.pending_action) {
+              const { kind, amount } = draftSummary(workingSession.pending_action.draft);
+              const line = `${msg} ${confirmOrDiscardLine(code ?? messageLang(trimmedText), kind, amount)}`;
+              setStatusNotice(line);
+              void speakAndListen(line, Boolean(input.spoken), code ?? "en");
+              return;
+            }
+            setStatusNotice(msg);
+            void speakAndListen(msg, Boolean(input.spoken), code ?? "en");
+            return;
+          }
+          // "Tell me in Kannada how much I earned today": answer the rest straight away using original words.
+          const origCmd = detectReplyLanguageCommand(trimmedText);
+          const restQuestion = origCmd ? origCmd.remaining : trimmedText;
           setStatusNotice(msg);
-          speakAuto(msg, Boolean(input.spoken));
+          await answerWithAgents(restQuestion, Boolean(input.spoken), seq, undefined, code);
           return;
         }
       }
 
       // 1. Pending action transitions (cancel, clarify, confirm, correct)
       if (trimmedText && workingSession.pending_action) {
-        const cancelRes = applyCancelTransition(workingSession, trimmedText);
+        const discard = isDiscardCommand(commandText);
+        const cancelRes = discard
+          ? applyCancelTransition(workingSession)
+          : applyCancelTransition(workingSession, commandText);
         if (cancelRes.cancelled) {
           updateSession(appendTurn(cancelRes.state, { role: "user", text: trimmedText, intent: "cancel" }));
-          const msg = "Cancelled. Nothing was saved.";
+          const l = messageLang(trimmedText);
+          const msg = cancelledLine(l);
           setStatusNotice(msg);
-          speakAuto(msg, Boolean(input.spoken));
+          void speakAndListen(msg, Boolean(input.spoken), l);
           return;
         }
 
@@ -334,9 +504,12 @@ export function VoiceScreen() {
           if (clar.status === "resolved") {
             const updated = appendTurn(clar.state, { role: "user", text: trimmedText, intent: "clarification" });
             updateSession(updated);
-            const msg = "Details completed. Say 'Yes, save it' or tap Confirm & Save.";
+            const waitingDraft = clar.state.pending_action?.draft ?? workingSession.pending_action.draft;
+            const { kind, amount } = draftSummary(waitingDraft);
+            const l = messageLang(trimmedText);
+            const msg = confirmOrDiscardLine(l, kind, amount);
             setStatusNotice(msg);
-            speakAuto(msg, Boolean(input.spoken));
+            void speakAndListen(msg, Boolean(input.spoken), l);
             return;
           }
           if (clar.status === "still_missing") {
@@ -344,20 +517,22 @@ export function VoiceScreen() {
             updateSession(updated);
             const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
             setUnclear(prompt);
-            speakAuto(prompt, Boolean(input.spoken));
+            void speakAndListen(prompt, Boolean(input.spoken));
             return;
           }
           // new_intent: replace stale clarification
           workingSession = { ...workingSession, pendingClarification: null, pending_action: null, missing_fields: [], confirmation_status: "idle" };
           updateSession(workingSession);
         } else if (workingSession.confirmation_status === "awaiting_confirmation") {
-          const confRes = await applyConfirmTransition(workingSession, trimmedText, confirmCandidateTransaction);
+          // A "no" in any script never confirms ("मत सेव करो" = don't save).
+          const confRes = await applyConfirmTransition(workingSession, isConfirmCommand(commandText) ? commandText : "no", confirmCandidateTransaction);
           if (confRes.status === "confirmed") {
-            const savedAmt = workingSession.pending_action.draft.amount;
+            const { kind, amount } = draftSummary(workingSession.pending_action.draft);
             updateSession(appendTurn(confRes.state, { role: "user", text: trimmedText, intent: "confirm" }));
-            const msg = `Saved ₹${savedAmt} transaction.`;
+            const l = messageLang(trimmedText);
+            const msg = savedLine(l, kind, amount);
             setStatusNotice(msg);
-            speakAuto(msg, Boolean(input.spoken));
+            void speakAndListen(msg, Boolean(input.spoken), l);
             return;
           }
           if (confRes.status === "rejected_duplicate" || confRes.status === "persist_failed") {
@@ -368,26 +543,39 @@ export function VoiceScreen() {
           const corrRes = applyCorrectionTransition(workingSession, trimmedText);
           if (corrRes.updatedFields.length > 0) {
             updateSession(appendTurn(corrRes.state, { role: "user", text: trimmedText, intent: "correct" }));
-            const msg = `Updated draft to ₹${corrRes.state.pending_action?.draft.amount}. Please confirm before saving.`;
+            const updatedDraft = corrRes.state.pending_action?.draft ?? workingSession.pending_action.draft;
+            const { kind, amount } = draftSummary(updatedDraft);
+            const l = messageLang(trimmedText);
+            const msg = confirmOrDiscardLine(l, kind, amount);
             setStatusNotice(msg);
-            speakAuto(msg, Boolean(input.spoken));
+            void speakAndListen(msg, Boolean(input.spoken), l);
             return;
           }
           if (confRes.status === "rejected_ambiguous" && !/\b(spent|earned|paid|received|bought|what|how|show|tell)\b/i.test(trimmedText)) {
-            const msg = "Please say 'Confirm and save' or 'Yes, save it' to save, or 'Cancel' to discard.";
+            const { kind, amount } = draftSummary(workingSession.pending_action.draft);
+            const l = messageLang(trimmedText);
+            const msg = confirmOrDiscardLine(l, kind, amount);
             setUnclear(msg);
-            speakAuto(msg, Boolean(input.spoken));
+            void speakAndListen(msg, Boolean(input.spoken), l);
             return;
           }
         }
       }
+
+      const lastAssistantTurn = [...workingSession.turns].reverse().find((t) => t.role === "assistant");
+      const queryText =
+        !workingSession.pending_action &&
+        lastAssistantTurn?.queryType === "advisor_briefing" &&
+        isBareYes(commandText)
+          ? "yes, explain"
+          : trimmedText;
 
       if (trimmedText && !input.blob && openBillForm(trimmedText, Boolean(input.spoken))) return;
 
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
         const convAnswer = resolveConversationalQuery({
-          text: trimmedText,
+          text: queryText,
           turns: workingSession.turns,
           userId,
           snapshot: intel,
@@ -407,7 +595,7 @@ export function VoiceScreen() {
           nextSess = appendTurn(nextSess, { role: "assistant", text: convAnswer.answer, intent: "financial_query", queryType: convAnswer.queryType });
           updateSession(nextSess);
           setAnswer({ q: trimmedText, r: convAnswer });
-          speakAuto(convAnswer.answer, Boolean(input.spoken));
+          void speakAnswer(convAnswer.answer, Boolean(input.spoken));
           return;
         }
         // Any other money question: ask the agents (never for statements that record money).
@@ -415,6 +603,11 @@ export function VoiceScreen() {
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
           return;
         }
+      }
+
+      if (trimmedText && !input.blob && isFollowUp(trimmedText) && recentExchanges(workingSession.turns, Date.now()).length > 0) {
+        await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
+        return;
       }
 
       const res: VoiceProcessResult = await processVoice({
@@ -456,7 +649,17 @@ export function VoiceScreen() {
   async function routeResult(res: VoiceProcessResult, typed: string, offline: boolean, spoken = false) {
     const seq = requestSeqRef.current;
     const said = (res.transcript || typed).trim();
-    if (spoken && said && isEchoOfAssistant(said, spokenRef.current)) {
+    const commandSaid = normalizeCommandText(said);
+    if (
+      spoken &&
+      said &&
+      isEchoOfAssistant(said, spokenRef.current) &&
+      !mayBypassEchoGuard({
+        normalised: commandSaid,
+        listenStartedAt: listenStartedAtRef.current,
+        lastSpeechEndedAt: lastSpeechEndedAtRef.current,
+      })
+    ) {
       setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
       return;
     }
@@ -469,15 +672,17 @@ export function VoiceScreen() {
     const liveSession = getAssistantSession(userId, lang);
     if (liveSession.pending_action && (said || res.turn_action)) {
       const actionIntent = res.turn_action?.action_intent;
+      const discard = isDiscardCommand(commandSaid);
       const cancelRes =
-        actionIntent === "cancel"
+        actionIntent === "cancel" || discard
           ? applyCancelTransition(liveSession)
-          : applyCancelTransition(liveSession, said);
+          : applyCancelTransition(liveSession, commandSaid);
       if (cancelRes.cancelled) {
         updateSession(appendTurn(cancelRes.state, { role: "user", text: said, intent: "cancel" }));
-        const msg = "Cancelled. Nothing was saved.";
+        const l = messageLang(said);
+        const msg = cancelledLine(l);
         setStatusNotice(msg);
-        speakAuto(msg, spoken);
+        void speakAndListen(msg, spoken, l);
         return;
       }
 
@@ -485,34 +690,42 @@ export function VoiceScreen() {
         const clar = applyClarifyTransition(liveSession, said);
         if (clar.status === "resolved") {
           updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
-          const msg = "Details completed. Say 'Yes, save it' or tap Confirm & Save.";
+          const waitingDraft = clar.state.pending_action?.draft ?? liveSession.pending_action.draft;
+          const { kind, amount } = draftSummary(waitingDraft);
+          const l = messageLang(said);
+          const msg = confirmOrDiscardLine(l, kind, amount);
           setStatusNotice(msg);
-          speakAuto(msg, spoken);
+          void speakAndListen(msg, spoken, l);
           return;
         }
         if (clar.status === "still_missing") {
           updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
           const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
           setUnclear(prompt);
-          speakAuto(prompt, spoken);
+          void speakAndListen(prompt, spoken);
           return;
         }
       } else if (liveSession.confirmation_status === "awaiting_confirmation") {
         const confirmUtterance =
-          actionIntent === "confirm" && res.turn_action?.explicit_confirmation && said.split(/\s+/).filter(Boolean).length <= 6
-            ? "Yes, save it."
-            : said;
+          hasNegation(commandSaid) || mentionsAmount(said)
+            ? "no" // a "no" or amount in any script never confirms
+            : actionIntent === "confirm" && res.turn_action?.explicit_confirmation && said.split(/\s+/).filter(Boolean).length <= 6
+              ? "Yes, save it."
+              : isConfirmCommand(commandSaid)
+                ? commandSaid
+                : "no";
         const confRes = await applyConfirmTransition(
           liveSession,
           confirmUtterance,
           confirmCandidateTransaction
         );
         if (confRes.status === "confirmed") {
-          const savedAmt = liveSession.pending_action.draft.amount;
+          const { kind, amount } = draftSummary(liveSession.pending_action.draft);
           updateSession(appendTurn(confRes.state, { role: "user", text: said, intent: "confirm" }));
-          const msg = `Saved ₹${savedAmt} transaction.`;
+          const l = messageLang(said);
+          const msg = savedLine(l, kind, amount);
           setStatusNotice(msg);
-          speakAuto(msg, spoken);
+          void speakAndListen(msg, spoken, l);
           return;
         }
         if (confRes.status === "rejected_duplicate" || confRes.status === "persist_failed") {
@@ -523,15 +736,20 @@ export function VoiceScreen() {
         const corrRes = applyCorrectionTransition(liveSession, said);
         if (corrRes.updatedFields.length > 0) {
           updateSession(appendTurn(corrRes.state, { role: "user", text: said, intent: "correct" }));
-          const msg = `Updated draft to ₹${corrRes.state.pending_action?.draft.amount}. Please confirm before saving.`;
+          const updatedDraft = corrRes.state.pending_action?.draft ?? liveSession.pending_action.draft;
+          const { kind, amount } = draftSummary(updatedDraft);
+          const l = messageLang(said);
+          const msg = confirmOrDiscardLine(l, kind, amount);
           setStatusNotice(msg);
-          speakAuto(msg, spoken);
+          void speakAndListen(msg, spoken, l);
           return;
         }
         if (confRes.status === "rejected_ambiguous" && intent !== "financial_query" && intent !== "query") {
-          const msg = "Please say 'Confirm and save' or 'Yes, save it' to save, or 'Cancel' to discard.";
+          const { kind, amount } = draftSummary(liveSession.pending_action.draft);
+          const l = messageLang(said);
+          const msg = confirmOrDiscardLine(l, kind, amount);
           setUnclear(msg);
-          speakAuto(msg, spoken);
+          void speakAndListen(msg, spoken, l);
           return;
         }
       }
@@ -646,10 +864,12 @@ export function VoiceScreen() {
       if (staged.confirmation_status === "clarifying") {
         const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
         setUnclear(prompt);
-        speakAuto(`${movementNote} ${prompt}`.trim(), spoken);
+        void speakAndListen(`${movementNote} ${prompt}`.trim(), spoken);
       } else {
+        const { kind, amount } = draftSummary(draft);
+        const l = messageLang(said);
         setStatusNotice(aiNote);
-        speakAuto(`${movementNote} ${staged.pending_action?.prompt ?? aiNote}`.trim(), spoken);
+        void speakAndListen(`${movementNote} ${confirmOrDiscardLine(l, kind, amount)}`.trim(), spoken, l);
       }
       return;
     }
@@ -697,7 +917,11 @@ export function VoiceScreen() {
       nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
       updateSession(nextSess);
       setAnswer({ q: said, r: resolved });
-      speakAuto(resolved.answer, spoken);
+      void speakAnswer(resolved.answer, spoken);
+      return;
+    }
+    if (said && !isMoneyRecordStatement(said) && isFollowUp(said) && recentExchanges(getAssistantSession(userId, lang).turns, Date.now()).length > 0) {
+      await answerWithAgents(said, spoken, seq);
       return;
     }
     // Not a record and not a known question type: let the agents try to answer it.
@@ -716,32 +940,46 @@ export function VoiceScreen() {
 
   const listening = useBrowserSpeech ? speech.status === "listening" : recorder.status === "recording" || recorder.status === "requesting_permission";
   listeningRef.current = listening;
+  useEffect(() => {
+    if (listening) listenStartedAtRef.current = Date.now();
+  }, [listening]);
   const secs = useBrowserSpeech ? speech.seconds : recorder.durationSeconds;
   const canRecord = useBrowserSpeech || recorder.isSupported;
   const liveText = useBrowserSpeech ? `${speech.finalText} ${speech.interim}`.trim() : "";
   const micError = useBrowserSpeech ? (speech.status === "error" ? speech.error : null) : recorder.errorMessage;
   const examples = EXAMPLES[lang] ?? EXAMPLES.en;
 
-  async function speakText(txt: string, language?: string) {
+  async function speakText(
+    txt: string,
+    language?: string,
+    what: "greeting" | "answer" | "other" = "other"
+  ): Promise<boolean> {
     // Never talk while the mic is open: the mic would hear FLOVA. The text stays on screen.
-    if (listeningRef.current) return;
+    if (listeningRef.current) return false;
     if (speaking) {
       ttsRef.current?.stop();
       setSpeaking(false);
-      return;
+      setSpeakingWhat(null);
+      return false;
     }
     setSpeaking(true);
+    setSpeakingWhat(what);
     spokenRef.current = rememberSpoken(spokenRef.current, txt);
     const res = await ttsRef.current!.speak(txt, language ?? lang);
+    lastSpeechEndedAtRef.current = Date.now();
     setSpeaking(false);
+    setSpeakingWhat(null);
     if (!res.played && !res.interrupted && res.error) {
       setStatusNotice(res.error);
     }
+    return Boolean(res.played && !res.interrupted);
   }
 
   function startDayStory() {
+    autoListensRef.current = 0;
     ttsRef.current?.stop();
     setSpeaking(false);
+    setSpeakingWhat(null);
     setError(null);
     setUnclear(null);
     setAnswer(null);
@@ -756,9 +994,11 @@ export function VoiceScreen() {
   }
 
   function toggleMic() {
+    autoListensRef.current = 0;
     // Always silence FLOVA before listening (the speaking flag can lag behind native TTS).
     ttsRef.current?.stop();
     setSpeaking(false);
+    setSpeakingWhat(null);
     setError(null);
     setUnclear(null);
     setAnswer(null);
@@ -804,16 +1044,51 @@ export function VoiceScreen() {
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
+        <div className="flex flex-wrap items-center gap-2">
+          <span>
+            Replies in:{" "}
+            <strong className="text-ink">
+              {replyLang ? REPLY_LANGUAGES[replyLang] ?? replyLang : "the language you speak"}
+            </strong>
+          </span>
+          {replyLang ? (
+            <button
+              type="button"
+              onClick={() => {
+                saveReplyLanguage(null);
+                setReplyLang(null);
+              }}
+              className="underline font-semibold text-brand-700"
+            >
+              Use my language
+            </button>
+          ) : (
+            <span className="text-ink-muted">Say “reply in Kannada” to choose.</span>
+          )}
+        </div>
+        <Chip
+          active={keepListening}
+          onClick={() => {
+            const next = !keepListening;
+            setKeepListening(next);
+            saveKeepListening(next);
+          }}
+        >
+          Keep listening
+        </Chip>
+      </div>
+
       {advisorGreeting ? (
         <Card tone="soft" className="px-4 py-3 flex items-center justify-between gap-3">
           <p className="text-[13px] text-ink-soft leading-5">{advisorGreeting}</p>
           <button
             type="button"
-            onClick={() => void speakText(advisorGreeting)}
+            onClick={() => void speakText(advisorGreeting, undefined, "greeting")}
             className="min-h-[44px] shrink-0 text-xs font-semibold text-brand-700 px-2.5 py-1 rounded-full bg-white border border-line"
-            aria-label={speaking ? "Stop greeting" : "Listen to greeting"}
+            aria-label={speaking && speakingWhat === "greeting" ? "Stop greeting" : "Listen to greeting"}
           >
-            {speaking ? "■ Stop" : "🔊"}
+            {speaking && speakingWhat === "greeting" ? "■ Stop" : "🔊"}
           </button>
         </Card>
       ) : null}
@@ -1057,11 +1332,11 @@ export function VoiceScreen() {
             {answer.q ? <p className="text-xs text-brand-800">You asked: “{answer.q}”</p> : <span />}
             <button
               type="button"
-              onClick={() => void speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`)}
+              onClick={() => void speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`, undefined, "answer")}
               className="min-h-[44px] text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full flex items-center gap-1 border border-brand-200"
-              aria-label={speaking ? "Stop speaking" : "Listen to answer"}
+              aria-label={speaking && speakingWhat === "answer" ? "Stop speaking" : "Listen to answer"}
             >
-              {speaking ? "■ Stop" : "🔊 Listen"}
+              {speaking && speakingWhat === "answer" ? "■ Stop" : "🔊 Listen"}
             </button>
           </div>
           <p className="text-[15px] font-semibold text-ink">{answer.r.answer}</p>

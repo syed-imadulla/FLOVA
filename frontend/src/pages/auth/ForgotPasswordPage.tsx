@@ -88,6 +88,7 @@ export function ForgotPasswordPage() {
                   id="reset-email"
                   type="email"
                   required
+                  maxLength={254}
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

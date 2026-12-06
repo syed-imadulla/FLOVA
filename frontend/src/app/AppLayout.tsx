@@ -56,7 +56,7 @@ export function AppLayout() {
           </nav>
         </aside>
 
-        <main className={cx("flex-1 min-w-0", keyboardOpen ? "pb-4" : "pb-[calc(84px+var(--sab))] md:pb-6")}>
+        <main className={cx("flex-1 min-w-0", keyboardOpen ? "pb-4" : "pb-[calc(112px+var(--sab))] md:pb-6")}>
           <Outlet />
         </main>
 

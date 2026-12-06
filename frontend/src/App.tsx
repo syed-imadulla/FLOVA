@@ -18,6 +18,9 @@ import { Splash } from "./ui/kit";
 const FlovaLandingPage = lazy(() =>
   import("./components/landing/FlovaLandingPage").then((m) => ({ default: m.FlovaLandingPage }))
 );
+const NotFoundScreen = lazy(() =>
+  import("./screens/NotFoundScreen").then((m) => ({ default: m.NotFoundScreen }))
+);
 const SignupPage = lazy(() =>
   import("./pages/auth/SignupPage").then((m) => ({ default: m.SignupPage }))
 );
@@ -180,7 +183,7 @@ export default function App() {
                 <Route path="/quick-capture" element={<Navigate to="/add" replace />} />
                 <Route path="/voice-transcription" element={<Navigate to="/voice" replace />} />
                 <Route path="/catch-receipt" element={<Navigate to="/catch" replace />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundScreen />} />
               </Routes>
               </Suspense>
             </RouteErrorBoundary>

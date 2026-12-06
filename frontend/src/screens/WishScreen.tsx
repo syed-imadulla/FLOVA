@@ -554,7 +554,35 @@ function WishForm({ onSave, onCancel }: { onSave: (i: { name: string; targetPais
         {(id) => <MoneyInput id={id} value={target} onChange={setTarget} invalid={!!errs.target} />}
       </Field>
       <Field label="Need it by" hint={POT_TEMPLATES.find((t) => t.kind === kind)?.dateHint} error={errs.byDate}>
-        {(id) => <TextInput id={id} type="date" value={byDate} min={todayLocalISO()} onChange={(e) => setByDate(e.target.value)} invalid={!!errs.byDate} />}
+        {(id) => (
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <TextInput
+                id={id}
+                type="date"
+                value={byDate}
+                min={todayLocalISO()}
+                onChange={(e) => setByDate(e.target.value)}
+                invalid={!!errs.byDate}
+                className={!byDate ? "text-transparent" : undefined}
+              />
+              {!byDate ? (
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-ink-soft">
+                  No date (optional)
+                </span>
+              ) : null}
+            </div>
+            {byDate ? (
+              <button
+                type="button"
+                onClick={() => setByDate("")}
+                className="text-xs font-semibold text-brand-700 underline shrink-0 px-1"
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+        )}
       </Field>
       <Field label="Already saved" hint="Optional" error={errs.saved}>
         {(id) => <MoneyInput id={id} value={saved} onChange={setSaved} invalid={!!errs.saved} />}

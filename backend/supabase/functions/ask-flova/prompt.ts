@@ -37,6 +37,7 @@ export interface AskInput {
   language: string;
   facts: FactIn[];
   missing: string[];
+  history: Array<{ question: string; answer: string }>;
 }
 
 const KINDS = new Set(["money", "days", "count", "percent", "date", "text"]);
@@ -84,7 +85,17 @@ export function parseAskInput(body: unknown): AskInput | string {
   const missing = Array.isArray(b.missing)
     ? b.missing.map((m) => str(m, 160)).filter((m): m is string => m !== null).slice(0, 8)
     : [];
-  return { question, language, facts, missing };
+  const history: Array<{ question: string; answer: string }> = [];
+  if (Array.isArray(b.history)) {
+    for (const raw of b.history.slice(-3)) {
+      if (!raw || typeof raw !== "object") continue;
+      const item = raw as Record<string, unknown>;
+      const q = str(item.question, 300);
+      const a = str(item.answer, 400);
+      if (q && a) history.push({ question: q, answer: a });
+    }
+  }
+  return { question, language, facts, missing, history };
 }
 
 function factLine(f: FactIn): string {
@@ -116,6 +127,7 @@ RULES (follow all):
 7. Never shame. Fuel, food, family help, school fees and gifts are never "waste".
 8. Never tell the user to borrow. Essentials and bills come before saving or repaying.
 9. You cannot save, move or change anything. Only if the user asks you to record, save or pay something, tell them to tap the mic and say the entry. Otherwise never talk about recording.
+10. If the question is short or refers to something said earlier ("and this week?", "why?", "that bill"), use EARLIER IN THIS CONVERSATION to understand what it means. Answer only the new question.
 
 Return JSON only: {"answer": "<your reply>", "used_fact_ids": ["<ids you used>"]}`;
 }
@@ -123,7 +135,13 @@ Return JSON only: {"answer": "<your reply>", "used_fact_ids": ["<ids you used>"]
 export function buildUserPrompt(input: AskInput): string {
   const facts = input.facts.length > 0 ? input.facts.map(factLine).join("\n") : "(no facts available)";
   const missing = input.missing.length > 0 ? input.missing.map((m) => `- ${m}`).join("\n") : "(none)";
-  return `QUESTION: ${input.question}\n\nFACTS:\n${facts}\n\nMISSING:\n${missing}`;
+  const historyBlock =
+    input.history.length > 0
+      ? `EARLIER IN THIS CONVERSATION (for understanding only; take every number from FACTS, never from here):\n${input.history
+          .map((h) => `Q: ${h.question}\nA: ${h.answer}`)
+          .join("\n")}\n\n`
+      : "";
+  return `${historyBlock}QUESTION: ${input.question}\n\nFACTS:\n${facts}\n\nMISSING:\n${missing}`;
 }
 
 const SCRIPT_RANGES: Record<string, RegExp> = {
