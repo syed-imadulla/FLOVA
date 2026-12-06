@@ -1,10 +1,21 @@
-import React, { useRef, useState } from "react";
-import { MaskReveal, Reveal, useSettledAtTop } from "./motion";
+import React, { useEffect, useRef, useState } from "react";
+import { MaskReveal, Reveal, useScrollProgress, useSettledAtTop } from "./motion";
 
 export const FlovaClarityShowcase: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const progress = useScrollProgress(wrapRef);
   const settled = useSettledAtTop(wrapRef);
-  const [activeTab, setActiveTab] = useState<"cod" | "commitments" | "alerts">("cod");
+  const [manualTab, setManualTab] = useState<"cod" | "commitments" | "alerts" | null>(null);
+
+  // Switch across all 3 trap cards within the first 140svh before the next section rises at 140svh
+  const tabProgress = Math.min(1, progress * (240 / 140));
+  const scrollTab: "cod" | "commitments" | "alerts" =
+    tabProgress < 0.33 ? "cod" : tabProgress < 0.67 ? "commitments" : "alerts";
+  const activeTab = manualTab ?? scrollTab;
+
+  useEffect(() => {
+    setManualTab(null);
+  }, [scrollTab]);
 
   const tabs: Array<{ id: "cod" | "commitments" | "alerts"; label: string }> = [
     { id: "cod", label: "1. The Cash-on-Delivery Trap" },
@@ -13,7 +24,7 @@ export const FlovaClarityShowcase: React.FC = () => {
   ];
 
   return (
-    <div ref={wrapRef} id="clarity" className="relative z-[14] lg:h-[235svh] lg:-mb-[100svh]">
+    <div ref={wrapRef} id="clarity" className="relative z-[14] lg:h-[340svh] lg:-mb-[100svh]">
       <section
         className={`lg:sticky lg:top-0 min-h-[100svh] flex items-center py-16 sm:py-20 bg-[#F4EFE6] shadow-[0_-20px_50px_rgba(22,24,29,0.08)] transition-[border-radius] duration-200 ${
           settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
@@ -41,7 +52,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setManualTab(tab.id)}
                   className={`flova-btn-motion px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
                     selected
                       ? "bg-[#0F5C4C] text-white shadow-sm"
@@ -186,20 +197,6 @@ export const FlovaClarityShowcase: React.FC = () => {
               )}
             </div>
           </div>
-        </Reveal>
-
-        {/* Deterministic rules strip */}
-        <Reveal delayMs={140} className="max-w-4xl mx-auto mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { title: "Integer Paise Math", desc: "Zero floating-point rounding drift across every rupee." },
-            { title: "Custodial COD Ledger", desc: "Platform & customer cash isolated in Postgres RLS." },
-            { title: "30-Day Runway Horizon", desc: "Early shortfall alerts 3–5 days before due dates." },
-          ].map((rule) => (
-            <div key={rule.title} className="rounded-2xl bg-white/75 border border-[#E5E2DC] px-4 py-3.5">
-              <div className="text-xs font-black text-[#16181D]">{rule.title}</div>
-              <div className="text-[11px] text-[#5A635B] mt-0.5 leading-relaxed">{rule.desc}</div>
-            </div>
-          ))}
         </Reveal>
       </div>
       </section>
