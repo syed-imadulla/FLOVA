@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Web_App-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Live Web App"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.0.0-0F5C4C.svg?style=flat" alt="Release v2.0.0"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.1.0-0F5C4C.svg?style=flat" alt="Release v2.1.0"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F5C4C.svg?style=flat" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React"></a>
@@ -128,6 +128,8 @@ Conventional personal finance applications are built on the assumption of a pred
 - **Cloud STT via Groq Whisper:** Sub-second speech recognition fine-tuned for Indian English, Hindi, and regional accents using `whisper-large-v3-turbo`.
 - **"Tell Me Your Day" Batch Capture:** One tap opens a longer listening window (4s pause tolerance, up to 90s) so workers can speak an entire day's earnings and expenses at once for batch review on `/add`.
 - **Bills by Voice:** Saying *"Rent 3000 every month on the 5th"* or *"School fee 4500 every 6 months due 10 June"* pre-fills the Bills form for confirmation without auto-saving.
+- **Conversational Follow-Ups & Auto-Listen:** Follow-up questions (*"and this week?"*, *"why?"*) resolve using recent exchange context while grounding all numbers in current facts; spoken answers quietly reopen the mic until *"stop"* / *"that's all"* / *"ಸಾಕು"* / *"बस"* or silence.
+- **Reply Language by Voice & Any-Script Commands:** Say *"Reply in Kannada"* or *"हिंदी में बताओ"* to lock reply language independently of input recognition, and confirm or discard pending drafts in any Indian script (*"कन्फर्म एंड सेव"*, *"डिस्कार्ड"*, *"ಸೇವ್ ಮಾಡಬೇಡ"*).
 - **Multi-Agent Q&A (`ask-flova`):** Ask *"How did my day go?"*, *"When is my rent due?"*, or *"Can I afford this?"* and receive plain-language, number-grounded answers in your language with offline fallback.
 - **Local Fallback Pipeline:** Architecture preserves dormant support for self-hosted AI4Bharat IndicConformer on dedicated GPU instances.
 
@@ -308,14 +310,14 @@ PYTHONPATH=. pytest tests/
 FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releases**. It is not published to Google Play.
 
 ### Downloading the APK
-- Download the official release APK: [**FLOVA v2.0.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.0.0/FLOVA-v2.0.0-android.apk)
+- Download the official release APK: [**FLOVA v2.1.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.1.0/FLOVA-v2.1.0-android.apk)
 - Package Identifier: `in.flova.app`
 - Version: `2.0.0` (versionCode `5`)
 - Minimum Android Version: Android 7.0 (API 24)
 - Target Android Version: Android 15/16 (API 36)
 
 ### Sideloading Instructions
-1. Download `FLOVA-v2.0.0-android.apk` to your Android device.
+1. Download `FLOVA-v2.1.0-android.apk` to your Android device.
 2. In your device settings, enable **Install unknown apps** for your browser or file manager.
 3. Open the downloaded APK and tap **Install** (or **Update** if upgrading from v1.0.x).
 4. Launch FLOVA and tap **Continue with Google** to sign in.
@@ -324,10 +326,10 @@ FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releas
 All official FLOVA builds are signed with a permanent RSA 4096-bit release certificate. Users can verify the package integrity using the Android SDK:
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.0.0-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.1.0-android.apk
 ```
 
-**APK SHA-256:** `31b18e84f4e7202065bcbe11de989f82de8663d4839931f8fee26699b9282b29`
+**APK SHA-256:** `6a829d0e009cec58cb8bc27f21858bfadbaafc9cf984b9da5ed39b983248e70d`
 
 **Expected Certificate Fingerprints:**
 - **SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
@@ -342,7 +344,7 @@ apksigner verify --verbose --print-certs FLOVA-v2.0.0-android.apk
 FLOVA maintains a test harness across frontend, backend, and machine learning components:
 
 ```bash
-# 1. Frontend Unit & Integration Tests (413 tests, 57 suites)
+# 1. Frontend Unit & Integration Tests (451 tests, 79 suites)
 cd frontend
 npm test
 
@@ -354,7 +356,7 @@ npm run build
 cd ../backend
 npm run test:db
 
-# 4. Edge Function Rate Limiting & Streaming Hardening (54 checks + 25 Deno tests)
+# 4. Edge Function Rate Limiting & Streaming Hardening (54 checks + 28 Deno tests)
 npm run test:rate-limit
 npm run test:deno
 
@@ -411,4 +413,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 - **GitHub Repository:** [https://github.com/syed-imadulla/FLOVA](https://github.com/syed-imadulla/FLOVA)
 - **Live Web Application:** [https://myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [https://github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [Download v2.0.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.0.0/FLOVA-v2.0.0-android.apk)
+- **Latest Android APK:** [Download v2.1.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.1.0/FLOVA-v2.1.0-android.apk)

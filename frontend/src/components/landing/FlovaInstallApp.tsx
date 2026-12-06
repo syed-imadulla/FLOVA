@@ -34,7 +34,7 @@ export const FlovaInstallApp: React.FC = () => {
             />
             <p className="mt-4 text-base sm:text-lg text-[#5D6B66] leading-relaxed">
               Experience the full voice-first financial companion natively on your smartphone.
-              Includes high-accuracy voice logging, native receipt camera OCR, and offline security.
+              Includes conversational voice in 10+ languages, follow-up Q&amp;A, native receipt camera OCR, and offline security.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -53,12 +53,12 @@ export const FlovaInstallApp: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#5D6B66] font-medium">
                 <span className="inline-flex items-center gap-1 bg-[#F2EFE9] px-2.5 py-1 rounded-md text-[#16181D] font-semibold font-mono tabular-nums">
-                  v2.0.0 (Build 5)
+                  v2.1.0 (Build 6)
                 </span>
-                <span>APK Size: ~40 MB</span>
+                <span>APK Size: ~45 MB</span>
                 <span>Android 7.0+</span>
                 <a
-                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.0.0"
+                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.1.0"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#0F5C4C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] rounded"
