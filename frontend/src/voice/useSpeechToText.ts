@@ -50,12 +50,15 @@ export function useSpeechToText() {
   const finalRef = useRef("");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noSpeechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = null;
     if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
     silenceTimerRef.current = null;
+    if (noSpeechTimerRef.current) clearTimeout(noSpeechTimerRef.current);
+    noSpeechTimerRef.current = null;
   };
 
   useEffect(
@@ -67,10 +70,13 @@ export function useSpeechToText() {
   );
 
   const start = useCallback(
-    (lang: string, opts?: { silenceMs?: number; maxSeconds?: number }) => {
+    (lang: string, opts?: { silenceMs?: number; maxSeconds?: number; noSpeechMs?: number; quiet?: boolean }) => {
       if (!Ctor) return;
       const silenceMs = opts?.silenceMs ?? 1600;
       const maxSeconds = opts?.maxSeconds ?? 45;
+      const noSpeechMs = opts?.noSpeechMs;
+      const quiet = opts?.quiet === true;
+      let heard = false;
       recRef.current?.abort();
       finalRef.current = "";
       setFinalText("");
@@ -93,14 +99,30 @@ export function useSpeechToText() {
           setSeconds(s);
           if (s >= maxSeconds) rec.stop(); // keep notes short and bounded
         }, 250);
+        if (noSpeechMs && noSpeechMs > 0) {
+          noSpeechTimerRef.current = setTimeout(() => {
+            if (!finalRef.current && !heard) {
+              try {
+                rec.stop();
+              } catch {
+                /* ignore */
+              }
+            }
+          }, noSpeechMs);
+        }
       };
       rec.onresult = (e: any) => {
+        if (noSpeechTimerRef.current) {
+          clearTimeout(noSpeechTimerRef.current);
+          noSpeechTimerRef.current = null;
+        }
         let live = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const r = e.results[i];
           if (r.isFinal) finalRef.current = `${finalRef.current} ${r[0].transcript}`.trim();
           else live += r[0].transcript;
         }
+        if (finalRef.current || live) heard = true;
         setFinalText(finalRef.current);
         setInterim(live);
         if (finalRef.current || live) {
@@ -117,6 +139,7 @@ export function useSpeechToText() {
       rec.onerror = (e: any) => {
         const code = e?.error as string;
         if (code === "aborted") return;
+        if (quiet && code === "no-speech") return;
         const msg =
           code === "not-allowed" || code === "service-not-allowed"
             ? "Microphone access is blocked. Allow it in your browser's site settings and try again."
@@ -133,8 +156,14 @@ export function useSpeechToText() {
         clearTimer();
         setInterim("");
         recRef.current = null;
-        setStatus(finalRef.current ? "done" : "error");
-        if (!finalRef.current) setError((cur) => cur ?? "Didn't catch that. Tap the mic and try again.");
+        if (finalRef.current) {
+          setStatus("done");
+        } else if (quiet) {
+          setStatus("idle");
+        } else {
+          setStatus("error");
+          setError((cur) => cur ?? "Didn't catch that. Tap the mic and try again.");
+        }
       };
 
       recRef.current = rec;

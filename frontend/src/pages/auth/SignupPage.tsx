@@ -158,6 +158,7 @@ export function SignupPage() {
                 id="signup-email"
                 type="email"
                 required
+                maxLength={254}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
@@ -174,6 +175,7 @@ export function SignupPage() {
                 id="signup-password"
                 type="password"
                 required
+                maxLength={72}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}

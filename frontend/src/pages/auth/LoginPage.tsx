@@ -119,6 +119,7 @@ export function LoginPage() {
                 id="login-email"
                 type="email"
                 required
+                maxLength={254}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
@@ -143,6 +144,7 @@ export function LoginPage() {
                 id="login-password"
                 type="password"
                 required
+                maxLength={72}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}

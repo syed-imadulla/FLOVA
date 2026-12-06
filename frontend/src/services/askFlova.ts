@@ -11,6 +11,7 @@ import { runAgents } from "../ai/agents/agents";
 import { composeFallbackAnswer } from "../ai/agents/fallbackComposer";
 import { checkAnswerNumbers } from "../ai/agents/numberGuard";
 import { routeQuestion } from "../ai/agents/router";
+import { buildEffectiveQuestion, isFollowUp, type Exchange } from "../ai/agents/followUp";
 import type { AgentContext, AgentId, AgentReport, Fact } from "../ai/agents/types";
 import { potKindInText, potKindOf } from "../wish/pots";
 
@@ -70,11 +71,14 @@ const SCRIPT_LANGS: Array<[RegExp, string]> = [
  * whatever the chip says (people speak the language they think in). Otherwise the chosen chip is
  * used, and "auto" means English.
  */
-export function resolveAnswerLanguage(chosen: string, question: string): string {
+export function resolveAnswerLanguage(chosen: string, question: string, replyLanguage?: string | null): string {
+  if (replyLanguage) return replyLanguage;
   for (const [re, code] of SCRIPT_LANGS) {
     if (!re.test(question)) continue;
     // Devanagari is shared by Hindi and Marathi: keep the user's choice between them.
     if (code === "hi" && chosen === "mr") return "mr";
+    // Hinglish chip: the recogniser writes Hinglish speech in Hindi letters. Still answer in Hinglish.
+    if (code === "hi" && chosen === "hinglish") return "hinglish";
     return code;
   }
   return chosen && chosen !== "auto" ? chosen : "en";
@@ -113,16 +117,26 @@ export function withPotAgent(agents: AgentId[], question: string, ctx: AgentCont
 }
 
 export async function askFlova(
-  input: { question: string; language: string; ctx: AgentContext },
+  input: {
+    question: string;
+    language: string;
+    ctx: AgentContext;
+    history?: Exchange[];
+    replyLanguage?: string | null;
+  },
   deps: AskFlovaDeps = {}
 ): Promise<AskFlovaResult> {
-  const agents = withPotAgent(routeQuestion(input.question), input.question, input.ctx);
+  const history = (input.history ?? []).slice(-3);
+  const previous = history.length > 0 ? history[history.length - 1] : null;
+  const effective =
+    previous && isFollowUp(input.question) ? buildEffectiveQuestion(input.question, previous) : input.question;
+  const agents = withPotAgent(routeQuestion(effective), effective, input.ctx);
   const reports: AgentReport[] = runAgents(agents, input.ctx);
   const facts = reports.flatMap((r) => r.facts);
   const missing = [...new Set(reports.flatMap((r) => r.missing))];
-  const language = resolveAnswerLanguage(input.language, input.question);
+  const language = resolveAnswerLanguage(input.language, input.question, input.replyLanguage);
   const offline = (reason: AskFlovaResult["fallbackReason"], rejected?: number[]): AskFlovaResult => ({
-    answer: composeFallbackAnswer(input.question, reports),
+    answer: composeFallbackAnswer(effective, reports),
     language: "en",
     source: "offline",
     agents,
@@ -143,6 +157,8 @@ export async function askFlova(
         language,
         facts: toWireFacts(facts),
         missing,
+        // Only when there is a conversation: a first question sends exactly what it always did.
+        ...(history.length > 0 ? { history: history.map((h) => ({ question: h.question, answer: h.answer })) } : {}),
       }),
       deps.timeoutMs ?? ASK_FLOVA_TIMEOUT_MS
     );
@@ -154,7 +170,7 @@ export async function askFlova(
     // Indian script (Hindi for an English or Kannada question) is not, so use the plain offline one.
     if (data?.language_mismatch === true && INDIAN_SCRIPT.test(answer)) return offline("wrong_language");
 
-    const check = checkAnswerNumbers(answer, facts, input.question);
+    const check = checkAnswerNumbers(answer, facts, effective);
     if (!check.ok) return offline("invented_number", check.unknown);
     return { answer, language, source: "ai", agents, facts, missing };
   } catch {
