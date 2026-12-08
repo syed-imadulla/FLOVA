@@ -13,7 +13,7 @@
      browsers fall back to env(), which is 0 on most desktops and set on notched phones. */
   --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --bg: #f6f7f4;
+  --bg: #FBF6EC;
   --card: #ffffff;
   --text: #1c2321;
   --muted: #5d6b66;
@@ -195,7 +195,8 @@ body::before {
   position: fixed;
   inset: 0 0 auto 0;
   height: var(--sat);
-  background: #f6f7f4;
+  background: var(--status-bar-bg, #FBF6EC);
+  transition: background-color 150ms ease;
   z-index: 60;
   pointer-events: none;
 }

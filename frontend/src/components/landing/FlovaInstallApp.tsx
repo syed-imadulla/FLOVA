@@ -53,12 +53,12 @@ export const FlovaInstallApp: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#5D6B66] font-medium">
                 <span className="inline-flex items-center gap-1 bg-[#F2EFE9] px-2.5 py-1 rounded-md text-[#16181D] font-semibold font-mono tabular-nums">
-                  v2.2.0 (Build 7)
+                  v2.2.1 (Build 8)
                 </span>
                 <span>APK Size: ~50 MB</span>
                 <span>Android 7.0+</span>
                 <a
-                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.2.0"
+                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.2.1"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#0F5C4C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] rounded"
