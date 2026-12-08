@@ -308,7 +308,7 @@ export function CatchScreen() {
   }
 
   return (
-    <Screen title="Smart Capture" subtitle="Receipts, UPI screenshots & payment messages" back>
+    <Screen title="Bill photo" subtitle="Photo of a bill, UPI or SMS" back>
       {shareNotice ? (
         <Notice tone="info" title="Shared content loaded">
           {shareNotice}
@@ -351,11 +351,11 @@ export function CatchScreen() {
           {preview || (file && (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))) ? (
             <div className="space-y-3">
               {preview ? (
-                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900 border border-line">
+                <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-warm-900 border border-line">
                   <img src={preview} alt="Receipt preview" className="w-full h-full object-contain" />
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl border border-line bg-neutral-50 text-center space-y-1">
+                <div className="p-4 rounded-2xl border border-line bg-warm-50 text-center space-y-1">
                   <p className="text-sm font-semibold text-ink">{file?.name}</p>
                   <p className="text-xs text-ink-muted">PDF receipt ready to attach</p>
                 </div>
@@ -379,7 +379,7 @@ export function CatchScreen() {
                 <button
                   type="button"
                   onClick={clearImage}
-                  className="p-3 rounded-xl border border-line bg-white text-ink-muted hover:text-red-600 transition-colors"
+                  className="p-3 rounded-xl border border-line bg-white text-ink-muted hover:text-terra-600 transition-colors"
                   aria-label="Remove image"
                 >
                   <IconTrash size={18} />
@@ -394,7 +394,7 @@ export function CatchScreen() {
                   e.preventDefault();
                   if (e.dataTransfer.files?.[0]) pick(e.dataTransfer.files[0]);
                 }}
-                className="w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-line bg-[#FAFBF8] flex flex-col items-center justify-center p-6 text-center"
+                className="w-full aspect-[4/3] rounded-2xl border-2 border-dashed border-line bg-[#F5EEE0] flex flex-col items-center justify-center p-6 text-center"
               >
                 <span className="w-14 h-14 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center mb-2">
                   <IconCamera size={26} />

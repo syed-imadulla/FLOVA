@@ -308,7 +308,7 @@ export function PeopleScreen() {
             </div>
           ) : null}
           {overduePayablePaise > 0 ? (
-            <p className="text-xs font-semibold text-red-700">
+            <p className="text-xs font-semibold text-terra-700">
               Overdue to repay: {formatINR(overduePayablePaise)}
             </p>
           ) : null}
@@ -400,12 +400,12 @@ export function PeopleScreen() {
                       className={cx(
                         "px-2.5 py-0.5 rounded-full text-[11px] font-semibold",
                         isOverdue
-                          ? "bg-red-50 text-red-700"
+                          ? "bg-terra-50 text-terra-700"
                           : d.status === "settled"
                             ? "bg-brand-50 text-brand-700"
                             : d.status === "partially_settled"
-                              ? "bg-amber-50 text-amber-800"
-                              : "bg-[#F1F3EE] text-ink-soft"
+                              ? "bg-haldi-50 text-haldi-800"
+                              : "bg-[#F5EEE0] text-ink-soft"
                       )}
                     >
                       {isOverdue ? "Overdue" : d.status === "partially_settled" ? "Partially settled" : d.status === "settled" ? "Settled" : "Pending"}
@@ -425,7 +425,7 @@ export function PeopleScreen() {
                           </span>
                           {confirmReverseId === s.id ? (
                             <span className="inline-flex items-center gap-1.5">
-                              <button type="button" onClick={() => handleReverseSettlement(s.id)} className="text-red-700 font-semibold">
+                              <button type="button" onClick={() => handleReverseSettlement(s.id)} className="text-terra-700 font-semibold">
                                 Confirm reverse
                               </button>
                               <button type="button" onClick={() => setConfirmReverseId(null)} className="text-ink-soft">
@@ -433,7 +433,7 @@ export function PeopleScreen() {
                               </button>
                             </span>
                           ) : (
-                            <button type="button" onClick={() => setConfirmReverseId(s.id)} className="text-red-700 font-medium">
+                            <button type="button" onClick={() => setConfirmReverseId(s.id)} className="text-terra-700 font-medium">
                               Reverse
                             </button>
                           )}
@@ -447,7 +447,7 @@ export function PeopleScreen() {
                     </button>
                     {confirmDeleteDebtId === d.id ? (
                       <span className="inline-flex items-center gap-2">
-                        <button type="button" onClick={() => handleDeleteDebt(d.id)} className="font-semibold text-red-700">
+                        <button type="button" onClick={() => handleDeleteDebt(d.id)} className="font-semibold text-terra-700">
                           Confirm delete
                         </button>
                         <button type="button" onClick={() => setConfirmDeleteDebtId(null)} className="text-ink-soft">
@@ -455,7 +455,7 @@ export function PeopleScreen() {
                         </button>
                       </span>
                     ) : (
-                      <button type="button" onClick={() => setConfirmDeleteDebtId(d.id)} className="font-semibold text-red-700">
+                      <button type="button" onClick={() => setConfirmDeleteDebtId(d.id)} className="font-semibold text-terra-700">
                         Delete
                       </button>
                     )}
@@ -489,8 +489,8 @@ export function PeopleScreen() {
   // Directory View (/people)
   return (
     <Screen
-      title="People"
-      subtitle="Track who owes you and whom you owe"
+      title="Udhaar"
+      subtitle="Money between you and people"
       back="/more"
       right={
         <button
@@ -572,7 +572,7 @@ export function PeopleScreen() {
                   <div className="flex items-center gap-1.5">
                     <p className="text-[15px] font-semibold text-ink truncate">{s.person.name}</p>
                     {hasOverdue ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-semibold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-full bg-terra-50 text-terra-700 text-[10px] font-semibold shrink-0">
                         Overdue
                       </span>
                     ) : null}
@@ -583,7 +583,7 @@ export function PeopleScreen() {
                       s.netBalancePaise > 0
                         ? "text-brand-700"
                         : s.netBalancePaise < 0
-                          ? "text-amber-700"
+                          ? "text-haldi-700"
                           : "text-ink-muted"
                     )}
                   >

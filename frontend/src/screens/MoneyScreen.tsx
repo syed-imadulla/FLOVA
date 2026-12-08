@@ -1,13 +1,9 @@
-// Money — Clear separation of Money to Receive (receivables), Money to Repay (liabilities),
-// Available Liquidity vs Sustainable Capital, and confirmation-gated Borrowing/Lending/Repayments.
+// Lend & borrow — who owes you, whom you owe, and confirmation-gated lending, borrowing and repayments.
+// Receivables and payables stay separate; nothing here moves money on its own.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { buildDebtPlannerModel } from "../app/debtPlannerModel";
-import {
-  FINANCIAL_TERMS,
-  formatFinancialAmount,
-  useFinancialIntelligence,
-} from "../app/useFinancialIntelligence";
+import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { todayLocalISO } from "../data/dates";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { formatINR, toPaiseStrict } from "../lib/money";
@@ -24,8 +20,8 @@ import {
 } from "../services/peerDebts";
 import { listGroupSplits } from "../services/groupExpenses";
 import type { DebtSettlement, GroupExpenseSplit, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
-import { Button, Card, Chip, Field, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Skeleton, TextInput, cx, formatDay } from "../ui/kit";
-import { IconCheckCircle, IconChevronRight, IconPlus } from "../ui/icons";
+import { Button, Card, Field, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Skeleton, TextInput, cx, formatDay } from "../ui/kit";
+import { IconArrowDown, IconArrowUp, IconCheckCircle, IconMic, IconPlus, IconUser } from "../ui/icons";
 
 type MoneyTab = "receive" | "repay";
 
@@ -43,20 +39,17 @@ function parseRupees(raw: string): number | null {
 export function MoneyScreen() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { version, bump } = useDataVersion();
-  const { data: intel, loading: intelLoading } = useFinancialIntelligence({ horizonDays: 30 });
+  const { data: intel } = useFinancialIntelligence({ horizonDays: 30 });
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [people, setPeople] = useState<Person[]>([]);
   const [debts, setDebts] = useState<PeerDebt[]>([]);
-  const [settlements, setSettlements] = useState<DebtSettlement[]>([]);
+  const [, setSettlements] = useState<DebtSettlement[]>([]);
   const [groupSplits, setGroupSplits] = useState<GroupExpenseSplit[]>([]);
   const [tab, setTab] = useState<MoneyTab>("receive");
 
   // Read-only repayment budget simulator state
-  const [showSimulator, setShowSimulator] = useState(false);
-  const [simCadence, setSimCadence] = useState<"daily" | "weekly">("daily");
-  const [simBudgetInput, setSimBudgetInput] = useState("");
 
   // Record Borrowing / Lending / Gift state
   const [showRecord, setShowRecord] = useState(false);
@@ -123,7 +116,7 @@ export function MoneyScreen() {
       if (target) {
         const pName = people.find((p) => p.id === target.person_id)?.name ?? "Person";
         setSettlingDebt({ ...target, personName: pName });
-        setSettleAmountInput("");
+        setSettleAmountInput((target.remaining_amount_paise / 100).toString());
         setSettleErr(null);
         setTab(target.direction === "they_owe" ? "receive" : "repay");
         setSearchParams({}, { replace: true });
@@ -144,12 +137,6 @@ export function MoneyScreen() {
     () => overview.payables.filter((d) => d.status === "active" || d.status === "partially_settled").length,
     [overview.payables]
   );
-
-  const simulatedDailyBudgetPaise = useMemo(() => {
-    const parsed = parseRupees(simBudgetInput);
-    if (!parsed || parsed <= 0) return null;
-    return simCadence === "weekly" ? Math.max(1, Math.round(parsed / 7)) : parsed;
-  }, [simBudgetInput, simCadence]);
 
   const planner = useMemo(() => {
     const today = intel?.todayISO ?? todayLocalISO();
@@ -179,9 +166,9 @@ export function MoneyScreen() {
         createdAt: gs.created_at,
       })),
       todayISO: today,
-      simulatedDailyBudgetPaise,
+      simulatedDailyBudgetPaise: null,
     });
-  }, [intel, debts, people, groupSplits, simulatedDailyBudgetPaise]);
+  }, [intel, debts, people, groupSplits]);
 
   function openNewRecord(dir: PeerDebtDirection) {
     setEntryKind("loan");
@@ -301,228 +288,81 @@ export function MoneyScreen() {
   const previewPaise = parseRupees(amountInput) ?? 0;
 
   return (
-    <Screen
-      title="Borrowing & lending"
-      subtitle="Loans, repayments & money tools"
-      back="/more"
-      right={
-        <button
-          type="button"
-          onClick={() => openNewRecord(tab === "receive" ? "they_owe" : "you_owe")}
-          aria-label="Record borrow or lend"
-          className="min-h-[44px] px-4 rounded-full bg-brand-700 text-white text-[13px] font-semibold inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
-        >
-          <IconPlus size={16} /> Record
-        </button>
-      }
-    >
+    <Screen title="Lend & borrow" subtitle="Who owes whom" back="/more">
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
-      {/* Quick navigation pills so Insights, WISH, Groups, and Bills are 1-tap reachable */}
-      {/* Quick navigation pills so Money Flow, People, WISH, Groups, and Bills are 1-tap reachable */}
-      <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
-        <Link to="/insights?tab=month" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          Money Flow
-        </Link>
-        <Link to="/people" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          People
-        </Link>
-        <Link to="/groups" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          Groups
-        </Link>
-        <Link to="/insights" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          Insights
-        </Link>
-        <Link to="/wish" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          WISH goals
-        </Link>
-        <Link to="/commitments" className="shrink-0 min-h-[44px] px-3.5 rounded-full bg-white border border-line text-[12.5px] font-semibold text-ink inline-flex items-center">
-          Bills
-        </Link>
+      {/* Two totals that double as the list switch */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          aria-pressed={tab === "receive"}
+          onClick={() => setTab("receive")}
+          className={cx(
+            "rounded-[22px] p-3.5 text-left border-[2px] transition-colors",
+            tab === "receive" ? "bg-brand-50 border-brand-700" : "bg-white border-line"
+          )}
+        >
+          <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand-800">
+            <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-700 text-white shrink-0"><IconArrowDown size={14} /></span>
+            You get back
+          </span>
+          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeReceiveCount} {activeReceiveCount === 1 ? "person" : "people"}</span>
+          <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-brand-800 mt-1 whitespace-nowrap">
+            {formatINR(overview.totalToReceivePaise)}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={tab === "repay"}
+          onClick={() => setTab("repay")}
+          className={cx(
+            "rounded-[22px] p-3.5 text-left border-[2px] transition-colors",
+            tab === "repay" ? "bg-terra-50 border-terra-600" : "bg-white border-line"
+          )}
+        >
+          <span className="flex items-center gap-1.5 text-[14px] font-semibold text-terra-800">
+            <span className="grid place-items-center w-6 h-6 rounded-full bg-terra-600 text-white shrink-0"><IconArrowUp size={14} /></span>
+            You give back
+          </span>
+          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeRepayCount} {activeRepayCount === 1 ? "person" : "people"}</span>
+          <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-terra-800 mt-1 whitespace-nowrap">
+            {formatINR(overview.totalToRepayPaise)}
+          </span>
+        </button>
       </div>
 
-      {/* Top Totals: Receivables vs Payables */}
-      <div className="grid grid-cols-2 gap-3">
-        <Card tone="brand" className="p-3.5 space-y-1">
-          <p className="text-xs font-semibold text-brand-800">Others owe you</p>
-          <p className="text-[22px] font-extrabold tabular-nums text-ink">{formatINR(overview.totalToReceivePaise)}</p>
-          <p className="text-[11px] text-ink-muted">
-            Personal {formatINR(overview.personalToReceivePaise)} · Group {formatINR(overview.groupToReceivePaise)}
-          </p>
-        </Card>
-        <Card tone="warn" className="p-3.5 space-y-1">
-          <p className="text-xs font-semibold text-amber-900">Total you owe</p>
-          <p className="text-[22px] font-extrabold tabular-nums text-ink">{formatINR(overview.totalToRepayPaise)}</p>
-          <p className="text-[11px] text-ink-muted">
-            Personal {formatINR(overview.personalToRepayPaise)} · Group {formatINR(overview.groupToRepayPaise)}
-          </p>
-        </Card>
-      </div>
-
-      {/* Confirmed Cash vs Sustainable Capital summary */}
-      {intel && intel.confirmedCashPaise !== null ? (
-        <Card tone="soft" className="px-4 py-3 grid grid-cols-3 gap-2 text-xs">
-          <div>
-            <p className="text-ink-muted">{FINANCIAL_TERMS.confirmedCash.label}</p>
-            <p className="text-[14px] font-bold tabular-nums text-ink">
-              {formatFinancialAmount(intel.confirmedCashPaise)}
-            </p>
-          </div>
-          <div>
-            <p className="text-ink-muted">{FINANCIAL_TERMS.safeToSpend.label}</p>
-            <p className="text-[14px] font-bold tabular-nums text-ink">
-              {formatFinancialAmount(intel.safeToSpendPaise)}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-ink-muted">{FINANCIAL_TERMS.sustainableCapital.label}</p>
-            <p className="text-[14px] font-bold tabular-nums text-ink">
-              {formatFinancialAmount(intel.sustainableCapitalPaise)}
-            </p>
-          </div>
-        </Card>
+      {planner.overdueTotalPaise > 0 ? (
+        <div className="rounded-[16px] bg-terra-50 px-3.5 py-3 text-[15px] font-semibold text-terra-800">
+          {formatINR(planner.overdueTotalPaise)} is late
+        </div>
       ) : null}
 
-      {/* Debt Repayment Planner & Read-Only Budget Simulator */}
-      {intelLoading && !intel ? (
-        <Skeleton className="h-32" />
-      ) : planner.hasDebts ? (
-        <Card className="p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[15px] font-bold text-ink">Repayment planner</h2>
-              <p className="text-[11.5px] text-ink-muted">
-                Receivables ({formatINR(planner.totalReceivablePaise)}) are kept separate and not used for repayment.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowSimulator((v) => !v)}
-              className="shrink-0 h-8 px-3 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold"
-            >
-              {showSimulator ? "Hide simulator" : "Explore budget"}
-            </button>
-          </div>
-
-          {planner.overdueTotalPaise > 0 ? (
-            <div className="rounded-xl bg-red-50 border border-red-100 px-3 py-2 text-xs font-semibold text-red-800">
-              {formatINR(planner.overdueTotalPaise)} overdue across {planner.overdueCount} obligation{planner.overdueCount === 1 ? "" : "s"} — prioritized first.
-            </div>
-          ) : null}
-
-          <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F1F3EE] p-3 text-xs">
-            <div>
-              <p className="text-ink-muted">Suggested set-aside</p>
-              <p className="mt-0.5 text-[15px] font-extrabold tabular-nums text-ink">
-                {formatINR(planner.recommendedDailySetAsidePaise)}/day
-              </p>
-              <p className="text-[11px] text-ink-muted">
-                {formatINR(planner.recommendedWeeklySetAsidePaise)}/week
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-ink-muted">Est. payoff timeline</p>
-              <p className="mt-0.5 text-[15px] font-extrabold tabular-nums text-ink">
-                {planner.totalPayoffDays !== null ? `${planner.totalPayoffDays} day${planner.totalPayoffDays === 1 ? "" : "s"}` : "—"}
-              </p>
-              <p className="text-[11px] text-ink-muted">
-                {planner.estimatedPayoffDate ? `By ${formatDay(planner.estimatedPayoffDate)}` : "Needs repayment budget"}
-              </p>
-            </div>
-          </div>
-
-          {planner.obligations.length > 0 ? (
-            <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-ink-soft">Priority order</p>
-              <div className="divide-y divide-line rounded-xl border border-line bg-white">
-                {planner.obligations.slice(0, 4).map((ob) => (
-                  <div key={`${ob.source}-${ob.id}`} className="px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-ink truncate">
-                        {ob.creditorName} · <span className="font-normal text-ink-muted">{ob.source === "group_split" ? "Group split" : "Personal"}</span>
-                      </p>
-                      <p className="text-[11px] text-ink-muted">
-                        {ob.dueDate ? `Due ${formatDay(ob.dueDate)}` : "No due date"}
-                        {ob.urgency === "overdue" ? " · Overdue" : ob.urgency === "due_soon" ? " · Due soon" : ""}
-                      </p>
-                    </div>
-                    <span className={cx("font-bold tabular-nums shrink-0", ob.urgency === "overdue" ? "text-red-700" : "text-ink")}>
-                      {formatINR(ob.remainingAmountPaise)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {showSimulator ? (
-            <div className="pt-2 border-t border-line space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-ink">Explore repayment budget (simulation only)</p>
-                <Segmented
-                  size="sm"
-                  value={simCadence}
-                  onChange={setSimCadence}
-                  options={[
-                    { value: "daily", label: "Daily" },
-                    { value: "weekly", label: "Weekly" },
-                  ]}
-                />
-              </div>
-              <Field label={`Test ${simCadence} repayment amount`}>
-                {(id) => (
-                  <MoneyInput
-                    id={id}
-                    value={simBudgetInput}
-                    onChange={setSimBudgetInput}
-                    placeholder={simCadence === "daily" ? "e.g. 200" : "e.g. 1400"}
-                  />
-                )}
-              </Field>
-              {planner.simulation ? (
-                <div className="rounded-xl bg-brand-50/70 border border-brand-100 p-3 space-y-1 text-xs">
-                  <p className="font-semibold text-brand-900">
-                    Simulated result (does not record a payment):
-                  </p>
-                  <p className="text-ink">
-                    At {formatINR(planner.simulation.dailyBudgetPaise)}/day ({formatINR(planner.simulation.weeklyBudgetPaise)}/week):{" "}
-                    <strong>
-                      {planner.simulation.totalPayoffDays !== null
-                        ? `${planner.simulation.totalPayoffDays} day${planner.simulation.totalPayoffDays === 1 ? "" : "s"}`
-                        : "—"}
-                    </strong>
-                    {planner.simulation.estimatedPayoffDate ? ` (by ${formatDay(planner.simulation.estimatedPayoffDate)})` : ""}
-                  </p>
-                  {planner.simulation.missedDueDatesCount > 0 ? (
-                    <p className="text-amber-800">
-                      {planner.simulation.missedDueDatesCount} due date{planner.simulation.missedDueDatesCount === 1 ? "" : "s"} may be missed at this pace.
-                    </p>
-                  ) : null}
-                  {planner.simulation.exceedsSafeToSpendDaily || planner.simulation.exceedsAvailableSafeToSpend ? (
-                    <p className="text-red-700 font-semibold">
-                      Exceeds your current safe-to-spend allowance
-                      {planner.simulation.safeDailyAllowancePaise !== null
-                        ? ` (${formatINR(planner.simulation.safeDailyAllowancePaise)}/day)`
-                        : ""} — may cause an immediate shortfall.
-                    </p>
-                  ) : planner.simulation.safeDailyAllowancePaise !== null ? (
-                    <p className="text-brand-800">
-                      Fits within your daily safe-to-spend allowance ({formatINR(planner.simulation.safeDailyAllowancePaise)}/day).
-                    </p>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="text-[11.5px] text-ink-muted">Enter an amount above to simulate payoff duration without changing any records.</p>
-              )}
-            </div>
-          ) : null}
-        </Card>
+      {/* Big actions */}
+      {!showRecord && !settlingDebt ? (
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => openNewRecord("they_owe")}
+            className="min-h-[64px] rounded-[18px] bg-brand-700 text-white flex flex-col items-center justify-center active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I gave money</span>
+            <span className="text-[12.5px] text-white/80">They owe me</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openNewRecord("you_owe")}
+            className="min-h-[64px] rounded-[18px] bg-white border-[1.5px] border-line text-ink flex flex-col items-center justify-center active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I took money</span>
+            <span className="text-[12.5px] text-ink-muted">I owe them</span>
+          </button>
+        </div>
       ) : null}
 
       {/* Record Borrowing / Lending Flow with Mandatory Confirmation Preview */}
       {showRecord ? (
         <Card className="p-4 space-y-3">
-          <SectionTitle>{confirmPreview ? "Confirm before saving" : "Record borrowing or lending"}</SectionTitle>
+          <SectionTitle>{confirmPreview ? "Is this right?" : recordDir === "they_owe" && entryKind === "loan" ? "I gave money" : entryKind === "loan" ? "I took money" : "Gift"}</SectionTitle>
           {recordErr ? <Notice tone="danger">{recordErr}</Notice> : null}
 
           {confirmPreview ? (
@@ -556,7 +396,7 @@ export function MoneyScreen() {
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" onClick={() => setConfirmPreview(false)}>Edit</Button>
                 <Button loading={savingRecord} icon={<IconCheckCircle size={18} />} onClick={handleConfirmRecord}>
-                  Confirm & save
+                  Yes, save
                 </Button>
               </div>
             </div>
@@ -567,8 +407,8 @@ export function MoneyScreen() {
                 onChange={setEntryKind}
                 size="sm"
                 options={[
-                  { value: "loan", label: "Loan (to repay)" },
-                  { value: "gift", label: "Gift (no repayment)" },
+                  { value: "loan", label: "Loan" },
+                  { value: "gift", label: "Gift" },
                 ]}
               />
 
@@ -639,7 +479,7 @@ export function MoneyScreen() {
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <Button variant="secondary" onClick={() => setShowRecord(false)}>Cancel</Button>
-                <Button onClick={handlePreviewRecord}>Review & confirm</Button>
+                <Button onClick={handlePreviewRecord}>Next</Button>
               </div>
             </div>
           )}
@@ -659,15 +499,7 @@ export function MoneyScreen() {
             <strong className="text-ink">{formatINR(settlingDebt.remaining_amount_paise)}</strong>
           </p>
           {settleErr ? <Notice tone="danger">{settleErr}</Notice> : null}
-          <div className="flex flex-wrap gap-2">
-            <Chip
-              active={parseRupees(settleAmountInput) === settlingDebt.remaining_amount_paise}
-              onClick={() => setSettleAmountInput((settlingDebt.remaining_amount_paise / 100).toString())}
-            >
-              Full ({formatINR(settlingDebt.remaining_amount_paise)})
-            </Chip>
-          </div>
-          <Field label="Repayment amount">
+          <Field label="How much?">
             {(id) => <MoneyInput id={id} value={settleAmountInput} onChange={setSettleAmountInput} large />}
           </Field>
           <div className="grid grid-cols-2 gap-2.5">
@@ -680,19 +512,14 @@ export function MoneyScreen() {
           </div>
           <div className="grid grid-cols-2 gap-2 pt-1">
             <Button variant="secondary" onClick={() => setSettlingDebt(null)}>Cancel</Button>
-            <Button loading={savingSettle} onClick={handleConfirmSettlement}>Confirm repayment</Button>
+            <Button loading={savingSettle} onClick={handleConfirmSettlement}>Yes, save</Button>
           </div>
         </Card>
       ) : null}
 
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: "receive", label: `To Receive (${activeReceiveCount})` },
-          { value: "repay", label: `To Repay (${activeRepayCount})` },
-        ]}
-      />
+      <div className="flex items-baseline gap-2 px-1">
+        <h2 className="font-display text-[18px] font-bold text-ink">{tab === "receive" ? "People who owe you" : "People you owe"}</h2>
+      </div>
 
       {loading ? (
         <div className="space-y-2.5">
@@ -700,99 +527,74 @@ export function MoneyScreen() {
           <Skeleton className="h-24" />
         </div>
       ) : items.length === 0 ? (
-        <Card className="p-6 text-center space-y-2">
-          <p className="text-[15px] font-bold text-ink">
-            {tab === "receive" ? "No money to receive" : "No money to repay"}
-          </p>
-          <p className="text-xs text-ink-muted">
-            {tab === "receive"
-              ? "When you lend money to someone, it will appear here."
-              : "When you borrow money from someone, it will appear here."}
-          </p>
-        </Card>
+        <div className="bg-white border-[1.5px] border-line rounded-[22px] p-5 flex items-center gap-3.5">
+          <span className="w-12 h-12 shrink-0 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center">
+            <IconUser size={24} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-semibold text-ink">{tab === "receive" ? "Nobody owes you" : "You owe nobody"}</div>
+            <div className="text-[13px] text-ink-muted">Tap the mic and just say it</div>
+          </div>
+          <Link to="/voice" aria-label="Speak" className="w-12 h-12 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] flex items-center justify-center">
+            <IconMic size={22} />
+          </Link>
+        </div>
       ) : (
         <div className="space-y-2.5">
           {items.map((d) => {
-            const dSettlements = settlements.filter((s) => s.debt_id === d.id);
+            const settledPct = d.total_amount_paise > 0 ? Math.min(100, Math.floor((d.settledPaise * 100) / d.total_amount_paise)) : 0;
+            const done = d.remaining_amount_paise <= 0;
             return (
-              <Card key={d.id} className="p-4 space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <Link to={`/people/${d.person_id}`} className="text-[15px] font-bold text-ink hover:underline">
+              <div key={d.id} className="bg-white border-[1.5px] border-line rounded-[22px] p-3.5">
+                <div className="flex items-center gap-3">
+                  <Link
+                    to={`/people/${d.person_id}`}
+                    className="w-11 h-11 shrink-0 rounded-full bg-indigo-50 text-indigo-800 font-display text-[18px] font-bold flex items-center justify-center"
+                    aria-label={`Open ${d.personName}`}
+                  >
+                    {(d.personName || "?").charAt(0).toUpperCase()}
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link to={`/people/${d.person_id}`} className="block text-[16px] font-semibold text-ink truncate">
                       {d.personName}
                     </Link>
-                    <p className="text-xs text-ink-muted">
-                      Original: {formatINR(d.total_amount_paise)}
-                      {d.due_date ? ` · Due ${formatDay(d.due_date)}` : ""}
-                    </p>
+                    <div className="text-[13px] text-ink-muted">
+                      {done ? "All settled" : d.due_date ? `By ${formatDay(d.due_date)}` : `of ${formatINR(d.total_amount_paise)}`}
+                    </div>
                   </div>
                   <span
                     className={cx(
-                      "px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0",
-                      d.status === "settled"
-                        ? "bg-brand-50 text-brand-700"
-                        : d.status === "partially_settled"
-                          ? "bg-amber-50 text-amber-800"
-                          : "bg-[#F1F3EE] text-ink-soft"
+                      "font-display tabular-nums text-[22px] font-extrabold shrink-0",
+                      done ? "text-ink-muted" : tab === "receive" ? "text-brand-800" : "text-terra-700"
                     )}
                   >
-                    {d.status === "partially_settled" ? "Partially settled" : d.status === "settled" ? "Settled" : "Pending"}
+                    {formatINR(done ? d.total_amount_paise : d.remaining_amount_paise)}
                   </span>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-line">
-                  <div>
-                    <span className="text-ink-muted">{tab === "receive" ? "Received" : "Repaid"}: </span>
-                    <span className="font-semibold text-ink">{formatINR(d.settledPaise)}</span>
+                {d.settledPaise > 0 && !done ? (
+                  <div className="mt-2.5 h-2 rounded-full bg-[#F6EFE2] overflow-hidden" role="img" aria-label={`${settledPct} percent paid`}>
+                    <div className={cx("h-full rounded-full", tab === "receive" ? "bg-brand-600" : "bg-terra-400")} style={{ width: `${settledPct}%` }} />
                   </div>
-                  <div className="text-right">
-                    <span className="text-ink-muted">Remaining: </span>
-                    <span className="font-bold text-ink">{formatINR(d.remaining_amount_paise)}</span>
-                  </div>
-                </div>
-
-                {dSettlements.length > 0 ? (
-                  <p className="text-[11px] text-ink-muted">
-                    {dSettlements.length} repayment{dSettlements.length === 1 ? "" : "s"} recorded (latest{" "}
-                    {formatDay(dSettlements[0].settled_at.slice(0, 10))})
-                  </p>
                 ) : null}
-
-                {d.remaining_amount_paise > 0 ? (
-                  <Button
-                    variant="secondary"
-                    className="h-10 text-[13px]"
+                {!done ? (
+                  <button
+                    type="button"
                     onClick={() => {
                       setSettlingDebt(d);
-                      setSettleAmountInput("");
+                      setSettleAmountInput((d.remaining_amount_paise / 100).toString());
                       setSettleErr(null);
                     }}
+                    className="mt-3 w-full min-h-[46px] rounded-[14px] bg-[#F6EFE2] text-[15px] font-semibold text-ink flex items-center justify-center gap-1.5 active:scale-[0.99]"
                   >
-                    {tab === "receive" ? "Record money received" : "Record repayment"}
-                  </Button>
+                    <IconCheckCircle size={18} className={tab === "receive" ? "text-brand-700" : "text-terra-600"} />
+                    {tab === "receive" ? "Got money back" : "I paid back"}
+                  </button>
                 ) : null}
-              </Card>
+              </div>
             );
           })}
         </div>
       )}
-
-      {/* Additional money tools not in top quick-jump pills */}
-      <SectionTitle>Other money tools</SectionTitle>
-      <Card className="divide-y divide-line">
-        <Link to="/payouts" className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-ink">
-          <span>Expected platform payouts</span>
-          <IconChevronRight size={18} className="text-ink-faint" />
-        </Link>
-        <Link to="/invoices" className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-ink">
-          <span>Client invoices</span>
-          <IconChevronRight size={18} className="text-ink-faint" />
-        </Link>
-        <Link to="/more" className="flex items-center justify-between px-4 py-3 text-[14px] font-semibold text-ink">
-          <span>More & settings</span>
-          <IconChevronRight size={18} className="text-ink-faint" />
-        </Link>
-      </Card>
     </Screen>
   );
 }

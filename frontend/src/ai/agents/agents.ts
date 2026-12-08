@@ -290,6 +290,24 @@ export function debtPeopleAgent(ctx: AgentContext): AgentReport {
         );
       });
   }
+  // People who owe you, person by person, so "How much does Ravi owe me?" has a real answer.
+  const owedToYou = new Map<string, number>();
+  for (const d of ctx.runwayInput?.peerDebts ?? []) {
+    if (d.direction !== "they_owe" || d.remainingAmountPaise <= 0 || d.status === "settled") continue;
+    const name = d.personName ?? "Someone";
+    owedToYou.set(name, (owedToYou.get(name) ?? 0) + d.remainingAmountPaise);
+  }
+  [...owedToYou.entries()]
+    .sort((x, y) => y[1] - x[1])
+    .slice(0, MAX_LIST)
+    .forEach(([name, paise], i) => {
+      const n = i + 1;
+      facts.push(
+        text(A, `debt.owed${n}.person`, `Person who owes you, number ${n}`, name),
+        money(A, `debt.owed${n}.amount`, `Still to get back from ${name} (not yours until received)`, paise, true)
+      );
+    });
+
   const repeated = ctx.snapshot?.moneyFlow?.debtPressure.repeatedBorrowingCount;
   if (repeated && repeated > 1) facts.push(num(A, "debt.repeat_borrow", "Times you borrowed recently", "count", repeated));
 

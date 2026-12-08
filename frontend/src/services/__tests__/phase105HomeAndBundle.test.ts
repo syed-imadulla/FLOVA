@@ -12,13 +12,9 @@ describe("Phase 10.5: Home Refinement & Route Code-Splitting", () => {
     assert.doesNotMatch(homeSrc, /Overdue obligations:/);
 
     // Unique intelligence preserved
-    assert.match(homeSrc, /Payouts &amp; debt overview/);
-    assert.match(homeSrc, /Pending payouts \(not cash\)/);
-    assert.match(homeSrc, /Owed to you \(separate\)/);
-    assert.match(homeSrc, /Outstanding debt &amp; splits/);
-    assert.match(homeSrc, /FLOVA Advisor/);
-    assert.match(homeSrc, /UpcomingExpensesCard/);
-    assert.match(homeSrc, /MoneyAllocationCard/);
+    // Phase 22 redesign: Home is the hero carousel, four tiles and one FLOVA tip. Detail cards moved out.
+    assert.match(homeSrc, /BigTile/);
+    assert.match(homeSrc, /model\.advisorBriefing/);
   });
 
   it("2. App.tsx lazy-loads secondary routes with Suspense while keeping Home/Login eager and preserving auth guards", () => {

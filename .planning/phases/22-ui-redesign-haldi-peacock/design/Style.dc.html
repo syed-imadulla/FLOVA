@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FLOVA Style and rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#FBF6EC}</style>
+</helmet>
+<div style="width:1280px;height:760px;box-sizing:border-box;padding:40px 48px;background:#FBF6EC;font-family:'Hind',sans-serif;color:#1F1A14;display:grid;grid-template-columns:400px 1fr;gap:48px">
+
+  <!-- Left: palette + type -->
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <div>
+      <div style="font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:800;line-height:1.1">Haldi &amp; Peacock</div>
+      <div style="font-size:16px;color:#5E554A;margin-top:4px">Colours of an Indian market street: peacock green for safety, haldi yellow for action, terracotta for money going out.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <sc-for list="{{ swatches }}" as="c" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="{{ c.style }}"></div>
+          <span style="font-size:14px;font-weight:600;line-height:1.1">{{ c.name }}</span>
+          <span style="font-size:12px;color:#5E554A;line-height:1.1">{{ c.use }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;color:#5E554A">Numbers and titles · Baloo 2</span>
+      <span style="font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;line-height:1">₹1,105</span>
+      <span style="font-size:13px;color:#5E554A;margin-top:6px">Words · Hind (Latin + Devanagari)</span>
+      <span style="font-size:18px">आज खर्च कर सकते हैं · You can spend today</span>
+      <span style="font-size:13px;color:#5E554A;margin-top:4px">Body 16px or more · tap targets 48px or more</span>
+    </div>
+  </div>
+
+  <!-- Right: principles + graph rules -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:700">Rules for people who read little</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+      <sc-for list="{{ rules }}" as="r" hint-placeholder-count="6">
+        <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+          <span style="{{ r.dot }}">{{ r.n }}</span>
+          <span style="font-size:17px;font-weight:600;line-height:1.2">{{ r.title }}</span>
+          <span style="font-size:14px;color:#5E554A;line-height:1.35">{{ r.body }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:700;margin-top:4px">Graph rules</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+      <sc-for list="{{ graphs }}" as="g" hint-placeholder-count="4">
+        <div style="background:#E3F1EC;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:15px;font-weight:700;color:#08483D;line-height:1.2">{{ g.title }}</span>
+          <span style="font-size:13px;color:#1F1A14;line-height:1.35">{{ g.body }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (name, hex, use, border) => ({
+      name, use,
+      style: 'height:58px;border-radius:14px;background:' + hex + (border ? ';box-shadow:inset 0 0 0 1.5px #EADFCB' : '')
+    });
+    const swatches = [
+      sw('Peacock', '#0B5D4F', 'Safe, money in, main'),
+      sw('Haldi', '#F2B32B', 'Act now, gullak'),
+      sw('Terracotta', '#B4441C', 'Money out, due'),
+      sw('Indigo', '#2F3E73', 'Not my money, udhaar'),
+      sw('Chalk', '#FBF6EC', 'Page ground', true),
+      sw('Ink', '#1F1A14', 'Text')
+    ];
+    const dot = 'width:30px;height:30px;border-radius:50%;background:#F2B32B;color:#3B2A06;font-family:Baloo 2,sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center';
+    const rules = [
+      ['Icon + one word', 'Every action has a picture and a single word. No sentences on buttons.'],
+      ['One big number', 'Each card answers one question with one number. Details go behind a tap.'],
+      ['Colour and arrow', 'Money in is green ↓. Money out is terracotta ↑. Never colour alone.'],
+      ['Listen everywhere', 'A speaker button reads any card aloud in the chosen language.'],
+      ['Two scripts', 'English with the local word under it, so either reader finds their way.'],
+      ['Voice first', 'The mic is always one thumb away. AI fills, the person says yes.']
+    ].map((r, i) => ({ n: i + 1, title: r[0], body: r[1], dot }));
+    const graphs = [
+      ['Bars, not lines', 'Bars feel like stacks of coins. Days are bars side by side.'],
+      ['Label the hero', 'Write the value on the best or most important bar only.'],
+      ['Days, not %', '"Money lasts 5 days" as a battery, never a ratio.'],
+      ['Say it in a line', 'Under every chart, one plain sentence of what it means.']
+    ].map((g) => ({ title: g[0], body: g[1] }));
+    return { swatches, rules, graphs };
+  }
+}
+</script>
+</body>
+</html>

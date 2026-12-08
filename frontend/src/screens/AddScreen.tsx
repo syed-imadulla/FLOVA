@@ -293,28 +293,28 @@ export function AddScreen() {
 
         {/* Batch Summary Card */}
         <Card className="p-4 mb-4">
-          <p className="text-xs font-semibold text-neutral-500 mb-2">BATCH ARITHMETIC SUMMARY</p>
+          <p className="text-xs font-semibold text-warm-500 mb-2">BATCH ARITHMETIC SUMMARY</p>
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-emerald-50/70 p-2.5 border border-emerald-100">
-              <span className="block text-[11px] font-semibold text-emerald-800">Total Income</span>
-              <span className="text-base font-extrabold text-emerald-950 tabular-nums">
+            <div className="rounded-xl bg-brand-50/70 p-2.5 border border-brand-100">
+              <span className="block text-[11px] font-semibold text-brand-800">Total Income</span>
+              <span className="text-base font-extrabold text-brand-950 tabular-nums">
                 {formatINR(summary.totalIncomePaise)}
               </span>
             </div>
-            <div className="rounded-xl bg-red-50/70 p-2.5 border border-red-100">
-              <span className="block text-[11px] font-semibold text-red-800">Total Expenses</span>
-              <span className="text-base font-extrabold text-red-950 tabular-nums">
+            <div className="rounded-xl bg-terra-50/70 p-2.5 border border-terra-100">
+              <span className="block text-[11px] font-semibold text-terra-800">Total Expenses</span>
+              <span className="text-base font-extrabold text-terra-950 tabular-nums">
                 {formatINR(summary.totalExpensesPaise)}
               </span>
             </div>
-            <div className="rounded-xl bg-sky-50/70 p-2.5 border border-sky-100">
-              <span className="block text-[11px] font-semibold text-sky-800">Net Movement</span>
-              <span className="text-base font-extrabold text-sky-950 tabular-nums">
+            <div className="rounded-xl bg-indigo-50/70 p-2.5 border border-indigo-100">
+              <span className="block text-[11px] font-semibold text-indigo-800">Net Movement</span>
+              <span className="text-base font-extrabold text-indigo-950 tabular-nums">
                 {summary.netMovementPaise >= 0 ? "+" : ""}{formatINR(summary.netMovementPaise)}
               </span>
             </div>
           </div>
-          <p className="text-[11px] text-neutral-500 mt-2 text-center">
+          <p className="text-[11px] text-warm-500 mt-2 text-center">
             Note: Net movement is transaction difference, not your confirmed bank balance.
           </p>
         </Card>
@@ -330,15 +330,15 @@ export function AddScreen() {
               <Card
                 key={candId}
                 className={`p-3.5 space-y-3 border ${
-                  isClarification ? "border-amber-300 bg-amber-50/30" : "border-neutral-200"
+                  isClarification ? "border-haldi-300 bg-haldi-50/30" : "border-warm-200"
                 }`}
               >
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-neutral-600">Entry #{idx + 1}</span>
+                  <span className="text-xs font-bold text-warm-600">Entry #{idx + 1}</span>
                   <button
                     type="button"
                     onClick={() => removeBatchCandidate(candId)}
-                    className="text-xs text-red-600 hover:text-red-700 flex items-center gap-1"
+                    className="text-xs text-terra-600 hover:text-terra-700 flex items-center gap-1"
                   >
                     <IconTrash size={13} /> Remove
                   </button>
@@ -363,7 +363,7 @@ export function AddScreen() {
                 {/* Amount and description */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-600 mb-1">Amount (₹)</label>
+                    <label className="block text-[11px] font-semibold text-warm-600 mb-1">Amount (₹)</label>
                     <input
                       type="number"
                       step="any"
@@ -373,17 +373,17 @@ export function AddScreen() {
                         const val = parseFloat(e.target.value);
                         updateBatchCandidate(candId, { amountPaise: isNaN(val) ? null : Math.round(val * 100) });
                       }}
-                      className="w-full h-10 px-3 rounded-xl border border-neutral-300 font-bold text-sm"
+                      className="w-full h-10 px-3 rounded-xl border border-warm-300 font-bold text-sm"
                       placeholder="0.00"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-600 mb-1">Category</label>
+                    <label className="block text-[11px] font-semibold text-warm-600 mb-1">Category</label>
                     <select
                       value={c.category || (c.type === "income" ? "earnings" : "other")}
                       onChange={(e) => updateBatchCandidate(candId, { category: e.target.value })}
-                      className="w-full h-10 px-2 rounded-xl border border-neutral-300 text-xs bg-white"
+                      className="w-full h-10 px-2 rounded-xl border border-warm-300 text-xs bg-white"
                     >
                       {(c.type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((cat) => (
                         <option key={cat.value} value={cat.value}>
@@ -397,7 +397,7 @@ export function AddScreen() {
                 {/* Expense living/work split */}
                 {c.type === "expense" && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-600 mb-1">Expense Type</label>
+                    <label className="block text-[11px] font-semibold text-warm-600 mb-1">Expense Type</label>
                     <Segmented
                       value={c.expenseType ?? c.expense_type ?? "living"}
                       onChange={(val) => updateBatchCandidate(candId, { expenseType: val as ExpenseType })}
@@ -412,22 +412,22 @@ export function AddScreen() {
                 {/* Date and Note */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-600 mb-1">Date</label>
+                    <label className="block text-[11px] font-semibold text-warm-600 mb-1">Date</label>
                     <input
                       type="date"
                       value={c.date || todayLocalISO()}
                       onChange={(e) => updateBatchCandidate(candId, { date: e.target.value })}
-                      className="w-full h-9 px-2 rounded-xl border border-neutral-300 bg-white"
+                      className="w-full h-9 px-2 rounded-xl border border-warm-300 bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-600 mb-1">Note</label>
+                    <label className="block text-[11px] font-semibold text-warm-600 mb-1">Note</label>
                     <input
                       type="text"
                       value={c.description || ""}
                       onChange={(e) => updateBatchCandidate(candId, { description: e.target.value })}
                       placeholder="e.g. Petrol, Groceries"
-                      className="w-full h-9 px-2 rounded-xl border border-neutral-300"
+                      className="w-full h-9 px-2 rounded-xl border border-warm-300"
                     />
                   </div>
                 </div>
@@ -457,7 +457,7 @@ export function AddScreen() {
 
           <Button
             variant="ghost"
-            className="w-full text-xs text-neutral-500"
+            className="w-full text-xs text-warm-500"
             onClick={() => navigate("/app")}
           >
             Discard Batch
@@ -515,16 +515,16 @@ export function AddScreen() {
       )}
 
       {review?.items && review.items.length > 0 && (
-        <div className="mb-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-3.5 text-xs">
-          <p className="font-semibold text-neutral-800 dark:text-neutral-200 mb-2">
+        <div className="mb-4 rounded-2xl border border-warm-200 dark:border-warm-800 bg-warm-50 dark:bg-warm-900/60 p-3.5 text-xs">
+          <p className="font-semibold text-warm-800 dark:text-warm-200 mb-2">
             Detected Items ({review.items.length}):
           </p>
           <ul className="space-y-1">
             {review.items.map((it, idx) => (
-              <li key={idx} className="flex justify-between items-center text-neutral-600 dark:text-neutral-400">
+              <li key={idx} className="flex justify-between items-center text-warm-600 dark:text-warm-400">
                 <span>{it.quantity && it.quantity > 1 ? `${it.quantity}x ` : ""}{it.name}</span>
                 {it.price != null && (
-                  <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                  <span className="font-medium text-warm-800 dark:text-warm-200">
                     {formatINR(it.price)}
                   </span>
                 )}

@@ -82,7 +82,7 @@ export function CommitmentsScreen() {
   }
 
   return (
-    <Screen title="Bills & debts" subtitle="Planned payments FLOVA keeps aside for" back="/more">
+    <Screen title="Bills" subtitle="Rent, EMI, fees and money you owe" back="/more">
       {nav?.aiNote ? <Notice tone="info">{nav.aiNote}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
@@ -117,11 +117,11 @@ export function CommitmentsScreen() {
             </Link>
           </div>
           {model.overdueCount > 0 ? (
-            <p className="text-red-700 font-semibold">
-              {model.overdueCount} overdue commitment{model.overdueCount === 1 ? "" : "s"} ({formatINR(model.overdueTotalPaise)}) — deducted from Safe-to-Spend.
+            <p className="text-terra-700 font-semibold">
+              {model.overdueCount} overdue commitment{model.overdueCount === 1 ? "" : "s"} ({formatINR(model.overdueTotalPaise)}) — already kept aside.
             </p>
           ) : model.shortfallPaise > 0 ? (
-            <p className="text-red-700 font-semibold">
+            <p className="text-terra-700 font-semibold">
               Shortfall of {formatINR(model.shortfallPaise)} after cushion, debts, and due bills.
             </p>
           ) : model.laterMonthCommitmentsPaise > 0 ? (

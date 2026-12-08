@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FLOVA Insights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF6EC}
+a{color:inherit;text-decoration:none}
+.num{font-family:'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#FBF6EC;font-family:'Hind',sans-serif;color:#1F1A14">
+<div style="height:844px;overflow-y:auto;box-sizing:border-box;padding:22px 18px 120px;display:flex;flex-direction:column;gap:14px">
+
+  <!-- Header + week switch -->
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;flex-direction:column">
+      <span style="font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:700;line-height:1.15">Insights</span>
+      <span style="font-size:13px;color:#5E554A">आपका हफ्ता · Your week</span>
+    </div>
+    <div style="display:flex;background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:999px;padding:4px">
+      <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="2">
+        <button type="button" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- Summary trio -->
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <div style="background:#E3F1EC;border-radius:16px;padding:10px 10px 8px">
+      <div style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#08483D">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08483D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>Earned</div>
+      <div class="num" style="font-size:22px;font-weight:800;color:#08483D">{{ earned }}</div>
+    </div>
+    <div style="background:#FBE7DE;border-radius:16px;padding:10px 10px 8px">
+      <div style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#8E3412">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E3412" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>Spent</div>
+      <div class="num" style="font-size:22px;font-weight:800;color:#8E3412">{{ spent }}</div>
+    </div>
+    <div style="background:#FDF0D2;border-radius:16px;padding:10px 10px 8px">
+      <div style="display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#6B4200">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B4200" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9c0-3 2.7-5 6-5s6 2 6 5v7a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9z"></path></svg>Kept</div>
+      <div class="num" style="font-size:22px;font-weight:800;color:#6B4200">{{ kept }}</div>
+    </div>
+  </div>
+
+  <!-- Chart 1: earned vs spent bars -->
+  <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:22px;padding:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700">Money in and out</span>
+      <button type="button" aria-label="Listen to this chart" style="width:44px;height:44px;border-radius:50%;border:none;background:#FDF0D2;display:flex;align-items:center;justify-content:center;cursor:pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4B00" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg>
+      </button>
+    </div>
+    <div style="display:flex;gap:14px;font-size:13px;color:#5E554A;margin:2px 0 10px">
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#0B5D4F"></span>Earned</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#E07A50"></span>Spent</span>
+    </div>
+    <div role="img" aria-label="{{ chartLabel }}" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:1.5px solid #EADFCB">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:150px">
+          <span class="num" style="font-size:11px;font-weight:700;color:#08483D;margin-bottom:2px">{{ d.top }}</span>
+          <div style="display:flex;align-items:flex-end;gap:3px">
+            <div style="{{ d.inStyle }}"></div>
+            <div style="{{ d.outStyle }}"></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px">
+      <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+        <span style="{{ d.dayStyle }}">{{ d.day }}</span>
+      </sc-for>
+    </div>
+    <div style="margin-top:12px;background:#E3F1EC;border-radius:14px;padding:10px 12px;font-size:14px;color:#08483D;line-height:1.35">
+      <b>Saturday</b> was your best day. Sunday you earned nothing.
+    </div>
+  </div>
+
+  <!-- Chart 2: how many days money lasts -->
+  <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:22px;padding:16px">
+    <span style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700">How long will money last?</span>
+    <div style="font-size:13px;color:#5E554A">पैसा कितने दिन चलेगा</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+      <div role="img" aria-label="Money lasts 5 of 7 days" style="flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border:2px solid #1F1A14;border-radius:10px;padding:4px;position:relative">
+        <div style="height:34px;border-radius:5px;background:#0B5D4F"></div>
+        <div style="height:34px;border-radius:5px;background:#0B5D4F"></div>
+        <div style="height:34px;border-radius:5px;background:#0B5D4F"></div>
+        <div style="height:34px;border-radius:5px;background:#0B5D4F"></div>
+        <div style="height:34px;border-radius:5px;background:#F2B32B"></div>
+        <div style="height:34px;border-radius:5px;background:#F1EADC"></div>
+        <div style="height:34px;border-radius:5px;background:#F1EADC"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <span class="num" style="font-size:38px;font-weight:800;line-height:1">5</span>
+        <span style="font-size:13px;color:#5E554A">days</span>
+      </div>
+    </div>
+    <div style="font-size:14px;color:#5E554A;margin-top:10px;line-height:1.35">After food, fuel and rent. Earn ₹600 more to last the full week.</div>
+  </div>
+
+  <!-- Chart 3: where money went -->
+  <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:22px;padding:16px">
+    <span style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700">Where money went</span>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="{{ c.iconBox }}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8E3412" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{ c.icon }}"></path></svg>
+          </span>
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:600">{{ c.name }}</span><span class="num" style="font-weight:700">{{ c.amt }}</span></div>
+            <div style="height:10px;border-radius:999px;background:#F6EFE2"><div style="{{ c.bar }}"></div></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- Gullak progress -->
+  <div style="background:#FFFFFF;border:1.5px solid #EADFCB;border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px">
+    <div style="width:64px;height:84px;flex:none;border:3px solid #1F1A14;border-radius:22px 22px 18px 18px;position:relative;overflow:hidden" role="img" aria-label="School fees pot 40 percent full">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:40%;background:#F2B32B"></div>
+      <div style="position:absolute;top:8px;left:22px;width:14px;height:4px;border-radius:2px;background:#1F1A14"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span style="font-family:'Baloo 2',sans-serif;font-size:18px;font-weight:700">School fees</span>
+      <span style="font-size:15px"><b class="num">₹2,400</b> <span style="color:#5E554A">of ₹6,000</span></span>
+      <span style="font-size:14px;color:#08483D;font-weight:600">Keep ₹180 a day · by 9 Feb</span>
+    </div>
+  </div>
+</div>
+
+  <nav aria-label="Main" style="position:absolute;left:14px;right:14px;bottom:18px;height:70px;background:#FFFFFF;border-radius:999px;box-shadow:0 8px 28px rgba(31,26,20,.16);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center">
+    <a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#5E554A">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5E554A" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H15v-6H9v6H3z"></path></svg>Home</a>
+    <a href="Activity.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#5E554A">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5E554A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></svg>Activity</a>
+    <div style="display:flex;justify-content:center">
+      <a href="Voice.dc.html" aria-label="Speak to FLOVA" style="width:76px;height:76px;margin-top:-34px;border-radius:50%;background:#0B5D4F;border:6px solid #FBF6EC;box-shadow:0 10px 24px rgba(11,93,79,.4);display:flex;align-items:center;justify-content:center">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></a>
+    </div>
+    <a href="Insights.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:#0B5D4F">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0B5D4F" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20V12M10 20V6M15 20v-9M20 20V9M3 20h18"></path></svg>Insights</a>
+    <a href="More.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#5E554A">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5E554A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>More</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { range: 'week' }; }
+  renderVals() {
+    const week = this.state.range === 'week';
+    const raw = week
+      ? [['M',900,300],['T',1200,450],['W',600,200],['T',1100,500],['F',800,900],['S',1850,400],['S',0,370]]
+      : [['W1',5200,2600],['W2',6100,3000],['W3',4300,3300],['W4',6450,3120],['',0,0],['',0,0],['',0,0]];
+    const max = Math.max(...raw.map((r) => Math.max(r[1], r[2]))) || 1;
+    const best = raw.reduce((b, r, i) => (r[1] > raw[b][1] ? i : b), 0);
+    const fmt = (n) => '₹' + n.toLocaleString('en-IN');
+    const days = raw.map((r, i) => ({
+      day: r[0],
+      top: i === best ? fmt(r[1]) : '',
+      inStyle: 'width:13px;border-radius:5px 5px 0 0;background:#0B5D4F;height:' + Math.max(r[1] ? 4 : 0, Math.round(r[1] / max * 118)) + 'px',
+      outStyle: 'width:13px;border-radius:5px 5px 0 0;background:#E07A50;height:' + Math.max(r[2] ? 4 : 0, Math.round(r[2] / max * 118)) + 'px',
+      dayStyle: 'text-align:center;font-size:13px;' + (i === best ? 'font-weight:700;color:#08483D' : 'color:#5E554A')
+    }));
+    const tot = raw.reduce((a, r) => [a[0] + r[1], a[1] + r[2]], [0, 0]);
+    const pill = (on) => 'border:none;cursor:pointer;border-radius:999px;padding:6px 12px;font-family:Hind,sans-serif;font-size:14px;font-weight:600;' + (on ? 'background:#0B5D4F;color:#fff' : 'background:transparent;color:#5E554A');
+    const ranges = [
+      { label: 'Week', style: pill(week), pick: () => this.setState({ range: 'week' }) },
+      { label: 'Month', style: pill(!week), pick: () => this.setState({ range: 'month' }) }
+    ];
+    const catRaw = [['Petrol', 1200, 'M6 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h13M15 9h2l2 3v6a1.5 1.5 0 0 1-3 0v-3h-2M8 8h5'], ['Food', 900, 'M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10'], ['Rent', 600, 'M3 11l9-7 9 7v9H3z'], ['Phone', 420, 'M8 3h8v18H8zM11 18h2']];
+    const cmax = catRaw[0][1];
+    const cats = catRaw.map((c) => ({
+      name: c[0], amt: fmt(c[1]), icon: c[2],
+      iconBox: 'width:40px;height:40px;flex:none;border-radius:12px;background:#FBE7DE;display:flex;align-items:center;justify-content:center',
+      bar: 'height:10px;border-radius:999px;background:#E07A50;width:' + Math.round(c[1] / cmax * 100) + '%'
+    }));
+    return {
+      ranges, days, cats,
+      earned: fmt(tot[0]), spent: fmt(tot[1]), kept: fmt(tot[0] - tot[1]),
+      chartLabel: 'Earned and spent each day. Best day ' + raw[best][0] + ' with ' + fmt(raw[best][1])
+    };
+  }
+}
+</script>
+</body>
+</html>

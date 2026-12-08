@@ -279,7 +279,7 @@ const QUERY_PATTERNS = [
 const CLAUSE_SPLIT_REGEX =
   /\s+(?:and\s+then|and|but|also|और\s+फिर|और|तथा|एवं|फिर|aur|ಮತ್ತು|ಹಾಗೂ|ಆಮೇಲೆ|mattu|మరియు|మరియును|తర్వాత|mariyu|மற்றும்|மேலும்|பிறகு|matrum|اور\s+پھر|اور|پھر)\s+|[,;]\s*|[.?!]\s+(?=[A-Za-z0-9\u0900-\u0D7F])/i;
 
-function splitClauses(text: string): string[] {
+export function splitClauses(text: string): string[] {
   const clauses = text
     .split(CLAUSE_SPLIT_REGEX)
     .map((c) => (c ?? "").trim())

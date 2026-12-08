@@ -68,7 +68,7 @@ export function MonthView() {
             </Card>
             <Card className="p-3">
               <p className="text-[11.5px] font-semibold text-ink-muted">Net cash flow</p>
-              <p className={cx("text-[16px] font-extrabold tabular-nums", net < 0 ? "text-red-600" : "text-brand-700")}>{net < 0 ? formatINR(net) : `+${formatINR(net)}`}</p>
+              <p className={cx("text-[16px] font-extrabold tabular-nums", net < 0 ? "text-terra-600" : "text-brand-700")}>{net < 0 ? formatINR(net) : `+${formatINR(net)}`}</p>
             </Card>
           </div>
 
@@ -84,7 +84,7 @@ export function MonthView() {
               </div>
               <div className="text-right">
                 <span className="text-ink-muted">Net earned: </span>
-                <strong className={cx("tabular-nums", summary.netEarnings < 0 ? "text-red-600" : "text-brand-700")}>
+                <strong className={cx("tabular-nums", summary.netEarnings < 0 ? "text-terra-600" : "text-brand-700")}>
                   {formatINR(summary.netEarnings)}
                 </strong>
               </div>
@@ -122,7 +122,7 @@ export function MonthView() {
                 )}
                 <div className="flex flex-col items-end gap-0.5 text-[11px] text-ink-muted">
                   <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-brand-600" />Income</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-red-400" />Expenses</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-terra-400" />Expenses</span>
                 </div>
               </div>
 
@@ -148,7 +148,7 @@ export function MonthView() {
                       </span>
                       <span className={cx("h-px w-full", i === todayIdx ? "bg-ink" : "bg-line")} />
                       <span className="flex h-[78px] items-start justify-center">
-                        {d.expense > 0 ? <span className={cx("w-full max-w-[10px] rounded-b-[3px] bg-red-400", dim && "opacity-35")} style={{ height: Math.max(3, down) }} /> : null}
+                        {d.expense > 0 ? <span className={cx("w-full max-w-[10px] rounded-b-[3px] bg-terra-400", dim && "opacity-35")} style={{ height: Math.max(3, down) }} /> : null}
                       </span>
                       <span className={cx("absolute -bottom-0 left-0 right-0 text-center text-[9px] leading-none", i === todayIdx ? "font-bold text-ink" : "text-ink-faint")}>
                         {(i + 1) % 5 === 1 || i === todayIdx ? i + 1 : ""}
@@ -173,7 +173,7 @@ export function MonthView() {
                     <span className="font-semibold tabular-nums text-ink">{formatINR(c.amount)}</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-black/[0.06]">
-                    <div className="h-full rounded-full bg-red-400" style={{ width: `${Math.max(2, (c.amount / summary.expense) * 100)}%` }} />
+                    <div className="h-full rounded-full bg-terra-400" style={{ width: `${Math.max(2, (c.amount / summary.expense) * 100)}%` }} />
                   </div>
                 </div>
               ))}

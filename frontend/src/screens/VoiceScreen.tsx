@@ -24,23 +24,34 @@ import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useSession } from "../auth/useSession";
 import type { ExpenseType, Paise } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
-import type { CheckinPrefillState } from "./CheckinScreen";
 import type { CommitmentPrefillState } from "./CommitmentsScreen";
-import type { PayoutPrefillState } from "./PayoutsScreen";
 import { todayLocalISO } from "../data/dates";
 import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type VoiceProcessResult } from "../services/voice";
 import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
-import { detectMoneyMovements, isMoneyRecordStatement } from "../voice/extractTransaction";
-import { detectBillSetup, detectPaidRepeatingBill } from "../voice/billSetup";
-import { describeMoneyMovements, isQuestionUtterance, movementsNeedPeople, stripMovementSuggestions } from "../voice/moneyMovement";
+import { detectMoneyMovements, extractTransaction, isMoneyRecordStatement } from "../voice/extractTransaction";
+import { isVagueNote, needsCategory, nextBatchAsk, readExpenseType, type BatchAsk } from "../voice/batchFollowUp";
+import {
+  actionQuestion,
+  actionQuickAnswers,
+  actionTakesText,
+  applyActionAnswer,
+  describeAction,
+  detectVoiceActions,
+  nextActionAsk,
+  type ActionAsk,
+  type VoiceAction,
+} from "../voice/voiceActions";
+import { saveVoiceAction } from "../voice/voiceActionSave";
+import { listWishGoals } from "../services/wish";
+import { detectPaidRepeatingBill } from "../voice/billSetup";
+import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import {
   detectReplyLanguageCommand,
   readReplyLanguage,
-  REPLY_LANGUAGES,
   replyLanguageConfirmation,
   saveReplyLanguage,
 } from "../voice/replyLanguage";
@@ -67,11 +78,17 @@ import {
   confirmOrDiscardLine,
   goodbyeLine,
   savedLine,
+  batchConfirmLine,
+  batchSavedLine,
+  batchAskLine,
   type DraftKind,
 } from "../voice/voiceMessages";
-import { Button, Card, Chip, Notice, Screen, Segmented, cx } from "../ui/kit";
+import { useDataVersion } from "../data/DataVersionProvider";
+import { formatINR } from "../lib/money";
+import { categoryLabel } from "../app/categories";
+import { Button, Notice, cx, formatDay } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
-import { IconImage, IconKeyboard, IconMic, IconSparkle, IconStop } from "../ui/icons";
+import { IconCalendar, IconKeyboard, IconMic, IconSparkle, IconStop, IconUser, IconVolume, IconWallet, IconWish } from "../ui/icons";
 
 const LANGS = [
   { value: "auto", label: "Auto" },
@@ -105,15 +122,69 @@ function readLang(): string {
   }
 }
 
-const SUGGESTED_PROMPTS = [
-  "How did my day go?",
-  "How much did I earn today?",
-  "Where did my money go this week?",
-  "How can I save for upcoming bills?",
-];
 
 const DAY_SILENCE_MS = 4000;
 const DAY_MAX_SECONDS = 90;
+
+type BatchCandidate = NonNullable<VoiceProcessResult["candidates"]>[number];
+
+function batchTotals(items: BatchCandidate[]): { inPaise: Paise; outPaise: Paise } {
+  let inPaise = 0;
+  let outPaise = 0;
+  for (const c of items) {
+    const amt = c.amountPaise ?? c.amount_paise ?? 0;
+    if (c.type === "income") inPaise += amt;
+    else outPaise += amt;
+  }
+  return { inPaise, outPaise };
+}
+
+/** What is still missing before an entry can be saved (never guessed for the user). */
+function batchItemProblem(c: BatchCandidate): string | null {
+  const amt = c.amountPaise ?? c.amount_paise ?? null;
+  if (!amt || amt <= 0) return "amount missing";
+  if (!c.type) return "money in or out?";
+  if (c.type === "expense" && (!c.ownership || c.ownership === "mine") && !c.expenseType && !c.expense_type) return "home or work?";
+  return null;
+}
+
+type PendingBatch = {
+  items: BatchCandidate[];
+  review: ReviewState;
+  asking: BatchAsk | null;
+  /** Udhaar, savings, wishes, bills, coming money, cash count: saved with the entries on "yes". */
+  actions: VoiceAction[];
+  actionAsk: ActionAsk | null;
+};
+
+
+/** Records money (income, spending, udhaar, savings, a wish, a bill) rather than asking about it. */
+/** A whole new money sentence ("I want to buy a phone for 8000"), not a fix to the open entry ("no, 800"). */
+function isFreshStatement(text: string): boolean {
+  if (!isRecordStatement(text) || !mentionsAmount(text)) return false;
+  return !/\b(no|not|change|make it|actually|instead|wrong|correct|it was|it's|it is|only)\b/i.test(text);
+}
+
+function isRecordStatement(text: string): boolean {
+  if (isMoneyRecordStatement(text)) return true;
+  return detectVoiceActions(text, todayLocalISO(), { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null }).actions.length > 0;
+}
+
+function batchItemLabel(c: BatchCandidate): string {
+  const note = (c.description ?? "").trim();
+  return note && !isVagueNote(note) ? note : categoryLabel(c.category || "other").toLowerCase();
+}
+
+const QUICK_CATEGORIES: Array<{ value: string; label: string }> = [
+  { value: "food", label: "Food" },
+  { value: "fuel", label: "Fuel" },
+  { value: "rent", label: "Rent" },
+  { value: "phone", label: "Phone" },
+  { value: "transport", label: "Travel" },
+  { value: "groceries", label: "Groceries" },
+  { value: "medical", label: "Medical" },
+  { value: "vehicle", label: "Repair" },
+];
 
 export function VoiceScreen() {
   const navigate = useNavigate();
@@ -144,6 +215,12 @@ export function VoiceScreen() {
   const [aiOffline, setAiOffline] = useState(false);
   const [replyLang, setReplyLang] = useState<string | null>(readReplyLanguage);
   const [keepListening, setKeepListening] = useState<boolean>(readKeepListening);
+  const [showLangs, setShowLangs] = useState(false);
+  // Several entries from one sentence wait here for one "yes" (voice or tap), like a single draft.
+  const [batch, setBatch] = useState<PendingBatch | null>(null);
+  const [actionReply, setActionReply] = useState("");
+  const batchRef = useRef<PendingBatch | null>(null);
+  const { bump } = useDataVersion();
   const autoListensRef = useRef(0);
   const lastSpeechEndedAtRef = useRef(0);
   const listenStartedAtRef = useRef(0);
@@ -212,6 +289,208 @@ export function VoiceScreen() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, navigate, useBrowserSpeech, lang, speech, recorder]);
+
+  /** Saves every waiting entry with its stable candidate id (idempotent on retry). Returns how many were saved. */
+  async function saveBatch(): Promise<number> {
+    const current = batchRef.current;
+    if (!current) return 0;
+    if (current.asking || current.actionAsk) {
+      setError("Answer the question above first.");
+      return 0;
+    }
+    const problem = current.items.map(batchItemProblem).find(Boolean);
+    if (problem) {
+      setError(`One entry needs a detail (${problem}). Tap Change to fix it.`);
+      return 0;
+    }
+    setBusy(true);
+    setError(null);
+    let saved = 0;
+    const leftItems: BatchCandidate[] = [];
+    const leftActions: VoiceAction[] = [];
+    const problems: string[] = [];
+    for (const c of current.items) {
+      try {
+        await confirmCandidateTransaction({
+          ...c,
+          id: c.id || c.candidate_id,
+          transcript: c.transcript || current.review.transcript || "",
+          needsReview: false,
+          missingFields: [],
+        });
+        saved += 1;
+      } catch (err) {
+        leftItems.push(c);
+        problems.push(err instanceof Error ? err.message : "Could not save an entry.");
+      }
+    }
+    const cache = { people: null };
+    for (const a of current.actions) {
+      try {
+        await saveVoiceAction(a, cache);
+        saved += 1;
+      } catch (err) {
+        leftActions.push(a);
+        problems.push(err instanceof Error ? err.message : "Could not save this.");
+      }
+    }
+    setBusy(false);
+    if (saved > 0) bump();
+    if (leftItems.length || leftActions.length) {
+      // Keep only what failed, so a retry never saves the rest twice.
+      setPendingBatch({ ...current, items: leftItems, actions: leftActions, asking: null, actionAsk: null });
+      setError(problems.join(" "));
+      return 0;
+    }
+    setPendingBatch(null);
+    return saved;
+  }
+
+  function setPendingBatch(next: PendingBatch | null) {
+    batchRef.current = next;
+    setBatch(next);
+  }
+
+  /** Line to speak for the current batch: the open question, or the "confirm all" line. */
+  function batchPromptLine(b: PendingBatch, l: string): string {
+    if (b.asking) {
+      const c = b.items[b.asking.index];
+      return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, batchItemLabel(c));
+    }
+    if (b.actionAsk) return actionQuestion(b.actions[b.actionAsk.index], b.actionAsk.field);
+    if (b.actions.length === 0) {
+      const t = batchTotals(b.items);
+      return batchConfirmLine(l, b.items.length, t.inPaise, t.outPaise);
+    }
+    const total = b.items.length + b.actions.length;
+    if (total === 1) {
+      const d = describeAction(b.actions[0]);
+      const amt = d.amountPaise ? ` ${formatINR(d.amountPaise)}` : "";
+      return `${d.title}, ${d.detail.toLowerCase()}${amt}. Say "confirm" to save it, or "discard".`;
+    }
+    return `I heard ${total} things. Say "confirm" to save all of them, or "discard".`;
+  }
+
+  function withAsks(b: Omit<PendingBatch, "asking" | "actionAsk">): PendingBatch {
+    return { ...b, asking: nextBatchAsk(b.items), actionAsk: nextActionAsk(b.actions) };
+  }
+
+  /** Opens the sheet, or adds to the one already open (a second sentence never replaces the first). */
+  function openOrMergeBatch(items: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
+    const cur = batchRef.current;
+    const next = cur
+      ? withAsks({ items: [...cur.items, ...items], actions: [...cur.actions, ...actions], review: cur.review })
+      : withAsks({ items, actions, review });
+    setPendingBatch(next);
+    const l = messageLang(said);
+    const line = batchPromptLine(next, l);
+    setStatusNotice(line);
+    void speakAndListen(line, spoken, l);
+  }
+
+  /** Fill one action's missing detail (tap, typing or voice). Returns false when the reply did not answer it. */
+  function answerAction(reply: string, spoken: boolean, l: string): boolean {
+    const cur = batchRef.current;
+    if (!cur || !cur.actionAsk) return false;
+    const { index, field } = cur.actionAsk;
+    const updated = applyActionAnswer(cur.actions[index], field, reply, todayLocalISO());
+    if (!updated) return false;
+    const actions = cur.actions.map((a, i) => (i === index ? updated : a));
+    const next = withAsks({ items: cur.items, actions, review: cur.review });
+    setPendingBatch(next);
+    setError(null);
+    setUnclear(null);
+    const line = batchPromptLine(next, l);
+    setStatusNotice(line);
+    void speakAndListen(line, spoken, l);
+    return true;
+  }
+
+  /** Fill one entry's missing detail (tap or voice), then move to the next question or the confirm line. */
+  function answerBatch(patch: Partial<BatchCandidate>, spoken: boolean, l: string) {
+    const cur = batchRef.current;
+    if (!cur || !cur.asking) return;
+    const items = cur.items.map((c, i) => (i === cur.asking!.index ? { ...c, ...patch } : c));
+    const next: PendingBatch = withAsks({ items, actions: cur.actions, review: cur.review });
+    setPendingBatch(next);
+    setError(null);
+    const line = batchPromptLine(next, l);
+    setUnclear(null);
+    setStatusNotice(line);
+    void speakAndListen(line, spoken, l);
+  }
+
+  /** Every reply while a spoken list waits: answers follow-ups, saves on "yes", drops on "no". */
+  async function handleBatchReply(text: string, spoken: boolean): Promise<boolean> {
+    const cur = batchRef.current;
+    if (!cur) return false;
+    const command = normalizeCommandText(text);
+    const l = messageLang(text);
+    // A new money sentence while the sheet waits ("and spent 300 more"): add it, do not treat it as noise.
+    const isNewStatement = isRecordStatement(text) && mentionsAmount(text) && !isConfirmCommand(command);
+    // "No" / "only once" / "no date" answers an optional question ("Does it come every month?"); it does not cancel.
+    if (!cur.asking && cur.actionAsk && !isNewStatement && !/\b(cancel|discard|delete|stop|clear)\b/i.test(command) && answerAction(text, spoken, l)) return true;
+    if (isDiscardCommand(command) || (!cur.asking && !cur.actionAsk && !isNewStatement && hasNegation(command))) {
+      setPendingBatch(null);
+      const msg = cancelledLine(l);
+      setStatusNotice(msg);
+      void speakAndListen(msg, spoken, l);
+      return true;
+    }
+    if (!cur.asking && cur.actionAsk) {
+      // "I spent 200 on tea" while asking a name is a new entry, never the name "Spent Tea".
+      const wantsNumber = cur.actionAsk.field === "amount" || cur.actionAsk.field === "goalTarget";
+      if (isNewStatement && !wantsNumber) return false;
+      if (answerAction(text, spoken, l)) return true;
+      if (isNewStatement) return false;
+      const again = batchPromptLine(cur, l);
+      setUnclear(again);
+      void speakAndListen(again, spoken, l);
+      return true;
+    }
+    if (isNewStatement) return false; // added to the open sheet by the normal flow
+    if (cur.asking) {
+      const isYesOnly = isConfirmCommand(command) || isBareYes(command);
+      if (cur.asking.field === "expenseType") {
+        const et = readExpenseType(text);
+        if (et) {
+          answerBatch({ expenseType: et, expense_type: et }, spoken, l);
+          return true;
+        }
+      } else if (!isYesOnly) {
+        const guess = extractTransaction(`spent 1 on ${text}`).transaction?.category;
+        const et = readExpenseType(text);
+        const note = text.trim().slice(0, 40);
+        answerBatch(
+          {
+            category: guess && guess !== "other" ? guess : "other",
+            description: note,
+            ...(et ? { expenseType: et, expense_type: et } : {}),
+          },
+          spoken,
+          l
+        );
+        return true;
+      }
+      const again = batchPromptLine(cur, l);
+      setUnclear(again);
+      void speakAndListen(again, spoken, l);
+      return true;
+    }
+    if (isConfirmCommand(command) || isBareYes(command)) {
+      const ok = await saveBatch();
+      if (ok) {
+        const msg = batchSavedLine(l, ok);
+        setStatusNotice(msg);
+        void speakAndListen(msg, spoken, l);
+      }
+      return true;
+    }
+    const msg = batchPromptLine(cur, l);
+    setUnclear(msg);
+    void speakAndListen(msg, spoken, l);
+    return true;
+  }
 
   function chooseLang(v: string) {
     setLang(v);
@@ -347,24 +626,6 @@ export function VoiceScreen() {
     speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
   }
 
-  function openBillForm(rawText: string, spoken: boolean): boolean {
-    const bill = detectBillSetup(rawText, todayLocalISO());
-    if (!bill) return false;
-    const state: CommitmentPrefillState = {
-      aiNote: `FLOVA heard: “${rawText}”. Check the bill and tap Save. Nothing is saved yet.`,
-      prefill: {
-        title: bill.title,
-        amount: bill.amountRupees ?? undefined,
-        dueDate: bill.dueDate ?? undefined,
-        repeat: bill.repeat,
-        kind: bill.kind,
-      },
-    };
-    speakAuto("Check the bill details and tap Save.", spoken);
-    navigate("/commitments", { state });
-    return true;
-  }
-
   // Phase A: any money question goes to the read-only agents. Returns false if a newer request took over.
   // `fixed` is the old deterministic answer, used when the AI is unavailable (it is more detailed
   // than the agents' offline sentence).
@@ -484,6 +745,10 @@ export function VoiceScreen() {
         }
       }
 
+      // 0b. Entries waiting in the sheet: answer follow-ups, "yes" saves all, "no" drops all.
+      // A new money sentence falls through and is added to the open sheet by the normal flow.
+      if (trimmedText && batchRef.current && (await handleBatchReply(trimmedText, Boolean(input.spoken)))) return;
+
       // 1. Pending action transitions (cancel, clarify, confirm, correct)
       if (trimmedText && workingSession.pending_action) {
         const discard = isDiscardCommand(commandText);
@@ -529,6 +794,7 @@ export function VoiceScreen() {
           if (confRes.status === "confirmed") {
             const { kind, amount } = draftSummary(workingSession.pending_action.draft);
             updateSession(appendTurn(confRes.state, { role: "user", text: trimmedText, intent: "confirm" }));
+            bump();
             const l = messageLang(trimmedText);
             const msg = savedLine(l, kind, amount);
             setStatusNotice(msg);
@@ -541,7 +807,7 @@ export function VoiceScreen() {
           }
 
           const corrRes = applyCorrectionTransition(workingSession, trimmedText);
-          if (corrRes.updatedFields.length > 0) {
+          if (corrRes.updatedFields.length > 0 && !isFreshStatement(trimmedText)) {
             updateSession(appendTurn(corrRes.state, { role: "user", text: trimmedText, intent: "correct" }));
             const updatedDraft = corrRes.state.pending_action?.draft ?? workingSession.pending_action.draft;
             const { kind, amount } = draftSummary(updatedDraft);
@@ -551,7 +817,7 @@ export function VoiceScreen() {
             void speakAndListen(msg, Boolean(input.spoken), l);
             return;
           }
-          if (confRes.status === "rejected_ambiguous" && !/\b(spent|earned|paid|received|bought|what|how|show|tell)\b/i.test(trimmedText)) {
+          if (confRes.status === "rejected_ambiguous" && !isFreshStatement(trimmedText) && !/\b(spent|earned|paid|received|bought|what|how|show|tell)\b/i.test(trimmedText)) {
             const { kind, amount } = draftSummary(workingSession.pending_action.draft);
             const l = messageLang(trimmedText);
             const msg = confirmOrDiscardLine(l, kind, amount);
@@ -570,7 +836,6 @@ export function VoiceScreen() {
           ? "yes, explain"
           : trimmedText;
 
-      if (trimmedText && !input.blob && openBillForm(trimmedText, Boolean(input.spoken))) return;
 
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
@@ -584,7 +849,7 @@ export function VoiceScreen() {
         });
         // "Earned 850 today" or "Paid rent 3000" records money; it is not a question, whatever
         // topic (earnings, bills, savings) the question matcher thought it was about.
-        const isRecordNotQuestion = isMoneyRecordStatement(trimmedText);
+        const isRecordNotQuestion = isRecordStatement(trimmedText);
         if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
           // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
@@ -599,7 +864,7 @@ export function VoiceScreen() {
           return;
         }
         // Any other money question: ask the agents (never for statements that record money).
-        if (isQuestionUtterance(trimmedText) && !isMoneyRecordStatement(trimmedText)) {
+        if (isQuestionUtterance(trimmedText) && !isRecordStatement(trimmedText)) {
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
           return;
         }
@@ -663,6 +928,9 @@ export function VoiceScreen() {
       setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
       return;
     }
+    // Recorded audio (no browser speech): replies to the open sheet arrive here.
+    if (batchRef.current && said && (await handleBatchReply(said, spoken))) return;
+
     const dto = res.extraction;
     const intent = dto.entry_intent;
     const how = offline ? "Understood with basic on-device matching. Please check each field." : "Understood by FLOVA AI. Check the details below.";
@@ -734,7 +1002,7 @@ export function VoiceScreen() {
         }
 
         const corrRes = applyCorrectionTransition(liveSession, said);
-        if (corrRes.updatedFields.length > 0) {
+        if (corrRes.updatedFields.length > 0 && !isFreshStatement(said)) {
           updateSession(appendTurn(corrRes.state, { role: "user", text: said, intent: "correct" }));
           const updatedDraft = corrRes.state.pending_action?.draft ?? liveSession.pending_action.draft;
           const { kind, amount } = draftSummary(updatedDraft);
@@ -744,7 +1012,7 @@ export function VoiceScreen() {
           void speakAndListen(msg, spoken, l);
           return;
         }
-        if (confRes.status === "rejected_ambiguous" && intent !== "financial_query" && intent !== "query") {
+        if (confRes.status === "rejected_ambiguous" && !isFreshStatement(said) && intent !== "financial_query" && intent !== "query") {
           const { kind, amount } = draftSummary(liveSession.pending_action.draft);
           const l = messageLang(said);
           const msg = confirmOrDiscardLine(l, kind, amount);
@@ -755,26 +1023,96 @@ export function VoiceScreen() {
       }
     }
 
-    if (said && (intent === "transaction" || intent === "unknown") && openBillForm(said, spoken)) return;
-
-    // V0 guard: lending, borrowing, repayments and own-account transfers are never income or
-    // spending. Applies to both the AI and the on-device result, whatever type they suggested.
+    // Lending, borrowing, paying back, savings, wishes and bills are never ordinary income or spending:
+    // they become their own reviewable actions. Own-account transfers are explained and not saved.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
     let txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
     let movementNote = "";
-    if (intent === "transaction" || intent === "unknown") {
-      const movements = detectMoneyMovements(said);
-      if (movements.length > 0) {
-        const kept = stripMovementSuggestions(candidates, txList, movements);
+    const actions: VoiceAction[] = [];
+    if (said) {
+      const found = detectVoiceActions(said, todayLocalISO(), { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null });
+      if (found.actions.some((a) => a.kind === "saving")) {
+        // Savings go into the wish already running; with none, the person is asked what it is for.
+        const goals = await listWishGoals().catch(() => []);
+        const active = goals.find((g) => g.status === "active") ?? null;
+        for (const a of found.actions) {
+          if (a.kind === "saving" && active) {
+            a.goalId = active.id;
+            a.goalTitle = active.title;
+          }
+        }
+      }
+      actions.push(...found.actions);
+      if (found.usedAmounts.length > 0) {
+        const used = [...found.usedAmounts];
+        const keepIdx: number[] = [];
+        const count = Math.max(candidates.length, txList.length);
+        for (let i = 0; i < count; i++) {
+          const c = candidates[i];
+          const amt = c ? c.amountPaise ?? c.amount_paise ?? null : null;
+          const hit = amt !== null ? used.indexOf(amt) : -1;
+          if (hit >= 0) used.splice(hit, 1);
+          else keepIdx.push(i);
+        }
+        candidates = candidates.filter((_, i) => keepIdx.includes(i));
+        txList = txList.filter((_, i) => keepIdx.includes(i));
+      }
+      const transfers = detectMoneyMovements(said).filter((m) => m.kind === "transfer");
+      if (transfers.length > 0) {
+        const kept = stripMovementSuggestions(candidates, txList, transfers);
         candidates = kept.candidates;
         txList = kept.transactions;
-        movementNote = describeMoneyMovements(movements);
-        setMovementNotice({ text: movementNote, people: movementsNeedPeople(movements) });
-        if (candidates.length === 0 && txList.length === 0) {
+        movementNote = describeMoneyMovements(transfers);
+        setMovementNotice({ text: movementNote, people: false });
+        if (candidates.length === 0 && actions.length === 0) {
           speakAuto(movementNote, spoken);
           return;
         }
       }
+    }
+    if (intent === "expected_payout" && dto.expected_payout) {
+      const ep = dto.expected_payout;
+      let amt: number | null = null;
+      try {
+        amt = ep.expected_amount ? toPaise(rupeeStringToInput(ep.expected_amount)) : null;
+      } catch {
+        amt = null;
+      }
+      actions.push({ kind: "payout", id: crypto.randomUUID(), amountPaise: amt, source: ep.source || "", expectedDate: ep.expected_date || null, payoutKind: ep.kind || undefined, heard: said });
+    }
+    if (intent === "balance_checkin" && dto.balance_checkin) {
+      const bc = dto.balance_checkin;
+      const p = (v: string | null | undefined): number | null => {
+        try {
+          return v ? toPaise(rupeeStringToInput(v)) : null;
+        } catch {
+          return null;
+        }
+      };
+      actions.push({ kind: "cash", id: crypto.randomUUID(), cashPaise: p(bc.cash_amount), bankPaise: p(bc.bank_amount), notMinePaise: p(bc.not_mine_amount) ?? 0, heard: said });
+    }
+
+    // Any action, or a sheet already open: everything goes into one sheet together.
+    if (actions.length > 0 || (batchRef.current && candidates.length > 0)) {
+      const items = candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() }));
+      const review: ReviewState = {
+        origin: "voice",
+        candidateId: items[0]?.id,
+        transcript: said,
+        aiNote: `FLOVA heard: “${said}”. Check it before saving.`,
+        batchCandidates: items,
+        draft: {
+          type: items[0]?.type ?? "expense",
+          amount: items[0] ? paiseToInput(items[0].amountPaise ?? items[0].amount_paise ?? null) : "",
+          category: items[0]?.category || "other",
+          expenseType: ((items[0]?.expenseType ?? items[0]?.expense_type ?? "") || "") as ExpenseType | "",
+          ownership: items[0]?.ownership ?? "mine",
+          date: items[0]?.date || todayLocalISO(),
+          note: items[0]?.description || "",
+        },
+      };
+      openOrMergeBatch(items, actions, review, said, spoken);
+      return;
     }
 
     if (intent === "transaction") {
@@ -823,7 +1161,8 @@ export function VoiceScreen() {
             note: firstTx?.description || first.description || "",
           },
         };
-        navigate("/add", { state });
+        const items = candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() }));
+        openOrMergeBatch(items, [], state, said, spoken);
         return;
       }
 
@@ -844,6 +1183,28 @@ export function VoiceScreen() {
       const c = candidates[0] ?? null;
       const tx = txList[0] ?? null;
       const type = c?.type ?? tx?.type ?? "expense";
+
+      // "Spent 500" with no purpose: ask what it was for, then home or work, before the sheet asks "Is this right?".
+      if (c && !paidBill && (c.amountPaise ?? c.amount_paise) && needsCategory({ ...c, type, description: c.description || tx?.description })) {
+        const item = { ...c, type, id: c.id || c.candidate_id || crypto.randomUUID() };
+        const singleReview: ReviewState = {
+            origin: "voice",
+            candidateId: item.id,
+            transcript: said,
+            aiNote: `FLOVA heard: “${said}”. Check it before saving.`,
+            draft: {
+              type,
+              amount: paiseToInput(c.amountPaise ?? c.amount_paise ?? null),
+              category: c.category || "other",
+              expenseType: ((c.expenseType ?? c.expense_type ?? "") || "") as ExpenseType | "",
+              ownership: c.ownership ?? "mine",
+              date: c.date || todayLocalISO(),
+              note: tx?.description || c.description || "",
+            },
+          };
+        openOrMergeBatch([item], [], singleReview, said, spoken);
+        return;
+      }
       const draft = {
         type,
         amount: c ? paiseToInput(c.amountPaise ?? c.amount_paise ?? null) : rupeeStringToInput(tx?.amount),
@@ -871,24 +1232,6 @@ export function VoiceScreen() {
         setStatusNotice(aiNote);
         void speakAndListen(`${movementNote} ${confirmOrDiscardLine(l, kind, amount)}`.trim(), spoken, l);
       }
-      return;
-    }
-    if (intent === "expected_payout" && dto.expected_payout) {
-      const ep = dto.expected_payout;
-      const state: PayoutPrefillState = {
-        aiNote,
-        prefill: { amount: rupeeStringToInput(ep.expected_amount), source: ep.source || "", date: ep.expected_date || "", kind: ep.kind || undefined },
-      };
-      navigate("/payouts", { state });
-      return;
-    }
-    if (intent === "balance_checkin" && dto.balance_checkin) {
-      const bc = dto.balance_checkin;
-      const state: CheckinPrefillState = {
-        aiNote,
-        prefill: { cash: rupeeStringToInput(bc.cash_amount), bank: rupeeStringToInput(bc.bank_amount), held: rupeeStringToInput(bc.not_mine_amount) },
-      };
-      navigate("/checkin", { state });
       return;
     }
     if ((intent === "financial_query" || intent === "query") && (dto.financial_query || dto.query)) {
@@ -920,12 +1263,12 @@ export function VoiceScreen() {
       void speakAnswer(resolved.answer, spoken);
       return;
     }
-    if (said && !isMoneyRecordStatement(said) && isFollowUp(said) && recentExchanges(getAssistantSession(userId, lang).turns, Date.now()).length > 0) {
+    if (said && !isRecordStatement(said) && isFollowUp(said) && recentExchanges(getAssistantSession(userId, lang).turns, Date.now()).length > 0) {
       await answerWithAgents(said, spoken, seq);
       return;
     }
     // Not a record and not a known question type: let the agents try to answer it.
-    if (said && !isMoneyRecordStatement(said)) {
+    if (said && !isRecordStatement(said)) {
       await answerWithAgents(said, spoken, seq);
       return;
     }
@@ -1022,137 +1365,193 @@ export function VoiceScreen() {
     }
   }
 
-  return (
-    <Screen title="Add by voice" subtitle="Speak in your language. You'll review before anything is saved.">
-      <Segmented
-        value={mode}
-        onChange={(m) => {
-          if (listening) toggleMic();
-          setMode(m);
-        }}
-        options={[
-          { value: "voice", label: "Voice" },
-          { value: "type", label: "Type" },
-        ]}
-      />
+  const langLabel = LANGS.find((l) => l.value === lang)?.label ?? "Auto";
+  const pending =
+    sessionState.pending_action && sessionState.confirmation_status === "awaiting_confirmation"
+      ? sessionState.pending_action
+      : null;
 
-      <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Language">
-        {LANGS.map((l) => (
-          <Chip key={l.value} active={lang === l.value} onClick={() => chooseLang(l.value)}>
-            {l.label}
-          </Chip>
+  return (
+    <div className="relative min-h-[calc(100dvh-124px-var(--sab))] md:min-h-0">
+      {/* Full-screen peacock background (phone). On wide screens the panel keeps its own rounded card. */}
+      <div
+        aria-hidden="true"
+        className="md:hidden fixed inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#0E6E5D_0%,#08483D_60%,#063A31_100%)]"
+      />
+      <div className="relative px-4 pt-[var(--sat)] pb-4 space-y-3.5 md:pt-6">
+      <header className="min-h-[64px] py-2 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] leading-[1.2] font-bold text-white md:text-ink truncate">Speak</h1>
+          <p className="text-[13px] text-white/75 md:text-ink-muted truncate">Any language. You check first.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowLangs((v) => !v)}
+          aria-expanded={showLangs}
+          aria-label={`Language: ${langLabel}`}
+          className="min-h-[44px] shrink-0 px-3.5 rounded-full bg-white/15 md:bg-white md:border-[1.5px] md:border-line text-[14px] font-semibold text-white md:text-ink inline-flex items-center gap-1.5"
+        >
+          {langLabel} <span aria-hidden="true">▾</span>
+        </button>
+      </header>
+
+      {showLangs ? (
+        <div className="bg-white border-[1.5px] border-line rounded-[20px] p-2 grid grid-cols-3 gap-1.5 animate-fadeUp" aria-label="Language">
+          {LANGS.map((l) => (
+            <button
+              key={l.value}
+              type="button"
+              onClick={() => {
+                chooseLang(l.value);
+                setShowLangs(false);
+              }}
+              className={cx(
+                "min-h-[44px] rounded-[14px] px-2 text-[15px] font-semibold",
+                lang === l.value ? "bg-brand-700 text-white" : "text-ink hover:bg-brand-50"
+              )}
+            >
+              {l.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={keepListening}
+            onClick={() => {
+              const next = !keepListening;
+              setKeepListening(next);
+              saveKeepListening(next);
+            }}
+            className="col-span-3 mt-1 min-h-[48px] rounded-[14px] px-3 flex items-center justify-between text-[15px] font-semibold text-ink bg-canvas"
+          >
+            <span>Keep listening after I speak</span>
+            <span className={cx("w-11 h-6 rounded-full p-0.5 transition-colors", keepListening ? "bg-brand-700" : "bg-line")}>
+              <span className={cx("block w-5 h-5 rounded-full bg-white transition-transform", keepListening ? "translate-x-5" : "")} />
+            </span>
+          </button>
+        </div>
+      ) : null}
+
+      <div
+        className="grid grid-cols-2 gap-1.5 rounded-[22px] border-2 border-white/30 bg-black/20 md:bg-[#F5EEE0] md:border-line p-1.5"
+        role="tablist"
+        aria-label="Voice or type"
+      >
+        {(["voice", "type"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            onClick={() => {
+              if (listening) toggleMic();
+              setMode(m);
+            }}
+            className={cx(
+              "min-h-[52px] rounded-[16px] text-[17px] font-bold inline-flex items-center justify-center gap-2 transition-colors",
+              mode === m
+                ? "bg-haldi-500 text-[#3B2A06] shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
+                : "text-white md:text-ink-muted"
+            )}
+          >
+            {m === "voice" ? <IconMic size={20} /> : <IconKeyboard size={20} />}
+            {m === "voice" ? "Speak" : "Type"}
+          </button>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-soft">
-        <div className="flex flex-wrap items-center gap-2">
-          <span>
-            Replies in:{" "}
-            <strong className="text-ink">
-              {replyLang ? REPLY_LANGUAGES[replyLang] ?? replyLang : "the language you speak"}
-            </strong>
-          </span>
-          {replyLang ? (
-            <button
-              type="button"
-              onClick={() => {
-                saveReplyLanguage(null);
-                setReplyLang(null);
-              }}
-              className="underline font-semibold text-brand-700"
-            >
-              Use my language
-            </button>
-          ) : (
-            <span className="text-ink-muted">Say “reply in Kannada” to choose.</span>
-          )}
-        </div>
-        <Chip
-          active={keepListening}
-          onClick={() => {
-            const next = !keepListening;
-            setKeepListening(next);
-            saveKeepListening(next);
-          }}
-        >
-          Keep listening
-        </Chip>
-      </div>
-
-      {advisorGreeting ? (
-        <Card tone="soft" className="px-4 py-3 flex items-center justify-between gap-3">
-          <p className="text-[13px] text-ink-soft leading-5">{advisorGreeting}</p>
-          <button
-            type="button"
-            onClick={() => void speakText(advisorGreeting, undefined, "greeting")}
-            className="min-h-[44px] shrink-0 text-xs font-semibold text-brand-700 px-2.5 py-1 rounded-full bg-white border border-line"
-            aria-label={speaking && speakingWhat === "greeting" ? "Stop greeting" : "Listen to greeting"}
-          >
-            {speaking && speakingWhat === "greeting" ? "■ Stop" : "🔊"}
-          </button>
-        </Card>
-      ) : null}
-
       {mode === "voice" ? (
-        <Card className="p-6 flex flex-col items-center text-center">
-          <div className="relative w-[168px] h-[168px] flex items-center justify-center">
+        <div className="relative flex flex-col items-center text-center text-white pt-2 pb-4 md:rounded-[28px] md:px-5 md:pt-5 md:pb-6 md:bg-[radial-gradient(120%_70%_at_50%_0%,#0E6E5D_0%,#08483D_60%,#063A31_100%)]">
+          {advisorGreeting && !listening && !busy ? (
+            <div className="w-full flex items-start gap-3 rounded-[18px] bg-white/10 px-4 py-3 text-left">
+              <p className="flex-1 text-[15px] leading-[1.4] text-white/95">{advisorGreeting}</p>
+              <button
+                type="button"
+                onClick={() => void speakText(advisorGreeting, undefined, "greeting")}
+                className="w-11 h-11 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] flex items-center justify-center"
+                aria-label={speaking && speakingWhat === "greeting" ? "Stop greeting" : "Listen to greeting"}
+              >
+                {speaking && speakingWhat === "greeting" ? <IconStop size={18} /> : <IconVolume size={20} />}
+              </button>
+            </div>
+          ) : null}
+
+          <div className="relative w-[210px] h-[210px] mt-6 flex items-center justify-center">
             {listening ? (
               <>
-                <span className="absolute inset-0 rounded-full bg-brand-200 animate-pulseRing" />
-                <span className="absolute inset-3 rounded-full bg-brand-100 animate-pulseRing [animation-delay:400ms]" />
+                <span className="absolute inset-6 rounded-full bg-haldi-500/45 animate-pulseRing motion-reduce:animate-none" />
+                <span className="absolute inset-6 rounded-full bg-haldi-500/35 animate-pulseRing motion-reduce:animate-none [animation-delay:700ms]" />
               </>
             ) : (
-              <span className="absolute inset-0 rounded-full bg-brand-50" />
+              <span className="absolute inset-4 rounded-full bg-haldi-500/15" />
             )}
             <button
               type="button"
               disabled={busy || !canRecord}
               onClick={toggleMic}
               aria-label={listening ? "Stop" : "Start speaking"}
-              className={cx(
-                "relative w-[120px] h-[120px] rounded-full flex items-center justify-center text-white shadow-fab transition-transform active:scale-95 disabled:opacity-60",
-                listening ? "bg-red-600" : "bg-brand-700"
-              )}
+              className="relative w-[150px] h-[150px] rounded-full flex items-center justify-center bg-haldi-500 text-[#3B2A06] shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition-transform active:scale-95 disabled:opacity-60"
             >
-              {listening ? <IconStop size={40} /> : <IconMic size={48} />}
+              {listening ? <IconStop size={48} /> : <IconMic size={60} />}
             </button>
           </div>
 
-          <div className="min-h-[72px] mt-4 w-full flex flex-col items-center justify-center">
+          <div className="min-h-[96px] mt-5 w-full flex flex-col items-center justify-center">
             {busy ? (
-              <p className="text-[15px] font-semibold text-brand-800 inline-flex items-center gap-2">
+              <p className="text-[17px] font-semibold text-white inline-flex items-center gap-2">
                 <IconSparkle size={18} className="animate-spin [animation-duration:2s]" /> Understanding…
               </p>
             ) : listening ? (
               <>
-                <p className="text-[15px] font-semibold text-brand-800">Listening… {secs > 0 ? `0:${String(secs).padStart(2, "0")}` : ""}</p>
+                <p className="font-display text-[24px] font-bold text-white">
+                  Bolo, main sun raha hoon {secs > 0 ? `· 0:${String(secs).padStart(2, "0")}` : ""}
+                </p>
                 {liveText ? (
-                  <p className="mt-2 text-[15px] text-ink leading-6 break-words max-w-full">“{liveText}”</p>
+                  <p className="mt-3 w-full rounded-[18px] bg-white/10 px-4 py-3 text-left text-[18px] text-white leading-6 break-words">“{liveText}”</p>
                 ) : (
-                  <div className="mt-2 flex items-center gap-[3px] h-5" aria-hidden="true">
-                    {Array.from({ length: 24 }).map((_, i) => (
-                      <span key={i} className="w-[3px] h-full rounded-full bg-brand-600 animate-wave origin-center" style={{ animationDelay: `${(i * 70) % 700}ms` }} />
+                  <div className="mt-3 flex items-center gap-[5px] h-9" aria-hidden="true">
+                    {Array.from({ length: 13 }).map((_, i) => (
+                      <span key={i} className="w-[6px] h-full rounded-full bg-white/85 animate-wave motion-reduce:animate-none origin-center" style={{ animationDelay: `${(i * 70) % 700}ms` }} />
                     ))}
                   </div>
                 )}
-                <p className="mt-2 text-xs text-ink-muted">Speak naturally — stops automatically when you pause, or tap to stop</p>
+                <p className="mt-3 text-[14px] text-white/75">Tap the mic when you finish</p>
               </>
             ) : (
-              <p className="text-[15px] font-semibold text-ink-soft">{canRecord ? "Tap and speak" : "Voice isn't supported in this browser. Use Type."}</p>
+              <>
+                <p className="font-display text-[24px] font-bold text-white">{canRecord ? "Tap and speak" : "Voice isn't supported here. Use Type."}</p>
+                {canRecord ? (
+                  <p className="mt-1 text-[14px] text-white/75">“{examples[0]}” · “{examples[1] ?? examples[0]}”</p>
+                ) : null}
+              </>
             )}
           </div>
+
+          {!listening && !busy && canRecord ? (
+            <button
+              type="button"
+              onClick={startDayStory}
+              className="mt-3 min-h-[44px] rounded-full border-[1.5px] border-white/35 px-5 text-[15px] font-semibold text-white"
+            >
+              Tell me your whole day
+            </button>
+          ) : null}
+          {dayMode && listening ? (
+            <p className="mt-3 text-[14px] text-white/80">Say everything you earned and spent today. Pause when you are done.</p>
+          ) : null}
+
           {micError ? (
-            <div className="mt-2 flex flex-col items-center gap-1">
-              <p className="text-xs text-red-700">{micError}</p>
-              <button type="button" onClick={() => setMode("type")} className="text-xs font-semibold text-brand-700 underline">
+            <div className="mt-3 flex flex-col items-center gap-1">
+              <p className="text-[13px] text-haldi-100">{micError}</p>
+              <button type="button" onClick={() => setMode("type")} className="min-h-[44px] text-[14px] font-semibold text-haldi-500 underline">
                 Switch to Type
               </button>
             </div>
           ) : null}
-        </Card>
+        </div>
       ) : (
-        <Card className="p-4 space-y-3">
-          <label htmlFor="voice-text" className="block text-[13px] font-semibold text-ink-soft">
+        <div className="bg-white border-[1.5px] border-line rounded-[24px] p-4 space-y-3">
+          <label htmlFor="voice-text" className="block text-[15px] font-semibold text-ink">
             Type what happened, in any language
           </label>
           <textarea
@@ -1162,48 +1561,31 @@ export function VoiceScreen() {
             maxLength={500}
             onChange={(e) => setText(e.target.value)}
             placeholder={examples[1] ?? "e.g. Spent 150 on food"}
-            className="w-full rounded-xl border border-line bg-white p-3.5 text-[15px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 resize-none"
+            className="w-full rounded-[16px] border-[1.5px] border-line bg-canvas p-3.5 text-[16px] outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 resize-none"
           />
           <Button onClick={() => text.trim() && run({ text: text.trim() })} loading={busy} disabled={!text.trim()} icon={<IconSparkle size={18} />}>
             Understand
           </Button>
-        </Card>
+        </div>
       )}
-
-      {mode === "voice" ? (
-        dayMode && listening ? (
-          <Card tone="soft" className="p-4 space-y-1">
-            <p className="text-[13px] font-semibold text-ink">
-              Say everything you earned and spent today. Take your time; pause when you are done.
-            </p>
-            <p className="text-xs text-ink-muted">
-              e.g. “{EXAMPLES[lang] ? examples.slice(0, 2).join(", ") : "Earned 1200 from Swiggy, petrol 200, lunch 80"}”
-            </p>
-          </Card>
-        ) : (
-          <Button variant="secondary" disabled={busy || listening || !canRecord} onClick={startDayStory}>
-            Tell me your day
-          </Button>
-        )
-      ) : null}
 
       {aiOffline && !error ? (
         <Notice tone="warn" title="FLOVA AI is offline">
-          Using basic on-device matching (English, Hindi, Kannada, Tamil, Telugu, Urdu). Simple phrases with an amount work best.
+          Using basic on-device matching. Simple phrases with an amount work best.
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
       {movementNotice ? (
         <Notice
           tone="warn"
-          title="Loan or transfer, not saved"
+          title="Moved between your own money"
           action={
             movementNotice.people ? (
               <Link
                 to="/people"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-haldi-300 px-3.5 text-xs font-semibold text-haldi-950"
               >
-                Open People →
+                Open Udhaar →
               </Link>
             ) : undefined
           }
@@ -1211,7 +1593,7 @@ export function VoiceScreen() {
           {movementNotice.text}
         </Notice>
       ) : null}
-      {statusNotice ? <Notice tone="info" title="Voice assistant">{statusNotice}</Notice> : null}
+      {statusNotice ? <Notice tone="info" title="FLOVA">{statusNotice}</Notice> : null}
       {billOffer ? (
         <Notice
           tone="info"
@@ -1228,67 +1610,6 @@ export function VoiceScreen() {
           This comes back every time. Set it up as a repeating bill?
         </Notice>
       ) : null}
-      {sessionState.pending_action && sessionState.confirmation_status === "awaiting_confirmation" ? (
-        <Card tone="brand" className="p-4 space-y-3" aria-label="Pending transaction review">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-800">Review before saving</p>
-            <span className="text-xs text-ink-soft">{sessionState.pending_action.draft.date}</span>
-          </div>
-          <p className="text-[16px] font-bold text-ink">
-            {sessionState.pending_action.draft.type === "income" ? "Income" : "Expense"} · ₹{sessionState.pending_action.draft.amount}
-          </p>
-          <p className="text-[13px] text-ink-soft">
-            Category: {sessionState.pending_action.draft.category || "other"}
-            {sessionState.pending_action.draft.type === "expense" && sessionState.pending_action.draft.expenseType
-              ? ` · ${sessionState.pending_action.draft.expenseType}`
-              : ""}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              disabled={busy}
-              loading={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError(null);
-                const res = await applyConfirmTransition(sessionState, "Yes, save it.", confirmCandidateTransaction);
-                setBusy(false);
-                if (res.status === "confirmed") {
-                  const amt = sessionState.pending_action?.draft.amount;
-                  updateSession(res.state);
-                  setStatusNotice(`Saved ₹${amt} transaction.`);
-                } else {
-                  setError(res.error || "Could not save transaction.");
-                }
-              }}
-            >
-              Confirm &amp; Save
-            </Button>
-            <Link
-              to="/add"
-              state={{
-                origin: "voice",
-                candidateId: sessionState.pending_action.candidateId,
-                draft: sessionState.pending_action.draft,
-                aiNote: "Review and edit before saving.",
-              } satisfies ReviewState}
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-white px-3.5 text-xs font-semibold text-ink"
-            >
-              Edit details
-            </Link>
-            <Button
-              variant="secondary"
-              disabled={busy}
-              onClick={() => {
-                const res = applyCancelTransition(sessionState, "Cancel");
-                updateSession(res.state);
-                setStatusNotice("Cancelled. Nothing was saved.");
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </Card>
-      ) : null}
       {unclear ? (
         <Notice
           tone="warn"
@@ -1303,7 +1624,7 @@ export function VoiceScreen() {
                   draft: sessionState.pendingClarification.draft,
                   aiNote: "Review and fill in the missing details before saving.",
                 } satisfies ReviewState}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-amber-300 px-3.5 text-xs font-semibold text-amber-950"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-haldi-300 px-3.5 text-xs font-semibold text-haldi-950"
               >
                 Review &amp; edit →
               </Link>
@@ -1314,40 +1635,30 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
 
-      {/* Compact 3-chip suggested prompt strip (deterministic, zero API cost) */}
-      <div className="flex flex-wrap gap-2" aria-label="Suggested financial questions">
-        {SUGGESTED_PROMPTS.map((prompt) => (
-          <Chip
-            key={prompt}
-            onClick={() => void run({ text: prompt })}
-          >
-            {prompt}
-          </Chip>
-        ))}
-      </div>
-
       {answer ? (
-        <Card tone="brand" className="p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            {answer.q ? <p className="text-xs text-brand-800">You asked: “{answer.q}”</p> : <span />}
+        <div className="bg-white border-[1.5px] border-line rounded-[24px] p-4 space-y-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              {answer.q ? <p className="text-[13px] text-ink-muted">You asked: “{answer.q}”</p> : null}
+              <p className="text-[17px] font-semibold text-ink leading-snug mt-0.5">{answer.r.answer}</p>
+            </div>
             <button
               type="button"
               onClick={() => void speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`, undefined, "answer")}
-              className="min-h-[44px] text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full flex items-center gap-1 border border-brand-200"
+              className="w-11 h-11 shrink-0 rounded-full bg-haldi-50 text-haldi-900 flex items-center justify-center"
               aria-label={speaking && speakingWhat === "answer" ? "Stop speaking" : "Listen to answer"}
             >
-              {speaking && speakingWhat === "answer" ? "■ Stop" : "🔊 Listen"}
+              {speaking && speakingWhat === "answer" ? <IconStop size={18} /> : <IconVolume size={20} />}
             </button>
           </div>
-          <p className="text-[15px] font-semibold text-ink">{answer.r.answer}</p>
           {answer.r.details.length ? (
-            <ul className="text-[13px] text-ink-soft list-disc pl-5 space-y-0.5">
+            <ul className="text-[14px] text-ink-soft list-disc pl-5 space-y-0.5">
               {answer.r.details.map((d, i) => (
                 <li key={i}>{d}</li>
               ))}
             </ul>
           ) : null}
-        </Card>
+        </div>
       ) : null}
 
       {answer?.r.allocationResult ? (
@@ -1357,33 +1668,332 @@ export function VoiceScreen() {
         />
       ) : null}
 
-      <Card tone="soft" className="p-4">
-        <p className="text-[13px] font-semibold text-ink-soft mb-2">Try saying</p>
-        <div className="flex flex-wrap gap-2">
-          {examples.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => {
-                setMode("type");
-                setText(e);
-              }}
-              className="min-h-8 py-1 px-3 rounded-full bg-white border border-line text-[13px] text-ink-soft hover:border-brand-200 text-left"
-            >
-              “{e}”
-            </button>
-          ))}
-        </div>
-      </Card>
+      {/* Review sheet: rises from the bottom over ~75% of the screen, for one entry or several.
+          Nothing is saved without "Yes" (tap or voice). The mic stays inside the sheet so you can answer by voice. */}
+      {pending || batch ? (
+        <div className="fixed inset-0 z-50 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Is this right?">
+          <div className="absolute inset-0 bg-[#063A31]/60 animate-fadeIn" aria-hidden="true" />
+          <div className="relative mx-auto w-full max-w-[480px] h-[75dvh] bg-canvas rounded-t-[32px] shadow-[0_-12px_40px_rgba(0,0,0,0.25)] animate-sheetUp flex flex-col pb-[var(--sab)]">
+            <div className="flex justify-center pt-3" aria-hidden="true">
+              <span className="w-12 h-1.5 rounded-full bg-line" />
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 pt-3 pb-2 flex flex-col">
+              <div className="flex items-center gap-3">
+                <div className="flex-1 flex flex-col">
+                  <span className="font-display text-[24px] font-bold text-ink leading-tight">Is this right?</span>
+                  <span className="text-[14px] text-ink-muted">
+                    {batch ? (batch.items.length + batch.actions.length === 1 ? "1 entry" : `${batch.items.length + batch.actions.length} entries`) : "Check before saving"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy || !canRecord}
+                  onClick={toggleMic}
+                  aria-label={listening ? "Stop listening" : "Answer by voice"}
+                  className="relative w-14 h-14 shrink-0 rounded-full bg-brand-700 text-white flex items-center justify-center shadow-fab disabled:opacity-60"
+                >
+                  {listening ? (
+                    <span className="absolute inset-0 rounded-full bg-brand-500/50 animate-pulseRing motion-reduce:animate-none" aria-hidden="true" />
+                  ) : null}
+                  {listening ? <IconStop size={22} /> : <IconMic size={26} />}
+                </button>
+              </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link to="/add" className="h-12 rounded-xl border border-line bg-white flex items-center justify-center gap-2 text-sm font-semibold text-ink">
-          <IconKeyboard size={18} /> Enter manually
-        </Link>
-        <Link to="/catch" className="h-12 rounded-xl border border-line bg-white flex items-center justify-center gap-2 text-sm font-semibold text-ink">
-          <IconImage size={18} /> Scan a receipt
-        </Link>
+              {listening && liveText ? (
+                <p className="mt-3 rounded-[16px] bg-brand-50 px-4 py-2.5 text-[16px] text-brand-800">“{liveText}”</p>
+              ) : null}
+              {error ? <p className="mt-3 rounded-[16px] bg-terra-50 px-4 py-2.5 text-[14px] text-terra-800">{error}</p> : null}
+
+              {pending ? (
+                <div className="mt-4 bg-white border-[1.5px] border-line rounded-[26px] p-5 space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={cx(
+                        "rounded-full px-3 py-1 text-[15px] font-bold inline-flex items-center gap-1",
+                        pending.draft.type === "income" ? "bg-brand-50 text-brand-800" : "bg-terra-50 text-terra-800"
+                      )}
+                    >
+                      {pending.draft.type === "income" ? "↓ Money in" : "↑ Money out"}
+                    </span>
+                    <span className="text-[14px] text-ink-muted">
+                      {pending.draft.date === todayLocalISO() ? "Today" : formatDay(pending.draft.date)}
+                    </span>
+                  </div>
+                  <p
+                    className={cx(
+                      "font-display tabular-nums text-[52px] font-extrabold leading-none",
+                      pending.draft.type === "income" ? "text-brand-800" : "text-terra-600"
+                    )}
+                  >
+                    ₹{pending.draft.amount}
+                  </p>
+                  <p className="border-t-[1.5px] border-dashed border-line pt-3.5 text-[16px] font-semibold text-ink">
+                    {categoryLabel(pending.draft.category || "other")}
+                    {pending.draft.type === "expense" && pending.draft.expenseType ? ` · ${pending.draft.expenseType === "work" ? "Work" : "Home"}` : ""}
+                  </p>
+                </div>
+              ) : batch ? (
+                <div className="mt-4 space-y-2.5">
+                  {batch.asking ? (() => {
+                    const ask = batch.asking;
+                    const c = batch.items[ask.index];
+                    const amt = c.amountPaise ?? c.amount_paise ?? 0;
+                    return (
+                      <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
+                        <p className="font-display text-[20px] font-bold leading-snug text-ink">
+                          {ask.field === "category"
+                            ? `What did you spend ${formatINR(amt)} on?`
+                            : `${formatINR(amt)} on ${batchItemLabel(c)}: home or work?`}
+                        </p>
+                        {ask.field === "expenseType" ? (
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ expenseType: "living", expense_type: "living" }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
+                            >
+                              Home
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ expenseType: "work", expense_type: "work" }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-terra-600 text-terra-700 font-display text-[19px] font-bold active:scale-[0.98]"
+                            >
+                              Work
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap gap-2">
+                            {QUICK_CATEGORIES.map((q) => (
+                              <button
+                                key={q.value}
+                                type="button"
+                                onClick={() => answerBatch({ category: q.value, description: q.label }, false, "en")}
+                                className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
+                              >
+                                {q.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-[13px] text-ink-muted">Tap an answer or say it</p>
+                      </div>
+                    );
+                  })() : null}
+                  {!batch.asking && batch.actionAsk ? (() => {
+                    const ask = batch.actionAsk;
+                    const act = batch.actions[ask.index];
+                    const quick = actionQuickAnswers(ask.field);
+                    const freeText = actionTakesText(ask.field);
+                    const numeric = ask.field === "amount" || ask.field === "goalTarget";
+                    const submit = () => {
+                      if (!actionReply.trim()) return;
+                      if (answerAction(numeric ? `₹${actionReply}` : actionReply, false, "en")) setActionReply("");
+                      else setError("Please answer the question.");
+                    };
+                    return (
+                      <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
+                        <p className="font-display text-[20px] font-bold leading-snug text-ink">{actionQuestion(act, ask.field)}</p>
+                        {quick.length > 0 ? (
+                          <div className={cx("grid gap-2.5", quick.length === 1 ? "grid-cols-1" : quick.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+                            {quick.map((q) => (
+                              <button
+                                key={q.value}
+                                type="button"
+                                onClick={() => {
+                                  if (!answerAction(q.value, false, "en")) setError("Please answer the question.");
+                                }}
+                                className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
+                              >
+                                {q.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                        {freeText ? (
+                          <form
+                            className="flex gap-2"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              submit();
+                            }}
+                          >
+                            <input
+                              value={actionReply}
+                              onChange={(e) => setActionReply(e.target.value)}
+                              inputMode={numeric ? "decimal" : "text"}
+                              placeholder={
+                                numeric
+                                  ? "Amount in ₹"
+                                  : ask.field === "person"
+                                    ? "Name"
+                                    : ask.field === "source"
+                                      ? "Like Swiggy or Ramesh"
+                                      : ["dueDate", "wishDate", "payBackDate", "expectedDate"].includes(ask.field)
+                                        ? "Like 15th, Friday or 2 months"
+                                        : "Type here"
+                              }
+                              aria-label={actionQuestion(act, ask.field)}
+                              className="flex-1 min-w-0 h-[52px] rounded-[16px] border-[1.5px] border-line bg-white px-4 text-[17px] text-ink outline-none focus:border-brand-700"
+                            />
+                            <button type="submit" className="h-[52px] px-5 rounded-[16px] bg-brand-700 text-white text-[16px] font-bold shrink-0">
+                              OK
+                            </button>
+                          </form>
+                        ) : null}
+                        <p className="text-[13px] text-ink-muted">{freeText ? "Type it, or tap the mic and say it" : "Tap an answer or say it"}</p>
+                      </div>
+                    );
+                  })() : null}
+                  {batch.actions.length > 0 ? (
+                    <div className="bg-white border-[1.5px] border-line rounded-[22px] overflow-hidden">
+                      {batch.actions.map((a) => {
+                        const d = describeAction(a);
+                        return (
+                          <div key={a.id} className="flex items-center gap-3 px-4 py-3 border-b border-[#F3EADA] last:border-b-0">
+                            <span
+                              className={cx(
+                                "w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center",
+                                d.tone === "in" ? "bg-brand-50 text-brand-800" : d.tone === "out" ? "bg-terra-50 text-terra-800" : "bg-indigo-50 text-indigo-700"
+                              )}
+                            >
+                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[16px] font-semibold text-ink truncate">{d.title}</p>
+                              <p className="text-[13px] text-ink-muted truncate">{d.detail}</p>
+                            </div>
+                            <span className={cx("font-display tabular-nums text-[19px] font-extrabold", d.tone === "in" ? "text-brand-800" : d.tone === "out" ? "text-terra-600" : "text-ink")}>
+                              {d.amountPaise ? formatINR(d.amountPaise) : "—"}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  {batch.items.length > 0 ? (
+                  <div className="bg-white border-[1.5px] border-line rounded-[22px] overflow-hidden">
+                    {batch.items.map((c) => {
+                      const income = c.type === "income";
+                      const amt = c.amountPaise ?? c.amount_paise ?? 0;
+                      const problem = batchItemProblem(c);
+                      return (
+                        <div key={c.id} className="flex items-center gap-3 px-4 py-3 border-b border-[#F3EADA] last:border-b-0">
+                          <span className={cx("w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center text-[18px] font-bold", income ? "bg-brand-50 text-brand-800" : "bg-terra-50 text-terra-800")}>
+                            {income ? "↓" : "↑"}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[16px] font-semibold text-ink truncate">{c.description || categoryLabel(c.category || "other")}</p>
+                            <p className={cx("text-[13px]", problem ? "text-terra-700 font-semibold" : "text-ink-muted")}>
+                              {problem ?? (income ? "Money in" : `Money out${(c.expenseType ?? c.expense_type) ? ` · ${(c.expenseType ?? c.expense_type) === "work" ? "Work" : "Home"}` : ""}`)}
+                            </p>
+                          </div>
+                          <span className={cx("font-display tabular-nums text-[19px] font-extrabold", income ? "text-brand-800" : "text-terra-600")}>
+                            {income ? "+" : "−"}{formatINR(amt)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  ) : null}
+                  {batch.items.length > 0 && (() => {
+                    const t = batchTotals(batch.items);
+                    return (
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <div className="bg-brand-50 rounded-[18px] px-3.5 py-2.5">
+                          <p className="text-[13px] font-semibold text-brand-800">↓ Money in</p>
+                          <p className="font-display tabular-nums text-[22px] font-extrabold text-brand-800">{formatINR(t.inPaise)}</p>
+                        </div>
+                        <div className="bg-terra-50 rounded-[18px] px-3.5 py-2.5">
+                          <p className="text-[13px] font-semibold text-terra-800">↑ Money out</p>
+                          <p className="font-display tabular-nums text-[22px] font-extrabold text-terra-600">{formatINR(t.outPaise)}</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : null}
+
+              <div className="flex-1 min-h-4" />
+            </div>
+
+            <div className="px-5 pt-2 pb-3 space-y-2.5">
+              <Button
+                disabled={busy || Boolean(batch?.asking) || Boolean(batch?.actionAsk)}
+                loading={busy}
+                className="w-full min-h-[64px] rounded-[20px] bg-haldi-500 hover:bg-haldi-600 text-[#3B2A06] font-display text-[22px] font-bold"
+                onClick={async () => {
+                  if (batch) {
+                    const n = await saveBatch();
+                    if (n) setStatusNotice(batchSavedLine(messageLang(""), n));
+                    return;
+                  }
+                  setBusy(true);
+                  setError(null);
+                  const res = await applyConfirmTransition(sessionState, "Yes, save it.", confirmCandidateTransaction);
+                  setBusy(false);
+                  if (res.status === "confirmed") {
+                    const amt = sessionState.pending_action?.draft.amount;
+                    updateSession(res.state);
+                    bump();
+                    setStatusNotice(`Saved ₹${amt} transaction.`);
+                  } else {
+                    setError(res.error || "Could not save transaction.");
+                  }
+                }}
+              >
+                {batch ? (batch.items.length + batch.actions.length === 1 ? "✓ Yes, save" : `✓ Yes, save all ${batch.items.length + batch.actions.length}`) : "✓ Yes, save"}
+              </Button>
+              <div className={cx("grid gap-2.5", batch && batch.actions.length > 0 ? "grid-cols-1" : "grid-cols-2")}>
+                {batch && batch.actions.length > 0 ? null : (
+                <Link
+                  to="/add"
+                  state={
+                    batch
+                      ? ({ ...batch.review, batchCandidates: batch.items } satisfies ReviewState)
+                      : pending
+                        ? ({
+                            origin: "voice",
+                            candidateId: pending.candidateId,
+                            draft: pending.draft,
+                            aiNote: "Review and edit before saving.",
+                          } satisfies ReviewState)
+                        : undefined
+                  }
+                  onClick={() => {
+                    if (batch) {
+                      setPendingBatch(null);
+                    }
+                  }}
+                  className="inline-flex min-h-[56px] items-center justify-center rounded-[18px] border-2 border-line bg-white px-3.5 text-[17px] font-semibold text-ink"
+                >
+                  Change
+                </Link>
+                )}
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  className="min-h-[56px] rounded-[18px] border-2 border-line bg-white text-[17px] font-semibold text-ink"
+                  onClick={() => {
+                    if (batch) {
+                      setPendingBatch(null);
+                      setStatusNotice("Cancelled. Nothing was saved.");
+                      return;
+                    }
+                    const res = applyCancelTransition(sessionState, "Cancel");
+                    updateSession(res.state);
+                    setStatusNotice("Cancelled. Nothing was saved.");
+                  }}
+                >
+                  No
+                </Button>
+              </div>
+              <p className="text-center text-[14px] text-ink-muted">Or tap the mic and say “yes, save”</p>
+            </div>
+          </div>
+        </div>
+      ) : null}
       </div>
-    </Screen>
+    </div>
   );
 }

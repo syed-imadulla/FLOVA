@@ -86,7 +86,7 @@ export function OnboardingScreen() {
   if (loading || (!profile && !saveErr)) return <Splash />;
 
   return (
-    <div className="flova-app min-h-dvh bg-[#E9ECE6] text-ink antialiased">
+    <div className="flova-app min-h-dvh bg-[#F1E8D6] text-ink antialiased">
       <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas px-4 pt-8 pb-10 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -172,7 +172,7 @@ export function OnboardingScreen() {
                   </SelectInput>
                 )}
               </Field>
-              <label className="flex items-start gap-3 rounded-xl bg-[#F4F5F2] p-3 cursor-pointer">
+              <label className="flex items-start gap-3 rounded-xl bg-[#F5EEE0] p-3 cursor-pointer">
                 <input type="checkbox" className="mt-0.5 h-5 w-5 accent-brand-700" checked={cod} onChange={(e) => setCod(e.target.checked)} />
                 <span className="text-[13px] text-ink-soft">
                   <b className="text-ink">I collect cash for others (COD)</b>

@@ -6,7 +6,7 @@ import { categoriesFor, EXPENSE_CATEGORIES } from "./categories";
 import { parseRequiredRupees } from "../profile/parseRupees";
 import { todayLocalISO } from "../data/dates";
 import type { ExpenseType, InflowCategory, MoneyOwnership, PaymentMethod, TransactionType, WorkProfile } from "../types/contracts";
-import { Button, Card, Chip, Field, MoneyInput, Notice, Segmented, SelectInput, TextInput, cx } from "../ui/kit";
+import { Button, Card, Field, MoneyInput, Notice, Segmented, SelectInput, TextInput, cx } from "../ui/kit";
 import { IconCheck } from "../ui/icons";
 
 const LAST_PAYMENT_KEY = "flova_last_payment_method";
@@ -30,7 +30,6 @@ function writeLastPaymentMethod(v: PaymentMethod | "" | undefined) {
   }
 }
 
-const QUICK_EXPENSE_CATEGORIES = ["food", "fuel", "groceries", "phone", "transport", "other"];
 
 export interface TxDraft {
   type: TransactionType;
@@ -126,9 +125,6 @@ export function TransactionForm({
   const needsExpenseType = d.type === "expense" && d.ownership === "mine";
   const needsInflowCategory = d.type === "income" && d.ownership === "mine";
   const suggestion = EXPENSE_CATEGORIES.find((c) => c.value === d.category)?.suggests;
-  const quickCategories = d.type === "expense"
-    ? EXPENSE_CATEGORIES.filter((c) => QUICK_EXPENSE_CATEGORIES.includes(c.value))
-    : categoriesFor("income", workProfile).slice(0, 4);
 
   async function submit() {
     if (saving || submittingRef.current) return;
@@ -197,17 +193,6 @@ export function TransactionForm({
         </Field>
 
         <div className="space-y-2">
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick categories">
-            {quickCategories.map((c) => (
-              <Chip
-                key={c.value}
-                active={d.category === c.value}
-                onClick={() => set("category", c.value)}
-              >
-                {c.label}
-              </Chip>
-            ))}
-          </div>
           <Field label="Category" error={errors.category}>
             {(id) => (
               <SelectInput id={id} value={d.category} onChange={(e) => set("category", e.target.value)} invalid={!!errors.category}>
@@ -237,7 +222,7 @@ export function TransactionForm({
                   aria-pressed={d.expenseType === t}
                   className={cx(
                     "h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-1.5",
-                    d.expenseType === t ? "border-brand-700 bg-brand-50 text-brand-800" : errors.expenseType ? "border-red-300 bg-white text-ink-soft" : "border-line bg-white text-ink-soft"
+                    d.expenseType === t ? "border-brand-700 bg-brand-50 text-brand-800" : errors.expenseType ? "border-terra-300 bg-white text-ink-soft" : "border-line bg-white text-ink-soft"
                   )}
                 >
                   {d.expenseType === t ? <IconCheck size={16} /> : null}
@@ -246,7 +231,7 @@ export function TransactionForm({
               ))}
             </div>
             {errors.expenseType ? (
-              <p className="text-xs font-medium text-red-700">{errors.expenseType}</p>
+              <p className="text-xs font-medium text-terra-700">{errors.expenseType}</p>
             ) : suggestion && !d.expenseType ? (
               <p className="text-xs text-ink-muted">Usually a {suggestion} cost. Tap to confirm.</p>
             ) : null}
@@ -325,7 +310,7 @@ export function TransactionForm({
               </Field>
 
               {allowNotMine ? (
-                <label className="flex items-start gap-3 rounded-xl bg-[#F4F5F2] p-3 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-xl bg-[#F5EEE0] p-3 cursor-pointer">
                   <input
                     type="checkbox"
                     className="mt-0.5 h-5 w-5 accent-brand-700"

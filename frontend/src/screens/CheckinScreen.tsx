@@ -66,7 +66,7 @@ export function CheckinScreen() {
   }
 
   return (
-    <Screen title="Update your balance" subtitle="How much do you have right now?" back>
+    <Screen title="Cash count" subtitle="How much money do you have now?" back>
       {prefill?.aiNote ? <Notice tone="success">{prefill.aiNote}</Notice> : null}
       {loading ? (
         <Skeleton className="h-[52px]" />

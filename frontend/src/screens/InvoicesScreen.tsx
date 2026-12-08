@@ -168,14 +168,14 @@ export function InvoicesScreen() {
         setFlash(`Linked to Upcoming Bills: ${inv.supplier_name || "Payable"}`);
       }
     } catch (e: any) {
-      setError(e.message || "Failed to link invoice to runway.");
+      setError(e.message || "Could not add this invoice to your plan.");
     }
   }
 
   return (
     <Screen
-      title="Invoices & Bills"
-      subtitle="Track expected receivables and upcoming payable bills"
+      title="Make invoice"
+      subtitle="Bills you send to customers"
       back="/more"
       right={
         <button
@@ -201,24 +201,24 @@ export function InvoicesScreen() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <Card className="p-3.5 bg-emerald-50/60 border-emerald-100">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 mb-1">
+        <Card className="p-3.5 bg-brand-50/60 border-brand-100">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-800 mb-1">
             <IconArrowUp size={14} /> Expected Receivables
           </div>
-          <div className="text-xl font-bold text-emerald-950">
+          <div className="text-xl font-bold text-brand-950">
             {formatINR(totalReceivablePaise)}
           </div>
-          <p className="text-[11px] text-emerald-700 mt-0.5">Money clients owe you</p>
+          <p className="text-[11px] text-brand-700 mt-0.5">Money clients owe you</p>
         </Card>
 
-        <Card className="p-3.5 bg-amber-50/60 border-amber-100">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 mb-1">
+        <Card className="p-3.5 bg-haldi-50/60 border-haldi-100">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-haldi-800 mb-1">
             <IconWallet size={14} /> Upcoming Payables
           </div>
-          <div className="text-xl font-bold text-amber-950">
+          <div className="text-xl font-bold text-haldi-950">
             {formatINR(totalPayablePaise)}
           </div>
-          <p className="text-[11px] text-amber-700 mt-0.5">Supplier bills you owe</p>
+          <p className="text-[11px] text-haldi-700 mt-0.5">Supplier bills you owe</p>
         </Card>
       </div>
 
@@ -234,11 +234,11 @@ export function InvoicesScreen() {
       />
 
       {loading ? (
-        <div className="py-12 text-center text-sm text-neutral-500">Loading invoices...</div>
+        <div className="py-12 text-center text-sm text-warm-500">Loading invoices...</div>
       ) : filtered.length === 0 ? (
         <Card className="p-8 text-center mt-4">
-          <p className="text-sm font-semibold text-neutral-700">No invoices found</p>
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-sm font-semibold text-warm-700">No invoices found</p>
+          <p className="text-xs text-warm-500 mt-1">
             {tab === "all"
               ? "You haven't added any invoices or bills yet."
               : `No invoices match the '${tab}' filter.`}
@@ -262,28 +262,28 @@ export function InvoicesScreen() {
                 <div className="flex justify-between items-start">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-neutral-900 text-sm">{party}</span>
+                      <span className="font-semibold text-warm-900 text-sm">{party}</span>
                       <span className={cx(
                         "text-[11px] font-bold px-2 py-0.5 rounded-full",
-                        isReceivable ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                        isReceivable ? "bg-brand-100 text-brand-800" : "bg-haldi-100 text-haldi-800"
                       )}>
                         {isReceivable ? "Receivable" : "Payable"}
                       </span>
                     </div>
                     {inv.invoice_number && (
-                      <p className="text-xs text-neutral-500 mt-0.5">#{inv.invoice_number}</p>
+                      <p className="text-xs text-warm-500 mt-0.5">#{inv.invoice_number}</p>
                     )}
                   </div>
 
                   <div className="text-right">
-                    <div className="font-bold text-sm text-neutral-900">{formatINR(totalPaise)}</div>
+                    <div className="font-bold text-sm text-warm-900">{formatINR(totalPaise)}</div>
                     {inv.status === "paid" ? (
-                      <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1 justify-end">
+                      <span className="text-[11px] font-semibold text-brand-700 flex items-center gap-1 justify-end">
                         <IconCheckCircle size={12} /> Settled
                       </span>
                     ) : (
-                      <span className="text-[11px] text-neutral-500">
-                        Outstanding: <span className="font-medium text-neutral-800">{formatINR(outstandingPaise)}</span>
+                      <span className="text-[11px] text-warm-500">
+                        Outstanding: <span className="font-medium text-warm-800">{formatINR(outstandingPaise)}</span>
                       </span>
                     )}
                   </div>
@@ -292,13 +292,13 @@ export function InvoicesScreen() {
                 {/* Progress bar */}
                 {totalPaise > 0 && inv.status !== "paid" && (
                   <div>
-                    <div className="flex justify-between text-[11px] text-neutral-500 mb-1">
+                    <div className="flex justify-between text-[11px] text-warm-500 mb-1">
                       <span>Paid: {formatINR(paidPaise)} ({percent}%)</span>
                       {inv.due_date && <span>Due: {inv.due_date}</span>}
                     </div>
-                    <div className="w-full bg-neutral-100 rounded-full h-1.5 overflow-hidden">
+                    <div className="w-full bg-warm-100 rounded-full h-1.5 overflow-hidden">
                       <div
-                        className={isReceivable ? "bg-emerald-600 h-1.5" : "bg-amber-600 h-1.5"}
+                        className={isReceivable ? "bg-brand-600 h-1.5" : "bg-haldi-600 h-1.5"}
                         style={{ width: `${percent}%` }}
                       />
                     </div>
@@ -306,7 +306,7 @@ export function InvoicesScreen() {
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-2 pt-1 border-t border-neutral-100">
+                <div className="flex gap-2 pt-1 border-t border-warm-100">
                   {inv.status !== "paid" && (
                     <Button
                       variant="secondary"
@@ -321,10 +321,10 @@ export function InvoicesScreen() {
                   )}
                   <Button
                     variant="ghost"
-                    className="!h-9 !py-1 text-xs text-neutral-600"
+                    className="!h-9 !py-1 text-xs text-warm-600"
                     onClick={() => handleLinkToRunway(inv)}
                   >
-                    Link to Runway
+                    Add to my plan
                   </Button>
                 </div>
               </Card>
@@ -415,9 +415,9 @@ export function InvoicesScreen() {
       <Modal open={!!settleInvoice} onClose={() => setSettleInvoice(null)} title="Record Payment / Settlement">
         {settleInvoice && (
           <form onSubmit={handleRecordSettlement} className="space-y-4">
-            <p className="text-xs text-neutral-600">
+            <p className="text-xs text-warm-600">
               Recording payment for{" "}
-              <span className="font-semibold text-neutral-900">
+              <span className="font-semibold text-warm-900">
                 {settleInvoice.customer_name || settleInvoice.supplier_name || "Invoice"}
               </span>
               . Total invoice is {formatINR(toPaise(settleInvoice.total_amount))}.
