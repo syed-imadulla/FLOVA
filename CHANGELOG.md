@@ -4,6 +4,11 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-12-08
+
+### Fixed
+- **Adaptive Android Status Bar & Theme Colour**: Replaced the fixed `#f6f7f4` status-bar overlay with `--status-bar-bg`, dynamically syncing the top bar background (`#0B5D4F` peacock green on Home `/app`, `#FBF6EC` chalk cream on all other screens), `<meta name="theme-color">`, and native Android status bar icon contrast (`FlovaSystemUI` bridge in `MainActivity.java`).
+
 ## [2.2.0] - 2026-12-08
 
 ### Added

@@ -1,9 +1,14 @@
 package in.flova.app;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.webkit.JavascriptInterface;
+
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -24,7 +29,30 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FlovaSharePlugin.class);
         registerPlugin(FlovaTtsPlugin.class);
         super.onCreate(savedInstanceState);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new FlovaSystemUIBridge(), "FlovaSystemUI");
+        }
         handleSendIntent(getIntent());
+    }
+
+    private final class FlovaSystemUIBridge {
+        @JavascriptInterface
+        public void setStatusBar(String colorHex, boolean lightIcons) {
+            runOnUiThread(() -> {
+                try {
+                    WindowInsetsControllerCompat controller =
+                        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                    if (controller != null) {
+                        controller.setAppearanceLightStatusBars(!lightIcons);
+                    }
+                    if (colorHex != null && colorHex.startsWith("#")) {
+                        getWindow().setStatusBarColor(Color.parseColor(colorHex));
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "setStatusBar failed: " + e.getMessage());
+                }
+            });
+        }
     }
 
     @Override
