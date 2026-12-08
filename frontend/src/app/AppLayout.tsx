@@ -1,7 +1,7 @@
 // Persistent authenticated layout. Mounted once by the router: screens swap inside <Outlet/>
 // while the bottom navbar stays mounted, so there is no flicker or layout jump between screens.
 import { useEffect } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { cx } from "../ui/kit";
 import { useKeyboardOpen } from "../native/keyboard";
 import { IconActivity, IconChart, IconHome, IconMic, IconMore } from "../ui/icons";
@@ -10,6 +10,14 @@ const MORE_PATHS = ["/more", "/money", "/people", "/groups", "/wish", "/payouts"
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // The review / add page rises from the bottom as a sheet instead of replacing the whole screen.
+  const isSheet = pathname === "/add";
+  const closeSheet = () => {
+    const idx = typeof window !== "undefined" ? (window.history.state?.idx ?? 0) : 0;
+    if (idx > 0) navigate(-1);
+    else navigate("/app", { replace: true });
+  };
 
   // Each screen starts at the top (no inherited scroll position from the previous screen).
   useEffect(() => {
@@ -22,7 +30,7 @@ export function AppLayout() {
   const keyboardOpen = useKeyboardOpen();
 
   return (
-    <div className="flova-app min-h-dvh bg-[#E9ECE6] text-ink antialiased">
+    <div className="flova-app min-h-dvh bg-[#F1E8D6] text-ink antialiased">
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-canvas md:max-w-6xl md:flex-row md:shadow-[0_0_0_1px_#E1E4DE,0_10px_40px_rgba(0,0,0,0.06)]">
         {/* Tablet & desktop sidebar navigation */}
         <aside className="hidden md:flex md:w-60 lg:w-64 shrink-0 flex-col border-r border-line bg-white p-4 gap-5 sticky top-0 h-dvh">
@@ -56,36 +64,55 @@ export function AppLayout() {
           </nav>
         </aside>
 
-        <main className={cx("flex-1 min-w-0", keyboardOpen ? "pb-4" : "pb-[calc(112px+var(--sab))] md:pb-6")}>
-          <Outlet />
-        </main>
+        {isSheet ? (
+          <div className="fixed inset-0 z-50 flex flex-col justify-end">
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={closeSheet}
+              className="absolute inset-0 bg-[#063A31]/60 animate-fadeIn cursor-default"
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="flova-sheet relative mx-auto w-full max-w-[480px] h-[80dvh] bg-canvas rounded-t-[32px] shadow-[0_-12px_40px_rgba(0,0,0,0.25)] animate-sheetUp overflow-y-auto overscroll-contain pb-[calc(16px+var(--sab))]"
+            >
+              <div className="sticky top-0 z-40 flex justify-center pt-3 pb-1 bg-canvas rounded-t-[32px]" aria-hidden="true">
+                <span className="w-12 h-1.5 rounded-full bg-line" />
+              </div>
+              <Outlet />
+            </div>
+          </div>
+        ) : (
+          <main className={cx("flex-1 min-w-0", keyboardOpen ? "pb-4" : "pb-[calc(124px+var(--sab))] md:pb-6")}>
+            <Outlet />
+          </main>
+        )}
 
         {/* Mobile bottom navigation */}
         <nav
           aria-label="Main"
-          hidden={keyboardOpen}
-          className="md:hidden fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-white/95 backdrop-blur shadow-nav pb-[var(--sab)]"
+          hidden={keyboardOpen || isSheet}
+          className="md:hidden fixed left-1/2 -translate-x-1/2 bottom-[calc(14px+var(--sab))] z-40 w-[calc(100%-28px)] max-w-[452px] h-[70px] rounded-full bg-white shadow-pill grid grid-cols-5 items-center"
         >
-          <div className="grid h-[68px] grid-cols-5 items-end px-1">
-            <Tab to="/app" label="Home" icon={<IconHome />} />
-            <Tab to="/activity" label="Activity" icon={<IconActivity />} />
-            <div className="flex justify-center">
-              <NavLink
-                to="/voice"
-                aria-label="Add by voice"
-                className={({ isActive }) =>
-                  cx(
-                    "-mt-6 mb-3 flex h-[60px] w-[60px] items-center justify-center rounded-full text-white shadow-fab ring-4 ring-white transition-transform active:scale-95",
-                    isActive ? "bg-brand-800" : "bg-brand-700"
-                  )
-                }
-              >
-                <IconMic size={26} />
-              </NavLink>
-            </div>
-            <Tab to="/insights" label="Insights" icon={<IconChart />} forceActive={insightsActive} />
-            <Tab to="/more" label="More" icon={<IconMore />} forceActive={moreActive} />
+          <Tab to="/app" label="Home" icon={<IconHome size={26} />} />
+          <Tab to="/activity" label="Activity" icon={<IconActivity size={26} />} />
+          <div className="flex justify-center">
+            <NavLink
+              to="/voice"
+              aria-label="Speak to FLOVA"
+              className={({ isActive }) =>
+                cx(
+                  "-mt-[34px] flex h-[76px] w-[76px] items-center justify-center rounded-full border-[6px] border-canvas text-white shadow-fab transition-transform active:scale-95",
+                  isActive ? "bg-brand-800" : "bg-brand-700"
+                )
+              }
+            >
+              <IconMic size={32} />
+            </NavLink>
           </div>
+          <Tab to="/insights" label="Insights" icon={<IconChart size={26} />} forceActive={insightsActive} />
+          <Tab to="/more" label="More" icon={<IconMore size={26} />} forceActive={moreActive} />
         </nav>
       </div>
     </div>
@@ -101,7 +128,7 @@ function SidebarTab({ to, label, icon, forceActive }: { to: string; label: strin
           "min-h-[44px] rounded-xl px-3 flex items-center gap-3 text-[14px] font-semibold transition-colors",
           isActive || forceActive
             ? "bg-brand-50 text-brand-700"
-            : "text-ink-soft hover:bg-[#F3F4F1] hover:text-ink"
+            : "text-ink-soft hover:bg-[#F5EEE0] hover:text-ink"
         )
       }
     >
@@ -117,17 +144,13 @@ function Tab({ to, label, icon, forceActive }: { to: string; label: string; icon
       to={to}
       className={({ isActive }) =>
         cx(
-          "flex h-full flex-col items-center justify-center gap-1 pb-1 text-[11px] font-semibold transition-colors",
-          isActive || forceActive ? "text-brand-700" : "text-ink-muted hover:text-ink"
+          "flex h-full flex-col items-center justify-center gap-0.5 text-[12px] transition-colors",
+          isActive || forceActive ? "text-brand-700 font-semibold" : "text-ink-muted hover:text-ink"
         )
       }
     >
-      {({ isActive }) => (
-        <>
-          <span className={cx("flex h-7 w-12 items-center justify-center rounded-full", (isActive || forceActive) && "bg-brand-50")}>{icon}</span>
-          <span>{label}</span>
-        </>
-      )}
+      {icon}
+      <span>{label}</span>
     </NavLink>
   );
 }

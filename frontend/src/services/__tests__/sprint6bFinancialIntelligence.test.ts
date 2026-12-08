@@ -278,11 +278,11 @@ describe("Sprint 6B: Shared Financial Intelligence Layer", () => {
   });
 
   it("provides consistent terminology definitions and INR formatting", () => {
-    assert.equal(FINANCIAL_TERMS.confirmedCash.label, "Confirmed Cash");
-    assert.equal(FINANCIAL_TERMS.safeToSpend.label, "Safe-to-Spend");
-    assert.equal(FINANCIAL_TERMS.sustainableCapital.label, "Sustainable Capital");
-    assert.equal(FINANCIAL_TERMS.safetyCushion.label, "Safety Cushion");
-    assert.equal(FINANCIAL_TERMS.receivables.label, "Receivables");
+    assert.equal(FINANCIAL_TERMS.confirmedCash.label, "Money in hand");
+    assert.equal(FINANCIAL_TERMS.safeToSpend.label, "Free to spend");
+    assert.equal(FINANCIAL_TERMS.sustainableCapital.label, "Money after debts");
+    assert.equal(FINANCIAL_TERMS.safetyCushion.label, "Safety money");
+    assert.equal(FINANCIAL_TERMS.receivables.label, "Owed to you");
     assert.equal(formatFinancialAmount(125000), "₹1,250");
     assert.equal(formatFinancialAmount(null), "—");
   });

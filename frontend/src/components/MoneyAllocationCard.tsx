@@ -71,7 +71,7 @@ export function MoneyAllocationCard({
           className={cx(
             "shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold",
             allocation.isProjection
-              ? "bg-amber-50 text-amber-800"
+              ? "bg-haldi-50 text-haldi-800"
               : "bg-brand-50 text-brand-700"
           )}
         >

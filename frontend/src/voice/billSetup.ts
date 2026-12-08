@@ -25,7 +25,8 @@ const PAST_PAYMENT_WORDS = [
   "கட்டினேன்",
 ];
 
-const FUTURE_BILL_EN_RE = /\b(due|have to pay|need to pay|must pay|remind me)\b/i;
+const FUTURE_BILL_EN_RE =
+  /\b(due|have to pay|has to pay|need to pay|must pay|to pay|to be paid|pay by|pay before|payable|pending|remind me|upcoming|coming up|coming|will pay|going to pay|should pay|next (week|month)|tomorrow|end of (the )?month|have a bill|has a bill|there is a bill|bill of)\b/i;
 const FUTURE_BILL_WORDS = [
   "देना है",
   "भरना है",
@@ -51,7 +52,9 @@ const MONTHS: Record<string, number> = {
 };
 
 function hasPastPaymentWord(text: string): boolean {
-  if (PAST_PAYMENT_EN_RE.test(text)) return true;
+  // "has to be paid", "will be paid", "to be given": still to pay, not paid.
+  const t = text.replace(/\b(to be|will be|should be|must be|yet to be|not yet|not)\s+(paid|given|sent)\b/gi, " ");
+  if (PAST_PAYMENT_EN_RE.test(t)) return true;
   return PAST_PAYMENT_WORDS.some((w) => text.includes(w));
 }
 
@@ -160,8 +163,49 @@ export function detectDueDate(text: string, todayISO: string): string | null {
     }
   }
 
-  // 3. "tomorrow" / "कल" only when a future word is present
-  if ((/\btomorrow\b/i.test(text) || text.includes("कल")) && hasFutureBillPhrase(text)) {
+  // 3. "this weekend" / "this week" / "next week": the coming Sunday, or a week from today
+  {
+    if (/\bnext week\b/i.test(text)) {
+      const dt = new Date(ty, tm - 1, td + 7);
+      return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+    if (/\b(week ?end|this week|end of (the )?week)\b/i.test(text)) {
+      const now = new Date(ty, tm - 1, td);
+      const dt = new Date(ty, tm - 1, td + ((7 - now.getDay()) % 7));
+      return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+    if (/\btoday\b/i.test(text) && hasFutureBillPhrase(text)) return todayISO;
+  }
+
+  // 4. A weekday: "on friday", "by monday", "next tuesday" — the next one after today.
+  const mDay = /\b(?:on|by|this|next|before|coming)?\s*(sun|mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?)(?:day)?\b/i.exec(text);
+  if (mDay && /day\b|\b(on|by|this|next|before|coming)\s/i.test(mDay[0])) {
+    const order = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    const want = order.indexOf(mDay[1].slice(0, 3).toLowerCase());
+    if (want >= 0) {
+      const now = new Date(ty, tm - 1, td);
+      let add = (want - now.getDay() + 7) % 7;
+      if (add === 0) add = 7;
+      const dt = new Date(ty, tm - 1, td + add);
+      return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+  }
+
+  // 5. "end of the month", "in 3 days"
+  if (/\bend of (the )?month\b|\bmonth end\b/i.test(text)) return formatYMD(ty, tm, daysInMonth(ty, tm));
+  const mIn = /\bin (\d{1,2}) days?\b/i.exec(text);
+  if (mIn) {
+    const dt = new Date(ty, tm - 1, td + Number(mIn[1]));
+    return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
+  if (/\bday after tomorrow\b|परसों/i.test(text)) {
+    const dt = new Date(ty, tm - 1, td + 2);
+    return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
+  // 6. "tomorrow" / "कल" ("कल" alone also means yesterday, so it needs a future word)
+  if (/\btomorrow\b/i.test(text) || (text.includes("कल") && hasFutureBillPhrase(text))) {
     const dt = new Date(ty, tm - 1, td + 1);
     return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
   }
@@ -219,7 +263,7 @@ const TITLE_RULES: Array<{ en?: RegExp; words: string[]; title: string; kind: Co
     kind: "bill",
   },
   {
-    en: /\bwater bill\b/i,
+    en: /\bwater( bill| tanker| can)?\b/i,
     words: ["पानी"],
     title: "Water bill",
     kind: "bill",
@@ -242,6 +286,7 @@ function stripDatesAndRepeat(text: string, repeatPhrase: string | null): string 
   return stripped
     .replace(/\b\d{1,2}(?:st|nd|rd|th)\b/gi, " ")
     .replace(/\bon the \d{1,2}\b/gi, " ")
+    .replace(/\bin \d{1,2} days?\b/gi, " ")
     .replace(/\b\d{1,2} (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, " ")
     .replace(/\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}\b/gi, " ")
     .replace(/\d{1,2} (?:तारीख|ತಾರೀಖು|tareekh)/gi, " ");
@@ -260,8 +305,21 @@ export function detectBillSetup(text: string, todayISO: string): BillSetupDraft 
   const repeat = repeatMatch?.rule ?? null;
   const { title, kind } = detectBillTitle(trimmed);
 
-  if (title === "Bill") return null;
-  if (repeat === null && !hasFutureBillPhrase(trimmed)) return null;
+  let billTitle = title;
+  if (title === "Bill") {
+    // "water bill", "cable bill", "a bill": a bill the list above does not name is still a bill.
+    const named = /\b([a-z]+) bill\b/i.exec(trimmed);
+    if (!named && !/\bbill\b/i.test(trimmed)) return null;
+    const word = named?.[1].toLowerCase() ?? "";
+    if (word && !["a", "the", "my", "one", "this", "that", "some", "his", "her", "our", "big", "new"].includes(word)) {
+      billTitle = `${word[0].toUpperCase()}${word.slice(1)} bill`;
+    }
+  }
+  // A known bill with a date, a repeat or a future word ("EMI 2500 on 5th", "upcoming recharge 200"),
+  // or anything called a bill that was not paid ("electricity bill 1200") is a bill to set up.
+  const dueDate = detectDueDate(trimmed, todayISO);
+  const saysBill = /\bbills?\b/i.test(trimmed);
+  if (repeat === null && dueDate === null && !saysBill && !hasFutureBillPhrase(trimmed)) return null;
 
   const stripped = stripDatesAndRepeat(trimmed, repeatMatch?.matched ?? null);
   // A sentence with several amounts is a day story or a list of spends ("earned 1200, petrol 200,
@@ -270,9 +328,9 @@ export function detectBillSetup(text: string, todayISO: string): BillSetupDraft 
 
   const amountRupees = extractAmount(stripped);
   return {
-    title,
+    title: billTitle,
     amountRupees,
-    dueDate: detectDueDate(trimmed, todayISO),
+    dueDate,
     repeat,
     kind,
   };

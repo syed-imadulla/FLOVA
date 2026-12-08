@@ -180,7 +180,7 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
 
 
 /* ---------- FLOVA app shell ---------- */
-.flova-app { -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; color-scheme: light; }
+.flova-app { -webkit-tap-highlight-color: transparent; font-family: Hind, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; color-scheme: light; }
 .flova-app button { cursor: pointer; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -199,3 +199,6 @@ body::before {
   z-index: 60;
   pointer-events: none;
 }
+
+/* Inside the bottom sheet the screen header sits under the grab handle, not under the status bar. */
+.flova-sheet header.sticky { top: 1.25rem; padding-top: 0; }

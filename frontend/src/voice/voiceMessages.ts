@@ -157,3 +157,75 @@ export function goodbyeLine(lang: string, kind: "thanks" | "bye" | "stop" | "ok"
   if (kind === "bye") return BYE_LINES[lang] ?? OK_LINES[lang] ?? BYE_LINES.en;
   return OK_LINES[lang] ?? OK_LINES.en;
 }
+
+/** Several entries heard in one sentence: read the totals back and ask once for all of them. */
+export function batchConfirmLine(lang: string, count: number, inPaise: Paise, outPaise: Paise): string {
+  const i = fmtAmount(inPaise);
+  const o = fmtAmount(outPaise);
+  switch (lang) {
+    case "hinglish":
+      return `Maine ${count} entries suni: ${i} aaye, ${o} kharch hue. Sab save karne ke liye "confirm" boliye, nahi to "discard".`;
+    case "hi":
+      return `मैंने ${count} एंट्री सुनीं: ${i} आए, ${o} खर्च हुए। सब सेव करने के लिए "कन्फर्म" बोलिए, नहीं तो "रद्द करो"।`;
+    case "kn":
+      return `ನಾನು ${count} ಎಂಟ್ರಿ ಕೇಳಿದೆ: ${i} ಬಂತು, ${o} ಖರ್ಚು. ಎಲ್ಲಾ ಸೇವ್ ಮಾಡಲು "ಕನ್ಫರ್ಮ್" ಹೇಳಿ, ಇಲ್ಲದಿದ್ದರೆ "ಬೇಡ".`;
+    case "ta":
+      return `${count} பதிவுகள் கேட்டேன்: ${i} வந்தது, ${o} செலவு. அனைத்தையும் சேமிக்க "கன்ஃபர்ம்" சொல்லுங்கள், இல்லையெனில் "வேண்டாம்".`;
+    case "te":
+      return `${count} ఎంట్రీలు విన్నాను: ${i} వచ్చింది, ${o} ఖర్చు. అన్నీ సేవ్ చేయడానికి "కన్ఫర్మ్" చెప్పండి, లేకపోతే "వద్దు".`;
+    default:
+      return count === 1 ? `${o} out. Say "confirm" to save it, or "discard".` : `I heard ${count} entries: ${i} in and ${o} out. Say "confirm" to save all of them, or "discard".`;
+  }
+}
+
+export function batchSavedLine(lang: string, count: number): string {
+  switch (lang) {
+    case "hinglish":
+      return `Save ho gaya. ${count} entries record ho gayi.`;
+    case "hi":
+      return `सेव हो गया। ${count} एंट्री दर्ज हो गईं।`;
+    case "kn":
+      return `ಸೇವ್ ಆಯಿತು. ${count} ಎಂಟ್ರಿ ದಾಖಲಾಗಿದೆ.`;
+    case "ta":
+      return `சேமிக்கப்பட்டது. ${count} பதிவுகள் சேர்க்கப்பட்டன.`;
+    case "te":
+      return `సేవ్ అయింది. ${count} ఎంట్రీలు నమోదయ్యాయి.`;
+    default:
+      return `Saved. ${count} entries recorded.`;
+  }
+}
+
+/** Follow-up for one entry of a spoken list: what it was for, or home vs work. Never guessed for the user. */
+export function batchAskLine(lang: string, field: "category" | "expenseType", amountPaise: Paise, label: string): string {
+  const x = fmtAmount(amountPaise);
+  if (field === "category") {
+    switch (lang) {
+      case "hinglish":
+        return `${x} kis cheez par kharch kiya?`;
+      case "hi":
+        return `${x} किस चीज़ पर खर्च किया?`;
+      case "kn":
+        return `${x} ಯಾವುದಕ್ಕೆ ಖರ್ಚು ಮಾಡಿದ್ರಿ?`;
+      case "ta":
+        return `${x} எதற்கு செலவு செய்தீர்கள்?`;
+      case "te":
+        return `${x} దేనికి ఖర్చు చేశారు?`;
+      default:
+        return `What did you spend ${x} on?`;
+    }
+  }
+  switch (lang) {
+    case "hinglish":
+      return `${x} ${label}: ghar ke liye ya kaam ke liye?`;
+    case "hi":
+      return `${x} ${label}: घर के लिए या काम के लिए?`;
+    case "kn":
+      return `${x} ${label}: ಮನೆಗೋ ಕೆಲಸಕ್ಕೋ?`;
+    case "ta":
+      return `${x} ${label}: வீட்டுக்கா வேலைக்கா?`;
+    case "te":
+      return `${x} ${label}: ఇంటికా పనికా?`;
+    default:
+      return `${x} on ${label}: was it for home or for work?`;
+  }
+}

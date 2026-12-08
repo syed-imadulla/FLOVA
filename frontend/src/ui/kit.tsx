@@ -39,27 +39,27 @@ export function Screen({ title, subtitle, back, right, children, header }: Scree
   return (
     <div className="min-h-full">
       {header ?? (
-        <header className="sticky top-[var(--sat)] z-30 bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/80">
-          <div className="h-14 px-4 flex items-center gap-2">
+        <header className="sticky top-0 z-30 bg-canvas pt-[var(--sat)] border-b border-line/70">
+          <div className="min-h-[64px] px-4 py-2 flex items-center gap-3">
             {back ? (
               <button
                 type="button"
                 onClick={goBack}
                 aria-label="Back"
-                className="-ml-2 w-11 h-11 rounded-full flex items-center justify-center text-ink hover:bg-black/5 active:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
+                className="w-11 h-11 shrink-0 rounded-full bg-white border-[1.5px] border-line flex items-center justify-center text-ink active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700"
               >
                 <IconBack />
               </button>
             ) : null}
             <div className="min-w-0 flex-1">
-              <h1 className="text-[19px] leading-6 font-bold text-ink truncate">{title}</h1>
-              {subtitle ? <p className="text-xs text-ink-muted truncate">{subtitle}</p> : null}
+              <h1 className="font-display text-[22px] leading-[1.2] font-bold text-ink truncate">{title}</h1>
+              {subtitle ? <p className="text-[13px] text-ink-muted truncate">{subtitle}</p> : null}
             </div>
             {right}
           </div>
         </header>
       )}
-      <div className="px-4 pb-6 pt-1 space-y-4">{children}</div>
+      <div className="px-4 pb-6 pt-4 space-y-4">{children}</div>
     </div>
   );
 }
@@ -73,14 +73,14 @@ export function Card({
   ...rest
 }: React.HTMLAttributes<HTMLElement> & { tone?: "white" | "brand" | "danger" | "warn" | "soft"; as?: any }) {
   const tones: Record<string, string> = {
-    white: "bg-white border border-line",
-    brand: "bg-brand-50 border border-brand-100",
-    danger: "bg-red-50 border border-red-100",
-    warn: "bg-amber-50 border border-amber-100",
-    soft: "bg-[#F1F3EE] border border-line",
+    white: "bg-white border-[1.5px] border-line",
+    brand: "bg-brand-50 border-[1.5px] border-brand-100",
+    danger: "bg-terra-50 border-[1.5px] border-terra-100",
+    warn: "bg-haldi-50 border-[1.5px] border-haldi-100",
+    soft: "bg-[#F5EEE0] border-[1.5px] border-line",
   };
   return (
-    <As className={cx("rounded-2xl shadow-card", tones[tone], className)} {...rest}>
+    <As className={cx("rounded-[22px]", tones[tone], className)} {...rest}>
       {children}
     </As>
   );
@@ -89,7 +89,7 @@ export function Card({
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between pt-1">
-      <h2 className="text-[15px] font-bold text-ink">{children}</h2>
+      <h2 className="font-display text-[18px] font-bold text-ink">{children}</h2>
       {action}
     </div>
   );
@@ -108,16 +108,16 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; loading?: boolean; icon?: React.ReactNode }) {
   const variants: Record<ButtonVariant, string> = {
     primary: "bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 disabled:bg-brand-700/50",
-    secondary: "bg-white text-ink border border-line hover:bg-[#F3F4F1] active:bg-[#ECEEE9] disabled:text-ink-faint",
+    secondary: "bg-white text-ink border-[1.5px] border-line hover:bg-[#F5EEE0] active:bg-[#F5EEE0] disabled:text-ink-faint",
     ghost: "bg-transparent text-brand-700 hover:bg-brand-50 active:bg-brand-100 disabled:text-ink-faint",
-    danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50 disabled:text-red-300",
+    danger: "bg-white text-terra-700 border-[1.5px] border-terra-200 hover:bg-terra-50 disabled:text-terra-300",
   };
   return (
     <button
       type="button"
       disabled={disabled || loading}
       className={cx(
-        "h-12 w-full rounded-xl px-4 text-[15px] font-semibold inline-flex items-center justify-center gap-2 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2",
+        "min-h-[52px] w-full rounded-[18px] px-4 text-[16px] font-semibold inline-flex items-center justify-center gap-2 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2",
         variants[variant],
         className
       )}
@@ -149,12 +149,12 @@ export function Field({ label, hint, error, children }: FieldProps) {
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[13px] font-semibold text-ink-soft">
+      <label htmlFor={id} className="block text-[14px] font-semibold text-ink">
         {label}
       </label>
       {children(id)}
       {error ? (
-        <p className="text-xs font-medium text-red-700">{error}</p>
+        <p className="text-xs font-medium text-terra-700">{error}</p>
       ) : hint ? (
         <p className="text-xs text-ink-muted">{hint}</p>
       ) : null}
@@ -163,15 +163,15 @@ export function Field({ label, hint, error, children }: FieldProps) {
 }
 
 const inputBase =
-  "w-full h-12 rounded-xl border bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
+  "w-full h-[52px] rounded-[16px] border-[1.5px] bg-white px-4 text-[16px] text-ink placeholder:text-ink-faint outline-none transition-colors focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
 
 export function TextInput({ invalid, className, ...rest }: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  return <input className={cx(inputBase, invalid ? "border-red-300" : "border-line", className)} {...rest} />;
+  return <input className={cx(inputBase, invalid ? "border-terra-300" : "border-line", className)} {...rest} />;
 }
 
 export function SelectInput({ invalid, className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   return (
-    <select className={cx(inputBase, "appearance-none pr-9 bg-[length:16px] bg-no-repeat bg-[right_12px_center]", invalid ? "border-red-300" : "border-line", className)}
+    <select className={cx(inputBase, "appearance-none pr-9 bg-[length:16px] bg-no-repeat bg-[right_12px_center]", invalid ? "border-terra-300" : "border-line", className)}
       style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
       {...rest}
     >
@@ -201,9 +201,9 @@ export function MoneyInput({
   return (
     <div
       className={cx(
-        "flex items-center rounded-xl border bg-white px-3.5 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-100",
-        invalid ? "border-red-300" : "border-line",
-        large ? "h-16" : "h-12"
+        "flex items-center rounded-[16px] border-[1.5px] bg-white px-4 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-100",
+        invalid ? "border-terra-300" : "border-line",
+        large ? "h-16" : "h-[52px]"
       )}
     >
       <span className={cx("font-semibold text-ink-muted mr-1", large ? "text-2xl" : "text-[15px]")}>₹</span>
@@ -215,7 +215,7 @@ export function MoneyInput({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ""))}
-        className={cx("flex-1 min-w-0 bg-transparent outline-none text-ink placeholder:text-ink-faint tabular-nums", large ? "text-3xl font-bold" : "text-[15px]")}
+        className={cx("flex-1 min-w-0 bg-transparent outline-none text-ink placeholder:text-ink-faint tabular-nums", large ? "font-display text-[32px] font-extrabold" : "text-[16px]")}
       />
     </div>
   );
@@ -234,7 +234,7 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="tablist" className="flex p-1 rounded-full bg-[#ECEFE9]">
+    <div role="tablist" className="flex p-1 rounded-full bg-[#F5EEE0]">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -246,7 +246,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             className={cx(
               "flex-1 min-h-[44px] rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700",
-              size === "sm" ? "text-[13px] px-2" : "text-sm px-3",
+              size === "sm" ? "text-[14px] px-2" : "text-[15px] px-3",
               active ? "bg-brand-700 text-white shadow-sm" : "text-ink-soft hover:text-ink"
             )}
           >
@@ -278,7 +278,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        "shrink-0 min-h-[44px] min-w-[44px] px-4 inline-flex items-center justify-center rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed",
+        "shrink-0 min-h-[44px] min-w-[44px] px-4 inline-flex items-center justify-center rounded-full text-[14px] font-semibold border-[1.5px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed",
         active ? "bg-brand-700 border-brand-700 text-white" : "bg-white border-line text-ink-soft hover:border-brand-200",
         className
       )}
@@ -315,13 +315,13 @@ const STATUS_BADGE_MAP: Record<StatusBadgeVariant, { label: string; tone: string
   active: { label: "Active", tone: "bg-brand-50 text-brand-800 border-brand-100" },
   healthy: { label: "Healthy", tone: "bg-brand-50 text-brand-800 border-brand-100" },
   completed: { label: "Completed", tone: "bg-brand-50 text-brand-800 border-brand-100" },
-  paused: { label: "Paused", tone: "bg-[#F1F3EE] text-ink-soft border-line" },
-  neutral: { label: "Neutral", tone: "bg-[#F1F3EE] text-ink-soft border-line" },
-  pending: { label: "Pending", tone: "bg-amber-50 text-amber-900 border-amber-100" },
-  warning: { label: "Watch", tone: "bg-amber-50 text-amber-900 border-amber-100" },
-  watch: { label: "Watch", tone: "bg-amber-50 text-amber-900 border-amber-100" },
-  overdue: { label: "Overdue", tone: "bg-red-50 text-red-800 border-red-100" },
-  attention: { label: "Attention", tone: "bg-red-50 text-red-800 border-red-100" },
+  paused: { label: "Paused", tone: "bg-[#F5EEE0] text-ink-soft border-line" },
+  neutral: { label: "Neutral", tone: "bg-[#F5EEE0] text-ink-soft border-line" },
+  pending: { label: "Pending", tone: "bg-haldi-50 text-haldi-900 border-haldi-100" },
+  warning: { label: "Watch", tone: "bg-haldi-50 text-haldi-900 border-haldi-100" },
+  watch: { label: "Watch", tone: "bg-haldi-50 text-haldi-900 border-haldi-100" },
+  overdue: { label: "Overdue", tone: "bg-terra-50 text-terra-800 border-terra-100" },
+  attention: { label: "Attention", tone: "bg-terra-50 text-terra-800 border-terra-100" },
 };
 
 export function StatusBadge({
@@ -344,15 +344,15 @@ export function StatusBadge({
 // ---------- Feedback ----------
 export function Notice({ tone = "info", title, children, action }: { tone?: "info" | "warn" | "danger" | "success"; title?: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode }) {
   const map = {
-    info: { box: "bg-sky-50 border-sky-100 text-sky-950", icon: <IconInfo size={18} className="text-sky-700" /> },
-    warn: { box: "bg-amber-50 border-amber-100 text-amber-950", icon: <IconAlert size={18} className="text-amber-700" /> },
-    danger: { box: "bg-red-50 border-red-100 text-red-950", icon: <IconAlert size={18} className="text-red-600" /> },
+    info: { box: "bg-indigo-50 border-indigo-100 text-indigo-950", icon: <IconInfo size={18} className="text-indigo-700" /> },
+    warn: { box: "bg-haldi-50 border-haldi-100 text-haldi-950", icon: <IconAlert size={18} className="text-haldi-700" /> },
+    danger: { box: "bg-terra-50 border-terra-100 text-terra-950", icon: <IconAlert size={18} className="text-terra-600" /> },
     success: { box: "bg-brand-50 border-brand-100 text-brand-900", icon: <IconCheckCircle size={18} className="text-brand-700" /> },
   }[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-2xl border p-3.5 flex gap-3", map.box)}>
+    <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-[18px] border-[1.5px] p-3.5 flex gap-3", map.box)}>
       <div className="pt-0.5 shrink-0">{map.icon}</div>
-      <div className="min-w-0 flex-1 text-[13px] leading-5">
+      <div className="min-w-0 flex-1 text-[14px] leading-5">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? <div className={title ? "opacity-90" : undefined}>{children}</div> : null}
         {action ? <div className="mt-2">{action}</div> : null}
@@ -364,7 +364,7 @@ export function Notice({ tone = "info", title, children, action }: { tone?: "inf
 export function Skeleton({ className }: { className?: string }) {
   return (
     <div
-      className={cx("rounded-xl bg-[linear-gradient(90deg,#ECEEE9_0%,#F5F6F3_50%,#ECEEE9_100%)] bg-[length:200%_100%] animate-shimmer", className)}
+      className={cx("rounded-xl bg-[linear-gradient(90deg,#F5EEE0_0%,#F5EEE0_50%,#F5EEE0_100%)] bg-[length:200%_100%] animate-shimmer", className)}
       aria-hidden="true"
     />
   );
@@ -386,9 +386,9 @@ export function EmptyState({
   const body = description ?? children;
   return (
     <div className="text-center py-10 px-6">
-      {icon ? <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center">{icon}</div> : null}
-      <p className="font-semibold text-ink">{title}</p>
-      {body ? <p className="mt-1 text-sm text-ink-muted max-w-xs mx-auto">{body}</p> : null}
+      {icon ? <div className="mx-auto mb-3 w-14 h-14 rounded-[18px] bg-brand-50 text-brand-700 flex items-center justify-center">{icon}</div> : null}
+      <p className="font-display text-[18px] font-bold text-ink">{title}</p>
+      {body ? <p className="mt-1 text-[14px] text-ink-muted max-w-xs mx-auto">{body}</p> : null}
       {action ? <div className="mt-4 max-w-[240px] mx-auto">{action}</div> : null}
     </div>
   );
@@ -396,7 +396,7 @@ export function EmptyState({
 
 export function ProgressBar({ ratio, tone = "brand" }: { ratio: number; tone?: "brand" | "danger" | "warn" }) {
   const pct = Math.max(0, Math.min(1, ratio)) * 100;
-  const color = tone === "danger" ? "bg-red-500" : tone === "warn" ? "bg-amber-500" : "bg-brand-600";
+  const color = tone === "danger" ? "bg-terra-500" : tone === "warn" ? "bg-haldi-500" : "bg-brand-600";
   return (
     <div className="h-2 w-full rounded-full bg-black/[0.07] overflow-hidden">
       <div className={cx("h-full rounded-full transition-[width] duration-500", color)} style={{ width: `${pct}%` }} />
@@ -420,11 +420,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true">
-      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full max-w-[480px] max-h-[88dvh] overflow-y-auto rounded-t-3xl bg-white px-4 pt-3 pb-[calc(16px+var(--sab))] animate-fadeUp">
-        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/10" />
+      <button type="button" aria-label="Close" className="absolute inset-0 bg-[#063A31]/60 animate-fadeIn" onClick={onClose} />
+      <div className="relative w-full max-w-[480px] max-h-[88dvh] overflow-y-auto rounded-t-[32px] bg-canvas px-5 pt-3 pb-[calc(16px+var(--sab))] animate-sheetUp shadow-[0_-12px_40px_rgba(0,0,0,0.25)]">
+        <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-line" />
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[17px] font-bold text-ink">{title}</h2>
+          <h2 className="font-display text-[20px] font-bold text-ink">{title}</h2>
           <IconButton onClick={onClose} aria-label="Close" className="-mr-2">
             <IconClose size={20} />
           </IconButton>
@@ -458,22 +458,22 @@ export function ListRow({
   trailing?: React.ReactNode;
 }) {
   const iconTones = {
-    neutral: "bg-[#F1F3EE] text-ink-soft",
+    neutral: "bg-[#F5EEE0] text-ink-soft",
     income: "bg-brand-50 text-brand-700",
-    expense: "bg-red-50 text-red-600",
+    expense: "bg-terra-50 text-terra-600",
     brand: "bg-brand-50 text-brand-700",
-    info: "bg-sky-50 text-sky-700",
-    warn: "bg-amber-50 text-amber-700",
+    info: "bg-indigo-50 text-indigo-700",
+    warn: "bg-haldi-50 text-haldi-700",
   }[iconTone];
-  const valueTones = { neutral: "text-ink", income: "text-brand-700", expense: "text-red-600", muted: "text-ink-muted" }[valueTone];
+  const valueTones = { neutral: "text-ink", income: "text-brand-700", expense: "text-terra-600", muted: "text-ink-muted" }[valueTone];
   const Inner = (
     <>
-      {icon ? <div className={cx("w-10 h-10 rounded-full flex items-center justify-center shrink-0", iconTones)}>{icon}</div> : null}
+      {icon ? <div className={cx("w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0", iconTones)}>{icon}</div> : null}
       <div className="min-w-0 flex-1 text-left">
-        <p className="text-[15px] font-semibold text-ink truncate">{title}</p>
-        {subtitle ? <p className="text-xs text-ink-muted truncate">{subtitle}</p> : null}
+        <p className="text-[16px] font-semibold text-ink truncate">{title}</p>
+        {subtitle ? <p className="text-[13px] text-ink-muted truncate">{subtitle}</p> : null}
       </div>
-      {value !== undefined ? <div className={cx("text-[15px] font-bold tabular-nums whitespace-nowrap", valueTones)}>{value}</div> : null}
+      {value !== undefined ? <div className={cx("font-display text-[17px] font-extrabold tabular-nums whitespace-nowrap", valueTones)}>{value}</div> : null}
       {trailing}
     </>
   );

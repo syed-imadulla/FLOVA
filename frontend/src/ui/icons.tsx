@@ -50,7 +50,8 @@ export const IconKeyboard = make(<><rect x="2.5" y="6" width="19" height="12" rx
 export const IconImage = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="m21 16-5-5-9 9" /></>);
 export const IconTarget = make(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></>);
 export const IconBulb = make(<><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3Z" /></>);
-export const IconPiggy = make(<><path d="M5 11a7 6 0 0 1 12.5-3.5L20 7l-.6 3.4A6 6 0 0 1 19 15l-1 1v3h-3v-1.5h-4V19H8v-2.5A6.5 6 0 0 1 5 11Z" /><path d="M15 10.5h.01" /></>);
+// Gullak: a round clay matka with a knob lid, a coin slit and a painted band (not a piggy bank).
+export const IconWish = make(<><path d="M10 7V5.6a2 2 0 0 1 4 0V7" /><path d="M8.3 7h7.4" /><path d="M8.3 7 7 9.4C4.3 11.1 3.6 14.4 4.8 17c1.2 2.4 4 3.6 7.2 3.6s6-1.2 7.2-3.6c1.2-2.6.5-5.9-2.2-7.6L15.7 7" /><path d="M10 12.2h4" /><path d="M5.6 15.6c3.9 1.3 8.9 1.3 12.8 0" /></>);
 export const IconReceipt = make(<><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" /><path d="M9 8h6M9 12h6M9 16h3" /></>);
 export const IconClock = make(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>);
 export const IconUser = make(<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>);
@@ -60,3 +61,4 @@ export const IconTrash = make(<><path d="M4 7h16M10 11v6M14 11v6" /><path d="M6 
 export const IconStop = make(<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />);
 export const IconSparkle = make(<><path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><path d="m6.5 6.5 2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2" /></>);
 export const IconRefresh = make(<><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 5v6h-6" /></>);
+export const IconVolume = make(<><path d="M4 10v4h4l5 4V6L8 10H4z" /><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18.5 6.5a8 8 0 0 1 0 11" /></>);

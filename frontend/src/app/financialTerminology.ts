@@ -14,27 +14,27 @@ export interface FinancialTermDefinition {
 
 export const FINANCIAL_TERMS = {
   confirmedCash: {
-    label: "Confirmed Cash",
+    label: "Money in hand",
     shortDescription:
       "Money currently available in recorded accounts (cash and bank minus funds held for others).",
   },
   safeToSpend: {
-    label: "Safe-to-Spend",
+    label: "Free to spend",
     shortDescription:
       "Amount available to spend after applicable safety cushion protection, liabilities, and upcoming commitments.",
   },
   sustainableCapital: {
-    label: "Sustainable Capital",
+    label: "Money after debts",
     shortDescription:
       "Confirmed cash after outstanding liabilities and your safety cushion.",
   },
   safetyCushion: {
-    label: "Safety Cushion",
+    label: "Safety money",
     shortDescription:
       "Protected emergency buffer kept separate from daily spending.",
   },
   receivables: {
-    label: "Receivables",
+    label: "Owed to you",
     shortDescription:
       "Money others owe you; kept separate and never counted as available cash.",
   },

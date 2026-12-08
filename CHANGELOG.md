@@ -4,6 +4,15 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-08
+
+### Added
+- **Haldi & Peacock UI Redesign (Phase 22)**: Warm chalk/peacock/haldi/terracotta/indigo visual system with `Baloo 2` + `Hind` typography, floating pill navigation with raised centre mic, swipeable 3-card Home hero carousel, 2×2 action tiles (`Bills`, `Udhaar`, `Gullak`, `Bill photo`), bilingual English + Hindi sub-labels, and `ListenButton` TTS playback across Home and Insights.
+- **Readable Insights Charts & Battery Runway**: Weekly/monthly `Earned / Spent / Kept` summary trio, `Money in and out` dual-bar chart with single best-day label, 7-segment `How long will money last?` battery, top-4 `Where money went` bars, and Gullak jar progress.
+- **Redesigned Activity, Voice & More**: Day-grouped Activity cards with daily net chips and `not_mine` COD custody callout, peacock radial-gradient Voice listening card with high-contrast haldi confirmation card, and 3-column `IconTile` grid on More.
+- **Voice Actions & Batch Follow-Ups (Phase 22e)**: Structured voice action saving and batch follow-up handling with unit test coverage.
+- **Native Android Release (`v2.2.0`)**: Signed production APK (`in.flova.app`, `versionCode 7`, `versionName 2.2.0`).
+
 ## [2.1.0] - 2026-12-06
 
 ### Added

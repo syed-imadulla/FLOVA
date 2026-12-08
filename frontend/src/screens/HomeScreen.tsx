@@ -1,509 +1,403 @@
-// Home — "Your money at a glance". Powered by the shared Sprint 6B financial intelligence layer.
-import { useMemo, useState } from "react";
+// Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
+import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
-import { formatINR, toPaise } from "../lib/money";
+import { formatINR } from "../lib/money";
 import { useProfile } from "../profile/useProfile";
-import type { ProcessedRunway } from "../runway/adapter";
-import { ActivityRow } from "../app/ActivityRow";
 import { buildHomeDashboardModel } from "../app/homeDashboardModel";
-import { allocateIncomingMoney, type AllocationBucketKey } from "../app/moneyAllocation";
 import { useActivity } from "../app/useActivity";
-import {
-  FINANCIAL_TERMS,
-  formatFinancialAmount,
-  useFinancialIntelligence,
-} from "../app/useFinancialIntelligence";
-import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
-import { UpcomingExpensesCard } from "../components/UpcomingExpensesCard";
-import type { Paise } from "../types/contracts";
-import { Card, IconButton, MoneyInput, Notice, ProgressBar, SectionTitle, Segmented, Skeleton, cx, daysFromToday, formatDay } from "../ui/kit";
-import { IconAlert, IconCamera, IconCheckCircle, IconInfo, IconMic, IconPencil, IconShield, IconWallet, IconChevronRight } from "../ui/icons";
+import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartModel";
+import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { useWish } from "../wish/useWish";
+import { BigTile, ListenButton } from "../ui/flova";
+import { L } from "../ui/labels";
+import { Notice, Skeleton, cx, formatDay } from "../ui/kit";
+import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsights, IconArrowDown, IconArrowUp, IconWish, IconShield, IconWallet } from "../ui/icons";
 
 export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
   const { data: intel, loading, error } = useFinancialIntelligence({ horizonDays: 7 });
-  const recent = useActivity({ limit: 5, includeExpectedPayouts: false });
-  const [showInfo, setShowInfo] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
-  const [allocMode, setAllocMode] = useState<"existing" | "incoming">("existing");
-  const [hypotheticalRupees, setHypotheticalRupees] = useState("2000");
-  const [extraExpenseRupees, setExtraExpenseRupees] = useState("");
-  const [allocOverrides, setAllocOverrides] = useState<Partial<Record<AllocationBucketKey, Paise>>>({});
   const today = todayLocalISO();
+  const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
+  const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
+  const weekBars = useMemo(() => buildWeekChart(weekActivity.items ?? [], today, "week").bars, [weekActivity.items, today]);
+  const weekMax = weekBars.reduce((m, b) => Math.max(m, b.inPaise), 0);
+  const { wish } = useWish();
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const model = useMemo(() => buildHomeDashboardModel(intel), [intel]);
-  const activeAllocation = useMemo(() => {
-    if (!intel) return null;
-    const hasOverrides = Object.keys(allocOverrides).length > 0;
-    const extraNum = Number(extraExpenseRupees);
-    const extraPaise = Number.isFinite(extraNum) && extraNum > 0 ? toPaise(extraNum) : undefined;
 
-    if (allocMode === "existing" && !hasOverrides && !extraPaise) {
-      return model.defaultAllocation;
-    }
-
-    const amountPaise =
-      allocMode === "incoming"
-        ? (() => {
-            const n = Number(hypotheticalRupees);
-            return Number.isFinite(n) && n > 0 ? toPaise(n) : 0;
-          })()
-        : Math.max(1, intel.confirmedCashPaise ?? 0);
-
-    return allocateIncomingMoney(amountPaise, intel, {
-      moneySource: allocMode === "incoming" ? "hypothetical_incoming" : "existing_confirmed",
-      extraExpensePaise: extraPaise,
-      customOverridesPaise: hasOverrides ? allocOverrides : undefined,
-    });
-  }, [intel, model.defaultAllocation, allocMode, hypotheticalRupees, extraExpenseRupees, allocOverrides]);
   const runway = intel?.runway ?? null;
-  const name = profile?.display_name?.trim() || user?.email?.split("@")[0] || "there";
+  const displayName = profile?.display_name?.trim() || "";
+  const firstName = displayName ? displayName.split(/\s+/)[0] : "";
+  const greeting = firstName ? `Namaste, ${firstName}` : "Namaste";
+  const avatarInitial = (displayName || user?.email || "F").charAt(0).toUpperCase();
+  const userLang = profile?.preferred_language ?? "auto";
 
-  const header = (
-    <header className="px-4 pt-5 pb-2 flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-[13px] text-ink-muted">Today, {formatDay(today)}</p>
-        <h1 className="text-[22px] font-bold text-ink truncate">Hi, {name} 👋</h1>
-      </div>
-      <Link
-        to="/profile"
-        aria-label="Profile"
-        className="w-11 h-11 shrink-0 rounded-full bg-brand-700 text-white font-bold flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
-      >
-        {name.charAt(0).toUpperCase()}
-      </Link>
-    </header>
-  );
+  const { todayEarnedPaise, todaySpentPaise } = useMemo(() => {
+    let earned = 0;
+    let spent = 0;
+    for (const it of todayActivity.items ?? []) {
+      if (it.ownership === "not_mine") continue;
+      if (it.kind === "checkin" || it.kind === "expected_payout") continue;
+      if (isEarnedIncome(it)) earned += it.amountPaise ?? 0;
+      else if (it.type === "expense") spent += it.amountPaise ?? 0;
+    }
+    return { todayEarnedPaise: earned, todaySpentPaise: spent };
+  }, [todayActivity.items]);
+  const todayNetPaise = todayEarnedPaise - todaySpentPaise;
 
-  const today0 = runway?.projections[0];
-  const budgetTotal = runway?.dailyEssentialExpensePaise ?? null;
-  const budgetLeft =
-    today0 && (today0.remainingLivingBudgetPaise !== undefined || today0.remainingWorkBudgetPaise !== undefined)
-      ? (today0.remainingLivingBudgetPaise ?? 0) + (today0.remainingWorkBudgetPaise ?? 0)
-      : null;
+  const runwayDays = runway?.runwayDays ?? null;
+  const heroAmountPaise =
+    model.dailyAllowancePaise !== null
+      ? model.dailyAllowancePaise
+      : model.safeToSpendPaise;
+  const heroLabel =
+    model.dailyAllowancePaise !== null ? L.spendToday : L.spendWeek;
+  const heroListenText =
+    heroAmountPaise !== null
+      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}`
+      : "";
 
-  const pressureBadge = {
-    none: { label: "None", tone: "bg-brand-50 text-brand-700" },
-    low: { label: "Low", tone: "bg-brand-50 text-brand-700" },
-    moderate: { label: "Moderate", tone: "bg-amber-50 text-amber-800" },
-    high: { label: "High", tone: "bg-red-50 text-red-700" },
-  }[model.safetySummary.debtPressureLevel];
+  const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
 
-  const healthTone = {
-    healthy: "bg-brand-50 text-brand-700",
-    watch: "bg-amber-50 text-amber-800",
-    attention: "bg-red-50 text-red-700",
-    insufficient_data: "bg-[#F1F3EE] text-ink-soft",
-  }[model.healthSummary.status];
+  const showSlide3 = model.confirmedCashPaise !== null;
+  const slideLabels = showSlide3
+    ? ["You can spend today", "Today", "Money in hand"]
+    : ["You can spend today", "Today"];
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || el.clientWidth <= 0) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const step = first ? first.offsetWidth + 12 : el.clientWidth;
+    const idx = Math.round(el.scrollLeft / step);
+    if (idx !== activeSlide && idx >= 0 && idx < slideLabels.length) {
+      setActiveSlide(idx);
+    }
+  };
+
+  const jumpToSlide = (idx: number) => {
+    setActiveSlide(idx);
+    const el = carouselRef.current;
+    if (el) {
+      const first = el.firstElementChild as HTMLElement | null;
+      const step = first ? first.offsetWidth + 12 : el.clientWidth;
+      el.scrollTo({ left: idx * step, behavior: "smooth" });
+    }
+  };
+
+  // Next bill for 2x2 tile
+  const nextBill = useMemo(() => {
+    const items = (model.upcomingExpenses?.items ?? []).filter((it) => it.daysDelta !== null);
+    const overdue = items
+      .filter((it) => (it.daysDelta ?? 0) < 0)
+      .sort((a, b) => (a.daysDelta ?? 0) - (b.daysDelta ?? 0));
+    if (overdue.length > 0) return overdue[0];
+    const upcoming = items
+      .filter((it) => (it.daysDelta ?? 0) >= 0)
+      .sort((a, b) => (a.daysDelta ?? 0) - (b.daysDelta ?? 0));
+    return upcoming[0] ?? null;
+  }, [model.upcomingExpenses]);
+
+  const billBadge = nextBill && nextBill.daysDelta !== null
+    ? nextBill.daysDelta < 0
+      ? "Late"
+      : nextBill.daysDelta === 0
+        ? "Today"
+        : `${nextBill.daysDelta} days`
+    : undefined;
+
+  const wishPct = wish && wish.targetPaise > 0
+    ? Math.min(100, Math.floor((wish.savedPaise * 100) / wish.targetPaise))
+    : 0;
+
+  const tipSentence = model.advisorBriefing?.nextBestAction
+    ? (() => {
+        const raw = model.advisorBriefing.nextBestAction.trim();
+        const dotIdx = raw.indexOf(".");
+        return dotIdx >= 0 ? raw.slice(0, dotIdx + 1) : raw;
+      })()
+    : "";
 
   return (
-    <div>
-      {header}
-      <div className="px-4 pb-6 space-y-4">
-        {error ? <Notice tone="danger" title="Couldn't load your money">{error}</Notice> : null}
+    <div className="relative overflow-x-hidden">
+      {/* Curved peacock band */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-10 -right-10 top-0 h-[316px] rounded-b-[50%_64px] bg-brand-700 bg-[radial-gradient(rgba(255,255,255,0.10)_1.4px,transparent_1.6px)] [background-size:18px_18px]"
+      />
 
-        {/* 1. Primary Hero: Safe-to-Spend */}
-        {loading && !intel ? (
-          <Skeleton className="h-[196px]" />
-        ) : !error ? (
-          <Card tone="brand" className="p-4 space-y-3">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1 text-[13px] font-semibold text-brand-800">
-                  <span>{FINANCIAL_TERMS.safeToSpend.label}</span>
-                  <IconButton aria-label="What is safe-to-spend and confirmed cash?" onClick={() => setShowInfo((v) => !v)} className="-my-2.5 text-brand-700">
-                    <IconInfo size={16} />
-                  </IconButton>
-                </div>
-                {model.hasConfirmedBalance ? (
-                  <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800">
-                    {model.safeToSpendThisWeekPaise !== null
-                      ? "This week"
-                      : model.nextExpectedIncomeDate
-                        ? `Until ${formatDay(model.nextExpectedIncomeDate)}`
-                        : "After cushion & bills"}
-                  </span>
-                ) : null}
-              </div>
-
-              <p className="mt-1 text-[34px] leading-10 font-extrabold text-ink tabular-nums">
-                {model.hasConfirmedBalance ? formatFinancialAmount(model.safeToSpendPaise) : "—"}
-              </p>
-
-              {!model.hasConfirmedBalance ? (
-                <div className="mt-2 space-y-2">
-                  <p className="text-[13px] text-ink-muted">
-                    Do a balance check-in to see how much you can safely spend.
-                  </p>
-                  <Link
-                    to="/checkin"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-brand-700 px-4 text-xs font-semibold text-white"
-                  >
-                    Check in balance
-                  </Link>
-                </div>
-              ) : (
-                <div className="mt-1.5 space-y-1 text-[12px] text-ink-soft">
-                  <p>
-                    {model.safeToSpendPaise !== null && model.safeToSpendPaise <= 0
-                      ? "Your confirmed cash is currently needed for upcoming bills and your safety cushion."
-                      : model.safeToSpendExplanation[0] || FINANCIAL_TERMS.safeToSpend.shortDescription}
-                  </p>
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-brand-100">
-                    <span className="text-[12px] text-ink-soft">
-                      {FINANCIAL_TERMS.confirmedCash.label}: <strong className="text-ink tabular-nums">{formatFinancialAmount(model.confirmedCashPaise)}</strong>
-                    </span>
-                    <Link
-                      to="/insights"
-                      className="min-h-[44px] -my-2 inline-flex items-center gap-0.5 px-1 text-[12.5px] font-semibold text-brand-700 shrink-0"
-                    >
-                      Why? <IconChevronRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {showInfo ? (
-              <div className="text-[12px] leading-5 text-brand-900 bg-white/80 rounded-xl p-3 space-y-1.5">
-                <p><strong>{FINANCIAL_TERMS.safeToSpend.label}:</strong> {FINANCIAL_TERMS.safeToSpend.shortDescription}</p>
-                <p><strong>{FINANCIAL_TERMS.confirmedCash.label}:</strong> {FINANCIAL_TERMS.confirmedCash.shortDescription}</p>
-                <p><strong>{FINANCIAL_TERMS.sustainableCapital.label}:</strong> {FINANCIAL_TERMS.sustainableCapital.shortDescription}</p>
-                <p className="text-[11.5px] text-ink-soft">Expected payouts and receivables are excluded until you confirm receiving them.</p>
-                {model.safeToSpendExplanation.length > 0 ? (
-                  <ul className="list-disc pl-4 pt-1 text-[11.5px] text-ink-soft space-y-0.5">
-                    {model.safeToSpendExplanation.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            ) : null}
-          </Card>
-        ) : null}
-
-        {/* 1b. Compact Financial Advisor Card */}
-        {model.advisorBriefing ? (
-          <Card className="p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-ink-soft">FLOVA Advisor</span>
-              <div className="flex items-center gap-1.5">
-                {model.advisorBriefing.dataConfidence === "low" && model.advisorBriefing.overallStatus !== "insufficient_data" ? (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F1F3EE] text-ink-soft">
-                    Limited data
-                  </span>
-                ) : null}
-                <span
-                  className={cx(
-                    "px-2 py-0.5 rounded-full text-[11px] font-semibold",
-                    {
-                      healthy: "bg-brand-50 text-brand-700",
-                      watch: "bg-amber-50 text-amber-800",
-                      attention: "bg-red-50 text-red-700",
-                      insufficient_data: "bg-[#F1F3EE] text-ink-soft",
-                    }[model.advisorBriefing.overallStatus]
-                  )}
-                >
-                  {
-                    {
-                      healthy: "Healthy",
-                      watch: "Watch",
-                      attention: "Needs attention",
-                      insufficient_data: "Needs baseline",
-                    }[model.advisorBriefing.overallStatus]
-                  }
-                </span>
-              </div>
-            </div>
-            <p className="text-[13.5px] font-semibold text-ink leading-5">
-              {model.advisorBriefing.nextBestAction}
-            </p>
-            <p className="text-[12px] text-ink-soft leading-4">
-              {model.advisorBriefing.morningSummary} {model.advisorBriefing.priorityReason}
-            </p>
-            {(() => {
-              const fact =
-                model.advisorBriefing.supportingFacts.find(
-                  (f) => !f.startsWith("Confirmed cash") && !f.startsWith("Safe-to-Spend")
-                ) ?? model.advisorBriefing.supportingFacts[0];
-              return fact ? (
-                <p className="text-[11.5px] text-ink-muted">{fact}</p>
-              ) : null;
-            })()}
-            <div className="pt-1 border-t border-line flex justify-end">
-              <Link
-                to="/voice"
-                className="min-h-[44px] -my-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-brand-700"
-              >
-                Ask FLOVA about this <IconChevronRight size={14} />
-              </Link>
-            </div>
-          </Card>
-        ) : null}
-
-        {/* 2. Quick Actions (elevated near top for 1-tap access) */}
-        <div className="grid grid-cols-2 gap-3">
-          <QuickAction to="/voice?day=true" icon={<IconMic size={22} />} label="Tell me your day" />
-          <QuickAction to="/voice" icon={<IconMic size={22} />} label="Add by voice" />
-          <QuickAction to="/catch" icon={<IconCamera size={22} />} label="Scan receipt" />
-          <QuickAction to="/add" icon={<IconPencil size={22} />} label="Add income / expense" />
-          <QuickAction to="/checkin" icon={<IconWallet size={22} />} label="Check in your balance" />
+      {/* Header */}
+      <header className="relative flex items-center justify-between px-[22px] pt-[22px]">
+        <div className="min-w-0 flex flex-col">
+          <span className="text-[14px] text-brand-100">{formatDay(today)}</span>
+          <h1 className="font-display text-[26px] font-bold text-white leading-[1.2] truncate">{greeting}</h1>
         </div>
+        <Link
+          to="/profile"
+          aria-label="Profile"
+          className="w-12 h-12 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] border-[3px] border-white/35 font-display text-[20px] font-extrabold flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          {avatarInitial}
+        </Link>
+      </header>
 
-        {/* 3. Next-week stability: Runway + Commitments vs Expected */}
-        {runway ? <RunwayStatus runway={runway} today={today} /> : null}
-
-        {model.safetySummary.show ? (
-          <Card className="p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold text-ink-soft">Payouts &amp; debt overview</span>
-              <span className={cx("px-2 py-0.5 rounded-full text-[11px] font-semibold", pressureBadge.tone)}>
-                Debt pressure: {pressureBadge.label}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <p className="text-ink-muted">Pending payouts (not cash)</p>
-                <p className="mt-0.5 text-[14px] font-bold tabular-nums text-amber-800">
-                  {model.expectedPayoutsCount > 0
-                    ? `${formatINR(model.expectedPayoutsPaise)} (${model.expectedPayoutsCount})`
-                    : "None pending"}
-                </p>
-              </div>
-              <div>
-                <p className="text-ink-muted">Owed to you (separate)</p>
-                <p className="mt-0.5 text-[14px] font-bold tabular-nums text-ink">
-                  {model.receivablesPaise > 0 ? formatINR(model.receivablesPaise) : "None"}
-                </p>
-              </div>
-            </div>
-            {model.safetySummary.totalLiabilitiesPaise > 0 ? (
-              <Link
-                to="/money"
-                className="min-h-[44px] flex items-center justify-between rounded-xl bg-[#F1F3EE] px-3 py-2 text-xs text-ink-soft"
+      {/* Hero carousel */}
+      <div className="relative mt-[18px] px-[18px]">
+        {error ? (
+          <Notice tone="danger" title="Couldn't load your money">{error}</Notice>
+        ) : loading && !intel ? (
+          <>
+            <Skeleton className="h-[188px] w-[86%] rounded-[26px]" />
+            <div className="h-2 mt-3.5" />
+          </>
+        ) : (
+          <>
+            <div>
+              {/* Cards sit side by side; the next one peeks in from the right. */}
+              <div
+                ref={carouselRef}
+                onScroll={handleCarouselScroll}
+                className="-mx-[18px] px-[18px] scroll-px-[18px] flex gap-3 snap-x snap-mandatory overflow-x-auto no-scrollbar py-1"
               >
-                <span>Outstanding debt &amp; splits: <strong className="text-ink">{formatINR(model.safetySummary.totalLiabilitiesPaise)}</strong></span>
-                <IconChevronRight size={15} className="text-ink-faint" />
-              </Link>
-            ) : null}
-          </Card>
-        ) : null}
-
-        {/* 3a. Upcoming Expenses & Coverage (Phase 10.3) */}
-        {model.upcomingExpenses ? (
-          <UpcomingExpensesCard assessment={model.upcomingExpenses} />
-        ) : null}
-
-        {/* 3b. Money Allocation Plan (confirmed vs hypothetical incoming) */}
-        {intel && activeAllocation ? (
-          <section className="space-y-2.5" aria-label="Money allocation">
-            <Segmented
-              value={allocMode}
-              onChange={(m) => {
-                setAllocMode(m);
-                setAllocOverrides({});
-              }}
-              options={[
-                { value: "existing", label: "Confirmed cash" },
-                { value: "incoming", label: "Plan incoming" },
-              ]}
-            />
-            {allocMode === "incoming" ? (
-              <Card className="p-3.5 grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-ink-soft mb-1">
-                    Hypothetical incoming (₹)
-                  </label>
-                  <MoneyInput
-                    value={hypotheticalRupees}
-                    onChange={setHypotheticalRupees}
-                    placeholder="2000"
-                    aria-label="Hypothetical incoming amount"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11.5px] font-semibold text-ink-soft mb-1">
-                    Extra expense (₹, optional)
-                  </label>
-                  <MoneyInput
-                    value={extraExpenseRupees}
-                    onChange={setExtraExpenseRupees}
-                    placeholder="0"
-                    aria-label="Optional extra expense"
-                  />
-                </div>
-              </Card>
-            ) : null}
-            <MoneyAllocationCard
-              allocation={activeAllocation}
-              title={allocMode === "incoming" ? "Projected incoming allocation" : "How your confirmed cash fits"}
-              compact
-              onOverrideChange={(bucket, paise) =>
-                setAllocOverrides((prev) => ({ ...prev, [bucket]: paise }))
-              }
-              onResetOverrides={() => setAllocOverrides({})}
-            />
-          </section>
-        ) : null}
-
-        {/* 4. Secondary financial metrics (expandable to reduce clutter) */}
-        {model.hasConfirmedBalance ? (
-          <Card className="p-4 space-y-3">
-            <button
-              type="button"
-              onClick={() => setShowDetails((v) => !v)}
-              aria-expanded={showDetails}
-              className="w-full min-h-[44px] -my-2 flex items-center justify-between text-left"
-            >
-              <div>
-                <span className="text-[13px] font-semibold text-ink-soft">More numbers</span>
-                <span className="block text-[11.5px] text-ink-muted">
-                  Cash, capital, daily allowance &amp; cushion
-                </span>
-              </div>
-              <span className="text-[12.5px] font-semibold text-brand-700">
-                {showDetails ? "Hide" : "Show"}
-              </span>
-            </button>
-
-            {showDetails ? (
-              <div className="pt-2.5 border-t border-line space-y-3">
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <p className="text-ink-muted">{FINANCIAL_TERMS.sustainableCapital.label}</p>
-                    <p className="mt-0.5 text-[15px] font-bold tabular-nums text-ink">
-                      {formatFinancialAmount(model.sustainableCapitalPaise)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-ink-muted">{FINANCIAL_TERMS.safetyCushion.label}</p>
-                    <p className="mt-0.5 text-[15px] font-bold tabular-nums text-ink">
-                      {formatFinancialAmount(model.safetySummary.safetyCushionPaise)}
-                    </p>
-                  </div>
-                </div>
-
-                {model.cashBalancePaise !== null && model.bankBalancePaise !== null ? (
-                  <div className="text-[12px] text-ink-soft space-y-0.5">
-                    <p>
-                      Cash {formatINR(model.cashBalancePaise)} · Bank {formatINR(model.bankBalancePaise)}
-                      {model.unallocatedDeltaPaise !== 0 ? ` · Unallocated ${formatINR(model.unallocatedDeltaPaise)}` : ""}
-                    </p>
-                    {model.custodialOwedPaise > 0 ? (
-                      <p>{formatINR(model.custodialOwedPaise)} held for others is not counted</p>
+                {/* Slide 1: Spend today / this week / check in */}
+                <div className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col justify-between">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="text-[15px] font-semibold text-brand-700">{heroLabel.en}</span>
+                      {heroAmountPaise !== null ? (
+                        <span className="font-display tabular-nums text-[42px] font-extrabold leading-[1.05] text-ink mt-1">
+                          {formatINR(Math.floor(heroAmountPaise / 100) * 100)}
+                        </span>
+                      ) : (
+                        <>
+                          <Link
+                            to="/voice"
+                            className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-haldi-500 px-5 font-display text-[17px] font-bold text-[#3B2A06] active:scale-[0.98]"
+                          >
+                            <IconMic size={20} /> {L.tellCash.en}
+                          </Link>
+                          <span className="mt-2 text-[13px] text-ink-muted">Say “I have ₹500 cash and ₹2,000 in bank”</span>
+                        </>
+                      )}
+                    </div>
+                    {weekMax > 0 ? (
+                      <div className="flex items-end gap-[5px] h-[72px] pt-2 shrink-0" aria-hidden="true" title="Earned, last 7 days">
+                        {weekBars.map((b) => (
+                          <div
+                            key={b.key}
+                            className={cx("w-[9px] rounded-[5px]", b.isToday ? "bg-brand-700" : "bg-brand-200")}
+                            style={{ height: `${b.inPaise > 0 ? Math.max(6, Math.round((b.inPaise * 64) / weekMax)) : 3}px` }}
+                          />
+                        ))}
+                      </div>
                     ) : null}
                   </div>
-                ) : null}
 
-                {model.dailyAllowancePaise !== null ? (
-                  <div className="pt-2 border-t border-line space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[12.5px] font-semibold text-ink-soft">Daily spending allowance</span>
-                      <span className="text-[15px] font-extrabold tabular-nums text-ink">
-                        {formatFinancialAmount(model.dailyAllowancePaise)}
-                        <span className="text-[11.5px] font-medium text-ink-muted"> / day</span>
+                  {heroAmountPaise !== null ? (
+                    <div className="flex items-center gap-2.5 mt-3">
+                      {runwayDays !== null ? (
+                        <span className="inline-flex items-center gap-1.5 bg-brand-50 text-brand-800 rounded-full px-3 py-1.5 text-[14px] font-semibold">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <rect x="3" y="7" width="16" height="10" rx="2" />
+                            <path d="M21 10v4" />
+                            <path d="M6 10v4M9 10v4M12 10v4" />
+                          </svg>
+                          Money lasts {runwayDays} {runwayDays === 1 ? "day" : "days"}
+                        </span>
+                      ) : null}
+                      <ListenButton text={heroListenText} lang={userLang} label="Listen" className="ml-auto" />
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Slide 2: Today */}
+                <div className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col">
+                  <span className="text-[15px] font-semibold text-brand-700">{L.today.en}</span>
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="bg-brand-50 rounded-[16px] px-2.5 py-2 min-w-0">
+                      <div className="flex items-center gap-1.5 text-[14px] font-semibold text-brand-800">
+                        <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-700 text-white shrink-0"><IconArrowDown size={14} /></span>
+                        Earned
+                      </div>
+                      <div className="font-display tabular-nums text-[24px] font-extrabold leading-tight text-brand-800 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+                        {formatINR(Math.floor(todayEarnedPaise / 100) * 100)}
+                      </div>
+                    </div>
+                    <div className="bg-terra-50 rounded-[16px] px-2.5 py-2 min-w-0">
+                      <div className="flex items-center gap-1.5 text-[14px] font-semibold text-terra-800">
+                        <span className="grid place-items-center w-6 h-6 rounded-full bg-terra-600 text-white shrink-0"><IconArrowUp size={14} /></span>
+                        Spent
+                      </div>
+                      <div className="font-display tabular-nums text-[24px] font-extrabold leading-tight text-terra-800 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+                        {formatINR(Math.floor(todaySpentPaise / 100) * 100)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex items-center gap-2">
+                    <span
+                      className={cx(
+                        "flex-1 min-w-0 truncate rounded-[14px] px-3 py-2 text-[14px] font-semibold",
+                        todayNetPaise >= 0 ? "bg-haldi-50 text-[#5A3F05]" : "bg-terra-50 text-terra-800"
+                      )}
+                    >
+                      {todayEarnedPaise === 0 && todaySpentPaise === 0
+                        ? "Nothing yet today"
+                        : todayNetPaise >= 0
+                          ? `You kept ${formatINR(todayNetPaise)}`
+                          : `${formatINR(Math.abs(todayNetPaise))} more spent`}
+                    </span>
+                    <ListenButton text={todayListenText} lang={userLang} label="Listen" />
+                  </div>
+                </div>
+
+                {/* Slide 3: Money in hand */}
+                {showSlide3 && model.confirmedCashPaise !== null ? (
+                  <div className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col">
+                    <span className="text-[15px] font-semibold text-brand-700">{L.moneyInHand.en}</span>
+                    <div className="font-display tabular-nums text-[36px] font-extrabold leading-[1.1] text-ink mt-0.5">
+                      {formatINR(model.confirmedCashPaise)}
+                    </div>
+                    <div className="flex gap-2 mt-2">
+                      <span className="flex-1 min-w-0 flex items-center gap-1.5 border-[1.5px] border-line rounded-[14px] px-2 py-1.5 text-[13px] text-ink">
+                        <IconWallet size={18} className="text-brand-700 shrink-0" />
+                        <span>Cash</span>
+                        <b className="font-display tabular-nums ml-auto">
+                          {model.cashBalancePaise !== null ? formatINR(model.cashBalancePaise) : "—"}
+                        </b>
+                      </span>
+                      <span className="flex-1 min-w-0 flex items-center gap-1.5 border-[1.5px] border-line rounded-[14px] px-2 py-1.5 text-[13px] text-ink">
+                        <IconBank size={18} className="text-brand-700 shrink-0" />
+                        <span>Bank</span>
+                        <b className="font-display tabular-nums ml-auto">
+                          {model.bankBalancePaise !== null ? formatINR(model.bankBalancePaise) : "—"}
+                        </b>
                       </span>
                     </div>
-                    {runway?.status === "PROJECTED" && budgetTotal !== null && budgetLeft !== null ? (
-                      <>
-                        <ProgressBar ratio={budgetTotal > 0 ? budgetLeft / budgetTotal : 0} tone={budgetLeft < 0 ? "danger" : budgetLeft < budgetTotal * 0.25 ? "warn" : "brand"} />
-                        <div className="flex items-center justify-between text-[11.5px] text-ink-muted">
-                          <span>Today&apos;s budget left: {formatINR(budgetLeft)} / {formatINR(budgetTotal)}</span>
-                          {model.remainingMonthlyAllowancePaise !== null ? (
-                            <span>{formatFinancialAmount(model.remainingMonthlyAllowancePaise)} this month</span>
-                          ) : null}
-                        </div>
-                      </>
-                    ) : model.remainingMonthlyAllowancePaise !== null ? (
-                      <p className="text-[12px] text-ink-muted">
-                        Remaining monthly allowance: {formatFinancialAmount(model.remainingMonthlyAllowancePaise)}
+                    {model.unallocatedDeltaPaise !== 0 ? (
+                      <p className="text-[13px] leading-tight text-ink-muted mt-1.5 truncate">
+                        {model.unallocatedDeltaPaise > 0 ? "+" : "−"}
+                        {formatINR(Math.abs(model.unallocatedDeltaPaise))} not marked cash or bank
+                      </p>
+                    ) : null}
+                    {model.custodialOwedPaise > 0 ? (
+                      <p className="text-[13px] leading-tight font-semibold text-indigo-700 mt-1 truncate">
+                        {formatINR(model.custodialOwedPaise)} is not yours (COD)
                       </p>
                     ) : null}
                   </div>
                 ) : null}
               </div>
-            ) : null}
-          </Card>
-        ) : null}
+            </div>
 
-        {/* Financial health summary */}
-        {model.healthSummary.show ? (
-          <Link to="/insights" className="block rounded-2xl bg-white border border-line shadow-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[13px] font-semibold text-ink-soft">Financial health</span>
-                <span className={cx("px-2 py-0.5 rounded-full text-[11px] font-semibold", healthTone)}>
-                  {model.healthSummary.badgeLabel}
-                </span>
-              </div>
-              <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-brand-700 shrink-0">
-                Insights <IconChevronRight size={15} />
-              </span>
-            </div>
-            <p className="mt-1.5 text-[12.5px] text-ink-muted leading-snug">{model.healthSummary.summary}</p>
-          </Link>
-        ) : null}
-
-        {/* This month */}
-        <Link to="/insights?tab=month" className="block rounded-2xl bg-white border border-line shadow-card p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[13px] font-semibold text-ink-soft">This month</span>
-            <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-brand-700">Timeline <IconChevronRight size={15} /></span>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            <div>
-              <p className="text-xs text-ink-muted">Earned</p>
-              <p className="text-[17px] font-extrabold tabular-nums text-brand-700">
-                {loading && !intel ? "…" : formatFinancialAmount(model.monthlyOverview.earnedIncomePaise)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-muted">Work cost</p>
-              <p className="text-[17px] font-extrabold tabular-nums text-ink">
-                {loading && !intel ? "…" : formatFinancialAmount(model.monthlyOverview.workExpensePaise)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-muted">Net earned</p>
-              <p className="text-[17px] font-extrabold tabular-nums text-brand-700">
-                {loading && !intel ? "…" : formatFinancialAmount(model.monthlyOverview.netEarningsPaise)}
-              </p>
-            </div>
-          </div>
-          {model.monthlyOverview.expensePaise !== null ? (
-            <p className="mt-2 text-[11.5px] text-ink-muted">
-              Total spent: {formatINR(model.monthlyOverview.expensePaise)} (personal {formatINR(model.monthlyOverview.personalExpensePaise ?? 0)} · work {formatINR(model.monthlyOverview.workExpensePaise ?? 0)})
-            </p>
-          ) : null}
-          {model.monthlyOverview.nonEarnedInflowPaise && model.monthlyOverview.nonEarnedInflowPaise > 0 ? (
-            <p className="mt-2 text-[11.5px] text-ink-muted">
-              +{formatINR(model.monthlyOverview.nonEarnedInflowPaise)} non-earned inflows (support/gifts) kept separate
-            </p>
-          ) : null}
-        </Link>
-
-        {/* Recent */}
-        <SectionTitle action={<Link to="/activity" className="min-h-[44px] inline-flex items-center px-2 -mr-2 text-[13px] font-semibold text-brand-700">See all</Link>}>Recent activity</SectionTitle>
-        <Card className="p-1">
-          {recent.loading ? (
-            <div className="p-3 space-y-3">
-              <Skeleton className="h-10" />
-              <Skeleton className="h-10" />
-              <Skeleton className="h-10" />
-            </div>
-          ) : recent.items && recent.items.length > 0 ? (
-            <div className="divide-y divide-line">
-              {recent.items.slice(0, 4).map((it) => (
-                <ActivityRow key={`${it.kind}-${it.id}`} item={it} />
+            {/* Dots • — • */}
+            <div className="flex justify-center items-center gap-2 mt-3.5">
+              {slideLabels.map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={`Show ${label}`}
+                  onClick={() => jumpToSlide(i)}
+                  className={cx(
+                    "h-2 rounded-full transition-all",
+                    i === activeSlide ? "w-[26px] bg-haldi-500" : "w-2 bg-line"
+                  )}
+                />
               ))}
             </div>
-          ) : (
-            <p className="p-4 text-sm text-ink-muted text-center">Nothing recorded yet. Tap the mic and say "Spent 150 on food".</p>
-          )}
-        </Card>
+          </>
+        )}
+      </div>
+
+      {/* Main body below band */}
+      <div className="relative px-[18px] pt-6 pb-6 space-y-4">
+        {/* Useful for you */}
+        <div>
+          <div className="flex items-baseline justify-between mb-2.5">
+            <h2 className="font-display text-[19px] font-bold text-ink">{L.usefulForYou.en}</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <BigTile
+              to="/commitments"
+              tone="terra"
+              icon={<IconCalendar size={24} />}
+              title={L.bills.en}
+              badge={billBadge}
+              badgeTone={nextBill && nextBill.daysDelta !== null && nextBill.daysDelta <= 3 ? "terra" : "green"}
+              value={nextBill ? nextBill.title : undefined}
+              sub={
+                nextBill
+                  ? nextBill.amountPaise !== null
+                    ? <b className="font-display text-ink">{formatINR(nextBill.amountPaise)}</b>
+                    : undefined
+                  : "No bills soon"
+              }
+            />
+
+            <BigTile
+              to="/people"
+              tone="haldi"
+              icon={<IconInsights size={24} />}
+              title={L.udhaar.en}
+              sub={
+                model.receivablesPaise > 0
+                  ? <>People owe you <b className="font-display text-brand-800">{formatINR(model.receivablesPaise)}</b></>
+                  : "Nobody owes you"
+              }
+            />
+
+            <BigTile
+              to="/wish"
+              tone="green"
+              icon={<IconWish size={24} />}
+              title={L.gullak.en}
+              sub={wish ? wish.name : "Start saving"}
+              rightSlot={
+                wish ? (
+                  <span
+                    className="w-10 h-10 rounded-full flex items-center justify-center"
+                    style={{ background: `conic-gradient(#0B5D4F 0 ${wishPct}%, #E3F1EC ${wishPct}% 100%)` }}
+                  >
+                    <span className="w-[30px] h-[30px] rounded-full bg-white flex items-center justify-center font-display text-[11px] font-bold text-brand-800">
+                      {wishPct}%
+                    </span>
+                  </span>
+                ) : undefined
+              }
+            />
+
+            <BigTile
+              to="/catch"
+              tone="indigo"
+              icon={<IconCamera size={24} />}
+              title={L.billPhoto.en}
+              sub="Snap a receipt"
+            />
+          </div>
+        </div>
+
+        {/* FLOVA tip */}
+        {model.advisorBriefing ? (
+          <div className="bg-haldi-50 rounded-[18px] p-3 flex items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <p className="text-[15px] leading-[1.35] text-[#3B2A06]">
+                <b>FLOVA says:</b> {tipSentence}
+              </p>
+              <Link
+                to="/voice"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-haldi-900 mt-1"
+              >
+                Ask FLOVA about this <IconChevronRight size={14} />
+              </Link>
+            </div>
+            <ListenButton text={tipSentence} lang={userLang} label="Listen to tip" className="bg-haldi-500 text-[#3B2A06]" />
+          </div>
+        ) : null}
 
         <div className="flex items-center justify-center gap-1.5 pt-1 text-[11.5px] text-ink-faint">
           <IconShield size={14} />
@@ -514,75 +408,3 @@ export function HomeScreen() {
   );
 }
 
-function QuickAction({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) {
-  return (
-    <Link
-      to={to}
-      className="h-[88px] rounded-2xl bg-white border border-line shadow-card flex flex-col items-center justify-center gap-1.5 text-center px-2 active:scale-[0.98] transition-transform"
-    >
-      <span className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center">{icon}</span>
-      <span className="text-[13px] font-semibold text-ink leading-4">{label}</span>
-    </Link>
-  );
-}
-
-function RunwayStatus({ runway, today }: { runway: ProcessedRunway; today: string }) {
-  if (runway.status !== "PROJECTED") {
-    return (
-      <Notice
-        tone="info"
-        title="A few details and FLOVA can plan ahead"
-        action={
-          <div className="flex flex-wrap gap-2">
-            {runway.missingInputs.some((m) => m.startsWith("Balance")) ? (
-              <Link to="/checkin" className="inline-flex min-h-[44px] items-center rounded-full bg-sky-700 px-4 text-xs font-semibold text-white">Check in balance</Link>
-            ) : null}
-            {runway.missingInputs.some((m) => m.startsWith("Daily")) ? (
-              <Link to="/profile" className="inline-flex min-h-[44px] items-center rounded-full bg-white border border-sky-200 px-4 text-xs font-semibold text-sky-900">Set daily spending</Link>
-            ) : null}
-          </div>
-        }
-      >
-        Missing: {runway.missingInputs.join(", ") || runway.reason}
-      </Notice>
-    );
-  }
-  if (runway.firstShortfallDate) {
-    const n = Math.max(0, daysFromToday(runway.firstShortfallDate, today));
-    return (
-      <StatusLink to="/insights" tone="danger" icon={<IconAlert size={20} />} title={`Possible shortfall ${n === 0 ? "today" : `in ${n} day${n === 1 ? "" : "s"}`}`}>
-        Your money may run low on {formatDay(runway.firstShortfallDate)}.
-      </StatusLink>
-    );
-  }
-  if (runway.firstBufferShortfallDate) {
-    return (
-      <StatusLink to="/insights" tone="warn" icon={<IconAlert size={20} />} title="Your safety cushion gets used">
-        Spending dips into your cushion on {formatDay(runway.firstBufferShortfallDate)}.
-      </StatusLink>
-    );
-  }
-  return (
-    <StatusLink to="/insights" tone="brand" icon={<IconCheckCircle size={20} />} title="Covered for the next 7 days">
-      Based on your confirmed money, daily spending and bills.
-    </StatusLink>
-  );
-}
-
-function StatusLink({ to, tone, icon, title, children }: { to: string; tone: "danger" | "warn" | "brand"; icon: React.ReactNode; title: string; children: React.ReactNode }) {
-  const tones = {
-    danger: "bg-red-50 border-red-100 text-red-900 [&_.ic]:text-red-600",
-    warn: "bg-amber-50 border-amber-100 text-amber-950 [&_.ic]:text-amber-600",
-    brand: "bg-white border-line text-ink [&_.ic]:text-brand-700",
-  }[tone];
-  return (
-    <Link to={to} className={cx("flex items-center gap-3 rounded-2xl border p-3.5 shadow-card", tones)}>
-      <span className="ic shrink-0">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-bold">{title}</span>
-        <span className="block text-[12.5px] opacity-80">{children}</span>
-      </span>
-      <IconChevronRight size={18} className="opacity-50 shrink-0" />
-    </Link>
-  );
-}

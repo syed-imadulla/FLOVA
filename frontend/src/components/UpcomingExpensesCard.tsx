@@ -21,9 +21,9 @@ export interface UpcomingExpensesCardProps {
 
 const COVERAGE_BADGE: Record<CoverageStatus, { label: string; tone: string }> = {
   covered: { label: "Covered (7d)", tone: "bg-brand-50 text-brand-700" },
-  partially_covered: { label: "Partially covered", tone: "bg-amber-50 text-amber-800" },
-  not_covered: { label: "Not covered", tone: "bg-red-50 text-red-700" },
-  insufficient_data: { label: "Needs check-in", tone: "bg-[#F1F3EE] text-ink-soft" },
+  partially_covered: { label: "Partially covered", tone: "bg-haldi-50 text-haldi-800" },
+  not_covered: { label: "Not covered", tone: "bg-terra-50 text-terra-700" },
+  insufficient_data: { label: "Needs check-in", tone: "bg-[#F5EEE0] text-ink-soft" },
 };
 
 function windowLabel(item: UpcomingExpenseItem): string {
@@ -135,9 +135,9 @@ export function UpcomingExpensesCard({ assessment }: UpcomingExpensesCardProps) 
                       className={cx(
                         "text-[11.5px]",
                         isOverdue
-                          ? "text-red-700 font-semibold"
+                          ? "text-terra-700 font-semibold"
                           : isToday
-                            ? "text-amber-800 font-semibold"
+                            ? "text-haldi-800 font-semibold"
                             : "text-ink-muted"
                       )}
                     >

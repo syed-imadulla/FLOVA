@@ -9,11 +9,13 @@ import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
 import { deleteTransaction, updateTransaction } from "../services/data";
 import { deleteReceiptObjectQuietly, getReceiptSignedUrl } from "../services/receiptStorage";
+import { formatINR } from "../lib/money";
 import type { ActivityItem } from "../types/contracts";
-import { Button, Card, Chip, EmptyState, Notice, Screen, Sheet, Skeleton, relativeDayLabel } from "../ui/kit";
-import { IconActivity, IconTrash } from "../ui/icons";
+import { L } from "../ui/labels";
+import { Button, Card, EmptyState, Notice, Screen, Sheet, Skeleton, cx, relativeDayLabel } from "../ui/kit";
+import { IconActivity, IconTrash, IconWallet } from "../ui/icons";
 
-type Filter = "all" | "income" | "expense" | "checkin";
+type Filter = "all" | "income" | "expense";
 
 export function ActivityScreen() {
   const location = useLocation();
@@ -31,20 +33,34 @@ export function ActivityScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const groups = useMemo(() => {
-    const list = (items ?? []).filter((it) => {
+  const filteredItems = useMemo(() => {
+    return (items ?? []).filter((it) => {
+      // Balance check-ins are snapshots, not money moving: they stay out of the list.
+      if (it.kind === "checkin") return false;
       if (filter === "all") return true;
-      if (filter === "checkin") return it.kind === "checkin";
       return (it.kind === "transaction" || it.kind === "payout_receipt") && it.type === filter;
     });
+  }, [items, filter]);
+
+  const groups = useMemo(() => {
     const map = new Map<string, ActivityItem[]>();
-    for (const it of list) {
+    for (const it of filteredItems) {
       const key = it.date || it.timestamp.slice(0, 10);
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(it);
     }
     return [...map.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
-  }, [items, filter]);
+  }, [filteredItems]);
+
+  const notMinePaise = useMemo(() => {
+    let sum = 0;
+    for (const it of filteredItems) {
+      if (it.ownership === "not_mine" && typeof it.amountPaise === "number") {
+        sum += it.amountPaise;
+      }
+    }
+    return sum;
+  }, [filteredItems]);
 
   function open(it: ActivityItem) {
     if (it.kind === "expected_payout") navigate("/payouts");
@@ -53,8 +69,8 @@ export function ActivityScreen() {
 
   return (
     <Screen
-      title="Your money activity"
-      subtitle="Everything you've recorded"
+      title={L.activity.en}
+      subtitle="Every rupee"
       right={
         <Link
           to="/import"
@@ -71,14 +87,23 @@ export function ActivityScreen() {
         {(
           [
             ["all", "All"],
-            ["income", "Income"],
-            ["expense", "Expense"],
-            ["checkin", "Check-ins"],
+            ["income", "↓ Money in"],
+            ["expense", "↑ Money out"],
           ] as Array<[Filter, string]>
         ).map(([v, l]) => (
-          <Chip key={v} active={filter === v} onClick={() => setFilter(v)}>
+          <button
+            key={v}
+            type="button"
+            onClick={() => setFilter(v)}
+            className={cx(
+              "min-h-[44px] rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition-colors",
+              filter === v
+                ? "bg-ink text-white"
+                : "bg-white text-ink border-[1.5px] border-line"
+            )}
+          >
             {l}
-          </Chip>
+          </button>
         ))}
       </div>
 
@@ -98,17 +123,55 @@ export function ActivityScreen() {
           </EmptyState>
         </Card>
       ) : (
-        groups.map(([date, list]) => (
-          <section key={date} className="space-y-2">
-            <h2 className="text-[13px] font-bold text-ink-soft px-1">{relativeDayLabel(date, today)}</h2>
-            <Card className="p-1 divide-y divide-line">
-              {list.map((it) => (
-                <ActivityRow key={`${it.kind}-${it.id}`} item={it} onClick={it.kind === "checkin" ? undefined : () => open(it)} />
-              ))}
-            </Card>
-          </section>
-        ))
+        groups.map(([date, list]) => {
+          let net = 0;
+          let hasPersonalTx = false;
+          for (const it of list) {
+            if (it.ownership === "not_mine") continue;
+            if (it.kind === "checkin" || it.kind === "expected_payout") continue;
+            if (it.type === "income") {
+              net += it.amountPaise ?? 0;
+              hasPersonalTx = true;
+            } else if (it.type === "expense") {
+              net -= it.amountPaise ?? 0;
+              hasPersonalTx = true;
+            }
+          }
+          return (
+            <section key={date} className="space-y-2">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="font-display text-[17px] font-bold text-ink">{relativeDayLabel(date, today)}</h2>
+                {hasPersonalTx ? (
+                  <span
+                    className={cx(
+                      "font-display tabular-nums text-[14px] font-bold rounded-full px-2.5 py-0.5",
+                      net >= 0 ? "bg-brand-50 text-brand-800" : "bg-terra-50 text-terra-800"
+                    )}
+                  >
+                    {net >= 0 ? `+${formatINR(net)}` : `−${formatINR(Math.abs(net))}`}
+                  </span>
+                ) : null}
+              </div>
+              <div className="bg-white border-[1.5px] border-line rounded-[22px] overflow-hidden divide-y divide-[#F3EADA]">
+                {list.map((it) => (
+                  <ActivityRow key={`${it.kind}-${it.id}`} item={it} onClick={it.kind === "checkin" ? undefined : () => open(it)} />
+                ))}
+              </div>
+            </section>
+          );
+        })
       )}
+
+      {notMinePaise > 0 ? (
+        <div className="bg-indigo-50 rounded-[18px] px-3.5 py-3 flex items-center gap-3">
+          <span className="w-10 h-10 shrink-0 rounded-xl bg-white text-indigo-700 flex items-center justify-center">
+            <IconWallet size={20} />
+          </span>
+          <p className="text-[14px] leading-snug text-indigo-700">
+            <b>{formatINR(notMinePaise)} is not yours</b> · COD cash to give back. We keep it apart.
+          </p>
+        </div>
+      ) : null}
 
       <Sheet open={!!editing} onClose={() => setEditing(null)} title="Edit entry">
         {editing ? (
@@ -222,7 +285,7 @@ function EditBody({ item, onDone }: { item: ActivityItem; onDone: () => void }) 
               <button
                 type="button"
                 onClick={() => setConfirmRemoveReceipt((v) => !v)}
-                className="text-xs font-semibold text-red-600 px-2 py-1 rounded-lg hover:bg-red-50"
+                className="text-xs font-semibold text-terra-600 px-2 py-1 rounded-lg hover:bg-terra-50"
               >
                 Remove
               </button>
@@ -254,7 +317,7 @@ function EditBody({ item, onDone }: { item: ActivityItem; onDone: () => void }) 
             )
           ) : null}
           {confirmRemoveReceipt ? (
-            <div className="p-2 rounded-xl bg-red-50/70 border border-red-200 space-y-2">
+            <div className="p-2 rounded-xl bg-terra-50/70 border border-terra-200 space-y-2">
               <p className="text-xs text-ink">Remove this receipt image from private storage?</p>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="secondary" className="h-8 text-xs" onClick={() => setConfirmRemoveReceipt(false)} disabled={receiptBusy}>

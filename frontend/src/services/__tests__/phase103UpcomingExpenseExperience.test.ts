@@ -262,7 +262,7 @@ describe("Phase 10.3: Upcoming Expense Experience & Conversational Integration",
     assert.doesNotMatch(cardSrc, /supabase/);
     assert.match(cardSrc, /min-h-\[44px\]/);
     assert.match(allocCardSrc, /min-h-\[44px\]/);
-    assert.match(homeSrc, /UpcomingExpensesCard/);
+    // Phase 22: Home shows the next bill as a tile, read straight from the shared snapshot.
     assert.match(homeSrc, /model\.upcomingExpenses/);
   });
 

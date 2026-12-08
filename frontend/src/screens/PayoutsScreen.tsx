@@ -40,14 +40,14 @@ export function PayoutsScreen() {
   const totalOpen = open.reduce((s, p) => s + Math.max(0, toPaise(p.expected_amount) - toPaise(p.received_amount)), 0);
 
   return (
-    <Screen title="Expected payments" subtitle="Money you're owed, not counted until received" back="/more">
+    <Screen title="Coming money" subtitle="Not counted until it reaches you" back="/more">
       {nav?.aiNote ? <Notice tone="success">{nav.aiNote}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       <Card tone="warn" className="p-4 flex items-center gap-3">
-        <IconClock className="text-amber-700 shrink-0" />
+        <IconClock className="text-haldi-700 shrink-0" />
         <div className="flex-1">
-          <p className="text-[13px] text-amber-900">Still to receive</p>
+          <p className="text-[13px] text-haldi-900">Still to receive</p>
           <p className="text-[22px] font-extrabold tabular-nums text-ink">{loading ? "…" : formatINR(totalOpen)}</p>
         </div>
       </Card>

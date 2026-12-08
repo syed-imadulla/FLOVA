@@ -578,12 +578,6 @@ export function GroupsScreen() {
               Remaining: <strong className="text-ink">{formatINR(settlingSplit.remaining_amount_paise)}</strong>
             </p>
             {settleErr ? <Notice tone="danger">{settleErr}</Notice> : null}
-            <Chip
-              active={parseRupees(settleAmount) === settlingSplit.remaining_amount_paise}
-              onClick={() => setSettleAmount((settlingSplit.remaining_amount_paise / 100).toString())}
-            >
-              Full ({formatINR(settlingSplit.remaining_amount_paise)})
-            </Chip>
             <Field label="Amount">
               {(id) => <MoneyInput id={id} value={settleAmount} onChange={setSettleAmount} large />}
             </Field>
@@ -615,7 +609,7 @@ export function GroupsScreen() {
                     b.netBalanceWithYouPaise > 0
                       ? "text-brand-700"
                       : b.netBalanceWithYouPaise < 0
-                        ? "text-amber-700"
+                        ? "text-haldi-700"
                         : "text-ink-muted"
                   )}
                 >
@@ -669,14 +663,14 @@ export function GroupsScreen() {
                           setDeletingExpenseId(isConfirmingDelete ? null : e.id);
                           setExpDeleteErr(null);
                         }}
-                        className="text-xs font-semibold text-red-600 px-2 py-1 rounded-lg hover:bg-red-50"
+                        className="text-xs font-semibold text-terra-600 px-2 py-1 rounded-lg hover:bg-terra-50"
                       >
                         Delete
                       </button>
                     </div>
                   </div>
                   {isConfirmingDelete ? (
-                    <div className="p-2.5 rounded-xl bg-red-50/70 border border-red-200 space-y-2">
+                    <div className="p-2.5 rounded-xl bg-terra-50/70 border border-terra-200 space-y-2">
                       <p className="text-xs text-ink">
                         Delete <strong>{e.description}</strong>? This removes its splits and any linked personal expense.
                       </p>
@@ -732,7 +726,7 @@ export function GroupsScreen() {
                                   const targetName =
                                     sp.direction === "you_owe" ? payerName : mName;
                                   setSettlingSplit({ ...sp, memberName: targetName });
-                                  setSettleAmount("");
+                                  setSettleAmount((sp.remaining_amount_paise / 100).toString());
                                   setSettleNote("");
                                   setSettleErr(null);
                                 }}
@@ -755,7 +749,7 @@ export function GroupsScreen() {
                                         type="button"
                                         disabled={reversingSettle}
                                         onClick={() => handleReverseSettlement(st.id)}
-                                        className="font-semibold text-red-600 hover:underline"
+                                        className="font-semibold text-terra-600 hover:underline"
                                       >
                                         Confirm
                                       </button>
@@ -778,7 +772,7 @@ export function GroupsScreen() {
                                         setReversingSettlementId(st.id);
                                         setReverseErr(null);
                                       }}
-                                      className="font-semibold text-amber-700 hover:underline"
+                                      className="font-semibold text-haldi-700 hover:underline"
                                     >
                                       Reverse
                                     </button>
@@ -811,8 +805,8 @@ export function GroupsScreen() {
   // Group List View (/groups)
   return (
     <Screen
-      title="Groups"
-      subtitle="Split bills and settle shared expenses"
+      title="Group"
+      subtitle="Share costs with friends"
       back="/more"
       right={
         <button

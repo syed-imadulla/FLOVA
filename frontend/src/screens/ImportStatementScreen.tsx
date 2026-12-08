@@ -205,7 +205,7 @@ export function ImportStatementScreen() {
   }
 
   return (
-    <Screen title="Import bank statement" subtitle="Upload a CSV statement to review and add transactions" back="/activity">
+    <Screen title="Bank statement" subtitle="Add many entries from your bank file" back="/activity">
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       {step === "select" ? (
@@ -405,7 +405,7 @@ export function ImportStatementScreen() {
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-[13px]">
-              <div className="rounded-xl bg-[#F4F6F2] p-3">
+              <div className="rounded-xl bg-[#F5EEE0] p-3">
                 <p className="text-ink-muted text-[12px]">Transactions found</p>
                 <p className="text-[18px] font-extrabold tabular-nums text-ink">{summary.totalRows}</p>
               </div>
@@ -468,7 +468,7 @@ export function ImportStatementScreen() {
                     </div>
 
                     {r.reviewReason ? (
-                      <p className="text-[12px] text-amber-800 bg-amber-50 rounded-lg px-2.5 py-1.5">
+                      <p className="text-[12px] text-haldi-800 bg-haldi-50 rounded-lg px-2.5 py-1.5">
                         {r.reviewReason}
                       </p>
                     ) : null}

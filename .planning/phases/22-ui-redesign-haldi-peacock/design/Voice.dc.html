@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FLOVA Voice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#08483D}
+a{color:inherit;text-decoration:none}
+.num{font-family:'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+@keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.anim{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#0E6E5D 0%,#08483D 60%,#063A31 100%);font-family:'Hind',sans-serif;color:#FFFFFF;display:flex;flex-direction:column">
+
+  <!-- Top bar -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 18px 0">
+    <a href="Main.dc.html" aria-label="Close" style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <div style="display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px">
+      <sc-for list="{{ langs }}" as="l" hint-placeholder-count="3">
+        <button type="button" onClick="{{ l.pick }}" style="{{ l.style }}">{{ l.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- LISTENING -->
+  <sc-if value="{{ isListening }}">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:34px 24px 0;text-align:center">
+      <span style="font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:700;line-height:1.2">Bolo, main sun raha hoon</span>
+      <span style="font-size:16px;opacity:.8;margin-top:4px">Speak in any language</span>
+
+      <div style="position:relative;width:200px;height:200px;margin-top:44px;display:flex;align-items:center;justify-content:center">
+        <span class="anim" style="position:absolute;inset:20px;border-radius:50%;background:#F2B32B;animation:ring 1.8s ease-out infinite"></span>
+        <span class="anim" style="position:absolute;inset:20px;border-radius:50%;background:#F2B32B;animation:ring 1.8s ease-out .9s infinite"></span>
+        <button type="button" onClick="{{ stop }}" aria-label="Stop listening" style="position:relative;width:150px;height:150px;border-radius:50%;border:none;background:#F2B32B;box-shadow:0 14px 40px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#3B2A06" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+        </button>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:5px;height:44px;margin-top:30px" aria-hidden="true">
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="13">
+          <span class="anim" style="{{ b.style }}"></span>
+        </sc-for>
+      </div>
+
+      <div style="margin-top:22px;background:rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;width:100%;box-sizing:border-box;text-align:left">
+        <div style="font-size:13px;opacity:.7">You said</div>
+        <div style="font-size:19px;line-height:1.35;margin-top:2px">“Aaj bike repair se <b>hazaar rupaye</b> mile…”</div>
+      </div>
+      <div style="font-size:14px;opacity:.75;margin-top:16px">Tap the mic when you finish</div>
+    </div>
+  </sc-if>
+
+  <!-- REVIEW -->
+  <sc-if value="{{ isReview }}">
+    <div style="flex:1;display:flex;flex-direction:column;padding:24px 18px 26px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:44px;height:44px;border-radius:50%;background:#F2B32B;display:flex;align-items:center;justify-content:center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B2A06" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10H4z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></span>
+        <span style="font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:700">Is this right?</span>
+      </div>
+      <div style="font-size:15px;opacity:.8;margin:2px 0 0 54px">क्या यह सही है?</div>
+
+      <div style="margin-top:20px;background:#FBF6EC;color:#1F1A14;border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="background:#E3F1EC;color:#08483D;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#08483D" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>Money in</span>
+          <span style="font-size:14px;color:#5E554A">Today · Cash</span>
+        </div>
+        <span class="num" style="font-size:52px;font-weight:800;line-height:1;color:#08483D">₹1,000</span>
+        <div style="display:flex;align-items:center;gap:12px;border-top:1.5px dashed #EADFCB;padding-top:14px">
+          <span style="width:44px;height:44px;border-radius:14px;background:#E3F1EC;display:flex;align-items:center;justify-content:center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#08483D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2 2-2-1-1-2z"></path></svg></span>
+          <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">Bike repair</span><span style="font-size:13px;color:#5E554A">Work income · yours</span></div>
+        </div>
+      </div>
+
+      <div style="flex:1"></div>
+      <button type="button" onClick="{{ save }}" style="height:64px;border-radius:20px;border:none;background:#F2B32B;color:#3B2A06;font-family:'Baloo 2',sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B2A06" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Yes, save · हाँ</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <button type="button" style="height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#FFFFFF;font-family:'Hind',sans-serif;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Change</button>
+        <button type="button" onClick="{{ restart }}" style="height:56px;border-radius:18px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#FFFFFF;font-family:'Hind',sans-serif;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>No · नहीं</button>
+      </div>
+      <div style="text-align:center;font-size:14px;opacity:.75;margin-top:12px">Or just say “haan, save karo”</div>
+    </div>
+  </sc-if>
+
+  <!-- SAVED -->
+  <sc-if value="{{ isSaved }}">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px 40px;text-align:center">
+      <span style="width:120px;height:120px;border-radius:50%;background:#F2B32B;display:flex;align-items:center;justify-content:center">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#3B2A06" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+      <span style="font-family:'Baloo 2',sans-serif;font-size:30px;font-weight:700;margin-top:22px">Saved ₹1,000</span>
+      <span style="font-size:17px;opacity:.85;margin-top:4px">Now you can spend ₹1,105 today</span>
+      <div style="display:flex;flex-direction:column;gap:10px;width:100%;margin-top:34px">
+        <button type="button" onClick="{{ restart }}" style="height:60px;border-radius:20px;border:none;background:#FFFFFF;color:#08483D;font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:700;cursor:pointer">Add another</button>
+        <a href="Main.dc.html" style="height:56px;border-radius:20px;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600">Go home</a>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 'listen', lang: 'hi' }; }
+  renderVals() {
+    const s = this.state.step;
+    const hs = [14, 26, 38, 22, 44, 30, 18, 36, 42, 24, 32, 16, 28];
+    const bars = hs.map((h, i) => ({
+      style: 'display:block;width:6px;border-radius:3px;background:#FFFFFF;opacity:.85;height:' + h + 'px;animation:wave ' + (0.8 + (i % 4) * 0.15) + 's ease-in-out ' + (i * 0.07).toFixed(2) + 's infinite'
+    }));
+    const pill = (on) => 'border:none;cursor:pointer;min-height:40px;border-radius:999px;padding:0 12px;font-family:Hind,sans-serif;font-size:15px;font-weight:600;' + (on ? 'background:#FFFFFF;color:#08483D' : 'background:transparent;color:#FFFFFF');
+    const langs = [['hi', 'हिंदी'], ['kn', 'ಕನ್ನಡ'], ['en', 'English']].map((l) => ({
+      label: l[1], style: pill(this.state.lang === l[0]), pick: () => this.setState({ lang: l[0] })
+    }));
+    return {
+      bars, langs,
+      isListening: s === 'listen', isReview: s === 'review', isSaved: s === 'saved',
+      stop: () => this.setState({ step: 'review' }),
+      save: () => this.setState({ step: 'saved' }),
+      restart: () => this.setState({ step: 'listen' })
+    };
+  }
+}
+</script>
+</body>
+</html>

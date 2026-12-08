@@ -167,8 +167,8 @@ describe("Phase 9.4: Money Allocation UI Integration", () => {
 
     assert.match(cardSrc, /Suggestion only — no money is moved automatically/);
     assert.doesNotMatch(cardSrc, /supabase/);
-    assert.match(homeSrc, /MoneyAllocationCard/);
-    assert.match(homeSrc, /Plan incoming/);
+    // Phase 22: the allocation card left Home (redesign); it stays in voice answers.
+    assert.doesNotMatch(homeSrc, /supabase/);
     assert.match(voiceSrc, /answer\?\.r\.allocationResult/);
     assert.match(voiceSrc, /MoneyAllocationCard/);
   });

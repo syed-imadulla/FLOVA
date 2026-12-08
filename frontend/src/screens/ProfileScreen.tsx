@@ -8,8 +8,8 @@ import { toPaiseOrNull } from "../lib/money";
 import { parseOptionalRupees } from "../profile/parseRupees";
 import { useProfile } from "../profile/useProfile";
 import { signOut } from "../services/auth";
-import { INCOME_VARIABILITIES, PAYOUT_PATTERNS, WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
-import { Button, Card, Field, MoneyInput, Notice, Screen, SectionTitle, SelectInput, Skeleton, TextInput } from "../ui/kit";
+import { WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
+import { Button, Card, MoneyInput, Notice, Screen, Skeleton, cx } from "../ui/kit";
 import { IconLogout } from "../ui/icons";
 
 export function ProfileScreen() {
@@ -65,7 +65,7 @@ export function ProfileScreen() {
         safe_runway_buffer: c.paise,
       });
       bump();
-      setMsg({ tone: "success", text: "Saved. Your runway has been updated." });
+      setMsg({ tone: "success", text: "Saved" });
     } catch (er) {
       setMsg({ tone: "danger", text: er instanceof Error ? er.message : "Could not save" });
     } finally {
@@ -75,77 +75,126 @@ export function ProfileScreen() {
 
   if (loading && !profile) {
     return (
-      <Screen title="Profile & settings" back="/more">
+      <Screen title="Profile" subtitle="You and your work" back="/more">
+        <Skeleton className="h-[96px]" />
         <Skeleton className="h-[220px]" />
-        <Skeleton className="h-[260px]" />
+        <Skeleton className="h-[200px]" />
       </Screen>
     );
   }
 
+  const initial = (name.trim() || "F").charAt(0).toUpperCase();
+
   return (
-    <Screen title="Profile & settings" subtitle="What FLOVA uses to plan your money" back="/more">
-      <SectionTitle>About your work</SectionTitle>
-      <Card className="p-4 space-y-4">
-        <Field label="Your name">{(id) => <TextInput id={id} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Name" />}</Field>
-        <Field label="Main work">
-          {(id) => (
-            <SelectInput id={id} value={work} onChange={(e) => setWork(e.target.value as WorkProfile)}>
-              {WORK_PROFILES.map((w) => (
-                <option key={w} value={w}>
-                  {WORK_LABELS[w].icon} {WORK_LABELS[w].label}
-                </option>
-              ))}
-            </SelectInput>
-          )}
-        </Field>
-        <Field label="How your income behaves">
-          {(id) => (
-            <SelectInput id={id} value={variability} onChange={(e) => setVariability(e.target.value as IncomeVariability)}>
-              {INCOME_VARIABILITIES.map((v) => (
-                <option key={v} value={v}>
-                  {VARIABILITY_LABELS[v]}
-                </option>
-              ))}
-            </SelectInput>
-          )}
-        </Field>
-        <Field label="When you usually get paid">
-          {(id) => (
-            <SelectInput id={id} value={payout} onChange={(e) => setPayout(e.target.value as PayoutPattern)}>
-              {PAYOUT_PATTERNS.map((p) => (
-                <option key={p} value={p}>
-                  {PAYOUT_LABELS[p]}
-                </option>
-              ))}
-            </SelectInput>
-          )}
-        </Field>
-        <label className="flex items-start gap-3 rounded-xl bg-[#F4F5F2] p-3 cursor-pointer">
-          <input type="checkbox" className="mt-0.5 h-5 w-5 accent-brand-700" checked={cod} onChange={(e) => setCod(e.target.checked)} />
-          <span className="text-[13px] text-ink-soft">
-            <b className="text-ink">I collect cash for others (COD)</b>
-            <br />
-            Turn on if you hold customer or platform cash that you hand over later.
-          </span>
-        </label>
+    <Screen title="Profile" subtitle="You and your work" back="/more">
+      {/* Who you are */}
+      <div className="rounded-[24px] bg-brand-700 text-white p-4 flex items-center gap-3.5">
+        <span className="w-[58px] h-[58px] shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] font-display text-[26px] font-extrabold flex items-center justify-center">
+          {initial}
+        </span>
+        <div className="flex-1 min-w-0">
+          <label htmlFor="profile-name" className="text-[13px] text-white/80">Your name</label>
+          <input
+            id="profile-name"
+            value={name}
+            maxLength={60}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Type your name"
+            className="block w-full bg-transparent border-b-[1.5px] border-white/40 focus:border-haldi-400 outline-none font-display text-[22px] font-bold text-white placeholder:text-white/50 py-0.5"
+          />
+        </div>
+      </div>
+
+      {/* Work */}
+      <Card className="p-4">
+        <ProfileHeading en="What work do you do?" />
+        <div className="grid grid-cols-3 gap-2 mt-3">
+          {WORK_PROFILES.map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={work === w}
+              onClick={() => setWork(w)}
+              className={cx(
+                "min-h-[76px] rounded-[16px] border-[1.5px] px-1.5 py-2 flex flex-col items-center justify-center gap-1 text-center transition-colors",
+                work === w ? "border-brand-700 bg-brand-50 text-brand-800" : "border-line bg-white text-ink"
+              )}
+            >
+              <span className="text-[22px] leading-none" aria-hidden="true">{WORK_LABELS[w].icon}</span>
+              <span className="text-[12.5px] font-semibold leading-tight">{WORK_LABELS[w].label}</span>
+            </button>
+          ))}
+        </div>
       </Card>
 
-      <SectionTitle>Daily spending</SectionTitle>
-      <Card className="p-4 space-y-4">
-        <Field label="Living costs per day" hint="Food, home, personal. Leave empty if unsure." error={errs.living}>
-          {(id) => <MoneyInput id={id} value={living} onChange={setLiving} invalid={!!errs.living} />}
-        </Field>
-        <Field label="Work costs per day" hint="Fuel, phone, tools, supplies" error={errs.work}>
-          {(id) => <MoneyInput id={id} value={workCost} onChange={setWorkCost} invalid={!!errs.work} />}
-        </Field>
-        <Field label="Safety cushion" hint="Money to keep aside for emergencies. FLOVA warns you before it's used." error={errs.cushion}>
-          {(id) => <MoneyInput id={id} value={cushion} onChange={setCushion} invalid={!!errs.cushion} />}
-        </Field>
+      {/* Pay */}
+      <Card className="p-4">
+        <ProfileHeading en="How do you get paid?" />
+        <ChoicePills
+          options={[
+            { value: "daily", label: "Every day" },
+            { value: "weekly", label: "Every week" },
+            { value: "per_job", label: "After each job" },
+            { value: "variable", label: "Different times" },
+            ...(payout === "milestone" ? [{ value: "milestone", label: PAYOUT_LABELS.milestone }] : []),
+          ]}
+          value={payout}
+          onChange={(v) => setPayout(v as PayoutPattern)}
+        />
+        <div className="h-5" />
+        <ProfileHeading en="Is your income the same every week?" />
+        <ChoicePills
+          options={[
+            { value: "regular", label: "Yes, about the same" },
+            { value: "variable", label: "No, it changes" },
+            { value: "seasonal", label: "Depends on season" },
+            { value: "unpredictable", label: "Hard to say" },
+            ...(variability === "intermittent" ? [{ value: "intermittent", label: VARIABILITY_LABELS.intermittent }] : []),
+          ]}
+          value={variability}
+          onChange={(v) => setVariability(v as IncomeVariability)}
+        />
+        <div className="h-5" />
+        <ProfileHeading en="Do you carry cash for customers or a company?" />
+        <p className="text-[13px] text-ink-muted mt-0.5">Like cash on delivery. FLOVA keeps it apart from your money.</p>
+        <ChoicePills
+          options={[
+            { value: "yes", label: "Yes" },
+            { value: "no", label: "No" },
+          ]}
+          value={cod ? "yes" : "no"}
+          onChange={(v) => setCod(v === "yes")}
+        />
+      </Card>
+
+      {/* Daily spending */}
+      <Card className="p-4 space-y-5">
+        <AmountQuestion
+          question="How much do you spend at home each day?"
+          hint="Food, rent, family. Leave empty if unsure."
+          value={living}
+          onChange={setLiving}
+          error={errs.living}
+        />
+        <AmountQuestion
+          question="How much do you spend on work each day?"
+          hint="Fuel, phone, tools."
+          value={workCost}
+          onChange={setWorkCost}
+          error={errs.work}
+        />
+        <AmountQuestion
+          question="How much do you want to always keep safe?"
+          hint="For emergencies. FLOVA warns you before you touch it."
+          value={cushion}
+          onChange={setCushion}
+          error={errs.cushion}
+        />
       </Card>
 
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
       <Button onClick={submit} loading={saving}>
-        Save changes
+        Save
       </Button>
 
       <button
@@ -161,10 +210,69 @@ export function ProfileScreen() {
             setSigningOut(false);
           }
         }}
-        className="w-full h-12 rounded-xl bg-white border border-line flex items-center justify-center gap-2 text-[15px] font-semibold text-red-700 mt-2"
+        className="w-full min-h-[48px] rounded-[18px] bg-white border-[1.5px] border-terra-600/40 flex items-center justify-center gap-2 text-[15px] font-semibold text-terra-600"
       >
         <IconLogout size={18} /> {signingOut ? "Signing out…" : "Sign out"}
       </button>
     </Screen>
+  );
+}
+
+function ProfileHeading({ en }: { en: string }) {
+  return <h2 className="font-display text-[18px] font-bold leading-snug text-ink">{en}</h2>;
+}
+
+function AmountQuestion({
+  question,
+  hint,
+  value,
+  onChange,
+  error,
+}: {
+  question: string;
+  hint: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+}) {
+  const id = question.replace(/\W+/g, "-").toLowerCase();
+  return (
+    <div>
+      <label htmlFor={id} className="block font-display text-[18px] font-bold leading-snug text-ink">
+        {question}
+      </label>
+      <p className="text-[13px] text-ink-muted mt-0.5 mb-2">{hint}</p>
+      <MoneyInput id={id} value={value} onChange={onChange} invalid={!!error} />
+      {error ? <p className="mt-1 text-[13px] font-semibold text-terra-700">{error}</p> : null}
+    </div>
+  );
+}
+
+function ChoicePills({
+  options,
+  value,
+  onChange,
+}: {
+  options: Array<{ value: string; label: string }>;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2 mt-2.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cx(
+            "min-h-[44px] rounded-full border-[1.5px] px-3.5 text-[14px] font-semibold transition-colors",
+            value === o.value ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink"
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
