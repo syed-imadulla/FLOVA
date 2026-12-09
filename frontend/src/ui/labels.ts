@@ -35,4 +35,32 @@ export const L = {
   addByHand: { en: "Write entry", hi: "लिखें" },
   askFlova: { en: "Ask FLOVA", hi: "मदद" },
   tagline: { en: "FLOVA", hi: "हर रुपये की कहानी" },
+  slowWeekPotTitle: { en: "Slow-week money", hi: "धीमे हफ्ते का पैसा" },
+  stabilityLearning: {
+    en: "Log 3 weeks of earnings and FLOVA will learn your normal week.",
+    hi: "3 हफ्ते की कमाई दर्ज करें, FLOVA आपका सामान्य हफ्ता सीख लेगा।",
+  },
+  stabilityNotNow: { en: "Not now", hi: "अभी नहीं" },
+  stabilityLeanPrompt: {
+    en: "Short this week. Use {amount} of your slow-week money instead of borrowing?",
+    hi: "इस हफ्ते कम है। उधार लेने के बजाय धीमे हफ्ते के पैसे में से {amount} इस्तेमाल करें?",
+  },
+  stabilityUseBtn: { en: "Use {amount}", hi: "{amount} इस्तेमाल करें" },
+  stabilityGoodPrompt: {
+    en: "Good week! You earned {extra} more than normal. Keep {keep} for a slow week?",
+    hi: "अच्छा हफ्ता! आपने सामान्य से {extra} ज़्यादा कमाया। धीमे हफ्ते के लिए {keep} रखें?",
+  },
+  stabilityKeepBtn: { en: "Keep {amount}", hi: "{amount} रखें" },
+  stabilityProgress: {
+    en: "Slow-week money {amount} · covers {days} of 7 days",
+    hi: "धीमे हफ्ते का पैसा {amount} · 7 में से {days} दिन चलता है",
+  },
+  stabilityKeptDone: {
+    en: "Kept {amount} in Slow-week money.",
+    hi: "धीमे हफ्ते के पैसे में {amount} रखे गए।",
+  },
+  stabilityUsedDone: {
+    en: "Used {amount} from Slow-week money.",
+    hi: "धीमे हफ्ते के पैसे से {amount} इस्तेमाल किए गए।",
+  },
 } as const satisfies Record<string, BiText>;

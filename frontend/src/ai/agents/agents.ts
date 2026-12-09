@@ -23,6 +23,7 @@ const POT_PURPOSE: Record<PotKind, string> = {
   kids_fees: "Kids' school fees",
   emergency: "Emergency money for sudden needs",
   festival: "A festival",
+  lean_week: "Slow-week money for short weeks",
   general: "Something the user is saving for",
 };
 

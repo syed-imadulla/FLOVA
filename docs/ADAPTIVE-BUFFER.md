@@ -13,10 +13,10 @@ $$\text{Daily Burn} = \text{Daily Living Estimate} + \text{Daily Work Estimate}$
 $$\text{Recommended Buffer Amount} = \text{Daily Burn} \times \text{Buffer Days}$$
 
 Where:
-- **`Buffer Days`**: Defaults to 3 to 7 days, scaling up to 14–21 days depending on user profile:
+- **`Buffer Days`**: Defaults to 3 to 7 days, scaling up to 14–18 days depending on user profile:
   - `income_variability = 'regular'`: 3–5 days buffer.
   - `income_variability = 'variable'`: 7–10 days buffer.
-  - `income_variability = 'unpredictable'`: 14–21 days buffer.
+  - `income_variability = 'unpredictable'`: 14–18 days buffer.
 
 ---
 

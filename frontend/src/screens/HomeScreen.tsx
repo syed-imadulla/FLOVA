@@ -4,12 +4,17 @@ import { Link } from "react-router-dom";
 import { cancelTodaysCheckinNudge } from "../notifications/reminderScheduler";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
-import { formatINR } from "../lib/money";
+import { formatINR, toPaise } from "../lib/money";
 import { useProfile } from "../profile/useProfile";
 import { buildHomeDashboardModel } from "../app/homeDashboardModel";
 import { useActivity } from "../app/useActivity";
 import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { useDataVersion } from "../data/DataVersionProvider";
+import { listTransactions } from "../services/data";
+import { analyzeWeekPattern } from "../stability/weekPattern";
+import type { Transaction } from "../types/contracts";
+import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
 import { needsCheckinToday } from "../checkin/voiceCheckin";
@@ -21,8 +26,28 @@ import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsi
 export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
-  const { data: intel, loading, error } = useFinancialIntelligence({ horizonDays: 7 });
+  const { version, bump } = useDataVersion();
+  const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
+  const [stabilityTxs, setStabilityTxs] = useState<Transaction[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setStabilityTxs([]);
+      return;
+    }
+    listTransactions({ from: shiftISODate(today, -63), to: today, limit: 1000 })
+      .then((txs) => {
+        if (active) setStabilityTxs(txs);
+      })
+      .catch(() => {
+        if (active) setStabilityTxs([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, today, version]);
   const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
   const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
   const weekBars = useMemo(() => buildWeekChart(weekActivity.items ?? [], today, "week").bars, [weekActivity.items, today]);
@@ -104,6 +129,37 @@ export function HomeScreen() {
       el.scrollTo({ left: idx * step, behavior: "smooth" });
     }
   };
+
+  const leanWeekGoal = useMemo(
+    () =>
+      wishGoals.find(
+        (g) => g.category === "lean_week" && (g.status === "active" || g.status === "completed")
+      ) ?? null,
+    [wishGoals]
+  );
+  const slowWeekPotBalancePaise = leanWeekGoal ? toPaise(leanWeekGoal.saved_amount) : 0;
+  const dailyEssentialCostPaise =
+    toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
+
+  const weekPattern = useMemo(
+    () =>
+      analyzeWeekPattern({
+        transactions: stabilityTxs,
+        todayISO: today,
+        dailyEssentialCostPaise,
+        safeToSpendThisWeekPaise: intel?.safeToSpendThisWeekPaise ?? 0,
+        shortfallBeforeNextIncomePaise: intel?.safeToSpend?.shortfallPaise ?? 0,
+        slowWeekPotBalancePaise,
+      }),
+    [
+      stabilityTxs,
+      today,
+      dailyEssentialCostPaise,
+      intel?.safeToSpendThisWeekPaise,
+      intel?.safeToSpend?.shortfallPaise,
+      slowWeekPotBalancePaise,
+    ]
+  );
 
   // Next bill for 2x2 tile
   const nextBill = useMemo(() => {
@@ -345,6 +401,19 @@ export function HomeScreen() {
             </span>
             <IconChevronRight size={20} className="text-ink-muted shrink-0" />
           </Link>
+        ) : null}
+        {user?.id && intel && !loading ? (
+          <StabilityCard
+            userId={user.id}
+            todayISO={today}
+            pattern={weekPattern}
+            leanWeekGoal={leanWeekGoal}
+            potBalancePaise={slowWeekPotBalancePaise}
+            onUpdated={async () => {
+              bump();
+              await reloadIntel();
+            }}
+          />
         ) : null}
         {/* Useful for you */}
         <div>

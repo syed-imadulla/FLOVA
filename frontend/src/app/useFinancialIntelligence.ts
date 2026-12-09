@@ -13,6 +13,7 @@ import { monthRange } from "../engine/monthSummary";
 import { listTransactions, loadRunwayInput } from "../services/data";
 import { listGroupExpenses } from "../services/groupExpenses";
 import { listWishGoals } from "../services/wish";
+import { computeLeanWeekReservedPaise } from "../stability/weekPattern";
 import type {
   GroupExpense,
   ISODate,
@@ -72,8 +73,12 @@ export interface UseFinancialIntelligenceResult {
   rawInput: RunwayInput | null;
   /** Recent own transactions (30-day history plus current month); null while loading. */
   transactions: Transaction[] | null;
+  /** Persistent savings goals (used by stability pot and wish). */
+  wishGoals: WishGoal[];
   reload: () => Promise<void>;
 }
+
+export { computeLeanWeekReservedPaise };
 
 function buildCreditorNameMap(
   runwayInput: RunwayInput,
@@ -203,6 +208,8 @@ export function useFinancialIntelligence(
 
   const data = useMemo<FinancialIntelligenceSnapshot | null>(() => {
     if (!loaded || error) return null;
+    const effectiveReservedGoalsPaise =
+      options.explicitReservedGoalsPaise ?? computeLeanWeekReservedPaise(loaded.wishGoals);
     return composeFinancialIntelligence({
       runwayInput: loaded.runwayInput,
       monthTransactions: loaded.monthTransactions,
@@ -210,7 +217,7 @@ export function useFinancialIntelligence(
       isPartialHistory: loaded.isPartialHistory,
       wishGoals: loaded.wishGoals,
       localWish: loaded.localWish,
-      explicitReservedGoalsPaise: options.explicitReservedGoalsPaise,
+      explicitReservedGoalsPaise: effectiveReservedGoalsPaise,
       explicitWishReservationsById: options.explicitWishReservationsById,
       dailyRepaymentBudgetPaise: options.dailyRepaymentBudgetPaise,
       creditorNamesById: loaded.creditorNamesById,
@@ -250,6 +257,7 @@ export function useFinancialIntelligence(
     data,
     rawInput: loaded?.runwayInput ?? null,
     transactions,
+    wishGoals: loaded?.wishGoals ?? [],
     reload: load,
   };
 }

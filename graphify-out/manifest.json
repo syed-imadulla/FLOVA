@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1796819842.9143608,
-    "seen": 1796825268.9476779,
-    "ast_hash": "5d5086711cc5a9caa16feecdae32dfd0",
+    "mtime": 1796838061.925971,
+    "seen": 1796838333.5312374,
+    "ast_hash": "0983e74222fd86ea197f3e996af88da9",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796834904.4873981,
-    "seen": 1796836586.2493284,
-    "ast_hash": "60f8771ac8e4f3f4f32f642ae5e10dc3",
+    "mtime": 1796838128.9113033,
+    "seen": 1796838333.5451453,
+    "ast_hash": "f3212baf80df4d3fa739cd7e939b9159",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -1266,14 +1266,14 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaFooter.tsx": {
-    "mtime": 1796835973.3289483,
-    "seen": 1796836586.2378824,
+    "mtime": 1796836831.303514,
+    "seen": 1796838333.533763,
     "ast_hash": "2188025bd4bafa899c0a827a2c064f8e",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHero.tsx": {
-    "mtime": 1796835973.3339481,
-    "seen": 1796836586.237884,
+    "mtime": 1796836831.303514,
+    "seen": 1796838333.5337644,
     "ast_hash": "5f207773a6806a111c2aabfb181aa3d4",
     "semantic_hash": ""
   },
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796825470.5819669,
-    "seen": 1796826603.46632,
-    "ast_hash": "73b8c6d0e5972080a6af769fe094c369",
+    "mtime": 1796838144.5141475,
+    "seen": 1796838333.537066,
+    "ast_hash": "182067d5f572c44e0e906932c1f5ceae",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -1680,9 +1680,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/wish.ts": {
-    "mtime": 1796480881.944013,
-    "seen": 1796521987.920636,
-    "ast_hash": "8b03359f92cb5ab392f7ad50eff61d2e",
+    "mtime": 1796838061.8969715,
+    "seen": 1796838333.5404696,
+    "ast_hash": "3d73111f0a210ec0d1d824705f65c11c",
     "semantic_hash": ""
   },
   ".planning/phases/15-conversational-adaptive-financial-intelligence/15-01-PLAN.md": {
@@ -1824,9 +1824,9 @@
     "semantic_hash": ""
   },
   "docs/ADAPTIVE-BUFFER.md": {
-    "mtime": 1795244485.3796837,
-    "seen": 1795417321.4069085,
-    "ast_hash": "c84595c550fa2573f52cc31539aaeb4a",
+    "mtime": 1796838128.9333029,
+    "seen": 1796838333.5452623,
+    "ast_hash": "82d448ba6da46fbb71fadab08ffbb87e",
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
@@ -2454,8 +2454,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaInstallApp.tsx": {
-    "mtime": 1796835973.3219483,
-    "seen": 1796836586.2378895,
+    "mtime": 1796836831.303514,
+    "seen": 1796838333.5338244,
     "ast_hash": "767559927fc5baa1e0342f177ba15768",
     "semantic_hash": ""
   },
@@ -2640,9 +2640,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/useFinancialIntelligence.ts": {
-    "mtime": 1796480881.9260132,
-    "seen": 1796521987.9169855,
-    "ast_hash": "285af275dd2c6832131d84fb81302976",
+    "mtime": 1796838258.7210088,
+    "seen": 1796838333.533219,
+    "ast_hash": "edfcca5824d631a735a6d0989bde7e1a",
     "semantic_hash": ""
   },
   "frontend/src/app/wishIntelligenceModel.ts": {
@@ -3492,9 +3492,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ai/agents/agents.ts": {
-    "mtime": 1796749185.7906735,
-    "seen": 1796780454.834916,
-    "ast_hash": "dee44c679a4c034f2278e74366683f5f",
+    "mtime": 1796838144.4361484,
+    "seen": 1796838333.5324693,
+    "ast_hash": "f41dd07b1bc7ccbb9ef647d53f248b37",
     "semantic_hash": ""
   },
   "frontend/src/ai/agents/fallbackComposer.ts": {
@@ -3570,9 +3570,9 @@
     "semantic_hash": ""
   },
   "frontend/src/wish/pots.ts": {
-    "mtime": 1796480881.945013,
-    "seen": 1796521987.9207625,
-    "ast_hash": "caf32abeb96b6768991529434f84fbbd",
+    "mtime": 1796838061.847972,
+    "seen": 1796838333.5411108,
+    "ast_hash": "baaec96afc02944fa0c49d558512ce17",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phaseEVoiceDayAndBills.test.ts": {
@@ -3600,8 +3600,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/PhoneAppPreview.tsx": {
-    "mtime": 1796836523.7935483,
-    "seen": 1796836586.2379553,
+    "mtime": 1796836831.303514,
+    "seen": 1796838333.5339415,
     "ast_hash": "8926bf30198cde35aaa12cfa75e8991a",
     "semantic_hash": ""
   },
@@ -3696,9 +3696,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ui/labels.ts": {
-    "mtime": 1796749185.7956734,
-    "seen": 1796780454.8420572,
-    "ast_hash": "ca7e6f8a792f703a0059640d32ea5940",
+    "mtime": 1796838113.388458,
+    "seen": 1796838333.540635,
+    "ast_hash": "9d31585a0c194dd355d3b354254ea473",
     "semantic_hash": ""
   },
   ".planning/phases/22-ui-redesign-haldi-peacock/22-01-PLAN.md": {
@@ -4035,6 +4035,30 @@
     "mtime": 1796834904.510326,
     "seen": 1796836586.2506206,
     "ast_hash": "fe283794ee73ed300114ef4edebce939",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/StabilityCard.tsx": {
+    "mtime": 1796838149.075102,
+    "seen": 1796838333.5336728,
+    "ast_hash": "c2bded23c73271ab4dea3affbf60caa2",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/leanWeekReservation.test.ts": {
+    "mtime": 1796838258.7430086,
+    "seen": 1796838333.5378428,
+    "ast_hash": "963108dc7bfc308f5f07e718d74c9f00",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/weekPattern.test.ts": {
+    "mtime": 1796838178.795806,
+    "seen": 1796838333.5400114,
+    "ast_hash": "d27c50d2d00d7c2750f4a4b9a2fa76b6",
+    "semantic_hash": ""
+  },
+  "frontend/src/stability/weekPattern.ts": {
+    "mtime": 1796838258.6890092,
+    "seen": 1796838333.5404983,
+    "ast_hash": "c6416e597af96649ea141e5229479c37",
     "semantic_hash": ""
   }
 }

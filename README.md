@@ -122,7 +122,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 
 | Feature | What it does |
 |---|---|
-| 💰 **Safe to spend & runway** | 30-day day-by-day projection, adaptive safety buffer (3–21 days) and a warning before money runs short. |
+| 💰 **Safe to spend & runway** | 30-day day-by-day projection, adaptive safety buffer (3–18 days) and a warning before money runs short. |
 | 🎙️ **Multilingual voice** | *"Tell me your day"* captures a whole day at once (up to 90 s); bills by voice; follow-up questions; *"Reply in Kannada"*; confirm or discard in any Indian script. |
 | 💬 **Ask FLOVA** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
 | 🧾 **Customer money kept apart** | A customer's advance, parts money, cash on delivery or anything you hold for others (`not_mine`) never inflates your balance. |
@@ -130,6 +130,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | 📅 **Bills, payouts & udhaar** | Repeating bills and EMIs, expected payouts (not counted until received), lending and borrowing, group splits, invoices. |
 | 📷 **Smart capture** | Receipt line items with arithmetic checks, UPI status and UTR extraction, CSV bank statement import. |
 | 🎯 **WISH savings** | Goals like school fees or a festival, with a daily set-aside amount. |
+| 🛟 **Slow-week money** | In a good week FLOVA suggests keeping part of the extra; in a short week it offers that money first, instead of borrowing. |
 | 🧑‍🔧 **Any work** | Describe your work in your own words; FLOVA picks the closest type and adapts its questions. |
 | 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money and udhaar; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |

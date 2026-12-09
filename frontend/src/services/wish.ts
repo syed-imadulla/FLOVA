@@ -167,6 +167,36 @@ export async function addWishContribution(
 }
 
 /**
+ * Withdraws money from a savings goal atomically via RPC.
+ */
+export async function withdrawFromWishGoal(
+  goalId: string,
+  amountPaise: Paise,
+  note?: string | null
+): Promise<void> {
+  if (!goalId) throw new Error("Goal ID is required");
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+    throw new Error("Withdrawal amount must be greater than zero.");
+  }
+  if (amountPaise > 100000000) {
+    throw new Error("Withdrawal amount exceeds maximum limit of ₹10,00,000.");
+  }
+
+  const amountRupees = Number((amountPaise / 100).toFixed(2));
+  const cleanNote = note ? note.trim().slice(0, 200) : null;
+
+  const { error } = await supabase.rpc("withdraw_from_wish_goal", {
+    p_goal: goalId,
+    p_amount: amountRupees,
+    p_note: cleanNote,
+  });
+
+  if (error) {
+    throw new Error(`Failed to withdraw from savings goal: ${error.message}`);
+  }
+}
+
+/**
  * Updates a WISH goal's status (e.g. 'active', 'paused', 'completed', 'cancelled').
  */
 export async function updateWishGoalStatus(
