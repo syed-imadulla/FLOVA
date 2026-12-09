@@ -1,17 +1,18 @@
 <p align="center">
-  <img src="docs/assets/flova-icon.png" width="120" alt="FLOVA" style="border-radius: 28px;">
+  <img src="docs/assets/flova-icon.png" width="120" alt="FLOVA">
 </p>
 
 <h1 align="center">FLOVA</h1>
 
-<p align="center"><strong>Every rupee has a story. FLOVA remembers.</strong></p>
+<p align="center"><b>Every rupee has a story. FLOVA remembers.</b></p>
 
 <p align="center">
-  A voice-first, deterministic money companion for irregular earners, gig workers and independent tradespeople across India.
+  The voice-first money companion for people whose income changes every day.<br>
+  Speak your day in your language. FLOVA tells you what is <b>safe to spend today</b> and <b>how long your money will last</b>.
 </p>
 
 <p align="center">
-  <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Website-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Website"></a>
+  <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Download-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Download"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.5.0-0B5D4F.svg?style=flat" alt="Release v2.5.0"></a>
   <a href="docs/manual/FLOVA-User-Manual-v2.5.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B5D4F.svg?style=flat" alt="License: MIT"></a>
@@ -23,143 +24,221 @@
 
 <p align="center">
   <a href="#the-problem">Problem</a> •
+  <a href="#the-solution">Solution</a> •
   <a href="#how-flova-works">How it works</a> •
   <a href="#core-features">Features</a> •
   <a href="#system-architecture">Architecture</a> •
-  <a href="#financial-safety-principles">Safety</a> •
   <a href="#quickstart">Quickstart</a> •
   <a href="#android-installation">Install</a> •
   <a href="#testing">Testing</a> •
-  <a href="#security">Security</a>
+  <a href="#license">License</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/flova-screenshots.jpg" width="100%" alt="FLOVA app screenshots">
+  <img src="docs/screenshots/flova-01-safe-to-spend.jpg" width="24%" alt="Earn different every day? Know what's safe to spend today">
+  <img src="docs/screenshots/flova-02-speak-your-day.jpg" width="24%" alt="No time to write it down? Just speak your day">
+  <img src="docs/screenshots/flova-03-you-confirm.jpg" width="24%" alt="Worried AI gets it wrong? Nothing saved until you confirm">
+  <img src="docs/screenshots/flova-07-cod-kept-apart.jpg" width="24%" alt="Customer cash in your wallet? COD is never counted as yours">
+</p>
+<p align="center">
+  <img src="docs/screenshots/flova-04-ask-flova.jpg" width="24%" alt="Money confusing? Ask in your own words">
+  <img src="docs/screenshots/flova-05-insights.jpg" width="24%" alt="Where did it all go? See every rupee, week by week">
+  <img src="docs/screenshots/flova-06-bills.jpg" width="24%" alt="Rent day always a shock? Bills and EMI seen in advance">
+  <img src="docs/screenshots/flova-08-reminders.jpg" width="24%" alt="Forget to log or pay? Private reminders on your phone">
 </p>
 
 ---
 
-## Overview
-
-FLOVA is built for people whose income changes every day: delivery partners, cab and auto drivers, mechanics, electricians, vendors, tailors, freelancers and small business owners. Instead of monthly budgets, it anchors money on **cash runway** (how long your money lasts) and **deterministic ledger maths**.
-
-Its founding rule is **AI suggests, user confirms**. AI transcribes multilingual voice and reads receipts, but every calculation, state change and database write follows fixed, verifiable rules.
-
 ## The Problem
 
-Most money apps assume a fixed monthly salary. For India's millions of gig workers and irregular earners:
+Meet **Ravi**, a delivery partner in Bengaluru. On Sunday he earns ₹1,580, on Monday ₹760. His platform pays weekly, customers hand him cash on delivery, rent is due on the 12th and the bike EMI on the 15th. At 9 pm, with ₹2,400 in his pocket, he has one question:
 
-1. **Unpredictable inflow timing:** money arrives as daily cash, weekly platform payouts or invoices paid weeks later.
-2. **Custodial money mixing:** delivery partners carry cash on delivery (COD) for platforms. Mixed into a wallet or UPI balance, ordinary apps count customer cash as personal money.
-3. **Runway blindness:** when weekly earnings swing between ₹2,500 and ₹9,000, category budgets don't help. The real question is *"Will my cash last until my next payout, and can I spend this today?"*
+> **"Can I spend this today and still pay rent, fuel and what I owe?"**
+
+No app answers it. India has about **7.7 million gig and platform workers, expected to reach 23.5 million by 2029–30** (NITI Aayog, 2022), and millions more drivers, vendors, tailors and tradespeople live with the same uneven income.
+
+| What breaks today | What it costs the worker |
+|---|---|
+| **Money apps assume a monthly salary.** Budgets reset on the 1st; income arrives daily, weekly or whenever a client pays. | A budget means nothing when one week brings ₹2,500 and the next ₹9,000. |
+| **Customer money looks like your money.** COD cash and money held for others sits in the same wallet and UPI account. | It gets spent by mistake and has to be paid back from tomorrow's earnings. |
+| **Nobody shows the runway.** Banks show a balance, notebooks show the past. | Rent and EMI days arrive as a shock; people borrow at high interest to cover the gap. |
+| **Typing and forms are a barrier.** Most apps are English-first and form-heavy. | Workers stop tracking after a few days, so the numbers are never right. |
+
+## The Solution
+
+FLOVA replaces the monthly budget with one daily answer: **what is safe to spend today**, after keeping aside bills, daily costs, an emergency cushion and money that isn't yours.
+
+| Problem | How FLOVA solves it |
+|---|---|
+| Irregular income | **Cash runway engine:** a day-by-day projection of how long money lasts, with an adaptive buffer for how uneven your income is. |
+| Customer money mixed in | **`not_mine` money** is tracked separately and never counted as spendable. |
+| Bills arrive as a shock | **Bills, EMIs, expected payouts and udhaar** are planned ahead and set aside before "safe to spend". |
+| Typing is hard | **Speak in English, Hindi, Kannada, Tamil or Telugu:** *"Earned 1200 Swiggy, petrol 200, lunch 80"* becomes three entries. |
+| AI can be wrong | **AI suggests, you confirm.** Nothing is saved until you say *yes*, and all maths is deterministic. |
+| Forgetting | **Private reminders** for bills, evening check-in, low money and udhaar, set on the phone only. |
 
 ## How FLOVA Works
 
 ```
-  Voice note (Groq Whisper)        Receipt / UPI screenshot (vision OCR)
-            │                                   │
-            └────────────────┬──────────────────┘
-                             ▼
-              Structured candidate extraction
-                             ▼
-              AI suggests ──► user reviews and confirms
-                             ▼
-              Integer-paise financial engine (deterministic)
-                             ▼
-              Safe to spend today · day-by-day cash runway
+┌────────────────────────────────────────────────────────────────────────┐
+│                        FLOVA Interaction Model                         │
+└────────────────────────────────────────────────────────────────────────┘
+
+   Voice note / typed text              Receipt or UPI screenshot
+            │                                      │
+            ▼                                      ▼
+ ┌──────────────────────┐              ┌──────────────────────┐
+ │ Groq Whisper (STT)   │              │  Vision OCR + rules  │
+ │ + intent extraction  │              │  (UTR de-duplication)│
+ └──────────┬───────────┘              └──────────┬───────────┘
+            └──────────────────┬───────────────────┘
+                               ▼
+              ┌──────────────────────────────────┐
+              │  Structured candidate entries    │
+              └────────────────┬─────────────────┘
+                               ▼
+              ┌──────────────────────────────────┐
+              │ "Is this right?"  User confirms  │◄── nothing saved before this
+              └────────────────┬─────────────────┘
+                               ▼
+              ┌──────────────────────────────────┐
+              │  Integer-paise financial engine  │
+              │  (deterministic, on the phone)   │
+              └────────────────┬─────────────────┘
+                               ▼
+              ┌──────────────────────────────────┐
+              │  Safe to spend today · runway    │
+              │  bills · udhaar · reminders      │
+              └──────────────────────────────────┘
 ```
 
-1. **Natural input:** speak in English, Hindi, Kannada, Tamil or Telugu, type, or snap a receipt or UPI screen.
-2. **Structured proposal:** FLOVA extracts amount, category, date and ownership (`mine` vs `not_mine`) as a draft.
-3. **User confirmation:** nothing enters the ledger until the user says *yes*.
-4. **Runway simulation:** the engine separates custodial cash, reserves an adaptive buffer and projects how long money lasts.
+1. **Natural input:** speak or type in your language, or snap a receipt or UPI screen.
+2. **Structured proposal:** FLOVA extracts amount, category, date and whose money it is (`mine` / `not_mine`).
+3. **User confirmation:** you check every entry and tap *Yes, save* (or say it).
+4. **Runway simulation:** the engine separates custodial cash, reserves a buffer and projects the days ahead.
 
 ## Core Features
 
 | Feature | What it does |
 |---|---|
-| **Cash runway intelligence** | 30-day day-by-day projection, an adaptive safety buffer of 3–21 days based on income variability, and warnings before a shortfall. |
-| **Custodial cash isolation** | COD and other third-party money (`not_mine`) never counts as spendable. |
-| **Balance check-ins** | Separate cash and bank counts reconcile the ledger with reality, without destructive overwrites. |
-| **Payouts & invoices** | Expected payouts aren't counted until received; invoices support partial payments and overdue states. |
-| **Multilingual voice** | *"Tell me your day"* captures a whole day at once (up to 90 s). Bills by voice, follow-up questions, *"Reply in Kannada"*, and confirm or discard in any Indian script. |
-| **Ask FLOVA** | *"How did my day go?"*, *"Can I afford this?"*: plain-language answers grounded in real numbers. |
-| **Any work, in your own words** | Onboarding accepts any work description and maps it to the nearest work type (`understand-work`). |
-| **Smart capture** | Receipt line items with arithmetic checks; UPI status and UTR extraction with duplicate rejection; share-to-FLOVA. |
-| **WISH savings pots** | Purpose-based goals (fees, festival, emergency) with daily set-aside guidance. |
-| **Bills, udhaar & groups** | Repeating bills and EMIs, personal lending and borrowing, group splits, CSV bank statement import. |
-| **Reminders** *(v2.5.0)* | Bills, evening check-in, low money and udhaar, set on the phone only, private on the lock screen, quiet hours 22:00–07:00. |
-| **Your data** | Download everything or delete your account (DPDP Act 2023 rights). |
+| 💰 **Safe to spend & runway** | 30-day day-by-day projection, adaptive safety buffer (3–21 days) and a warning before money runs short. |
+| 🎙️ **Multilingual voice** | *"Tell me your day"* captures a whole day at once (up to 90 s); bills by voice; follow-up questions; *"Reply in Kannada"*; confirm or discard in any Indian script. |
+| 💬 **Ask FLOVA** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
+| 🧾 **Customer cash kept apart** | COD and money held for others (`not_mine`) never inflates your balance. |
+| 🪙 **Cash count** | Count cash and bank separately, by voice or by hand; FLOVA reconciles without rewriting history. |
+| 📅 **Bills, payouts & udhaar** | Repeating bills and EMIs, expected payouts (not counted until received), lending and borrowing, group splits, invoices. |
+| 📷 **Smart capture** | Receipt line items with arithmetic checks, UPI status and UTR extraction, CSV bank statement import. |
+| 🎯 **WISH savings** | Goals like school fees or a festival, with a daily set-aside amount. |
+| 🧑‍🔧 **Any work** | Describe your work in your own words; FLOVA picks the closest type and adapts its questions. |
+| 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money and udhaar; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
+| 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
-New to the app? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.5.0.pdf)**.
-
-## Visual Identity
-
-<p align="center"><img src="docs/assets/flova-logo.svg" width="260" alt="FLOVA logo"></p>
-
-Warm and utilitarian, with high contrast for outdoor use in Indian sunlight: emerald `#0B5D4F`, haldi yellow `#F2B32B`, cream `#FBF6EC`, Baloo 2 and Hind type, and tactile cards.
+New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.5.0.pdf)**.
 
 ## System Architecture
 
 ```
- Android app (in.flova.app)                  Website (Vercel): landing page + APK download
-   Capacitor 8 · React 18 · TypeScript · Tailwind
-   ├─ Financial engine on device (integer paise, runway simulation)
-   ├─ Local reminders (@capacitor/local-notifications)
-   └─ Supabase Auth (native Google sign-in, email)
-                 │  HTTPS
-                 ▼
- Supabase (ap-south-1, Mumbai)
-   ├─ PostgreSQL 17 with Row Level Security on every table
-   ├─ Storage (receipts) · Auth
-   └─ Edge Functions (Deno, rate-limited):
-        process-voice · ask-flova · extract-receipt · understand-work · speak-tts
+┌────────────────────────────────────────────────────────────────────────┐
+│                          System Architecture                           │
+└────────────────────────────────────────────────────────────────────────┘
+
+   [Android app]  in.flova.app              [Website]  myflova.vercel.app
+   Capacitor 8 · React 18 · TypeScript      landing page + APK download
                  │
-                 ▼
- AI providers: Groq (Whisper STT, chat and vision models chosen from the live list) · Sarvam (Indian-language voice)
+     ┌───────────┼─────────────────────────┐
+     ▼           ▼                         ▼
+ ┌──────────┐ ┌────────────────────┐ ┌──────────────────────┐
+ │ Financial│ │ Local reminders    │ │ Supabase Auth client │
+ │ engine   │ │ (planned and set   │ │ (native Google       │
+ │ (paise,  │ │  on the phone)     │ │  sign-in, email)     │
+ │ runway)  │ └────────────────────┘ └──────────┬───────────┘
+ └────┬─────┘                                   │
+      └──────────────────┬──────────────────────┘
+                         │ HTTPS / TLS
+                         ▼
+       ┌──────────────────────────────────────────────┐
+       │        Supabase backend (ap-south-1)         │
+       ├──────────────────────────────────────────────┤
+       │ • PostgreSQL 17 with Row Level Security      │
+       │ • Triggers: ₹10 lakh limits, payout sync     │
+       │ • Storage (receipts) · Auth                  │
+       │ • Edge Functions (Deno, rate-limited):       │
+       │   process-voice · ask-flova · extract-receipt│
+       │   understand-work · speak-tts                │
+       └──────────────────────┬───────────────────────┘
+                              │ server-side keys only
+                              ▼
+       ┌──────────────────────────────────────────────┐
+       │                 AI providers                 │
+       ├──────────────────────────────────────────────┤
+       │ • Groq: Whisper large-v3 (speech to text),   │
+       │   gpt-oss (understanding and answers),       │
+       │   Qwen vision (receipts)                     │
+       │ • Sarvam Bulbul v3: Indian-language voice    │
+       └──────────────────────────────────────────────┘
 ```
 
-| Layer | Technology |
-|---|---|
-| Mobile runtime | Capacitor 8.6, Android SDK 36, min Android 7.0 |
-| Frontend | React 18.3, TypeScript 5.6, Vite 6, Tailwind CSS 3.4 |
-| Auth | Supabase Auth, Android Credential Manager (Google) |
-| Database | Supabase PostgreSQL 17, RLS, triggers for limits and payouts |
-| Edge compute | Supabase Edge Functions (Deno) with per-user rate limits |
-| AI | Groq (Whisper large-v3 turbo, gpt-oss / Qwen), Sarvam Bulbul TTS |
-| Hosting | Vercel (website, APK download, Android App Links) |
+### Technology Stack
 
-## Repository Structure
+| Layer | Technologies | Purpose |
+|---|---|---|
+| **Mobile runtime** | Capacitor 8.6, Android SDK 36 (min Android 7.0) | Native Android app and local notifications |
+| **Frontend** | React 18.3, TypeScript 5.6, Vite 6, Tailwind CSS 3.4 | App UI with high contrast for outdoor use |
+| **Financial engine** | Pure TypeScript, integer paise | Safe to spend, runway and buffers, on the phone |
+| **Authentication** | Supabase Auth, Android Credential Manager | Native Google sign-in and email |
+| **Database** | Supabase PostgreSQL 17 (Mumbai) | Ledger with RLS, triggers and idempotent saves |
+| **Edge compute** | Supabase Edge Functions (Deno) | AI proxy with per-user rate limits |
+| **AI** | Groq (Whisper, gpt-oss, Qwen vision), Sarvam (Bulbul TTS) | Speech, understanding, receipts, voice replies |
+| **Hosting** | Vercel | Website, APK download, Android App Links |
+
+### Repository Structure
 
 ```
 FLOVA/
-├── frontend/          React app, Android project (android/), landing site
+├── frontend/                  React + TypeScript app and Android project
+│   ├── android/               Capacitor Android project (in.flova.app)
+│   ├── public/                Static assets, .well-known/assetlinks.json
 │   └── src/
-│       ├── engine/        deterministic integer-paise financial engine
-│       ├── notifications/ local reminder planner and scheduler
-│       ├── screens/       app screens
-│       └── services/      data, voice, OCR, auth, privacy
-├── backend/           Supabase migrations, Edge Functions, DB and rate-limit tests
-├── ai-engine/         IndicConformer STT service (planned) and udaan engine, pytest
-├── docs/              architecture, security, deployment, user manual, screenshots
-└── CHANGELOG.md       release history
+│       ├── engine/            Deterministic integer-paise financial engine
+│       ├── runway/            Runway projection
+│       ├── notifications/     Reminder planner and scheduler
+│       ├── screens/           App screens
+│       ├── components/        Shared UI and the website (landing/)
+│       └── services/          Data, voice, OCR, auth, privacy
+├── backend/
+│   ├── supabase/migrations/   PostgreSQL schema, RLS, triggers
+│   ├── supabase/functions/    Edge Functions
+│   └── scripts/               Database, rate-limit and seed test suites
+├── ai-engine/                 IndicConformer STT service (planned), udaan engine, pytest
+├── docs/                      Architecture, security, deployment, manual, screenshots
+└── CHANGELOG.md               Release history
 ```
 
 ## Financial Safety Principles
 
-1. **Integer paise maths:** every amount is stored and computed in whole paise (₹1 = 100 paise). No floats in calculations.
-2. **AI never writes directly:** extractors produce drafts; the database changes only after user confirmation, with stable candidate IDs and idempotent saves.
+1. **Integer paise maths:** every amount is stored and calculated in whole paise (₹1 = 100 paise). No floating point in money calculations.
+2. **AI never writes directly:** AI produces drafts; a transaction is saved only after the user confirms, with a stable ID so confirming twice never duplicates it.
 3. **Custodial isolation:** third-party money (`ownership: 'not_mine'`) is kept apart from personal balances.
-4. **Row Level Security:** every table enforces `auth.uid() = user_id`; no one can read another user's ledger.
-5. **Hard limits:** ₹10,00,000 per entry and per India calendar day, enforced by database triggers with row locks.
+4. **Row Level Security:** every table enforces `auth.uid() = user_id`; no user can read or change another user's ledger.
+5. **Hard limits:** at most ₹10,00,000 per entry and per India calendar day, enforced by database triggers with row locks.
 
 ## Quickstart
 
-Requirements: Node.js 20+, Python 3.10+, Android SDK (for APK builds).
+**Prerequisites:** Node.js 20+, npm 10+, Python 3.10+, Git (and the Android SDK for APK builds).
+
+**1. Clone**
 
 ```bash
 git clone https://github.com/syed-imadulla/FLOVA.git
-cd FLOVA/frontend && npm install && cp .env.example .env.local
+cd FLOVA
+```
+
+**2. Set up the frontend**
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
 ```
 
 Set in `frontend/.env.local`:
@@ -170,20 +249,29 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_GOOGLE_WEB_CLIENT_ID=your-google-web-client-id.apps.googleusercontent.com
 ```
 
-Server keys (Groq, Sarvam, service role) live only in Supabase secrets, never in the client.
+Server keys (Groq, Sarvam, service role) are stored only in Supabase secrets, never in the app.
+
+**3. Run** (from the project root)
 
 ```bash
-make dev     # frontend :5173, STT service :8001 and a public tunnel (TUNNEL=0 to skip)
-make build   # production build
+make dev      # frontend :5173, STT service :8001 and a public tunnel (TUNNEL=0 to skip)
+make build    # production build
 ```
 
 ## Android Installation
 
-FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/FLOVA/releases), where every older version stays available. It is not on Google Play.
+FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/FLOVA/releases), where older versions stay available. It is not on Google Play.
 
-1. Download from **[myflova.vercel.app](https://myflova.vercel.app)** or the [latest release](https://github.com/syed-imadulla/FLOVA/releases/latest) (`in.flova.app`, v2.5.0, versionCode 11, Android 7.0+).
-2. Allow **Install unknown apps** for your browser, then tap **Install** (or **Update**; your data stays).
-3. Open FLOVA, accept the 18+ / Terms box and sign up with Google or email.
+| | |
+|---|---|
+| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.5.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.5.0/FLOVA-v2.5.0-android.apk) |
+| **Package** | `in.flova.app` · version 2.5.0 (versionCode 11) |
+| **Android** | 7.0 (API 24) or newer · targets API 36 |
+
+1. Download the APK on your phone.
+2. Allow **Install unknown apps** for your browser or file manager.
+3. Tap **Install** (or **Update**; your data is kept).
+4. Open FLOVA, accept the 18+ / Terms box and sign up with Google or email.
 
 <details>
 <summary><b>Verify the signing certificate</b></summary>
@@ -196,50 +284,63 @@ apksigner verify --verbose --print-certs FLOVA-v2.5.0-android.apk
 - **Certificate SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
 - **Certificate SHA-1:** `32:D2:5D:C8:86:6E:26:C5:0F:12:13:6A:25:16:53:C0:35:A5:B3:4E`
 
-Every release is signed with the same permanent RSA 4096-bit key; updates install over an existing copy only when the certificate matches.
+Every release is signed with the same permanent RSA 4096-bit key. An update installs over an existing copy only when the certificate matches.
 </details>
 
 ## Testing
 
+Run every suite from the project root:
+
 ```bash
-make test    # everything below
+make test
 ```
 
 | Suite | Command | Checks |
 |---|---|---|
-| Frontend services, UI, voice, engine | `make test-frontend` | 564 |
+| Frontend services, UI, voice and financial engine | `make test-frontend` | 564 |
 | Database schema, RLS, triggers, privacy | `cd backend && npm run test:db` | 199 |
-| Rate limiting & edge hardening | `npm run test:rate-limit` · `npm run test:deno` | 84 + 20 |
-| Demo seeding & isolation | `npm run test:seed` | 17 |
-| Python STT & engine | `make test-stt` | 36 |
+| Edge Function rate limiting and hardening | `npm run test:rate-limit` · `npm run test:deno` | 84 + 20 |
+| Demo seeding and isolation | `npm run test:seed` | 17 |
+| Python STT and engine | `make test-stt` | 36 |
 
-CI runs all suites plus Android debug and release builds on every push.
+CI runs every suite plus Android debug and release builds on each push.
 
 ## Deployment
 
-- **Website:** Vercel, auto-deployed from `main` ([myflova.vercel.app](https://myflova.vercel.app)). Landing page and APK download only; the app itself runs on Android.
+- **Website:** Vercel, deployed automatically from `main` to [myflova.vercel.app](https://myflova.vercel.app). It is a landing page and APK download; the app itself runs only on Android.
 - **App Links:** `https://myflova.vercel.app/.well-known/assetlinks.json`
 - **Backend:** Supabase PostgreSQL and Edge Functions in Mumbai (`ap-south-1`).
 
-Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Full procedure: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Security
 
-- OAuth 2.0 / OIDC through Google Credential Manager and Supabase Auth.
-- Row Level Security on all user data; append-only audit log.
-- Fail-closed, per-user rate limits on every AI function (HTTP 429 before any model call).
-- No secrets in the repository or the APK; no SMS access, no ads, no ad tracking.
+- **Authentication:** OAuth 2.0 / OpenID Connect through Google Credential Manager and Supabase Auth.
+- **Data protection:** Row Level Security on all user data and an append-only financial audit log.
+- **Fail-closed rate limits:** every AI function rejects excess requests (HTTP 429) before any model is called.
+- **No exposed secrets:** service keys and signing keystores are never in the repository or the APK.
 
-Report vulnerabilities privately to the maintainer. See [docs/SECURITY.md](docs/SECURITY.md).
+Please report vulnerabilities privately to the maintainer. Details: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Contributing
 
-1. Fork and branch from `dev` (`git checkout -b feature/your-change`).
-2. Use conventional commits (`feat:`, `fix:`, `docs:`, `test:`).
-3. Run `make test` before opening a pull request against `dev`.
+Contributions are welcome:
+
+1. Fork the repository and create a branch from `dev` (`git checkout -b feature/your-change`).
+2. Commit with conventional messages (`feat:`, `fix:`, `docs:`, `test:`).
+3. Make sure `make test` passes.
+4. Open a pull request against `dev`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE) · [Website](https://myflova.vercel.app) · [Releases](https://github.com/syed-imadulla/FLOVA/releases) · [User Manual](docs/manual/FLOVA-User-Manual-v2.5.0.pdf) · [Issues](https://github.com/syed-imadulla/FLOVA/issues)
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for the full text.
+
+## Project Links
+
+- **Website & APK download:** [myflova.vercel.app](https://myflova.vercel.app)
+- **GitHub Releases:** [github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
+- **Latest Android APK:** [FLOVA v2.5.0](https://github.com/syed-imadulla/FLOVA/releases/download/v2.5.0/FLOVA-v2.5.0-android.apk)
+- **User Manual:** [FLOVA-User-Manual-v2.5.0.pdf](docs/manual/FLOVA-User-Manual-v2.5.0.pdf)
+- **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/FLOVA/issues)
