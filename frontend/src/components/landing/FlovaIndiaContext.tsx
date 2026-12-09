@@ -17,7 +17,7 @@ const METRICS: MetricItem[] = [
     decimals: 1,
     suffix: "M+",
     label: "Irregular & Independent Workers",
-    subtext: "Mechanics, plumbers, drivers, freelancers, vendors & delivery across India",
+    subtext: "Mechanics, plumbers, electricians, tailors, vendors, freelancers & drivers across India",
     source: "NITI Aayog (2022) Booming Gig Economy Study",
   },
   {
@@ -41,14 +41,14 @@ const METRICS: MetricItem[] = [
 const ROW_1 = [
   { label: "Mechanics & Auto Repair", platforms: "Two-wheeler · Car · Garage" },
   { label: "Plumbers & Electricians", platforms: "Home visits · Urban Company" },
-  { label: "Cab & Auto Drivers", platforms: "Uber · Ola · Rapido" },
-  { label: "Food & Quick Delivery", platforms: "Zomato · Swiggy · Zepto" },
+  { label: "Tailors & Beauty", platforms: "Boutique · Mehendi · Salon" },
+  { label: "Carpenters & Painters", platforms: "Site work · Daily wages" },
 ];
 
 const ROW_2 = [
   { label: "Freelancers & Tech", platforms: "Design · Code · Consulting" },
   { label: "Kirana & Local Vendors", platforms: "Daily cash · UPI stalls" },
-  { label: "Carpenters & Trades", platforms: "Site work · Daily wages" },
+  { label: "Drivers & Delivery", platforms: "Cab · Auto · Delivery apps" },
   { label: "Seasonal & Agro", platforms: "Harvest · Regional trade" },
 ];
 

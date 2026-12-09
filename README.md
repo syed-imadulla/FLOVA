@@ -7,7 +7,8 @@
 <p align="center"><b>Every rupee has a story. FLOVA remembers.</b></p>
 
 <p align="center">
-  The voice-first money companion for people whose income changes every day.<br>
+  The voice-first money companion for gig workers and everyone whose income changes every day:<br>
+  mechanics, plumbers, electricians, tailors, drivers, vendors, freelancers and more.<br>
   Speak your day in your language. FLOVA tells you what is <b>safe to spend today</b> and <b>how long your money will last</b>.
 </p>
 
@@ -38,7 +39,7 @@
   <img src="docs/screenshots/flova-01-safe-to-spend.jpg" width="24%" alt="Earn different every day? Know what's safe to spend today">
   <img src="docs/screenshots/flova-02-speak-your-day.jpg" width="24%" alt="No time to write it down? Just speak your day">
   <img src="docs/screenshots/flova-03-you-confirm.jpg" width="24%" alt="Worried AI gets it wrong? Nothing saved until you confirm">
-  <img src="docs/screenshots/flova-07-cod-kept-apart.jpg" width="24%" alt="Customer cash in your wallet? COD is never counted as yours">
+  <img src="docs/screenshots/flova-07-customer-money.jpg" width="24%" alt="Holding a customer's money? It is never counted as yours">
 </p>
 <p align="center">
   <img src="docs/screenshots/flova-04-ask-flova.jpg" width="24%" alt="Money confusing? Ask in your own words">
@@ -51,16 +52,16 @@
 
 ## The Problem
 
-Meet **Ravi**, a delivery partner in Bengaluru. On Sunday he earns ₹1,580, on Monday ₹760. His platform pays weekly, customers hand him cash on delivery, rent is due on the 12th and the bike EMI on the 15th. At 9 pm, with ₹2,400 in his pocket, he has one question:
+Meet **Ravi**, an electrician and AC mechanic in Bengaluru. On Sunday he earns ₹1,580 from three jobs, on Monday ₹760 from one. A customer has paid him ₹2,000 in advance for parts, a housing society pays his contract once a month, rent is due on the 12th and the bike EMI on the 15th. At 9 pm, with ₹2,400 in his pocket, he has one question:
 
 > **"Can I spend this today and still pay rent, fuel and what I owe?"**
 
-No app answers it. India has about **7.7 million gig and platform workers, expected to reach 23.5 million by 2029–30** (NITI Aayog, 2022), and millions more drivers, vendors, tailors and tradespeople live with the same uneven income.
+No app answers it. India has about **7.7 million gig and platform workers, expected to reach 23.5 million by 2029–30** (NITI Aayog, 2022), and millions more mechanics, plumbers, electricians, tailors, vendors and freelancers work for themselves with the same uneven income.
 
 | What breaks today | What it costs the worker |
 |---|---|
 | **Money apps assume a monthly salary.** Budgets reset on the 1st; income arrives daily, weekly or whenever a client pays. | A budget means nothing when one week brings ₹2,500 and the next ₹9,000. |
-| **Customer money looks like your money.** COD cash and money held for others sits in the same wallet and UPI account. | It gets spent by mistake and has to be paid back from tomorrow's earnings. |
+| **Customer money looks like your money.** A customer's advance for parts, cash collected for a company (like cash on delivery) and money held for others sit in the same wallet and UPI account. | It gets spent by mistake and has to be paid back from tomorrow's earnings. |
 | **Nobody shows the runway.** Banks show a balance, notebooks show the past. | Rent and EMI days arrive as a shock; people borrow at high interest to cover the gap. |
 | **Typing and forms are a barrier.** Most apps are English-first and form-heavy. | Workers stop tracking after a few days, so the numbers are never right. |
 
@@ -73,7 +74,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | Irregular income | **Cash runway engine:** a day-by-day projection of how long money lasts, with an adaptive buffer for how uneven your income is. |
 | Customer money mixed in | **`not_mine` money** is tracked separately and never counted as spendable. |
 | Bills arrive as a shock | **Bills, EMIs, expected payouts and udhaar** are planned ahead and set aside before "safe to spend". |
-| Typing is hard | **Speak in English, Hindi, Kannada, Tamil or Telugu:** *"Earned 1200 Swiggy, petrol 200, lunch 80"* becomes three entries. |
+| Typing is hard | **Speak in English, Hindi, Kannada, Tamil or Telugu:** *"Earned 1500 from a repair job, parts 400, lunch 80"* becomes three entries. |
 | AI can be wrong | **AI suggests, you confirm.** Nothing is saved until you say *yes*, and all maths is deterministic. |
 | Forgetting | **Private reminders** for bills, evening check-in, low money and udhaar, set on the phone only. |
 
@@ -124,7 +125,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | 💰 **Safe to spend & runway** | 30-day day-by-day projection, adaptive safety buffer (3–21 days) and a warning before money runs short. |
 | 🎙️ **Multilingual voice** | *"Tell me your day"* captures a whole day at once (up to 90 s); bills by voice; follow-up questions; *"Reply in Kannada"*; confirm or discard in any Indian script. |
 | 💬 **Ask FLOVA** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
-| 🧾 **Customer cash kept apart** | COD and money held for others (`not_mine`) never inflates your balance. |
+| 🧾 **Customer money kept apart** | A customer's advance, parts money, cash on delivery or anything you hold for others (`not_mine`) never inflates your balance. |
 | 🪙 **Cash count** | Count cash and bank separately, by voice or by hand; FLOVA reconciles without rewriting history. |
 | 📅 **Bills, payouts & udhaar** | Repeating bills and EMIs, expected payouts (not counted until received), lending and borrowing, group splits, invoices. |
 | 📷 **Smart capture** | Receipt line items with arithmetic checks, UPI status and UTR extraction, CSV bank statement import. |

@@ -1,7 +1,7 @@
 # Graph Report - FLOVA  (2026-12-09)
 
 ## Corpus Check
-- 608 files · ~793,603 words
+- 608 files · ~794,236 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .xml 26, (none) 7, .woff2 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f007a1be`
+- Built from commit: `a2d2b2b1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1268,7 +1268,7 @@ Nodes (9): 1. File Size & Client-Side Image Optimization, 1. Root Cause Analysis
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `toPaise()` connect `invoices.ts` to `reminderScheduler.ts`, `voiceActions.ts`, `RunwayInput`, `csvTransactionClassifier.ts`, `smartCaptureReceiptUpi.test.ts`, `FLOVA data contract (v1 · owner: M1)`, `sessionContext.ts`, `5. Tasks (in this order)`, `mockSupabase.ts`, `CLAUDE.md — FLOVA Engineering Guide`, `periodTotals.ts`, `candidateAdapter.ts`, `engine/index.ts`, `useWish.ts`, `processVoice`, `recurrence.ts`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `react`, `todayLocalISO`, `coreFinancialCorrectness.test.ts`, `formatINR`, `loadRunwayInput`, `VoiceCheckinScreen.tsx`, `CommitmentsScreen.tsx`, `VoiceScreen`, `voiceOnboarding.ts`, `data.ts`, `1. Locked Architecture Decisions`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release`, `financialIntelligence.ts`, `GroupsScreen.tsx`, `1. Requirements & Acceptance Criteria Verification`, `VoiceScreen.tsx`, `data.ts`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Paise` (e.g. with `Architectural Rules` and `Architectural Rules`) actually correct?**
   _`Paise` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `udaan-engine`, `@supabase/supabase-js`, `PGPASSWORD` to the rest of the system?**
@@ -1276,7 +1276,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `reminderScheduler.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09292929292929293 - nodes in this community are weakly interconnected._
 - **Why does `main()` connect `main` to `Detailed Task Breakdown`, `CLAUDE.md — FLOVA Engineering Guide`, `Working on FLOVA (team rules for the 24-hour build)`, `FLOVA — Project Handoff & Release State (2026-11-21)`, `Onboarding Summary`, `FLOVA Production Readiness Audit Report`, `FLOVA Production Readiness Fix Log`, `FLOVA | COMPLETE PROJECT PROGRESS AUDIT & HANDOFF REPORT`, `v1 Requirements`, `test_engine.py`, `FLOVA: Production Rollout Checklist & Deployment Guide`, `loadRunwayInput`, `README.md`, `FLOVA | PHASE 1 FINAL COMPLETION REPORT`, `Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release`, `A. Executive Summary`, `FLOVA (Udaan 2.0)`, `invoices.ts`, `FLOVA: Final Production Readiness Assessment Report`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+  _High betweenness centrality (0.076) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `VoiceScreen()` (e.g. with `Added` and `5. Phase 2.2: native behaviour (2026-11-23, local)`) actually correct?**
   _`VoiceScreen()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `voiceActions.ts` be split into smaller, more focused modules?**

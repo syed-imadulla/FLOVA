@@ -57,7 +57,7 @@ export const FlovaUserStories: React.FC = () => {
             className="text-2xl sm:text-3xl lg:text-[2rem] font-black text-[#1F1A14] tracking-tight leading-tight"
           />
           <p className="mt-2 text-sm sm:text-base text-[#3D352B]">
-            Representative scenarios modeled from Indian gig delivery worker research, demonstrating how FLOVA prevents cash traps.
+            Representative scenarios modeled on everyday Indian gig workers, from mechanics to plumbers, showing how FLOVA prevents cash traps.
           </p>
         </Reveal>
 
@@ -105,7 +105,7 @@ export const FlovaUserStories: React.FC = () => {
           {[
             { trade: "Mechanics & Garages", focus: "Spare-parts cash vs labour margin" },
             { trade: "Plumbers & Electricians", focus: "Tool EMIs & site-visit expenses" },
-            { trade: "Cab & Auto Drivers", focus: "Daily CNG, rental & Friday payouts" },
+            { trade: "Tailors & Home Services", focus: "Customer advances & material costs" },
             { trade: "Freelancers & Vendors", focus: "Pending invoices & UPI stall cashflow" },
           ].map((item) => (
             <div key={item.trade} className="rounded-2xl bg-white/80 border border-[#CDE6DD] px-3.5 py-2.5">

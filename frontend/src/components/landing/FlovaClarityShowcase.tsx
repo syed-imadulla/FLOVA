@@ -18,7 +18,7 @@ export const FlovaClarityShowcase: React.FC = () => {
   }, [scrollTab]);
 
   const tabs: Array<{ id: "cod" | "commitments" | "alerts"; label: string }> = [
-    { id: "cod", label: "1. The Cash-on-Delivery Trap" },
+    { id: "cod", label: "1. The Customer-Money Trap" },
     { id: "commitments", label: "2. Protecting Rent & Bike EMI" },
     { id: "alerts", label: "3. Honest Shortfall Warnings" },
   ];
@@ -40,7 +40,7 @@ export const FlovaClarityShowcase: React.FC = () => {
             className="text-2xl sm:text-3xl lg:text-[2rem] font-black text-[#1F1A14] tracking-tight leading-tight"
           />
           <p className="mt-2 text-sm sm:text-base text-[#3D352B]">
-            See how FLOVA handles the subtle financial edge cases that trip up gig delivery partners and freelancers every week.
+            See how FLOVA handles the subtle financial edge cases that trip up mechanics, plumbers, tailors, drivers and freelancers every week.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4 lg:mt-5" role="tablist" aria-label="Financial traps prevented by FLOVA">
@@ -74,10 +74,10 @@ export const FlovaClarityShowcase: React.FC = () => {
                   <div className="flex items-start justify-between flex-wrap gap-3">
                     <div>
                       <span className="text-xs font-bold text-haldi-800 block mb-0.5">
-                        ₹2,000 cash in pocket — ₹1,500 belongs to the platform
+                        ₹2,000 cash in pocket — ₹1,500 is a customer&apos;s money
                       </span>
                       <h3 className="text-xl lg:text-2xl font-black text-[#1F1A14]">
-                        Never Spend Company COD by Mistake
+                        Never Spend a Customer&apos;s Money by Mistake
                       </h3>
                     </div>
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-haldi-100 text-haldi-900 border border-haldi-200">
@@ -86,7 +86,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                   </div>
 
                   <p className="text-sm text-[#3D352B] leading-relaxed">
-                    When you collect ₹500 for a food order and ₹1,000 for a grocery delivery, that cash sits in your wallet with your own earnings. Conventional apps treat all cash as yours. When the platform deducts COD from your payout on Friday, your balance suddenly crashes to zero.
+                    When a customer pays ₹1,500 upfront for parts or material, or you collect cash you must hand over later, it sits in your wallet with your own earnings. Conventional apps treat all cash as yours. When the parts bill or the handover comes due, your balance suddenly crashes to zero.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
@@ -99,7 +99,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                       </div>
                       <div className="text-xl font-bold text-red-950 font-mono tabular-nums">Available: ₹2,000</div>
                       <p className="text-xs text-red-800 mt-2">
-                        Lures you into thinking you can spend ₹2,000 today. Leads to harsh platform deductions on payout day.
+                        Lures you into thinking you can spend ₹2,000 today. Leads to a shortfall when that money has to be paid out.
                       </p>
                     </div>
 
@@ -190,7 +190,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-xs text-haldi-900 leading-relaxed">
-                      Projected cash hits zero on Thursday before Friday payout. <strong>Suggested adjustment:</strong> Complete 4 extra delivery orders on Wednesday or limit non-essential dining to keep ₹350 buffer intact.
+                      Projected cash hits zero on Thursday before Friday payout. <strong>Suggested adjustment:</strong> Take two extra jobs on Wednesday or limit non-essential spending to keep ₹350 buffer intact.
                     </p>
                   </div>
                 </div>

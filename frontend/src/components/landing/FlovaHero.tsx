@@ -20,7 +20,7 @@ const HERO_SLOTS: HeroSlot[] = [
     label: "Safe-to-Spend",
     screen: "home",
     specTopLeft: "Confirmed Cash Only",
-    specSubLeft: "COD & pending payouts separated",
+    specSubLeft: "Customer money & pending payouts separated",
   },
   {
     label: "Bills by voice",
@@ -134,7 +134,7 @@ export const FlovaHero: React.FC = () => {
       <div className="relative z-20 mx-auto w-full max-w-7xl flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="hidden lg:block justify-self-start text-left">
           <div className="text-sm font-bold text-[#1F1A14]">Adaptive Gig Profiles</div>
-          <div className="text-xs text-[#5E554A] mt-0.5">Mechanics, plumbers, drivers, freelancers &amp; delivery</div>
+          <div className="text-xs text-[#5E554A] mt-0.5">Mechanics, plumbers, tailors, drivers &amp; freelancers</div>
         </div>
 
         {/* 5. One frosted glass dock (mathematically dead-center on desktop) */}
