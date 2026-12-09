@@ -10,6 +10,8 @@ import { useActivity } from "../app/useActivity";
 import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useWish } from "../wish/useWish";
+import { useLatestCheckin } from "../data/useLatestCheckin";
+import { needsCheckinToday } from "../checkin/voiceCheckin";
 import { BigTile, ListenButton } from "../ui/flova";
 import { L } from "../ui/labels";
 import { Notice, Skeleton, cx, formatDay } from "../ui/kit";
@@ -25,6 +27,8 @@ export function HomeScreen() {
   const weekBars = useMemo(() => buildWeekChart(weekActivity.items ?? [], today, "week").bars, [weekActivity.items, today]);
   const weekMax = weekBars.reduce((m, b) => Math.max(m, b.inPaise), 0);
   const { wish } = useWish();
+  const { checkin, loading: checkinLoading } = useLatestCheckin();
+  const showCheckinCard = !checkinLoading && needsCheckinToday(checkin?.checked_at, today);
 
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -177,7 +181,7 @@ export function HomeScreen() {
                       ) : (
                         <>
                           <Link
-                            to="/voice"
+                            to="/checkin/voice"
                             className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-haldi-500 px-5 font-display text-[17px] font-bold text-[#3B2A06] active:scale-[0.98]"
                           >
                             <IconMic size={20} /> {L.tellCash.en}
@@ -316,6 +320,22 @@ export function HomeScreen() {
 
       {/* Main body below band */}
       <div className="relative px-[18px] pt-6 pb-6 space-y-4">
+        {/* Daily check-in by voice: opens a short spoken cash count. */}
+        {showCheckinCard && heroAmountPaise !== null ? (
+          <Link
+            to="/checkin/voice"
+            className="flex items-center gap-3.5 rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 active:scale-[0.99]"
+          >
+            <span className="grid place-items-center w-12 h-12 rounded-full bg-haldi-500 text-[#3B2A06] shrink-0">
+              <IconMic size={22} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[17px] font-bold text-ink">Check in by voice</span>
+              <span className="block text-[14px] text-ink-muted">{checkin ? "Count today's money. It takes 20 seconds." : "Tell FLOVA how much money you have now."}</span>
+            </span>
+            <IconChevronRight size={20} className="text-ink-muted shrink-0" />
+          </Link>
+        ) : null}
         {/* Useful for you */}
         <div>
           <div className="flex items-baseline justify-between mb-2.5">

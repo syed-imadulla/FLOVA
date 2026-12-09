@@ -54,6 +54,32 @@ export interface VoiceProcessResult {
     explicit_confirmation: boolean;
   };
   source: "edge_function" | "local_fallback";
+  /** Why the online helper was not used, in plain words; only on local_fallback. */
+  offlineReason?: string;
+}
+
+/** Plain words for why process-voice failed: the limit, the network, or the server. */
+async function describeEdgeFailure(error: unknown): Promise<string> {
+  const ctx = (error as { context?: Response } | null)?.context;
+  let status = 0;
+  let body: { error?: string; code?: string; reason?: string; retryAfter?: number } = {};
+  if (ctx && typeof ctx === "object" && "status" in ctx) {
+    status = Number(ctx.status) || 0;
+    try {
+      body = await ctx.clone().json();
+    } catch {
+      body = {};
+    }
+  }
+  if (status === 429 || body.code === "RATE_LIMIT_EXCEEDED") {
+    if (body.reason === "daily_window_exceeded") return "Today's AI limit is used up. Basic matching works until tomorrow.";
+    const mins = Math.max(1, Math.ceil((Number(body.retryAfter) || 60) / 60));
+    return `Too many requests in a short time. FLOVA AI is back in about ${mins} minute${mins === 1 ? "" : "s"}.`;
+  }
+  if (status === 401) return "Your sign-in expired. Sign out and sign in again to use FLOVA AI.";
+  if (status === 0) return "No internet connection, or the server could not be reached.";
+  if (body.error) return `FLOVA AI server error (${status}): ${body.error}`;
+  return `FLOVA AI server error (${status}).`;
 }
 
 export interface QueryResolutionResult {
@@ -112,6 +138,7 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
     }
   }
 
+  let offlineReason: string | undefined;
   // 1. Attempt invocation via Supabase Edge Function
   if (audioBase64 || (input.text && input.text.trim())) {
     try {
@@ -147,10 +174,14 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
         };
       }
       if (error) {
-        console.warn("Edge Function process-voice returned error, falling back to local extractor:", error.message || error);
+        offlineReason = await describeEdgeFailure(error);
+        console.warn("Edge Function process-voice returned error, falling back to local extractor:", offlineReason);
+      } else {
+        offlineReason = "FLOVA AI sent back an answer the app could not read.";
       }
     } catch (err) {
-      console.warn("Failed to call Edge Function process-voice, falling back to local extractor:", err);
+      offlineReason = await describeEdgeFailure(err);
+      console.warn("Failed to call Edge Function process-voice, falling back to local extractor:", offlineReason);
     }
   }
 
@@ -211,6 +242,7 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
     candidate: localCandidates[0] || null,
     candidates: localCandidates.length > 0 ? localCandidates : undefined,
     source: "local_fallback",
+    offlineReason,
   };
 }
 

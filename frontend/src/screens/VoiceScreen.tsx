@@ -43,6 +43,9 @@ import {
   type ActionAsk,
   type VoiceAction,
 } from "../voice/voiceActions";
+import { localConfirmLine, localRetryPrefix } from "../voice/voiceActionText";
+import { wordsToDigits } from "../voice/spokenNumbers";
+import { normalizeDigits } from "../ai/agents/numberGuard";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
@@ -159,6 +162,21 @@ type PendingBatch = {
 
 
 /** Records money (income, spending, udhaar, savings, a wish, a bill) rather than asking about it. */
+/** Every amount in a sentence, in paise: "1,200", "1.5 lakh", "five hundred", "10k". */
+function amountsSaid(text: string): Set<number> {
+  const out = new Set<number>();
+  const t = normalizeDigits(wordsToDigits(text)).replace(/(?<=\d),(?=\d)/g, "");
+  for (const m of t.matchAll(/(\d+(?:\.\d{1,2})?)\s*(k\b)?/gi)) {
+    const rupees = Number(m[1]) * (m[2] ? 1000 : 1);
+    if (Number.isFinite(rupees) && rupees > 0) out.add(Math.round(rupees * 100));
+  }
+  return out;
+}
+
+// Money words that make a reply a new entry rather than an answer to the open question.
+const STRONG_RECORD_RE =
+  /\b(spent|spend|earned|earn|got|received|paid|pay|bought|buy|saved|save|lent|lend|borrowed|owe|owes|gave|took|bill|emi|rent|salary|income|kamaya|kamaye|kharch|kharcha|kharche|diya|diye|liya|liye|bachaya|bachaye)\b|खर्च|कमाए|कमाया|दिया|दिए|लिया|लिए|बचाए|बचाया|बिल|किराया|ಖರ್ಚು|ಗಳಿಸಿ|ಕೊಟ್ಟೆ|ತಗೊಂಡೆ|ಉಳಿಸಿದೆ|ಬಿಲ್|ಬಾಡಿಗೆ|செலவு|சம்பாதி|கொடுத்தேன்|வாங்கினேன்|சேமித்தேன்|பில்|வாடகை|ఖర్చు|సంపాది|ఇచ్చాను|తీసుకున్నాను|దాచాను|బిల్|అద్దె/i;
+
 /** A whole new money sentence ("I want to buy a phone for 8000"), not a fix to the open entry ("no, 800"). */
 function isFreshStatement(text: string): boolean {
   if (!isRecordStatement(text) || !mentionsAmount(text)) return false;
@@ -213,6 +231,7 @@ export function VoiceScreen() {
   const [billOffer, setBillOffer] = useState<CommitmentPrefillState | null>(null);
   const [dayMode, setDayMode] = useState(false);
   const [aiOffline, setAiOffline] = useState(false);
+  const [aiOfflineWhy, setAiOfflineWhy] = useState<string | null>(null);
   const [replyLang, setReplyLang] = useState<string | null>(readReplyLanguage);
   const [keepListening, setKeepListening] = useState<boolean>(readKeepListening);
   const [showLangs, setShowLangs] = useState(false);
@@ -357,7 +376,7 @@ export function VoiceScreen() {
       const c = b.items[b.asking.index];
       return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, batchItemLabel(c));
     }
-    if (b.actionAsk) return actionQuestion(b.actions[b.actionAsk.index], b.actionAsk.field);
+    if (b.actionAsk) return actionQuestion(b.actions[b.actionAsk.index], b.actionAsk.field, l);
     if (b.actions.length === 0) {
       const t = batchTotals(b.items);
       return batchConfirmLine(l, b.items.length, t.inPaise, t.outPaise);
@@ -366,9 +385,9 @@ export function VoiceScreen() {
     if (total === 1) {
       const d = describeAction(b.actions[0]);
       const amt = d.amountPaise ? ` ${formatINR(d.amountPaise)}` : "";
-      return `${d.title}, ${d.detail.toLowerCase()}${amt}. Say "confirm" to save it, or "discard".`;
+      return localConfirmLine(l, 1, `${d.title}${amt}`) ?? `${d.title}, ${d.detail.toLowerCase()}${amt}. Say "confirm" to save it, or "discard".`;
     }
-    return `I heard ${total} things. Say "confirm" to save all of them, or "discard".`;
+    return localConfirmLine(l, total, "") ?? `I heard ${total} things. Say "confirm" to save all of them, or "discard".`;
   }
 
   function withAsks(b: Omit<PendingBatch, "asking" | "actionAsk">): PendingBatch {
@@ -428,8 +447,11 @@ export function VoiceScreen() {
     const l = messageLang(text);
     // A new money sentence while the sheet waits ("and spent 300 more"): add it, do not treat it as noise.
     const isNewStatement = isRecordStatement(text) && mentionsAmount(text) && !isConfirmCommand(command);
-    // "No" / "only once" / "no date" answers an optional question ("Does it come every month?"); it does not cancel.
-    if (!cur.asking && cur.actionAsk && !isNewStatement && !/\b(cancel|discard|delete|stop|clear)\b/i.test(command) && answerAction(text, spoken, l)) return true;
+    // Only a sentence with its own money word ("spent 300 on tea", "Ravi owes me 200") is new. A bare
+    // "9th of December" or "500" while a question is open is the answer to that question.
+    const isStrongStatement = isNewStatement && STRONG_RECORD_RE.test(text);
+    const wantsCancel = /\b(cancel|discard|delete|stop|clear)\b/i.test(command);
+    if (!cur.asking && cur.actionAsk && !isStrongStatement && !wantsCancel && answerAction(text, spoken, l)) return true;
     if (isDiscardCommand(command) || (!cur.asking && !cur.actionAsk && !isNewStatement && hasNegation(command))) {
       setPendingBatch(null);
       const msg = cancelledLine(l);
@@ -439,16 +461,14 @@ export function VoiceScreen() {
     }
     if (!cur.asking && cur.actionAsk) {
       // "I spent 200 on tea" while asking a name is a new entry, never the name "Spent Tea".
-      const wantsNumber = cur.actionAsk.field === "amount" || cur.actionAsk.field === "goalTarget";
-      if (isNewStatement && !wantsNumber) return false;
-      if (answerAction(text, spoken, l)) return true;
-      if (isNewStatement) return false;
-      const again = batchPromptLine(cur, l);
+      if (isStrongStatement) return false;
+      // Not understood: say so and ask the same question again. Never turn the reply into a new entry.
+      const again = localRetryPrefix(l) + batchPromptLine(cur, l);
       setUnclear(again);
       void speakAndListen(again, spoken, l);
       return true;
     }
-    if (isNewStatement) return false; // added to the open sheet by the normal flow
+    if (isStrongStatement || (isNewStatement && !cur.asking)) return false; // added to the open sheet by the normal flow
     if (cur.asking) {
       const isYesOnly = isConfirmCommand(command) || isBareYes(command);
       if (cur.asking.field === "expenseType") {
@@ -895,6 +915,7 @@ export function VoiceScreen() {
 
       const offline = res.source !== "edge_function";
       setAiOffline(offline);
+      setAiOfflineWhy(offline ? res.offlineReason ?? null : null);
       if (input.blob && offline) {
         setError("The FLOVA voice AI service isn't reachable, so this recording couldn't be transcribed. Type it instead, or try again later.");
         return;
@@ -1057,6 +1078,22 @@ export function VoiceScreen() {
         candidates = candidates.filter((_, i) => keepIdx.includes(i));
         txList = txList.filter((_, i) => keepIdx.includes(i));
       }
+      // The online helper sometimes adds an amount nobody said ("upcoming electricity bill" came back as
+      // ₹800). Keep only entries whose amount is really in the sentence; the rest is asked, never guessed.
+      const spokenAmounts = amountsSaid(said);
+      if (spokenAmounts.size > 0 || actions.length > 0) {
+        const keep: number[] = [];
+        const count = Math.max(candidates.length, txList.length);
+        for (let i = 0; i < count; i++) {
+          const c = candidates[i];
+          const p = c ? c.amountPaise ?? c.amount_paise ?? null : null;
+          // With a feature action (wish, bill, udhaar…) an entry with no amount is the same thing said
+          // again ("buy a phone" → wish, not a ₹0 "Phone" spend), so it goes.
+          if (p === null ? actions.length === 0 : spokenAmounts.has(p)) keep.push(i);
+        }
+        candidates = candidates.filter((_, i) => keep.includes(i));
+        txList = txList.filter((_, i) => keep.includes(i));
+      }
       const transfers = detectMoneyMovements(said).filter((m) => m.kind === "transfer");
       if (transfers.length > 0) {
         const kept = stripMovementSuggestions(candidates, txList, transfers);
@@ -1070,7 +1107,7 @@ export function VoiceScreen() {
         }
       }
     }
-    if (intent === "expected_payout" && dto.expected_payout) {
+    if (intent === "expected_payout" && dto.expected_payout && !actions.some((x) => x.kind === "payout")) {
       const ep = dto.expected_payout;
       let amt: number | null = null;
       try {
@@ -1080,7 +1117,7 @@ export function VoiceScreen() {
       }
       actions.push({ kind: "payout", id: crypto.randomUUID(), amountPaise: amt, source: ep.source || "", expectedDate: ep.expected_date || null, payoutKind: ep.kind || undefined, heard: said });
     }
-    if (intent === "balance_checkin" && dto.balance_checkin) {
+    if (intent === "balance_checkin" && dto.balance_checkin && !actions.some((x) => x.kind === "cash")) {
       const bc = dto.balance_checkin;
       const p = (v: string | null | undefined): number | null => {
         try {
@@ -1570,8 +1607,8 @@ export function VoiceScreen() {
       )}
 
       {aiOffline && !error ? (
-        <Notice tone="warn" title="FLOVA AI is offline">
-          Using basic on-device matching. Simple phrases with an amount work best.
+        <Notice tone="warn" title="Using basic matching">
+          {aiOfflineWhy ?? "FLOVA AI could not be reached."} Simple phrases with an amount still work.
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
@@ -1788,7 +1825,7 @@ export function VoiceScreen() {
                     const numeric = ask.field === "amount" || ask.field === "goalTarget";
                     const submit = () => {
                       if (!actionReply.trim()) return;
-                      if (answerAction(numeric ? `₹${actionReply}` : actionReply, false, "en")) setActionReply("");
+                      if (answerAction(numeric && /^[\d.,\s]+$/.test(actionReply) ? `₹${actionReply}` : actionReply, false, messageLang(actionReply))) setActionReply("");
                       else setError("Please answer the question.");
                     };
                     return (

@@ -12,6 +12,8 @@ import type { CommitmentKind, PayoutKind, RepeatRule } from "../types/contracts"
 import { detectBillSetup, detectDueDate } from "./billSetup";
 import { extractAmount, splitClauses } from "./extractTransaction";
 import { classifyMoneyMovementClause, isQuestionUtterance } from "./moneyMovement";
+import { looksLikeDate, normalizeDateWords, wordsToDigits } from "./spokenNumbers";
+import { localActionQuestion } from "./voiceActionText";
 
 /** Optional questions the person answered with "no date" / "only once": never asked again. */
 type Skips = { skipped?: ActionField[] };
@@ -118,6 +120,28 @@ const SAVING_RE =
   /\b(saved|save|saving|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?))\b|\bbacha(?:ya|ye|yi|e)\b|\bgullak\b|बचाए|बचाया|बचत|गुल्लक/i;
 const WISH_NEW_RE = /\b(want\s+to\s+(?:buy|save\s+for|get)|saving\s+for|save\s+for|need\s+to\s+buy|new\s+wish|my\s+wish\s+is)\b|खरीदना\s+है/i;
 
+const PAYOUT_RE =
+  /\b(will pay me|will give me|will send me|will get|will receive|going to get|to receive|payout|pending payment|payment (is )?(coming|due)|money (is )?coming|is coming|expected|aane wale|aane wala|milega|milenge)\b|आने वाले|आने वाला|मिलेगा|मिलेंगे|ಬರಬೇಕು|ಬರುತ್ತೆ|ಸಿಗುತ್ತೆ|வர வேண்டும்|வரும்|கிடைக்கும்|రావాలి|వస్తుంది|వస్తాయి/i;
+
+const CASH_WORD = /\b(cash|in hand|nakad|haath mein)\b|नकद|कैश|हाथ में|ಕ್ಯಾಶ್|ಕೈಯಲ್ಲಿ|கையில்|கேஷ்|చేతిలో|క్యాష్/i;
+const BANK_WORD = /\b(bank|account|upi|phonepe|gpay|paytm)\b|बैंक|ಬ್ಯಾಂಕ್|வங்கி|బ్యాంక్/i;
+const HAVE_WORD = /\b(i have|i've got|have|left|remaining|there is|hai|hain|bacha)\b|है|हैं|ಇದೆ|ಇದೆ|இருக்கு|இருக்கிறது|ఉంది/i;
+
+/** "800 cash and 2000 in bank" → amounts in paise, only when the sentence is about what is in hand now. */
+function readCashCount(clause: string): { cash: number | null; bank: number | null } | null {
+  if (!HAVE_WORD.test(clause) || (!CASH_WORD.test(clause) && !BANK_WORD.test(clause))) return null;
+  if (/\b(spent|paid|earned|got|received|gave|took|owe|lent|borrowed|will|bill|due)\b/i.test(clause)) return null;
+  let cash: number | null = null;
+  let bank: number | null = null;
+  for (const part of clause.split(/\s+(?:and|aur|or)\s+|,|और|ಮತ್ತು|மற்றும்|మరియు/i)) {
+    const p = paiseOf(extractAmount(part));
+    if (!p) continue;
+    if (BANK_WORD.test(part)) bank = p;
+    else if (CASH_WORD.test(part) || cash === null) cash = p;
+  }
+  return cash !== null || bank !== null ? { cash, bank } : null;
+}
+
 function readWishTitle(clause: string): string | null {
   const m = /\b(?:buy|for|get)\s+(?:a\s+|an\s+|my\s+|new\s+)?([\p{L}][\p{L}' -]{1,30}?)(?=\s+(?:for|by|of|worth|costing|rs|rupees|₹|\d)|[,.!?]|$)/iu.exec(clause);
   if (!m) return null;
@@ -131,7 +155,7 @@ function readWishTitle(clause: string): string | null {
  * Returns the actions and the clauses they used, so those amounts are not also staged as spending.
  */
 export function detectVoiceActions(text: string, todayISO: string, ctx: ActionContext): { actions: VoiceAction[]; usedAmounts: number[] } {
-  const trimmed = text.trim().replace(/(?<=\d),(?=\d)/g, "");
+  const trimmed = wordsToDigits(text.trim()).replace(/(?<=\d),(?=\d)/g, "");
   if (!trimmed || isQuestionUtterance(trimmed)) return { actions: [], usedAmounts: [] };
   const actions: VoiceAction[] = [];
   const usedAmounts: number[] = [];
@@ -142,6 +166,14 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
     const amt = paiseOf(bill.amountRupees);
     actions.push({ kind: "bill", id: newId(), title: bill.title, amountPaise: amt, dueDate: bill.dueDate, repeat: bill.repeat, billKind: bill.kind, heard: trimmed });
     if (amt) usedAmounts.push(amt);
+    return { actions, usedAmounts };
+  }
+
+  // A whole sentence that only counts money in hand ("I have 800 cash and 2000 in bank").
+  const wholeCash = readCashCount(trimmed);
+  if (wholeCash) {
+    actions.push({ kind: "cash", id: newId(), cashPaise: wholeCash.cash, bankPaise: wholeCash.bank, notMinePaise: 0, heard: trimmed });
+    for (const v of [wholeCash.cash, wholeCash.bank]) if (v) usedAmounts.push(v);
     return { actions, usedAmounts };
   }
 
@@ -191,6 +223,24 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
         actions.push({ kind: "repay", id: newId(), direction: mv.kind === "repaid_to_me" ? "repayment_in" : "repayment_out", person, amountPaise: amt, heard: clause });
       }
       if (amt) usedAmounts.push(amt);
+      continue;
+    }
+    // Money still to come: "Swiggy will pay me 3000 on Friday", "3000 payout coming", "2000 milega".
+    if (PAYOUT_RE.test(clause) && !/\bback\b|wapas|वापस/i.test(clause)) {
+      const src =
+        /^\s*([A-Za-z][A-Za-z'-]+)\s+(?:will|is going to|has to|should)\s+(?:pay|give|send)/i.exec(clause)?.[1] ??
+        /\bfrom\s+([A-Za-z][A-Za-z'-]+)/i.exec(clause)?.[1] ??
+        null;
+      const source = src && !NAME_STOP.has(src.toLowerCase()) && !/^(i|my|the|a)$/i.test(src) ? titleCase(src) : "";
+      actions.push({ kind: "payout", id: newId(), amountPaise: amt, source, expectedDate: readDateReply(clause, todayISO), heard: clause });
+      if (amt) usedAmounts.push(amt);
+      continue;
+    }
+    // A count of what is in hand: "I have 800 cash and 2000 in bank".
+    const cash = readCashCount(clause);
+    if (cash) {
+      actions.push({ kind: "cash", id: newId(), cashPaise: cash.cash, bankPaise: cash.bank, notMinePaise: 0, heard: clause });
+      for (const v of [cash.cash, cash.bank]) if (v) usedAmounts.push(v);
       continue;
     }
     if (WISH_NEW_RE.test(clause) && !/\b(saved|bachaya|bachaye)\b/i.test(clause)) {
@@ -264,6 +314,11 @@ function fmt(p: number | null): string {
   return `₹${r.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 }
 
+/** Lower-case a title for the middle of a sentence, keeping short forms like "EMI". */
+function low(t: string): string {
+  return /^[A-Z]{2,}\b/.test(t) ? t : t.toLowerCase();
+}
+
 /** "Phone" → "the phone", "School fees" → "school fees"; nothing → "it". */
 function thing(title: string | null): string {
   if (!title) return "it";
@@ -272,7 +327,9 @@ function thing(title: string | null): string {
 }
 
 /** Plain English question for one missing detail. */
-export function actionQuestion(a: VoiceAction, field: ActionField): string {
+export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"): string {
+  const local = localActionQuestion(lang, a, field);
+  if (local) return local;
   const amt = "amountPaise" in a ? fmt(a.amountPaise) : "";
   switch (field) {
     case "direction":
@@ -282,7 +339,7 @@ export function actionQuestion(a: VoiceAction, field: ActionField): string {
       if (a.kind === "repay") return a.direction === "repayment_in" ? `Who paid you back${amt ? ` ${amt}` : ""}?` : `Who did you pay back${amt ? ` ${amt}` : ""}?`;
       return "Who was it?";
     case "amount":
-      if (a.kind === "bill") return `How much is the ${a.title.toLowerCase().replace(/ bill$/, "")} bill?`;
+      if (a.kind === "bill") return `How much is the ${low(a.title)}${/bill|emi|fee|recharge|rent|insurance|cylinder|chit/i.test(a.title) ? "" : " bill"}?`;
       if (a.kind === "wish") return `How much does ${thing(a.title)} cost?`;
       if (a.kind === "saving") return "How much did you save?";
       if (a.kind === "cash") return "How much cash do you have now?";
@@ -297,11 +354,11 @@ export function actionQuestion(a: VoiceAction, field: ActionField): string {
     case "wishTitle":
       return "What do you want to save for?";
     case "dueDate":
-      return a.kind === "bill" ? `When is the ${a.title.toLowerCase()} due?` : "When?";
+      return a.kind === "bill" ? `When is the ${low(a.title)} due?` : "When?";
     case "wishDate":
       return a.kind === "wish" ? `By when do you want ${thing(a.title)}?` : "By when?";
     case "repeat":
-      return a.kind === "bill" ? `Does the ${a.title.toLowerCase()} come every month?` : "Does it repeat?";
+      return a.kind === "bill" ? `Does the ${low(a.title)} come every month?` : "Does it repeat?";
     case "payBackDate":
       if (a.kind === "udhaar" && a.direction === "they_owe") return `When will ${a.person ?? "they"} pay you back?`;
       if (a.kind === "udhaar") return `When will you pay ${a.person ?? "them"} back?`;
@@ -347,7 +404,8 @@ function addMonthsISO(iso: string, months: number): string {
 const WORD_NUM: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 
 /** A date from a short reply: "today", "15th", "on friday", "in 2 weeks", "3 months", "month end". */
-export function readDateReply(text: string, todayISO: string): string | null {
+export function readDateReply(raw: string, todayISO: string): string | null {
+  const text = normalizeDateWords(raw);
   const lower = text.toLowerCase();
   if (/\bday after tomorrow\b|परसों/.test(lower)) return addDaysISO(todayISO, 2);
   if (/\btoday\b|आज/.test(lower)) return todayISO;
@@ -368,11 +426,14 @@ export function readDateReply(text: string, todayISO: string): string | null {
   return detectDueDate(text, todayISO) ?? detectDueDate(`on ${text.replace(/^\s*(on|by)\s+/i, "")}`, todayISO);
 }
 
-const SKIP_RE = /^\s*(no|nope|none|no date|not sure|don'?t know|dont know|skip|any ?time|later|no idea|nahi|nahin|pata nahi|koi date nahi|only once|once|one time|just once|not every month|no it doesn'?t)\b/i;
+const SKIP_RE =
+  /^\s*(no|nope|none|no date|any ?time|later|nahi|nahin|only once|once|one time|just once|not every month|no it doesn'?t)\b|\b(skip|not sure|don'?t know|dont know|no idea|pata nahi|koi date nahi|no date)\b/i;
 
 /** True when a reply to an optional question means "no date" / "only once" / "don't know". */
+const SKIP_INDIC_RE = /पता नहीं|मालूम नहीं|कोई तारीख नहीं|नहीं|बस एक बार|एक बार|ಗೊತ್ತಿಲ್ಲ|ಇಲ್ಲ|ಬೇಡ|ಒಂದೇ ಸಲ|ಒಂದು ಸಲ|தெரியாது|இல்லை|வேண்டாம்|ஒரு முறை|తెలియదు|లేదు|వద్దు|ఒక్కసారే|ఒక్కసారి/u;
+
 export function isSkipReply(text: string): boolean {
-  return SKIP_RE.test(text.trim());
+  return SKIP_RE.test(text.trim()) || SKIP_INDIC_RE.test(text);
 }
 
 /**
@@ -383,7 +444,7 @@ export function applyActionAnswer(a: VoiceAction, field: ActionField, reply: str
   const text = reply.trim();
   if (!text) return null;
   // "Not every month" / "only once" first, so it is never read as "every month".
-  if (field === "repeat" && /\b(not every|only once|just once|one time|once)\b/i.test(text)) {
+  if (field === "repeat" && (/\b(not every|only once|just once|one time|once|ek baar)\b/i.test(text) || /एक बार|ಒಂದೇ ಸಲ|ಒಂದು ಸಲ|ஒரு முறை|ఒక్కసారి|ఒక్కసారే/u.test(text))) {
     return { ...a, skipped: [...(a.skipped ?? []), field] } as VoiceAction;
   }
   const filled = fillField(a, field, text, todayISO);
@@ -409,7 +470,9 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
       return name ? { ...a, person: name } : null;
     }
     case "amount": {
-      const p = paiseOf(extractAmount(text));
+      // "9th of December" answers "when", never "how much".
+      if (looksLikeDate(text) && !/₹|\brs\b|rupee|रुपय|रुपए|ರೂಪಾಯಿ|ரூபாய்|రూపాయ/i.test(text)) return null;
+      const p = paiseOf(extractAmount(wordsToDigits(text)));
       if (!p) return null;
       if (a.kind === "wish") return { ...a, targetPaise: p };
       if (a.kind === "cash") return { ...a, cashPaise: p };
@@ -423,7 +486,8 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
     }
     case "goalTarget": {
       if (a.kind !== "saving") return null;
-      const p = paiseOf(extractAmount(text));
+      if (looksLikeDate(text) && !/₹|\brs\b|rupee/i.test(text)) return null;
+      const p = paiseOf(extractAmount(wordsToDigits(text)));
       return p ? { ...a, newGoalTargetPaise: p } : null;
     }
     case "wishTitle": {
@@ -453,7 +517,11 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
     }
     case "repeat": {
       if (a.kind !== "bill") return null;
-      if (/\b(yes|haan|han|every month|monthly|each month|har mahine|har mahina)\b/i.test(text)) return { ...a, repeat: { unit: "month", every: 1 } };
+      if (
+        /\b(yes|yeah|haan|han|ha|every month|monthly|each month|har mahine|har mahina)\b/i.test(text) ||
+        /हाँ|हां|हर महीने|ಹೌದು|ಪ್ರತಿ ತಿಂಗಳು|ತಿಂಗಳಿಗೊಮ್ಮೆ|ஆமாம்|ஆம்|ஒவ்வொரு மாதமும்|மாதா மாதம்|అవును|ప్రతి నెల/u.test(text)
+      )
+        return { ...a, repeat: { unit: "month", every: 1 } };
       if (/\b(every week|weekly|har hafte)\b/i.test(text)) return { ...a, repeat: { unit: "week", every: 1 } };
       return null;
     }

@@ -10,9 +10,9 @@ const PILLARS = [
     description:
       "Weekly platform bonuses and promised incentives aren't cash in your hand yet. FLOVA calculates your daily runway strictly from verified wallet cash and settled bank balances.",
     detail: "Wallet + bank check-ins stay grounded in real rupees.",
-    accent: "bg-emerald-50 border-emerald-200 text-[#0F5C4C]",
+    accent: "bg-brand-50 border-brand-200 text-[#0B5D4F]",
     icon: (
-      <svg className="w-6 h-6 text-[#0F5C4C]" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-6 h-6 text-[#0B5D4F]" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ),
@@ -25,9 +25,9 @@ const PILLARS = [
     description:
       "When delivery cash sits in the same pocket as your own earnings, it is easy to spend money that belongs to the platform. FLOVA isolates COD collections automatically so payout day never catches you short.",
     detail: "Segregated as custodial funds in memory and Postgres.",
-    accent: "bg-amber-50 border-amber-200 text-amber-900",
+    accent: "bg-haldi-50 border-haldi-200 text-haldi-900",
     icon: (
-      <svg className="w-6 h-6 text-amber-800" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-6 h-6 text-haldi-800" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
       </svg>
     ),
@@ -75,7 +75,7 @@ export const FlovaPillars: React.FC = () => {
     <section
       ref={sectionRef}
       id="features"
-      className={`relative z-[11] bg-[#0F5C4C] text-white min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.18)] transition-[border-radius] duration-200 ${
+      className={`relative z-[11] bg-[#0B5D4F] text-white min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(31,26,20,0.18)] transition-[border-radius] duration-200 ${
         settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
       }`}
     >
@@ -83,14 +83,14 @@ export const FlovaPillars: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           {/* Top: Always-visible header inside pinned stage */}
           <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10">
-            <span className="text-xs font-bold text-emerald-200 block mb-1.5">
+            <span className="text-xs font-bold text-brand-200 block mb-1.5">
               The FLOVA difference
             </span>
             <MaskReveal
               lines={["Financial Guardrails Built for the Real World"]}
               className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
             />
-            <p className="mt-2.5 text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-2.5 text-xs sm:text-sm text-brand-100/90 max-w-2xl mx-auto leading-relaxed">
               Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
             </p>
           </div>
@@ -117,14 +117,14 @@ export const FlovaPillars: React.FC = () => {
                       transform: `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
                       zIndex,
                     }}
-                    className="absolute inset-x-0 top-0 bg-[#FAF7F2] text-[#16181D] rounded-3xl p-7 border border-[#E5E2DC] shadow-[0_18px_48px_rgba(10,30,24,0.30)] will-change-transform"
+                    className="absolute inset-x-0 top-0 bg-[#FBF6EC] text-[#1F1A14] rounded-3xl p-7 border border-[#EADFCB] shadow-[0_18px_48px_rgba(31,26,20,0.30)] will-change-transform"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#E5E2DC]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[#EADFCB]">
                       <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0F5C4C] text-white">
+                        <span className="text-xs font-black font-mono tabular-nums px-2.5 py-1 rounded-lg bg-[#0B5D4F] text-white">
                           {p.badge}
                         </span>
-                        <h3 className="text-xl font-black text-[#16181D]">{p.title}</h3>
+                        <h3 className="text-xl font-black text-[#1F1A14]">{p.title}</h3>
                       </div>
                       <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${p.accent}`}>
                         {p.tag}
@@ -133,14 +133,14 @@ export const FlovaPillars: React.FC = () => {
 
                     <div className="flex items-start justify-between gap-5">
                       <div className="space-y-2">
-                        <p className="text-sm text-[#374151] leading-relaxed">
+                        <p className="text-sm text-[#3D352B] leading-relaxed">
                           {p.description}
                         </p>
-                        <p className="text-xs font-semibold text-[#0F5C4C]">
+                        <p className="text-xs font-semibold text-[#0B5D4F]">
                           {p.detail}
                         </p>
                       </div>
-                      <div className="w-12 h-12 rounded-2xl bg-white border border-[#E5E2DC] shadow-xs flex items-center justify-center shrink-0">
+                      <div className="w-12 h-12 rounded-2xl bg-white border border-[#EADFCB] shadow-xs flex items-center justify-center shrink-0">
                         {p.icon}
                       </div>
                     </div>
@@ -155,21 +155,21 @@ export const FlovaPillars: React.FC = () => {
             {PILLARS.map((p) => (
               <div
                 key={p.id}
-                className="bg-[#FAF7F2] text-[#16181D] rounded-2xl p-5 border border-[#E5E2DC] shadow-md"
+                className="bg-[#FBF6EC] text-[#1F1A14] rounded-2xl p-5 border border-[#EADFCB] shadow-md"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E5E2DC]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#EADFCB]">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black font-mono px-2 py-0.5 rounded-md bg-[#0F5C4C] text-white">
+                    <span className="text-xs font-black font-mono px-2 py-0.5 rounded-md bg-[#0B5D4F] text-white">
                       {p.badge}
                     </span>
-                    <h3 className="text-base font-black text-[#16181D]">{p.title}</h3>
+                    <h3 className="text-base font-black text-[#1F1A14]">{p.title}</h3>
                   </div>
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${p.accent}`}>
                     {p.tag}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">{p.description}</p>
-                <p className="mt-2 text-xs font-semibold text-[#0F5C4C]">{p.detail}</p>
+                <p className="text-xs sm:text-sm text-[#3D352B] leading-relaxed">{p.description}</p>
+                <p className="mt-2 text-xs font-semibold text-[#0B5D4F]">{p.detail}</p>
               </div>
             ))}
           </div>

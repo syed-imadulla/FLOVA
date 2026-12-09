@@ -63,20 +63,20 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
     <Reveal delayMs={delayMs} className="h-full">
       <div
         ref={ref}
-        className="flova-card-motion h-full bg-[#FAF7F2] rounded-2xl p-6 sm:p-8 border border-[#E5E2DC] shadow-xs hover:shadow-md hover:border-[#0F5C4C]/30 text-center flex flex-col justify-between"
+        className="flova-card-motion h-full bg-[#FBF6EC] rounded-2xl p-6 sm:p-8 border border-[#EADFCB] shadow-xs hover:shadow-md hover:border-[#0B5D4F]/30 text-center flex flex-col justify-between"
       >
         <div>
-          <div className="text-4xl sm:text-5xl font-black text-[#0F5C4C] font-mono tabular-nums tracking-tight mb-2">
+          <div className="text-4xl sm:text-5xl font-black text-[#0B5D4F] font-mono tabular-nums tracking-tight mb-2">
             {formatted}
           </div>
-          <div className="text-base font-bold text-[#16181D] mb-1">
+          <div className="text-base font-bold text-[#1F1A14] mb-1">
             {item.label}
           </div>
-          <div className="text-xs text-[#5A635B]">
+          <div className="text-xs text-[#5E554A]">
             {item.subtext}
           </div>
         </div>
-        <div className="mt-4 pt-3 border-t border-[#E5E2DC] text-[11px] text-[#7A7468] font-medium">
+        <div className="mt-4 pt-3 border-t border-[#EADFCB] text-[11px] text-[#8A8072] font-medium">
           Source: {item.source}
         </div>
       </div>
@@ -91,20 +91,20 @@ export const FlovaIndiaContext: React.FC = () => {
   return (
     <div ref={wrapRef} id="reality" className="relative z-[13] lg:h-[235svh] lg:-mb-[100svh]">
       <section
-        className={`lg:sticky lg:top-0 min-h-[100svh] flex flex-col justify-center bg-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(22,24,29,0.08)] transition-[border-radius] duration-200 ${
+        className={`lg:sticky lg:top-0 min-h-[100svh] flex flex-col justify-center bg-white py-16 sm:py-20 shadow-[0_-20px_50px_rgba(31,26,20,0.08)] transition-[border-radius] duration-200 ${
           settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
         }`}
       >
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 my-auto">
         <Reveal className="text-center max-w-3xl mx-auto mb-10">
-          <span className="text-xs font-bold text-[#0F5C4C] block mb-2">
+          <span className="text-xs font-bold text-[#0B5D4F] block mb-2">
             The Indian reality
           </span>
           <MaskReveal
             lines={["Designed for India's", "Unpredictable Weekly Earnings"]}
-            className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight"
+            className="text-3xl sm:text-4xl font-black text-[#1F1A14] tracking-tight"
           />
-          <p className="mt-3 text-base text-[#4A524C]">
+          <p className="mt-3 text-base text-[#3D352B]">
             When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. FLOVA is purpose-built for Indian gig work.
           </p>
         </Reveal>
@@ -122,11 +122,11 @@ export const FlovaIndiaContext: React.FC = () => {
           {[...ROW_1, ...ROW_1].map((p, i) => (
             <div
               key={`${p.label}-${i}`}
-              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#E5E2DC] flex items-center gap-2 text-xs text-[#16181D] shrink-0"
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#FBF6EC] border border-[#EADFCB] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0B5D4F]" aria-hidden="true" />
               <span className="font-bold">{p.label}</span>
-              <span className="text-[#7A7468]">({p.platforms})</span>
+              <span className="text-[#8A8072]">({p.platforms})</span>
             </div>
           ))}
         </div>
@@ -134,11 +134,11 @@ export const FlovaIndiaContext: React.FC = () => {
           {[...ROW_2, ...ROW_2].map((p, i) => (
             <div
               key={`${p.label}-${i}`}
-              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#EEF4EC] border border-[#DDE7DA] flex items-center gap-2 text-xs text-[#16181D] shrink-0"
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#E3F1EC] border border-[#CDE6DD] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0F5C4C]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0B5D4F]" aria-hidden="true" />
               <span className="font-bold">{p.label}</span>
-              <span className="text-[#5D6B66]">({p.platforms})</span>
+              <span className="text-[#5E554A]">({p.platforms})</span>
             </div>
           ))}
         </div>

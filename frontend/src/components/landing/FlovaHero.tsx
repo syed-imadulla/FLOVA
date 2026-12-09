@@ -70,23 +70,23 @@ export const FlovaHero: React.FC = () => {
   return (
     <section
       ref={heroRef}
-      className="lg:sticky lg:top-0 z-[10] relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-8 px-5 sm:px-8 lg:px-12 bg-[#FAF7F2]"
+      className="lg:sticky lg:top-0 z-[10] relative overflow-hidden min-h-[100svh] flex flex-col justify-between pt-24 pb-8 px-5 sm:px-8 lg:px-12 bg-[#FBF6EC]"
     >
       {/* Balanced studio key-light gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_44%,rgba(15,92,76,0.08)_0%,rgba(238,244,236,0.45)_46%,transparent_78%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_44%,rgba(11,93,79,0.08)_0%,rgba(238,244,236,0.45)_46%,transparent_78%)]"
       />
 
       {/* Top Pinned Corner Specs (Desktop) */}
       <div className="relative z-20 mx-auto w-full max-w-7xl flex items-start justify-between gap-4">
         <div key={active.specTopLeft} className="flova-panel-enter">
-          <div className="text-xs sm:text-sm font-bold text-[#16181D]">{active.specTopLeft}</div>
-          <div className="text-[11px] sm:text-xs text-[#5A635B] mt-0.5">{active.specSubLeft}</div>
+          <div className="text-xs sm:text-sm font-bold text-[#1F1A14]">{active.specTopLeft}</div>
+          <div className="text-[11px] sm:text-xs text-[#5E554A] mt-0.5">{active.specSubLeft}</div>
         </div>
         <div className="text-right">
-          <div className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#16181D]">₹0 Passwords</div>
-          <div className="text-[11px] sm:text-xs text-[#5A635B] mt-0.5">Deterministic paise math</div>
+          <div className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1A14]">₹0 Passwords</div>
+          <div className="text-[11px] sm:text-xs text-[#5E554A] mt-0.5">Deterministic paise math</div>
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export const FlovaHero: React.FC = () => {
         <h1
           aria-label="FLOVA — Every rupee has a story"
           style={{ transform: wordmarkTransform, opacity: Math.max(0.25, 1 - progress * 0.7) }}
-          className="pointer-events-none select-none absolute lg:static inset-x-0 text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#16181D]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
+          className="pointer-events-none select-none absolute lg:static inset-x-0 text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#1F1A14]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
         >
           FLOVA
         </h1>
@@ -125,7 +125,7 @@ export const FlovaHero: React.FC = () => {
           {/* 3. Grounded shadow directly beneath the floating phone */}
           <div
             aria-hidden="true"
-            className="mt-3 w-44 h-4 rounded-full bg-[#16181D]/20 blur-md"
+            className="mt-3 w-44 h-4 rounded-full bg-[#1F1A14]/20 blur-md"
           />
         </div>
       </div>
@@ -133,15 +133,15 @@ export const FlovaHero: React.FC = () => {
       {/* Bottom: Corner Specs + One Frosted Glass Dock (Zero Clutter) */}
       <div className="relative z-20 mx-auto w-full max-w-7xl flex flex-col lg:grid lg:grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="hidden lg:block justify-self-start text-left">
-          <div className="text-sm font-bold text-[#16181D]">Adaptive Gig Profiles</div>
-          <div className="text-xs text-[#5A635B] mt-0.5">Mechanics, plumbers, drivers, freelancers &amp; delivery</div>
+          <div className="text-sm font-bold text-[#1F1A14]">Adaptive Gig Profiles</div>
+          <div className="text-xs text-[#5E554A] mt-0.5">Mechanics, plumbers, drivers, freelancers &amp; delivery</div>
         </div>
 
         {/* 5. One frosted glass dock (mathematically dead-center on desktop) */}
         <div
           role="tablist"
           aria-label="Preview FLOVA app screens"
-          className="justify-self-center flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#E5E2DC] bg-white/80 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(22,24,29,0.10)]"
+          className="justify-self-center flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#EADFCB] bg-white/80 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(31,26,20,0.10)]"
         >
           {HERO_SLOTS.map((s, idx) => {
             const selected = idx === slotIdx;
@@ -155,10 +155,10 @@ export const FlovaHero: React.FC = () => {
                   setPaused(true);
                   setSlotIdx(idx);
                 }}
-                className={`flova-btn-motion rounded-full px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
+                className={`flova-btn-motion rounded-full px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] ${
                   selected
-                    ? "bg-[#16181D] text-white"
-                    : "text-[#4A524C] hover:text-[#16181D] hover:bg-black/[0.04]"
+                    ? "bg-[#1F1A14] text-white"
+                    : "text-[#3D352B] hover:text-[#1F1A14] hover:bg-black/[0.04]"
                 }`}
               >
                 {s.label}
@@ -168,8 +168,8 @@ export const FlovaHero: React.FC = () => {
         </div>
 
         <div className="hidden lg:block justify-self-end text-right">
-          <div className="text-sm font-bold font-mono tabular-nums text-[#16181D]">v2.2.1 · India</div>
-          <div className="text-xs text-[#5A635B] mt-0.5">Android APK &amp; mobile PWA</div>
+          <div className="text-sm font-bold font-mono tabular-nums text-[#1F1A14]">v2.3.0 · India</div>
+          <div className="text-xs text-[#5E554A] mt-0.5">Android APK &amp; mobile PWA</div>
         </div>
       </div>
     </section>
