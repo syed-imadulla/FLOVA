@@ -318,8 +318,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796834575.0089035,
-    "seen": 1796834659.814464,
+    "mtime": 1796834904.4873981,
+    "seen": 1796836586.2493284,
     "ast_hash": "60f8771ac8e4f3f4f32f642ae5e10dc3",
     "semantic_hash": ""
   },
@@ -1260,32 +1260,32 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaClarityShowcase.tsx": {
-    "mtime": 1796834276.766136,
-    "seen": 1796834659.802437,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2378798,
     "ast_hash": "018e3f449fe9ac4f1b72ba037f8ae6e9",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaFooter.tsx": {
-    "mtime": 1796834276.7673495,
-    "seen": 1796834659.8024392,
-    "ast_hash": "a5e5fb315ca03b81b694537e8c44afd4",
+    "mtime": 1796835973.3289483,
+    "seen": 1796836586.2378824,
+    "ast_hash": "2188025bd4bafa899c0a827a2c064f8e",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHero.tsx": {
-    "mtime": 1796834276.766896,
-    "seen": 1796834659.8024406,
-    "ast_hash": "2eab07a0876755d7f5e5d2b581b012d0",
+    "mtime": 1796835973.3339481,
+    "seen": 1796836586.237884,
+    "ast_hash": "5f207773a6806a111c2aabfb181aa3d4",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHowItWorks.tsx": {
-    "mtime": 1796834276.7670028,
-    "seen": 1796834659.8024423,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2378857,
     "ast_hash": "3090c5c877e874b614139e6282d25e1d",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaIndiaContext.tsx": {
-    "mtime": 1796834276.7665157,
-    "seen": 1796834659.802444,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2378879,
     "ast_hash": "1a2018eb1ae8053a58d66304aa332a63",
     "semantic_hash": ""
   },
@@ -1302,14 +1302,14 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaPillars.tsx": {
-    "mtime": 1796834276.7667785,
-    "seen": 1796834659.8025355,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2379513,
     "ast_hash": "5255ef0121bde14e8e4a4420ca0ae1f0",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaUserStories.tsx": {
-    "mtime": 1796834276.7666354,
-    "seen": 1796834659.802537,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2379532,
     "ast_hash": "1dbad9c966fd5c657ca887cd7a3b63cc",
     "semantic_hash": ""
   },
@@ -1830,8 +1830,8 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796834306.3082695,
-    "seen": 1796834659.8146038,
+    "mtime": 1796834904.4873981,
+    "seen": 1796836586.2494671,
     "ast_hash": "e8492e2dca77bd1d2f4e102a95b66cdd",
     "semantic_hash": ""
   },
@@ -1848,8 +1848,8 @@
     "semantic_hash": ""
   },
   "docs/FINANCIAL-ENGINE.md": {
-    "mtime": 1796834306.3090928,
-    "seen": 1796834659.8147132,
+    "mtime": 1796834904.4873981,
+    "seen": 1796836586.2495763,
     "ast_hash": "e61d7e1741d3e58e87a4b79cc9e9de6a",
     "semantic_hash": ""
   },
@@ -2454,9 +2454,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaInstallApp.tsx": {
-    "mtime": 1796825470.579967,
-    "seen": 1796826603.4631147,
-    "ast_hash": "07bcaea1e87428d88b69e3a8d7e83925",
+    "mtime": 1796835973.3219483,
+    "seen": 1796836586.2378895,
+    "ast_hash": "767559927fc5baa1e0342f177ba15768",
     "semantic_hash": ""
   },
   "frontend/src/native/keyboard.ts": {
@@ -3600,9 +3600,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/PhoneAppPreview.tsx": {
-    "mtime": 1796834276.767553,
-    "seen": 1796834659.8025384,
-    "ast_hash": "8900c2ee167cf30ed33ca6dd61c42274",
+    "mtime": 1796836523.7935483,
+    "seen": 1796836586.2379553,
+    "ast_hash": "8926bf30198cde35aaa12cfa75e8991a",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/motion.tsx": {
@@ -3918,14 +3918,14 @@
     "semantic_hash": ""
   },
   "docs/manual/manual.html": {
-    "mtime": 1796834306.3070986,
-    "seen": 1796834659.8153324,
+    "mtime": 1796834904.5043259,
+    "seen": 1796836586.250208,
     "ast_hash": "e171a2b487ec98f37ce6e07049df2833",
     "semantic_hash": ""
   },
   "docs/manual/FLOVA-User-Manual-v2.5.0.pdf": {
-    "mtime": 1796834576.6838853,
-    "seen": 1796834659.8156471,
+    "mtime": 1796834904.499326,
+    "seen": 1796836586.250519,
     "ast_hash": "1759779a1ccac32f1aae3228ba380f66",
     "semantic_hash": ""
   },
@@ -3936,104 +3936,104 @@
     "semantic_hash": ""
   },
   "docs/manual/img/app-activity.jpg": {
-    "mtime": 1796834558.440083,
-    "seen": 1796834659.8156984,
+    "mtime": 1796834904.500326,
+    "seen": 1796836586.2505689,
     "ast_hash": "24760e1145300bedd656e3bf183c4674",
     "semantic_hash": ""
   },
   "docs/manual/img/app-ask.jpg": {
-    "mtime": 1796834558.2050855,
-    "seen": 1796834659.815701,
+    "mtime": 1796834904.500326,
+    "seen": 1796836586.2505708,
     "ast_hash": "1d4a21a6b2915e05e65f74936e385687",
     "semantic_hash": ""
   },
   "docs/manual/img/app-checkin.jpg": {
-    "mtime": 1796834558.5950813,
-    "seen": 1796834659.8157027,
+    "mtime": 1796834904.501326,
+    "seen": 1796836586.2505722,
     "ast_hash": "bc57a15e386592e3cb56f8bf6bc4c95f",
     "semantic_hash": ""
   },
   "docs/manual/img/app-commitments.jpg": {
-    "mtime": 1796834558.361084,
-    "seen": 1796834659.815705,
+    "mtime": 1796834904.501326,
+    "seen": 1796836586.2505736,
     "ast_hash": "b6aa6052bfd8e483e6d9fa72e3c8013e",
     "semantic_hash": ""
   },
   "docs/manual/img/app-confirm.jpg": {
-    "mtime": 1796834558.1260865,
-    "seen": 1796834659.815707,
+    "mtime": 1796834904.502326,
+    "seen": 1796836586.2505753,
     "ast_hash": "23bd8761cfe51027721a5aed3a2246d2",
     "semantic_hash": ""
   },
   "docs/manual/img/app-home.jpg": {
-    "mtime": 1796834557.9700882,
-    "seen": 1796834659.815709,
+    "mtime": 1796834904.502326,
+    "seen": 1796836586.250577,
     "ast_hash": "d41d6e7e85803cf32b597215f1d5bc5d",
     "semantic_hash": ""
   },
   "docs/manual/img/app-insights.jpg": {
-    "mtime": 1796834558.2830849,
-    "seen": 1796834659.8157399,
+    "mtime": 1796834904.503326,
+    "seen": 1796836586.2506073,
     "ast_hash": "79844231da91b82a307e1f9c6edc3c2b",
     "semantic_hash": ""
   },
   "docs/manual/img/app-reminders.jpg": {
-    "mtime": 1796834558.5180821,
-    "seen": 1796834659.8157413,
+    "mtime": 1796834904.503326,
+    "seen": 1796836586.2506092,
     "ast_hash": "d512d8593d914e6431fb8f28faccc55a",
     "semantic_hash": ""
   },
   "docs/manual/img/app-voice.jpg": {
-    "mtime": 1796834558.0490873,
-    "seen": 1796834659.8157427,
+    "mtime": 1796834904.5043259,
+    "seen": 1796836586.2506106,
     "ast_hash": "c85d5ac59ba789dcf3a11b340ffb7550",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-01-safe-to-spend.jpg": {
-    "mtime": 1796834574.7939057,
-    "seen": 1796834659.8157444,
+    "mtime": 1796834904.505326,
+    "seen": 1796836586.250612,
     "ast_hash": "7334ac2a2a9699a22f5c752a29f5d2b3",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-02-speak-your-day.jpg": {
-    "mtime": 1796834574.8189056,
-    "seen": 1796834659.815746,
+    "mtime": 1796834904.506326,
+    "seen": 1796836586.2506135,
     "ast_hash": "90395dc4c5882408c0932f331ead9e0e",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-03-you-confirm.jpg": {
-    "mtime": 1796834574.8439052,
-    "seen": 1796834659.8157477,
+    "mtime": 1796834904.507326,
+    "seen": 1796836586.250615,
     "ast_hash": "30474032824ca82c5f7641d689d434a0",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-04-ask-flova.jpg": {
-    "mtime": 1796834574.870905,
-    "seen": 1796834659.8157494,
+    "mtime": 1796834904.507326,
+    "seen": 1796836586.2506163,
     "ast_hash": "aa2f1cfb68c0557e77df9c32d3933e25",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-05-insights.jpg": {
-    "mtime": 1796834574.8959048,
-    "seen": 1796834659.8157508,
+    "mtime": 1796834904.5083258,
+    "seen": 1796836586.2506177,
     "ast_hash": "bd4a0a66f2650feeee8195a80b3ac48b",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-06-bills.jpg": {
-    "mtime": 1796834574.9229045,
-    "seen": 1796834659.8157525,
+    "mtime": 1796834904.509326,
+    "seen": 1796836586.2506192,
     "ast_hash": "625c8f699523e701c9e1d6766e30f859",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-08-reminders.jpg": {
-    "mtime": 1796834574.9779038,
-    "seen": 1796834659.815756,
+    "mtime": 1796834904.5113258,
+    "seen": 1796836586.2506223,
     "ast_hash": "91851e2e9d69b53d92d5144c37400a7f",
     "semantic_hash": ""
   },
   "docs/screenshots/flova-07-customer-money.jpg": {
-    "mtime": 1796834574.948904,
-    "seen": 1796834659.8157544,
+    "mtime": 1796834904.510326,
+    "seen": 1796836586.2506206,
     "ast_hash": "fe283794ee73ed300114ef4edebce939",
     "semantic_hash": ""
   }
