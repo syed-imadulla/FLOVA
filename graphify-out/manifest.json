@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796838128.9113033,
-    "seen": 1796838333.5451453,
-    "ast_hash": "f3212baf80df4d3fa739cd7e939b9159",
+    "mtime": 1796839699.3338523,
+    "seen": 1796839779.171877,
+    "ast_hash": "8b7f939e04807ae33a5b06ea17e0c063",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796839311.8026204,
-    "seen": 1796839399.2715535,
-    "ast_hash": "305119fb855d76847f1a3810e82ccf5c",
+    "mtime": 1796839699.274853,
+    "seen": 1796839779.1629617,
+    "ast_hash": "ac62115212a7470de8719dcef008ed49",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -3696,9 +3696,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ui/labels.ts": {
-    "mtime": 1796838113.388458,
-    "seen": 1796838333.540635,
-    "ast_hash": "9d31585a0c194dd355d3b354254ea473",
+    "mtime": 1796839699.160854,
+    "seen": 1796839779.1668203,
+    "ast_hash": "6cd50a27662c10db117af4c267d4ade7",
     "semantic_hash": ""
   },
   ".planning/phases/22-ui-redesign-haldi-peacock/22-01-PLAN.md": {
@@ -4038,9 +4038,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/StabilityCard.tsx": {
-    "mtime": 1796838149.075102,
-    "seen": 1796838333.5336728,
-    "ast_hash": "c2bded23c73271ab4dea3affbf60caa2",
+    "mtime": 1796839699.2028537,
+    "seen": 1796839779.1593847,
+    "ast_hash": "6ea60884b184a69c6ceedf44ff2af57a",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/leanWeekReservation.test.ts": {
@@ -4056,9 +4056,21 @@
     "semantic_hash": ""
   },
   "frontend/src/stability/weekPattern.ts": {
-    "mtime": 1796839311.7596207,
-    "seen": 1796839399.275061,
-    "ast_hash": "677c5313552aed15f302318fba819a41",
+    "mtime": 1796839661.7242181,
+    "seen": 1796839779.1666827,
+    "ast_hash": "75e0ffb5b4ad1e30692333d195cc0d99",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/debtProgress.test.ts": {
+    "mtime": 1796839661.824217,
+    "seen": 1796839779.1636739,
+    "ast_hash": "9f629a9899003b62887a6f3e2f8d1f03",
+    "semantic_hash": ""
+  },
+  "frontend/src/stability/debtProgress.ts": {
+    "mtime": 1796839661.7692175,
+    "seen": 1796839779.1666799,
+    "ast_hash": "c1e2be02bf6bf23e3a94b61605ed7793",
     "semantic_hash": ""
   }
 }

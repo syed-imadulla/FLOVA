@@ -12,8 +12,10 @@ import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartMo
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { listTransactions } from "../services/data";
+import { listDebtSettlements, listPeerDebts } from "../services/peerDebts";
+import { monthDebtProgress, suggestGoodWeekDebtPayment } from "../stability/debtProgress";
 import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../stability/weekPattern";
-import type { Transaction } from "../types/contracts";
+import type { DebtSettlement, PeerDebt, Transaction } from "../types/contracts";
 import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
@@ -30,19 +32,33 @@ export function HomeScreen() {
   const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
   const [stabilityTxs, setStabilityTxs] = useState<Transaction[]>([]);
+  const [peerDebts, setPeerDebts] = useState<PeerDebt[]>([]);
+  const [debtSettlements, setDebtSettlements] = useState<DebtSettlement[]>([]);
 
   useEffect(() => {
     let active = true;
     if (!user?.id) {
       setStabilityTxs([]);
+      setPeerDebts([]);
+      setDebtSettlements([]);
       return;
     }
-    listTransactions({ from: shiftISODate(today, -63), to: today, limit: 1000 })
-      .then((txs) => {
-        if (active) setStabilityTxs(txs);
+    Promise.all([
+      listTransactions({ from: shiftISODate(today, -63), to: today, limit: 1000 }),
+      listPeerDebts().catch(() => [] as PeerDebt[]),
+      listDebtSettlements().catch(() => [] as DebtSettlement[]),
+    ])
+      .then(([txs, debts, settlements]) => {
+        if (!active) return;
+        setStabilityTxs(txs);
+        setPeerDebts(debts);
+        setDebtSettlements(settlements);
       })
       .catch(() => {
-        if (active) setStabilityTxs([]);
+        if (!active) return;
+        setStabilityTxs([]);
+        setPeerDebts([]);
+        setDebtSettlements([]);
       });
     return () => {
       active = false;
@@ -159,6 +175,36 @@ export function HomeScreen() {
       slowWeekPotBalancePaise,
       keptThisWeekPaise,
     ]
+  );
+
+  const debtSuggestion = useMemo(
+    () =>
+      suggestGoodWeekDebtPayment({
+        weekPattern,
+        obligations: intel?.debtPlan?.obligations ?? [],
+        peerDebts,
+        settlements: debtSettlements,
+        todayISO: today,
+        safeToSpendThisWeekPaise: intel?.safeToSpendThisWeekPaise ?? 0,
+      }),
+    [
+      weekPattern,
+      intel?.debtPlan?.obligations,
+      peerDebts,
+      debtSettlements,
+      today,
+      intel?.safeToSpendThisWeekPaise,
+    ]
+  );
+
+  const targetDebt = useMemo(
+    () => (debtSuggestion ? peerDebts.find((d) => d.id === debtSuggestion.debtId) ?? null : null),
+    [debtSuggestion, peerDebts]
+  );
+
+  const debtProgress = useMemo(
+    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today }),
+    [peerDebts, debtSettlements, today]
   );
 
   // Next bill for 2x2 tile
@@ -409,6 +455,9 @@ export function HomeScreen() {
             pattern={weekPattern}
             leanWeekGoal={leanWeekGoal}
             potBalancePaise={slowWeekPotBalancePaise}
+            debtSuggestion={debtSuggestion}
+            targetDebt={targetDebt}
+            debtProgress={debtProgress}
             onUpdated={async () => {
               bump();
               await reloadIntel();

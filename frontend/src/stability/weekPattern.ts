@@ -53,6 +53,8 @@ export interface WeekPatternResult {
   normalWeekPaise: Paise;
   /** 7 × daily essential cost (living + work). */
   weeklyEssentialsPaise: Paise;
+  /** True when this week's earned income exceeds normal by >= max(10% of normal, ₹500). */
+  isGoodWeekEarnings: boolean;
   /** True when this week is ahead of normal by >= max(10% of normal, ₹500) and suggestedKeepPaise >= ₹100. */
   goodWeek: boolean;
   /** Amount above normalWeekPaise (0 if not above). */
@@ -88,7 +90,7 @@ function shiftISODateUTC(iso: ISODate, deltaDays: number): ISODate {
   return formatUTCDate(parseISOCalendarUTC(iso) + deltaDays * 86_400_000);
 }
 
-function mondayOfWeek(iso: ISODate): ISODate {
+export function mondayOfWeek(iso: ISODate): ISODate {
   const day = new Date(parseISOCalendarUTC(iso)).getUTCDay(); // 0=Sun, 1=Mon..6=Sat
   const offsetFromMonday = (day + 6) % 7;
   return shiftISODateUTC(iso, -offsetFromMonday);
@@ -174,9 +176,10 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     MIN_GOOD_EXTRA_PAISE
   );
 
+  const isGoodWeekEarnings = status === "ready" && extraEarnedPaise >= goodThresholdPaise;
   const keptThisWeek = Math.max(0, Math.round(input.keptThisWeekPaise ?? 0));
   let suggestedKeepPaise = 0;
-  if (status === "ready" && extraEarnedPaise >= goodThresholdPaise) {
+  if (isGoodWeekEarnings) {
     const remainingToKeep = Math.max(0, Math.round(extraEarnedPaise * 0.5) - keptThisWeek);
     const halfFloored = Math.floor(remainingToKeep / ROUND_STEP_PAISE) * ROUND_STEP_PAISE;
     const capped = Math.min(halfFloored, safeToSpend);
@@ -227,6 +230,7 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     status,
     normalWeekPaise,
     weeklyEssentialsPaise,
+    isGoodWeekEarnings,
     goodWeek,
     extraEarnedPaise,
     suggestedKeepPaise,

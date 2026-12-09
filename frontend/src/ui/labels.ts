@@ -63,4 +63,42 @@ export const L = {
     en: "Used {amount} from Slow-week money.",
     hi: "धीमे हफ्ते के पैसे से {amount} इस्तेमाल किए गए।",
   },
+  stabilityGoodKeepAndDebtPrompt: {
+    en: "Good week! You earned {extra} more than normal. Keep {keep} for a slow week, and pay back {repay} to {name}?",
+    hi: "अच्छा हफ्ता! आपने सामान्य से {extra} ज़्यादा कमाया। धीमे हफ्ते के लिए {keep} रखें, और {name} को {repay} वापस करें?",
+  },
+  stabilityGoodDebtOnlyPrompt: {
+    en: "Good week! You earned {extra} more than normal. Pay back {repay} to {name}?",
+    hi: "अच्छा हफ्ता! आपने सामान्य से {extra} ज़्यादा कमाया। {name} को {repay} वापस करें?",
+  },
+  stabilityPaidDebtBtn: {
+    en: "I paid {amount} to {name}",
+    hi: "मैंने {name} को {amount} दिए",
+  },
+  stabilityConfirmDebtTitle: {
+    en: "Record {amount} paid to {name} today? Only do this after you have paid.",
+    hi: "आज {name} को {amount} दिए गए दर्ज करें? भुगतान करने के बाद ही ऐसा करें।",
+  },
+  stabilityRecordBtn: { en: "Record", hi: "दर्ज करें" },
+  stabilityCancelBtn: { en: "Cancel", hi: "रद्द करें" },
+  stabilityRecordedDebtDone: {
+    en: "Recorded {amount} paid to {name}.",
+    hi: "{name} को {amount} दिए गए दर्ज हो गए।",
+  },
+  stabilityDebtDown: {
+    en: "Debt this month: down {amount}",
+    hi: "इस महीने उधार: {amount} कम हुआ",
+  },
+  stabilityDebtUp: {
+    en: "Debt this month: up {net} (borrowed {borrowed}, paid back {repaid})",
+    hi: "इस महीने उधार: {net} बढ़ा ({borrowed} लिया, {repaid} वापस किया)",
+  },
+  stabilityNoNewBorrowing: {
+    en: "No new borrowing this month 👍",
+    hi: "इस महीने कोई नया उधार नहीं 👍",
+  },
+  stabilityOweNobody: {
+    en: "You owe nobody 🎉",
+    hi: "आप पर किसी का उधार नहीं 🎉",
+  },
 } as const satisfies Record<string, BiText>;
