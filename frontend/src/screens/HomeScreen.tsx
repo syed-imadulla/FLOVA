@@ -1,15 +1,22 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { cancelTodaysCheckinNudge } from "../notifications/reminderScheduler";
+import { cancelTodaysCheckinNudge, refreshReminders } from "../notifications/reminderScheduler";
+import { resolveReminderLang } from "../notifications/reminderPlan";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
-import { formatINR } from "../lib/money";
+import { formatINR, toPaise } from "../lib/money";
 import { useProfile } from "../profile/useProfile";
 import { buildHomeDashboardModel } from "../app/homeDashboardModel";
 import { useActivity } from "../app/useActivity";
 import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { useDataVersion } from "../data/DataVersionProvider";
+import { useStabilityData } from "../stability/useStabilityData";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
+import { monthDebtProgress, suggestGoodWeekDebtPayment } from "../stability/debtProgress";
+import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../stability/weekPattern";
+import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
 import { needsCheckinToday } from "../checkin/voiceCheckin";
@@ -21,8 +28,14 @@ import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsi
 export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
-  const { data: intel, loading, error } = useFinancialIntelligence({ horizonDays: 7 });
+  const { bump } = useDataVersion();
+  const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
+  const {
+    transactions: stabilityTxs,
+    peerDebts,
+    debtSettlements,
+  } = useStabilityData(user?.id, today);
   const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
   const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
   const weekBars = useMemo(() => buildWeekChart(weekActivity.items ?? [], today, "week").bars, [weekActivity.items, today]);
@@ -80,9 +93,13 @@ export function HomeScreen() {
   const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
 
   const showSlide3 = model.confirmedCashPaise !== null;
-  const slideLabels = showSlide3
-    ? ["You can spend today", "Today", "Money in hand"]
-    : ["You can spend today", "Today"];
+  const showStabilitySlide = Boolean(user?.id && intel && !loading);
+  const slideLabels = [
+    "You can spend today",
+    ...(showStabilitySlide ? ["Slow-week money"] : []),
+    "Today",
+    ...(showSlide3 ? ["Money in hand"] : []),
+  ];
 
   const handleCarouselScroll = () => {
     const el = carouselRef.current;
@@ -104,6 +121,73 @@ export function HomeScreen() {
       el.scrollTo({ left: idx * step, behavior: "smooth" });
     }
   };
+
+  const leanWeekGoal = useMemo(() => findSlowWeekPot(wishGoals), [wishGoals]);
+  const slowWeekPotBalancePaise = leanWeekGoal ? toPaise(leanWeekGoal.saved_amount) : 0;
+  const keptThisWeekPaise = useMemo(
+    () => sumKeptThisWeekPaise(wishGoals, today),
+    [wishGoals, today]
+  );
+  const dailyEssentialCostPaise =
+    toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
+
+  const profileProtectionDays = deriveProtectionHorizon({
+    workProfile: profile?.work_profile ?? undefined,
+    incomeVariability: profile?.income_variability ?? undefined,
+  });
+  const weekPattern = useMemo(
+    () =>
+      analyzeWeekPattern({
+        transactions: stabilityTxs,
+        todayISO: today,
+        dailyEssentialCostPaise,
+        safeToSpendThisWeekPaise: intel?.safeToSpendThisWeekPaise ?? 0,
+        shortfallBeforeNextIncomePaise: intel?.safeToSpend?.shortfallPaise ?? 0,
+        slowWeekPotBalancePaise,
+        keptThisWeekPaise,
+        profileProtectionDays,
+      }),
+    [
+      profileProtectionDays,
+      stabilityTxs,
+      today,
+      dailyEssentialCostPaise,
+      intel?.safeToSpendThisWeekPaise,
+      intel?.safeToSpend?.shortfallPaise,
+      slowWeekPotBalancePaise,
+      keptThisWeekPaise,
+    ]
+  );
+
+  const debtSuggestion = useMemo(
+    () =>
+      suggestGoodWeekDebtPayment({
+        weekPattern,
+        obligations: intel?.debtPlan?.obligations ?? [],
+        peerDebts,
+        settlements: debtSettlements,
+        todayISO: today,
+        safeToSpendThisWeekPaise: intel?.safeToSpendThisWeekPaise ?? 0,
+      }),
+    [
+      weekPattern,
+      intel?.debtPlan?.obligations,
+      peerDebts,
+      debtSettlements,
+      today,
+      intel?.safeToSpendThisWeekPaise,
+    ]
+  );
+
+  const targetDebt = useMemo(
+    () => (debtSuggestion ? peerDebts.find((d) => d.id === debtSuggestion.debtId) ?? null : null),
+    [debtSuggestion, peerDebts]
+  );
+
+  const debtProgress = useMemo(
+    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today }),
+    [peerDebts, debtSettlements, today]
+  );
 
   // Next bill for 2x2 tile
   const nextBill = useMemo(() => {
@@ -230,6 +314,25 @@ export function HomeScreen() {
                   ) : null}
                 </div>
 
+                {/* Slide 2: Slow-week money (good week / lean week / progress) */}
+                {user?.id && intel && !loading ? (
+                  <StabilityCard
+                    userId={user.id}
+                    lang={resolveReminderLang(userLang) === "hi" ? "hi" : "en"}
+                    todayISO={today}
+                    pattern={weekPattern}
+                    leanWeekGoal={leanWeekGoal}
+                    potBalancePaise={slowWeekPotBalancePaise}
+                    debtSuggestion={debtSuggestion}
+                    targetDebt={targetDebt}
+                    debtProgress={debtProgress}
+                    onUpdated={async () => {
+                      bump();
+                      await reloadIntel();
+                      void refreshReminders();
+                    }}
+                  />
+                ) : null}
                 {/* Slide 2: Today */}
                 <div className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col">
                   <span className="text-[15px] font-semibold text-brand-700">{L.today.en}</span>

@@ -4,6 +4,23 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-10
+
+### Added
+- **Good week, lean week: break the borrow-repay loop.** FLOVA learns each person's normal week from their own earnings (median of the last 8 Mon–Sun weeks, Asia/Kolkata; customer money never counts).
+  - **Good week:** "Keep ₹1,400 for a slow week?" moves part of the extra into **Slow-week money**, which is then kept out of safe to spend. The same extra is never offered twice.
+  - **Short week:** "Use your slow-week money instead of borrowing?" A new `withdraw_from_wish_goal` function takes money out safely (owner check, row lock, never below zero).
+  - **Debt down:** in a good week FLOVA also suggests paying back part of what you owe (top-priority udhaar first, more if it is overdue or due within 7 days) and Home shows "Debt this month: down ₹X". Recording a payment always asks "Only after you have paid".
+- **Learned income swing:** the slow-week target is sized from the worst run of short weeks (1 to 3 weeks of costs), and safe to spend protects longer when income often stops for many days (only ever adds days to the work-profile default, max 18).
+- **Sunday 7 pm reminder** when a good week still has money to keep or udhaar to pay back (5 languages, switch in Profile → Reminders). It updates itself after you act and never carries an old week's amount.
+- **Ask and speak it:** "Am I ready for a slow week?" answers with the same numbers as Home; "Keep 1000 for slow week", "Use 500 from slow week money" and "Paid back 700 to Anil bhai" each show a confirm card first.
+- **Home stays simple:** Slow-week money is the second card in the top carousel; the four shortcut tiles stay in view. Hindi card text when the app language is Hindi.
+- Migration `20261210000300_wish_withdrawals.sql` (table readable only by its owner; written only by the withdraw function).
+
+### Fixed
+- The headline wish and plain "save 500" no longer pick the slow-week pot.
+- A full slow-week pot stays protected after reaching its goal.
+
 ## [2.5.0] - 2026-12-09
 
 ### Added

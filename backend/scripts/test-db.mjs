@@ -545,5 +545,36 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// =====================================================================
+// Slow-week money withdrawals (20261210000300)
+// =====================================================================
+{
+  const leanGoalRes = await as(
+    A,
+    `insert into public.wish_goals (user_id, title, target_amount, category) values ('${A}', 'Slow-week money', 2100.00, 'lean_week') returning id`
+  );
+  const leanGoalId = leanGoalRes.rows[0].id;
+  await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${leanGoalId}', '${A}', 1400.00)`);
+
+  await asError(A, `insert into public.wish_withdrawals (goal_id, user_id, amount) values ('${leanGoalId}', '${A}', 100.00)`, "withdraw: direct INSERT into wish_withdrawals is rejected");
+  await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 0, 'zero')`, "withdraw: amount must be > 0");
+  await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', -100, 'neg')`, "withdraw: negative amount rejected");
+  await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 1500.00, 'too much')`, "withdraw: cannot withdraw more than saved");
+  await asError(B, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 100.00, 'steal')`, "withdraw: B cannot touch A's goal");
+
+  await as(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 800.00, 'Short week')`);
+  const afterWithdraw = (await as(A, `select saved_amount from public.wish_goals where id = '${leanGoalId}'`)).rows[0];
+  ok(Number(afterWithdraw.saved_amount) === 600, "withdraw: saved_amount decreases exactly (1400 - 800 = 600)");
+
+  // Subsequent contribution must keep the prior withdrawal subtracted
+  await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${leanGoalId}', '${A}', 200.00)`);
+  const afterContrib = (await as(A, `select saved_amount from public.wish_goals where id = '${leanGoalId}'`)).rows[0];
+  ok(Number(afterContrib.saved_amount) === 800, "withdraw: subsequent contribution nets out prior withdrawals (600 + 200 = 800)");
+
+  const bWd = await as(B, `select * from public.wish_withdrawals`);
+  ok(bWd.rows.length === 0, "withdraw: B cannot read A's withdrawals");
+  await db.exec(`reset role;`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

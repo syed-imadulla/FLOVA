@@ -17,10 +17,24 @@ import {
 } from "../ai/sessionContext";
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
 import { confirmCandidateTransaction } from "../services/data";
+import { executeFinancialTool, formatSlowWeekAnswer, planFinancialQuery, type SlowWeekStatusToolData } from "../ai/financialTools";
 import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
 import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { refreshReminders } from "../notifications/reminderScheduler";
+import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
+import { useStabilityData } from "../stability/useStabilityData";
+import { parseSlowWeekCommand } from "../stability/slowWeekCommand";
+import { findSlowWeekPot } from "../stability/weekPattern";
+import {
+  confirmDebtRepayment,
+  matchOwedDebtByName,
+  prepareDebtRepaymentOffer,
+  type DebtRepaymentOffer,
+  type OwedDebtCandidate,
+} from "../stability/debtRepaymentVoice";
+import { listPeerDebts, listPeople } from "../services/peerDebts";
 import { useSession } from "../auth/useSession";
 import type { ExpenseType, Paise } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
@@ -214,7 +228,20 @@ export function VoiceScreen() {
   const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
-  const { data: intel, rawInput, transactions: recentTx } = useFinancialIntelligence({ horizonDays: 7 });
+  const { data: intel, rawInput, transactions: recentTx, wishGoals, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
+  const stability = useStabilityData(userId, todayLocalISO());
+  const [slowWeekOffer, setSlowWeekOffer] = useState<{
+    action: "keep" | "use";
+    amountPaise: number;
+    cappedFromPaise: number | null;
+  } | null>(null);
+  const [slowWeekSaving, setSlowWeekSaving] = useState(false);
+  const [debtRepayPicker, setDebtRepayPicker] = useState<{
+    requestedPaise: number;
+    candidates: OwedDebtCandidate[];
+  } | null>(null);
+  const [debtRepayOffer, setDebtRepayOffer] = useState<DebtRepaymentOffer | null>(null);
+  const [debtRepaySaving, setDebtRepaySaving] = useState(false);
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   // Read at the moment the mic would open (after FLOVA finishes speaking), not when the sentence began:
@@ -671,6 +698,14 @@ export function VoiceScreen() {
         runwayInput: rawInput,
         transactions: recentTx,
         todayISO: intel?.todayISO ?? todayLocalISO(),
+        stability: stability.loaded
+          ? {
+              transactions: stability.transactions,
+              wishGoals,
+              peerDebts: stability.peerDebts,
+              debtSettlements: stability.debtSettlements,
+            }
+          : null,
       },
       history: recentExchanges(getAssistantSession(userId, lang).turns, Date.now()),
       replyLanguage: replyOverride !== undefined ? replyOverride : replyLang,
@@ -866,6 +901,35 @@ export function VoiceScreen() {
 
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
+        // "Keep 1000 for slow week" / "use 500 from slow week money" are actions, not questions.
+        const isRecordNotQuestion = isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null;
+        if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
+          const resTool = executeFinancialTool("get_slow_week_status", {}, {
+            userId,
+            snapshot: intel,
+            runwayInput: rawInput,
+            transactions: stability.transactions,
+            wishGoals,
+            peerDebts: stability.peerDebts,
+            debtSettlements: stability.debtSettlements,
+          });
+          const ans =
+            resTool.ok && resTool.status !== "unavailable"
+              ? formatSlowWeekAnswer(resTool.data as SlowWeekStatusToolData, lang === "hi" ? "hi" : "en")
+              : "Slow-week status is unavailable right now. Complete a check-in first.";
+          const resolved: QueryResolutionResult = {
+            queryType: "slow_week_status",
+            status: resTool.ok && resTool.status !== "unavailable" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+            answer: ans,
+            details: [],
+          };
+          let nextSess = appendTurn({ ...workingSession, pendingClarification: null }, { role: "user", text: trimmedText, intent: "financial_query", queryType: resolved.queryType });
+          nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+          updateSession(nextSess);
+          setAnswer({ q: trimmedText, r: resolved });
+          void speakAnswer(resolved.answer, Boolean(input.spoken));
+          return;
+        }
         const convAnswer = resolveConversationalQuery({
           text: queryText,
           turns: workingSession.turns,
@@ -876,7 +940,6 @@ export function VoiceScreen() {
         });
         // "Earned 850 today" or "Paid rent 3000" records money; it is not a question, whatever
         // topic (earnings, bills, savings) the question matcher thought it was about.
-        const isRecordNotQuestion = isRecordStatement(trimmedText);
         if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
           // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
@@ -891,13 +954,13 @@ export function VoiceScreen() {
           return;
         }
         // Any other money question: ask the agents (never for statements that record money).
-        if (isQuestionUtterance(trimmedText) && !isRecordStatement(trimmedText)) {
+        if (isQuestionUtterance(trimmedText) && !isRecordNotQuestion) {
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
           return;
         }
       }
 
-      if (trimmedText && !input.blob && isFollowUp(trimmedText) && recentExchanges(workingSession.turns, Date.now()).length > 0) {
+      if (trimmedText && !input.blob && isFollowUp(trimmedText) && !parseSlowWeekCommand(trimmedText) && recentExchanges(workingSession.turns, Date.now()).length > 0) {
         await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
         return;
       }
@@ -1051,6 +1114,97 @@ export function VoiceScreen() {
       }
     }
 
+    // Slow-week keep/use and voice udhaar repayment have their own confirm cards; handle them before
+    // the generic action detector, which cannot match names like "Anil ko 700 wapas diye".
+    if ((intent as string) === "slow_week_keep" || (intent as string) === "slow_week_use") {
+      const actionObj = (dto as unknown as { slow_week_action?: { action?: string; amount?: number } }).slow_week_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      if ((intent as string) === "slow_week_keep") {
+        const cap = Math.max(0, intel?.safeToSpendThisWeekPaise ?? 0);
+        if (cap <= 0) {
+          const msg = "Your safe-to-spend this week is ₹0, so nothing can be kept right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, cap);
+        setSlowWeekOffer({
+          action: "keep",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > cap ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > cap
+            ? `Capped at your safe-to-spend (${formatINR(finalPaise)}). Keep ${formatINR(finalPaise)} for a slow week?`
+            : `Keep ${formatINR(finalPaise)} for a slow week?`;
+        void speakAuto(prompt, spoken);
+        return;
+      } else {
+        const pot = findSlowWeekPot(wishGoals);
+        const potBal = pot ? toPaise(pot.saved_amount) : 0;
+        if (!pot || potBal <= 0) {
+          const msg = "Your slow-week money pot is empty right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, potBal);
+        setSlowWeekOffer({
+          action: "use",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > potBal ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > potBal
+            ? `Capped at your slow-week money (${formatINR(finalPaise)}). Use ${formatINR(finalPaise)}?`
+            : `Use ${formatINR(finalPaise)} from slow-week money?`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+    }
+
+    if ((intent as string) === "debt_repayment") {
+      const actionObj = (dto as unknown as { debt_repayment_action?: { amount?: number; person_name?: string | null } }).debt_repayment_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      const [debts, people] = await Promise.all([
+        listPeerDebts().catch(() => []),
+        listPeople().catch(() => []),
+      ]);
+      const matchRes = matchOwedDebtByName(actionObj?.person_name, debts, people);
+      if (matchRes.status === "owes_nobody") {
+        const msg = "You don't owe anyone right now.";
+        setStatusNotice(msg);
+        void speakAuto(msg, spoken);
+        return;
+      }
+      if (matchRes.status === "matched") {
+        const offer = prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName);
+        setDebtRepayPicker(null);
+        setDebtRepayOffer(offer);
+        const prompt =
+          offer.cappedFromPaise !== null
+            ? `Capped at what you owe ${offer.personName} (${formatINR(offer.amountPaise)}). Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}?`
+            : `Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}? Only after you've paid.`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+      setDebtRepayOffer(null);
+      setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
+      const msg = "Which person did you pay back?";
+      void speakAuto(msg, spoken);
+      return;
+    }
+
     // Lending, borrowing, paying back, savings, wishes and bills are never ordinary income or spending:
     // they become their own reviewable actions. Own-account transfers are explained and not saved.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
@@ -1062,7 +1216,11 @@ export function VoiceScreen() {
       if (found.actions.some((a) => a.kind === "saving")) {
         // Savings go into the wish already running; with none, the person is asked what it is for.
         const goals = await listWishGoals().catch(() => []);
-        const active = goals.find((g) => g.status === "active") ?? null;
+        // Plain savings go to the wish, not the slow-week pot (that has its own "keep for slow week").
+        const active =
+          goals.find((g) => g.status === "active" && g.category !== "lean_week") ??
+          goals.find((g) => g.status === "active") ??
+          null;
         for (const a of found.actions) {
           if (a.kind === "saving" && active) {
             a.goalId = active.id;
@@ -1280,6 +1438,33 @@ export function VoiceScreen() {
     }
     if ((intent === "financial_query" || intent === "query") && (dto.financial_query || dto.query)) {
       const fq = (dto.financial_query || dto.query)!;
+      if ((fq.query_type as string) === "slow_week_status") {
+        const resTool = executeFinancialTool("get_slow_week_status", {}, {
+          userId,
+          snapshot: intel,
+          runwayInput: rawInput,
+          transactions: stability.transactions,
+          wishGoals,
+          peerDebts: stability.peerDebts,
+          debtSettlements: stability.debtSettlements,
+        });
+        const ans =
+          resTool.ok && resTool.status !== "unavailable"
+            ? formatSlowWeekAnswer(resTool.data as SlowWeekStatusToolData, lang === "hi" ? "hi" : "en")
+            : "Slow-week status is unavailable right now. Complete a check-in first.";
+        const resolved: QueryResolutionResult = {
+          queryType: "slow_week_status",
+          status: resTool.ok && resTool.status !== "unavailable" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+          answer: ans,
+          details: [],
+        };
+        let nextSess = appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "financial_query", queryType: resolved.queryType });
+        nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+        updateSession(nextSess);
+        setAnswer({ q: said, r: resolved });
+        void speakAnswer(resolved.answer, spoken);
+        return;
+      }
       const unified = said
         ? resolveConversationalQuery({
             text: said,
@@ -1292,7 +1477,13 @@ export function VoiceScreen() {
             scenarioParams: fq.scenario_params,
           })
         : null;
-      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId);
+      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId, {
+            transactions: stability.transactions,
+            wishGoals,
+            peerDebts: stability.peerDebts,
+            debtSettlements: stability.debtSettlements,
+            lang,
+          });
       const fixed = unified ?? deterministic;
       // Phase B: every money question goes to the agents, except allocation and advisor follow-ups.
       if (said && (!fixed || prefersAgentAnswer(fixed.queryType))) {
@@ -1656,6 +1847,152 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
       {statusNotice ? <Notice tone="info" title="FLOVA">{statusNotice}</Notice> : null}
+      {slowWeekOffer ? (
+        <div
+          data-testid="voice-slow-week-confirm"
+          className="rounded-[22px] bg-brand-50 border-[1.5px] border-brand-200 px-4 py-3.5 space-y-3"
+        >
+          <p className="text-[14px] font-semibold text-ink leading-snug">
+            {slowWeekOffer.cappedFromPaise !== null
+              ? slowWeekOffer.action === "keep"
+                ? `Capped at your safe-to-spend (${formatINR(slowWeekOffer.amountPaise)}). Keep ${formatINR(slowWeekOffer.amountPaise)} for a slow week?`
+                : `Capped at your slow-week money (${formatINR(slowWeekOffer.amountPaise)}). Use ${formatINR(slowWeekOffer.amountPaise)} from slow-week money?`
+              : slowWeekOffer.action === "keep"
+                ? `Keep ${formatINR(slowWeekOffer.amountPaise)} for a slow week?`
+                : `Use ${formatINR(slowWeekOffer.amountPaise)} from slow-week money?`}
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={slowWeekSaving}
+              onClick={async () => {
+                if (slowWeekSaving) return;
+                setSlowWeekSaving(true);
+                try {
+                  const pot = findSlowWeekPot(wishGoals);
+                  if (slowWeekOffer.action === "keep") {
+                    const targetPaise =
+                      ((rawInput?.profile.dailyLivingEstimate ?? 0) +
+                        (rawInput?.profile.dailyWorkEstimate ?? 0)) *
+                      7;
+                    await keepForSlowWeek({
+                      amountPaise: slowWeekOffer.amountPaise,
+                      leanWeekGoal: pot,
+                      targetPaise,
+                      note: "Kept by voice",
+                    });
+                    setStatusNotice(`Kept ${formatINR(slowWeekOffer.amountPaise)} in Slow-week money.`);
+                  } else if (pot) {
+                    await useFromSlowWeek({
+                      amountPaise: slowWeekOffer.amountPaise,
+                      leanWeekGoal: pot,
+                      note: "Used by voice",
+                    });
+                    setStatusNotice(`Used ${formatINR(slowWeekOffer.amountPaise)} from Slow-week money.`);
+                  }
+                  setSlowWeekOffer(null);
+                  bump();
+                  await reloadIntel();
+                  void refreshReminders();
+                } catch (err) {
+                  setStatusNotice(err instanceof Error ? err.message : "Could not update Slow-week money.");
+                } finally {
+                  setSlowWeekSaving(false);
+                }
+              }}
+              className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
+            >
+              {slowWeekOffer.action === "keep" ? "Keep" : "Use"}
+            </button>
+            <button
+              type="button"
+              disabled={slowWeekSaving}
+              onClick={() => setSlowWeekOffer(null)}
+              className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {debtRepayPicker ? (
+        <div
+          data-testid="voice-debt-repay-picker"
+          className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-2.5"
+        >
+          <p className="text-[14px] font-semibold text-ink">Who did you pay back?</p>
+          <div className="space-y-2">
+            {debtRepayPicker.candidates.map((c) => (
+              <button
+                key={c.debt.id}
+                type="button"
+                onClick={() => {
+                  const offer = prepareDebtRepaymentOffer(debtRepayPicker.requestedPaise, c.debt, c.personName);
+                  setDebtRepayPicker(null);
+                  setDebtRepayOffer(offer);
+                }}
+                className="w-full min-h-[44px] flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2 text-left text-[13.5px] font-semibold text-ink active:scale-[0.98]"
+              >
+                <span>{c.personName}</span>
+                <span className="text-ink-muted">Owe {formatINR(c.debt.remaining_amount_paise)}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setDebtRepayPicker(null)}
+            className="w-full min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[13.5px] font-semibold text-ink-muted"
+          >
+            Cancel
+          </button>
+        </div>
+      ) : null}
+      {debtRepayOffer ? (
+        <div
+          data-testid="voice-debt-repay-confirm"
+          className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-3"
+        >
+          <p className="text-[14px] font-semibold text-ink leading-snug">
+            {debtRepayOffer.cappedFromPaise !== null
+              ? `Capped at what you owe ${debtRepayOffer.personName} (${formatINR(debtRepayOffer.amountPaise)}). `
+              : ""}
+            {`Record ${formatINR(debtRepayOffer.amountPaise)} paid back to ${debtRepayOffer.personName}? Only after you've paid.`}
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={debtRepaySaving}
+              onClick={async () => {
+                if (debtRepaySaving) return;
+                setDebtRepaySaving(true);
+                try {
+                  await confirmDebtRepayment(debtRepayOffer);
+                  setStatusNotice(`Recorded ${formatINR(debtRepayOffer.amountPaise)} paid back to ${debtRepayOffer.personName}.`);
+                  setDebtRepayOffer(null);
+                  bump();
+                  await reloadIntel();
+                  void refreshReminders();
+                } catch (err) {
+                  setStatusNotice(err instanceof Error ? err.message : "Could not record repayment.");
+                } finally {
+                  setDebtRepaySaving(false);
+                }
+              }}
+              className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
+            >
+              Record
+            </button>
+            <button
+              type="button"
+              disabled={debtRepaySaving}
+              onClick={() => setDebtRepayOffer(null)}
+              className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
       {billOffer ? (
         <Notice
           tone="info"

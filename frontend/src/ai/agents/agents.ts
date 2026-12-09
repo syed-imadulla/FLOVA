@@ -12,6 +12,7 @@ import {
   type DebtOverviewToolData,
   type RunwayOutlookToolData,
   type SafeToSpendToolData,
+  type SlowWeekStatusToolData,
   type WishStatusToolData,
 } from "../financialTools";
 import { repeatLabel } from "../../services/recurrence";
@@ -23,6 +24,7 @@ const POT_PURPOSE: Record<PotKind, string> = {
   kids_fees: "Kids' school fees",
   emergency: "Emergency money for sudden needs",
   festival: "A festival",
+  lean_week: "Slow-week money for short weeks",
   general: "Something the user is saving for",
 };
 
@@ -52,7 +54,20 @@ function compact(facts: Array<Fact | null>): Fact[] {
 }
 
 function toolCtx(ctx: AgentContext) {
-  return { userId: "agent", snapshot: ctx.snapshot, runwayInput: ctx.runwayInput, todayISO: ctx.todayISO };
+  return {
+    userId: "agent",
+    snapshot: ctx.snapshot,
+    runwayInput: ctx.runwayInput,
+    todayISO: ctx.todayISO,
+    ...(ctx.stability
+      ? {
+          transactions: ctx.stability.transactions,
+          wishGoals: ctx.stability.wishGoals,
+          peerDebts: ctx.stability.peerDebts,
+          debtSettlements: ctx.stability.debtSettlements,
+        }
+      : {}),
+  };
 }
 
 function daysBetween(fromISO: string, toISO: string): number {
@@ -236,6 +251,19 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       );
     });
     if (dailyCount > 1) facts.push(money(A, "save.goals.daily_total", "Keep this aside each day in total for all saving pots with a date", dailyTotal));
+  }
+
+  const sw = executeFinancialTool("get_slow_week_status", {}, toolCtx(ctx));
+  if (sw.ok && sw.status !== "unavailable") {
+    const d = sw.data as SlowWeekStatusToolData;
+    facts.push(
+      money(A, "save.slow_week.saved", "Slow-week money saved", d.savedPaise),
+      num(A, "save.slow_week.cover_days", "Days slow-week money covers", "days", d.coverDays),
+      money(A, "save.slow_week.target", "One week of essential costs", d.targetPaise),
+      num(A, "save.slow_week.percent", "Percent of one week saved", "percent", d.percentReached),
+      money(A, "save.slow_week.normal_week", "Normal weekly earnings", d.normalWeekPaise),
+      money(A, "save.slow_week.this_week", "Earned this week so far", d.thisWeekEarnedPaise)
+    );
   }
 
   // Daily amount to keep aside to be ready for a coming shortfall.

@@ -13,6 +13,10 @@ import { monthRange } from "../engine/monthSummary";
 import { listTransactions, loadRunwayInput } from "../services/data";
 import { listGroupExpenses } from "../services/groupExpenses";
 import { listWishGoals } from "../services/wish";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
+import type { IncomeSwingResult } from "../stability/incomeSwing";
+import { STABILITY_HISTORY_DAYS } from "../stability/useStabilityData";
+import { computeLeanWeekReservedPaise, learnSwingFromTransactions } from "../stability/weekPattern";
 import type {
   GroupExpense,
   ISODate,
@@ -56,6 +60,8 @@ interface LoadedIntelligenceState {
   runwayInput: RunwayInput;
   monthTransactions: Transaction[];
   historyTransactions: Transaction[];
+  /** Last 63 days of own transactions (Phase 4 income-swing learning). */
+  stabilityTransactions: Transaction[];
   isPartialHistory: boolean;
   wishGoals: WishGoal[];
   localWish: Wish | null;
@@ -72,8 +78,12 @@ export interface UseFinancialIntelligenceResult {
   rawInput: RunwayInput | null;
   /** Recent own transactions (30-day history plus current month); null while loading. */
   transactions: Transaction[] | null;
+  /** Persistent savings goals (used by stability pot and wish). */
+  wishGoals: WishGoal[];
   reload: () => Promise<void>;
 }
+
+export { computeLeanWeekReservedPaise };
 
 function buildCreditorNameMap(
   runwayInput: RunwayInput,
@@ -142,7 +152,9 @@ export function useFinancialIntelligence(
     const activeMonth = options.month ?? todayISO.slice(0, 7);
     const { from: monthFrom, to: monthTo } = monthRange(activeMonth);
     const historyFrom = addDays(todayISO, -30);
-    const fetchFrom = historyFrom < monthFrom ? historyFrom : monthFrom;
+    // Phase 4: 8 completed weeks + this week, to learn how much income really swings.
+    const stabilityFrom = addDays(todayISO, -STABILITY_HISTORY_DAYS);
+    const fetchFrom = stabilityFrom < monthFrom ? stabilityFrom : monthFrom;
     const fetchTo = todayISO > monthTo ? todayISO : monthTo;
 
     try {
@@ -161,6 +173,9 @@ export function useFinancialIntelligence(
         (t) => t.transaction_date >= historyFrom && t.transaction_date <= todayISO
       );
       const isPartialHistory = fetchedTransactions.length >= HISTORY_TX_LIMIT;
+      const stabilityTransactions = fetchedTransactions.filter(
+        (t) => t.transaction_date >= stabilityFrom && t.transaction_date <= todayISO
+      );
 
       let localWish: Wish | null = null;
       if (wishGoals.length === 0) {
@@ -174,6 +189,7 @@ export function useFinancialIntelligence(
         runwayInput,
         monthTransactions,
         historyTransactions,
+        stabilityTransactions,
         isPartialHistory,
         wishGoals,
         localWish,
@@ -201,8 +217,26 @@ export function useFinancialIntelligence(
     void load();
   }, [load, version]);
 
+  // Phase 4: protection days learned from real gaps between earning days. Only ever adds days
+  // to the work-profile default (engine deriveProtectionHorizon), capped at 18.
+  const incomeSwing = useMemo<IncomeSwingResult | null>(() => {
+    if (!loaded) return null;
+    const p = loaded.runwayInput.profile;
+    return learnSwingFromTransactions({
+      transactions: loaded.stabilityTransactions,
+      todayISO: loaded.todayISO,
+      dailyEssentialCostPaise: (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0),
+      profileProtectionDays: deriveProtectionHorizon({
+        workProfile: p.workProfile,
+        incomeVariability: p.incomeVariability,
+      }),
+    });
+  }, [loaded]);
+
   const data = useMemo<FinancialIntelligenceSnapshot | null>(() => {
     if (!loaded || error) return null;
+    const effectiveReservedGoalsPaise =
+      options.explicitReservedGoalsPaise ?? computeLeanWeekReservedPaise(loaded.wishGoals);
     return composeFinancialIntelligence({
       runwayInput: loaded.runwayInput,
       monthTransactions: loaded.monthTransactions,
@@ -210,15 +244,18 @@ export function useFinancialIntelligence(
       isPartialHistory: loaded.isPartialHistory,
       wishGoals: loaded.wishGoals,
       localWish: loaded.localWish,
-      explicitReservedGoalsPaise: options.explicitReservedGoalsPaise,
+      explicitReservedGoalsPaise: effectiveReservedGoalsPaise,
       explicitWishReservationsById: options.explicitWishReservationsById,
       dailyRepaymentBudgetPaise: options.dailyRepaymentBudgetPaise,
       creditorNamesById: loaded.creditorNamesById,
       todayISO: loaded.todayISO,
       horizonDays: options.horizonDays,
-      conservativeFallbackDays: options.conservativeFallbackDays,
+      conservativeFallbackDays:
+        options.conservativeFallbackDays ??
+        (incomeSwing?.status === "ready" ? incomeSwing.learnedProtectionDays : undefined),
     });
   }, [
+    incomeSwing,
     loaded,
     error,
     options.explicitReservedGoalsPaise,
@@ -250,6 +287,7 @@ export function useFinancialIntelligence(
     data,
     rawInput: loaded?.runwayInput ?? null,
     transactions,
+    wishGoals: loaded?.wishGoals ?? [],
     reload: load,
   };
 }

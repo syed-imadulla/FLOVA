@@ -5,10 +5,31 @@
 // =====================================================================
 
 import { addDays, calculateDailyRunway } from "../engine/runway";
+import { calculateSafeToSpend } from "../engine/safeToSpend";
+import { buildDebtRepaymentPlan } from "../engine/debtRepaymentPlanner";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
 import { formatINR, toPaise } from "../lib/money";
-import type { Commitment, ISODate, Paise, Payout, PeerDebt, RunwayInput } from "../types/contracts";
+import { suggestGoodWeekDebtPayment } from "../stability/debtProgress";
+import {
+  analyzeWeekPattern,
+  computeLeanWeekReservedPaise,
+  findSlowWeekPot,
+  learnSwingFromTransactions,
+  sumKeptThisWeekPaise,
+  type StabilityTx,
+} from "../stability/weekPattern";
+import type {
+  Commitment,
+  DebtSettlement,
+  ISODate,
+  Paise,
+  Payout,
+  PeerDebt,
+  RunwayInput,
+  WishGoal,
+} from "../types/contracts";
 
-export type ReminderType = "bill" | "checkin" | "low_money" | "udhaar";
+export type ReminderType = "bill" | "checkin" | "low_money" | "udhaar" | "stability";
 export type ReminderLang = "en" | "hi" | "kn" | "ta" | "te";
 
 export interface ReminderPrefs {
@@ -16,6 +37,7 @@ export interface ReminderPrefs {
   checkin: boolean;
   lowMoney: boolean;
   udhaar: boolean;
+  stability: boolean;
   /** 24-hour "HH:MM" local time for the daily check-in nudge (default "20:00"). */
   checkinTime: string;
 }
@@ -25,6 +47,7 @@ export const DEFAULT_REMINDER_PREFS: ReminderPrefs = {
   checkin: true,
   lowMoney: true,
   udhaar: true,
+  stability: true,
   checkinTime: "20:00",
 };
 
@@ -46,6 +69,13 @@ export interface LowMoneyState {
   fireAt: string; // ISO timestamp
 }
 
+export interface StabilityReminderContext {
+  transactions: StabilityTx[];
+  wishGoals: WishGoal[];
+  debtSettlements: DebtSettlement[];
+  creditorNamesById?: Record<string, string>;
+}
+
 export interface ReminderPlanInput {
   language?: string | null;
   runwayInput: RunwayInput;
@@ -55,6 +85,8 @@ export interface ReminderPlanInput {
   hasActivityToday: boolean;
   /** Stored state of the last scheduled/sent low-money warning. */
   lastLowMoney?: LowMoneyState | null;
+  /** Optional context for the Sunday 19:00 slow-week + debt nudge. */
+  stabilityContext?: StabilityReminderContext | null;
 }
 
 const PLAN_HORIZON_DAYS = 14;
@@ -164,6 +196,10 @@ interface ReminderCopy {
   payoutBody: (source: string, amount: string) => string;
   someone: string;
   expectedPayout: string;
+  stabilityTitle: string;
+  stabilityKeepOnly: (keep: string) => string;
+  stabilityKeepAndDebt: (keep: string, repay: string, name: string) => string;
+  stabilityDebtOnly: (repay: string, name: string) => string;
 }
 
 export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
@@ -184,6 +220,11 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     payoutBody: (source, amount) => `${source} ${amount} is expected today.`,
     someone: "Someone",
     expectedPayout: "Expected payout",
+    stabilityTitle: "Slow-week check",
+    stabilityKeepOnly: (keep) => `Good week! Keep ${keep} for a slow week?`,
+    stabilityKeepAndDebt: (keep, repay, name) =>
+      `Good week! Keep ${keep} for a slow week, and pay back ${repay} to ${name}?`,
+    stabilityDebtOnly: (repay, name) => `Good week! Pay back ${repay} to ${name}?`,
   },
   hi: {
     billTitle: "आने वाला बिल",
@@ -202,6 +243,11 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     payoutBody: (source, amount) => `आज ${source} से ${amount} आने की उम्मीद है।`,
     someone: "एक व्यक्ति",
     expectedPayout: "अपेक्षित भुगतान",
+    stabilityTitle: "धीमे हफ्ते की जांच",
+    stabilityKeepOnly: (keep) => `अच्छा हफ्ता! धीमे हफ्ते के लिए ${keep} रखें?`,
+    stabilityKeepAndDebt: (keep, repay, name) =>
+      `अच्छा हफ्ता! धीमे हफ्ते के लिए ${keep} रखें, और ${name} को ${repay} वापस करें?`,
+    stabilityDebtOnly: (repay, name) => `अच्छा हफ्ता! ${name} को ${repay} वापस करें?`,
   },
   kn: {
     billTitle: "ಮುಂದಿನ ಬಿಲ್",
@@ -220,6 +266,11 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     payoutBody: (source, amount) => `ಇಂದು ${source} ನಿಂದ ${amount} ಬರುವ ನಿರೀಕ್ಷೆಯಿದೆ.`,
     someone: "ಒಬ್ಬರು",
     expectedPayout: "ನಿರೀಕ್ಷಿತ ಪಾವತಿ",
+    stabilityTitle: "ನಿಧಾನ ವಾರದ ಪರಿಶೀಲನೆ",
+    stabilityKeepOnly: (keep) => `ಒಳ್ಳೆಯ ವಾರ! ನಿಧಾನ ವಾರಕ್ಕಾಗಿ ${keep} ಉಳಿಸೋಣವೇ?`,
+    stabilityKeepAndDebt: (keep, repay, name) =>
+      `ಒಳ್ಳೆಯ ವಾರ! ನಿಧಾನ ವಾರಕ್ಕಾಗಿ ${keep} ಉಳಿಸಿ, ಮತ್ತು ${name} ಗೆ ${repay} ಮರಳಿಸೋಣವೇ?`,
+    stabilityDebtOnly: (repay, name) => `ಒಳ್ಳೆಯ ವಾರ! ${name} ಗೆ ${repay} ಮರಳಿಸೋಣವೇ?`,
   },
   ta: {
     billTitle: "வரவிருக்கும் பில்",
@@ -238,6 +289,11 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     payoutBody: (source, amount) => `இன்று ${source} ${amount} வர எதிர்பார்க்கப்படுகிறது.`,
     someone: "ஒருவர்",
     expectedPayout: "எதிர்பார்க்கும் பணம்",
+    stabilityTitle: "மெதுவான வார சரிபார்ப்பு",
+    stabilityKeepOnly: (keep) => `நல்ல வாரம்! மெதுவான வாரத்திற்கு ${keep} சேமிக்கலாமா?`,
+    stabilityKeepAndDebt: (keep, repay, name) =>
+      `நல்ல வாரம்! மெதுவான வாரத்திற்கு ${keep} சேமித்து, ${name}-க்கு ${repay} திருப்பித் தரலாமா?`,
+    stabilityDebtOnly: (repay, name) => `நல்ல வாரம்! ${name}-க்கு ${repay} திருப்பித் தரலாமா?`,
   },
   te: {
     billTitle: "రాబోయే బిల్లు",
@@ -256,6 +312,11 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     payoutBody: (source, amount) => `ఈ రోజు ${source} ${amount} రావచ్చని అంచనా.`,
     someone: "ఒకరు",
     expectedPayout: "రాబోయే చెల్లింపు",
+    stabilityTitle: "నెమ్మది వారం తనిఖీ",
+    stabilityKeepOnly: (keep) => `మంచి వారం! నెమ్మది వారం కోసం ${keep} దాచాలా?`,
+    stabilityKeepAndDebt: (keep, repay, name) =>
+      `మంచి వారం! నెమ్మది వారం కోసం ${keep} దాచి, ${name} కి ${repay} తిరిగి ఇవ్వాలా?`,
+    stabilityDebtOnly: (repay, name) => `మంచి వారం! ${name} కి ${repay} తిరిగి ఇవ్వాలా?`,
   },
 };
 
@@ -432,7 +493,130 @@ export function buildReminderPlan(
     }
   }
 
+  // 5. Sunday 19:00 good-week stability nudge
+  if (prefs.stability && input.stabilityContext) {
+    const sunday = planSundayStabilityReminder(input, now);
+    if (sunday) out.push(sunday);
+  }
+
   return out.sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime() || a.id - b.id);
+}
+
+/**
+ * Pure planner for the Sunday 19:00 local-time good-week reminder.
+ * Returns null if there is nothing to keep or pay back, or if it's a lean week.
+ */
+export function planSundayStabilityReminder(
+  input: ReminderPlanInput,
+  now: Date
+): PlannedReminder | null {
+  const ctx = input.stabilityContext;
+  if (!ctx) return null;
+
+  const todayISO = localDateISO(now);
+  const lang = resolveReminderLang(input.language);
+  const copy = REMINDER_COPY[lang];
+
+  const reservedPaise = computeLeanWeekReservedPaise(ctx.wishGoals);
+  const profileProtectionDays = deriveProtectionHorizon({
+    workProfile: input.runwayInput.profile.workProfile,
+    incomeVariability: input.runwayInput.profile.incomeVariability,
+  });
+  const swing = learnSwingFromTransactions({
+    transactions: ctx.transactions,
+    todayISO,
+    dailyEssentialCostPaise:
+      (input.runwayInput.profile.dailyLivingEstimate ?? 0) + (input.runwayInput.profile.dailyWorkEstimate ?? 0),
+    profileProtectionDays,
+  });
+  // Same safe-to-spend as Home: lean-week pot reserved, learned protection days (Phase 4).
+  const safeToSpend = calculateSafeToSpend({
+    runwayInput: input.runwayInput,
+    todayISO,
+    explicitReservedGoalsPaise: reservedPaise,
+    ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),
+  });
+
+  const leanGoal = findSlowWeekPot(ctx.wishGoals);
+  const potBalancePaise = leanGoal ? toPaise(leanGoal.saved_amount) : 0;
+  const keptThisWeekPaise = sumKeptThisWeekPaise(ctx.wishGoals, todayISO);
+  const dailyCost =
+    (input.runwayInput.profile.dailyLivingEstimate ?? 0) +
+    (input.runwayInput.profile.dailyWorkEstimate ?? 0);
+
+  const safeThisWeekPaise = safeToSpend.safeToSpendThisWeekPaise ?? 0;
+  const pattern = analyzeWeekPattern({
+    transactions: ctx.transactions,
+    todayISO,
+    dailyEssentialCostPaise: dailyCost,
+    safeToSpendThisWeekPaise: safeThisWeekPaise,
+    shortfallBeforeNextIncomePaise: safeToSpend.shortfallPaise,
+    slowWeekPotBalancePaise: potBalancePaise,
+    keptThisWeekPaise,
+    profileProtectionDays,
+  });
+
+  if (pattern.leanWeek) return null;
+
+  const debtPlan = buildDebtRepaymentPlan({
+    peerDebts: (input.runwayInput.peerDebts ?? []).map((d) => ({
+      id: d.id,
+      personId: d.personId,
+      direction: d.direction,
+      totalAmountPaise: d.totalAmountPaise,
+      remainingAmountPaise: d.remainingAmountPaise,
+      status: d.status,
+      dueDate: d.dueDate,
+      createdAt: d.createdAt,
+    })),
+    creditorNamesById: ctx.creditorNamesById ?? {},
+    todayISO,
+    availableCashForDebtPaise: safeToSpend.confirmedAvailableCashPaise ?? 0,
+  });
+
+  const debtSuggestion = suggestGoodWeekDebtPayment({
+    weekPattern: pattern,
+    obligations: debtPlan.obligations,
+    peerDebts: input.peerDebts,
+    settlements: ctx.debtSettlements,
+    todayISO,
+    safeToSpendThisWeekPaise: safeThisWeekPaise,
+  });
+
+  const keepPaise = pattern.goodWeek ? pattern.suggestedKeepPaise : 0;
+  const repayPaise = debtSuggestion?.amountPaise ?? 0;
+  if (keepPaise <= 0 && repayPaise <= 0) return null;
+
+  const keepStr = keepPaise > 0 ? formatINR(keepPaise) : "";
+  const repayStr = repayPaise > 0 ? formatINR(repayPaise) : "";
+  const creditorName = debtSuggestion?.creditorName ?? copy.someone;
+
+  const body =
+    keepPaise > 0 && repayPaise > 0
+      ? copy.stabilityKeepAndDebt(keepStr, repayStr, creditorName)
+      : keepPaise > 0
+        ? copy.stabilityKeepOnly(keepStr)
+        : copy.stabilityDebtOnly(repayStr, creditorName);
+
+  // The Sunday that ends THIS Mon–Sun week, at 19:00 local time. The amounts above belong to
+  // this week, so never roll over to next Sunday: once it has passed, the next refresh in the
+  // new week plans a fresh reminder with that week's numbers.
+  const day = now.getDay(); // 0 = Sunday
+  const daysToSunday = day === 0 ? 0 : 7 - day;
+  const fireDateISO = addDays(todayISO, daysToSunday);
+  const fireAt = makeLocalDateTime(fireDateISO, 19, 0);
+  if (fireAt.getTime() <= now.getTime()) return null;
+  const horizonEnd = addDays(todayISO, PLAN_HORIZON_DAYS);
+  if (fireDateISO > horizonEnd) return null;
+
+  return {
+    id: stableReminderId(`stability:${fireDateISO}`),
+    type: "stability",
+    fireAt,
+    title: copy.stabilityTitle,
+    body,
+    route: "/app",
+  };
 }
 
 /**

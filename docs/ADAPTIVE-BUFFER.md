@@ -13,10 +13,10 @@ $$\text{Daily Burn} = \text{Daily Living Estimate} + \text{Daily Work Estimate}$
 $$\text{Recommended Buffer Amount} = \text{Daily Burn} \times \text{Buffer Days}$$
 
 Where:
-- **`Buffer Days`**: Defaults to 3 to 7 days, scaling up to 14–21 days depending on user profile:
+- **`Buffer Days`**: Defaults to 3 to 7 days, scaling up to 14–18 days depending on user profile:
   - `income_variability = 'regular'`: 3–5 days buffer.
   - `income_variability = 'variable'`: 7–10 days buffer.
-  - `income_variability = 'unpredictable'`: 14–21 days buffer.
+  - `income_variability = 'unpredictable'`: 14–18 days buffer.
 
 ---
 
@@ -36,3 +36,16 @@ WISH 2.0 (`frontend/src/wish/`) allows workers to build savings for micro-goals 
 - Stored persistently in PostgreSQL tables `wish_goals` and `wish_contributions`.
 - Automatic migration from legacy `localStorage` on initial sign-in.
 - Supports surplus allocations: when week earnings exceed the self-salary baseline, recommended contributions automatically fund the active WISH goal.
+
+---
+
+## 5. Learned Income Swing (good week / lean week)
+
+Once a person has **3 completed weeks with earnings** (Mon–Sun, Asia/Kolkata), FLOVA stops relying only on the work profile and learns from their own last 8 weeks (`frontend/src/stability/incomeSwing.ts`):
+
+- **Normal week:** median of completed weeks since the first week with earnings. Quiet weeks after that count as real slow weeks.
+- **Slow week:** the lowest week (fewer than 5 weeks) or the 2nd lowest (5 or more).
+- **Slow-week money target:** the worst run of back-to-back weeks that earned less than a week of essential costs, added up. Never below **one week** of costs and never above **three weeks**; rounded up to ₹100.
+- **Protection days:** the 2nd-longest gap between earning days (one odd gap is ignored). Safe to spend protects `max(profile days, learned gap)`, capped at **18**, but only when no payout date is known. Learning can only **add** protection, never remove it.
+
+Customer money (`ownership = 'not_mine'`), check-ins and expected payouts never count as earnings. All maths is integer paise; nothing moves without the user's tap.

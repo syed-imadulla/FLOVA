@@ -190,7 +190,7 @@ export const FlovaHero: React.FC = () => {
         </div>
 
         <div className="hidden lg:block justify-self-end text-right">
-          <div className="text-sm font-bold font-mono tabular-nums text-[#1F1A14]">v2.5.0 · India</div>
+          <div className="text-sm font-bold font-mono tabular-nums text-[#1F1A14]">v2.6.0 · India</div>
           <div className="text-xs text-[#5E554A] mt-0.5">Android app · free APK</div>
         </div>
       </div>

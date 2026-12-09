@@ -399,7 +399,7 @@ describe("reminderPlan", () => {
         payouts: [makePayout()],
         peerDebts: [makePeerDebt()],
       }),
-      { bill: false, checkin: false, lowMoney: false, udhaar: false, checkinTime: "20:00" },
+      { bill: false, checkin: false, lowMoney: false, udhaar: false, stability: false, checkinTime: "20:00" },
       NOW
     );
     assert.equal(plan.length, 0);

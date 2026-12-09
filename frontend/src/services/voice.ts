@@ -12,16 +12,23 @@ import { calculateConfirmedBalance } from "../engine/balance";
 import { extractTransaction } from "../voice/extractTransaction";
 import {
   executeFinancialTool,
+  formatSlowWeekAnswer,
   type DebtOverviewToolData,
   type SafeToSpendToolData,
+  type SlowWeekStatusToolData,
   type WhatIfScenarioToolData,
   type WishStatusToolData,
 } from "../ai/financialTools";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
+import { parseSlowWeekCommand } from "../stability/slowWeekCommand";
 import type { MoneyAllocationResult } from "../app/moneyAllocation";
 import type {
   ExtractedQueryData,
+  DebtSettlement,
   FinancialExtractionDTO,
+  PeerDebt,
+  Transaction,
+  WishGoal,
   RunwayInput,
   VoiceTransactionCandidate,
 } from "../types/contracts";
@@ -126,6 +133,16 @@ export async function blobToBase64(blob: Blob): Promise<string> {
  * Processes spoken audio or typed text via the secure 'process-voice' Edge Function.
  * If unconfigured or offline, gracefully falls back to local extraction pattern matching.
  */
+function slowWeekExtraction(text: string): FinancialExtractionDTO | null {
+  const cmd = parseSlowWeekCommand(text);
+  if (!cmd) return null;
+  return {
+    entry_intent: cmd.action === "keep" ? "slow_week_keep" : "slow_week_use",
+    action_intent: "create",
+    slow_week_action: { action: cmd.action, amount: cmd.amountRupees },
+  } as unknown as FinancialExtractionDTO;
+}
+
 export async function processVoice(input: VoiceProcessInput): Promise<VoiceProcessResult> {
   const candidateId = input.candidateId || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `cand-${Date.now()}`);
 
@@ -163,8 +180,24 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
         typeof data.extraction.entry_intent === "string";
 
       if (validGateway) {
+        const transcript: string = data.transcript || input.text || "";
+        // "Keep 1000 for slow week" / "use 500 from slow week money": the amount is taken from the
+        // user's own words, and the result is only an offer that the user must confirm.
+        const slowWeekLocal =
+          data.extraction.entry_intent === "slow_week_keep" || data.extraction.entry_intent === "slow_week_use"
+            ? null
+            : slowWeekExtraction(transcript);
+        if (slowWeekLocal) {
+          return {
+            transcript,
+            extraction: slowWeekLocal,
+            candidate: null,
+            stt_provider: data.stt_provider,
+            source: "edge_function",
+          };
+        }
         return {
-          transcript: data.transcript || input.text || "",
+          transcript,
           extraction: data.extraction,
           candidate: data.candidate || (data.candidates && data.candidates[0]) || null,
           candidates: data.candidates || (data.candidate ? [data.candidate] : undefined),
@@ -187,6 +220,56 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
 
   // 2. Graceful Local Fallback (ensures demo reliability under unstable network)
   const fallbackText = input.text?.trim() || "";
+
+  // Slow-week keep / use commands are parsed deterministically (also when offline).
+  const slowWeekLocal = slowWeekExtraction(fallbackText);
+  if (slowWeekLocal) {
+    return {
+      transcript: fallbackText,
+      extraction: slowWeekLocal,
+      candidate: null,
+      source: "local_fallback",
+      offlineReason,
+    };
+  }
+
+  if (/\b(slow\s*week|buffer)\b|agla\s*hafta|kam\s*kamai|धीमे\s*हफ्ते/i.test(fallbackText)) {
+    return {
+      transcript: fallbackText,
+      extraction: {
+        entry_intent: "financial_query",
+        action_intent: "unknown",
+        financial_query: { query_type: "slow_week_status", target_date: null, target_entity: null, scenario_params: null },
+      } as unknown as FinancialExtractionDTO,
+      candidate: null,
+      source: "local_fallback",
+      offlineReason,
+    };
+  }
+
+  const repayEn = fallbackText.match(/paid\s+back\s+(\d+(?:\.\d{1,2})?)\s+to\s+(.+)/i);
+  const repayHi = fallbackText.match(/(.+?)\s+ko\s+(\d+(?:\.\d{1,2})?)\s+wapas\s+diye/i);
+  const repayKn = fallbackText.match(/(.+?)\s+(\d+(?:\.\d{1,2})?)\s+ವಾಪಸ್\s+ಕೊಟ್ಟೆ/i);
+  if (repayEn || repayHi || repayKn) {
+    const amt = Number(repayEn ? repayEn[1] : repayHi ? repayHi[2] : repayKn![2]);
+    const rawName = (repayEn ? repayEn[2] : repayHi ? repayHi[1] : repayKn![1])
+      .replace(/ಗೆ$/u, "")
+      .trim();
+    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
+      return {
+        transcript: fallbackText,
+        extraction: {
+          entry_intent: "debt_repayment",
+          action_intent: "create",
+          debt_repayment_action: { amount: amt, person_name: rawName || null },
+        } as unknown as FinancialExtractionDTO,
+        candidate: null,
+        source: "local_fallback",
+        offlineReason,
+      };
+    }
+  }
+
   const localDTO = extractTransaction(fallbackText, input.language);
 
   const localCandidates: VoiceTransactionCandidate[] = [];
@@ -251,15 +334,33 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
  * database inputs and the M3 deterministic runway engine.
  * The LLM only classifies the intent; balance calculations and shortfall checks are 100% deterministic.
  */
+/** Optional data for answers that need more than the snapshot (slow-week status). */
+export interface ResolveFinancialQueryExtra {
+  transactions?: Transaction[];
+  wishGoals?: WishGoal[];
+  peerDebts?: PeerDebt[];
+  debtSettlements?: DebtSettlement[];
+  lang?: string;
+}
+
 export function resolveFinancialQuery(
   query: ExtractedQueryData,
   runwayInput: RunwayInput | null,
   processedRunway: ProcessedRunway | null,
   snapshot: FinancialIntelligenceSnapshot | null = null,
-  userId: string | null = "local-session"
+  userId: string | null = "local-session",
+  extra: ResolveFinancialQueryExtra = {}
 ): QueryResolutionResult {
   const queryType = query.query_type || "general";
-  const toolCtx = { userId, snapshot, runwayInput };
+  const toolCtx = {
+    userId,
+    snapshot,
+    runwayInput,
+    ...(extra.transactions ? { transactions: extra.transactions } : {}),
+    ...(extra.wishGoals ? { wishGoals: extra.wishGoals } : {}),
+    ...(extra.peerDebts ? { peerDebts: extra.peerDebts } : {}),
+    ...(extra.debtSettlements ? { debtSettlements: extra.debtSettlements } : {}),
+  };
 
   if (queryType === "safe_to_spend") {
     const res = executeFinancialTool("get_safe_to_spend", {}, toolCtx);
@@ -312,6 +413,30 @@ export function resolveFinancialQuery(
       details: [
         d.recommendationExplanation,
         "Goal progress does not move cash or bank balances unless explicitly reserved.",
+      ],
+    };
+  }
+
+  if ((queryType as string) === "slow_week_status") {
+    const res = executeFinancialTool("get_slow_week_status", {}, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as SlowWeekStatusToolData;
+    if (res.status === "unavailable") {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Slow-week status is unavailable right now. Complete a check-in first.",
+        details: [],
+      };
+    }
+    return {
+      queryType,
+      status: "CONFIRMED",
+      answer: formatSlowWeekAnswer(d, extra.lang === "hi" ? "hi" : "en"),
+      details: [
+        `Normal week: ${formatINR(d.normalWeekPaise)} · This week: ${formatINR(d.thisWeekEarnedPaise)}`,
       ],
     };
   }

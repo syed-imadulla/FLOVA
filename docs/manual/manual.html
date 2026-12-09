@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>FLOVA User Manual · v2.5.0</title>
+<title>FLOVA User Manual · v2.6.0</title>
 <style>
 @font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-latin-700-normal.woff2) format("woff2"); }
 @font-face { font-family: "Baloo 2"; font-weight: 800; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2"); }
@@ -106,7 +106,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
     <h1>User Manual</h1>
     <div class="tag">Every rupee has a story. FLOVA remembers.</div>
     <p class="lede">The voice-first money companion for gig workers and everyone whose income changes every day: mechanics, plumbers, electricians, tailors, vendors, drivers, freelancers and every kind of work.</p>
-    <div><span class="pill">Android app · Version 2.5.0 (Build 11)</span></div>
+    <div><span class="pill">Android app · Version 2.6.0 (Build 12)</span></div>
   </div>
   <div class="phones">
     <img src="img/app-voice.jpg" alt="">
@@ -131,9 +131,10 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <li><span class="n">5</span><span class="t">Cash count</span><span class="d">Keep the numbers true</span><span class="p">7</span></li>
       <li><span class="n">6</span><span class="t">Bills, coming money and udhaar</span><span class="d">Plan for what is due and what is owed</span><span class="p">8</span></li>
       <li><span class="n">7</span><span class="t">Reminders</span><span class="d">New in 2.5.0</span><span class="p">9</span></li>
-      <li><span class="n">8</span><span class="t">More tools</span><span class="d">Bill photo, bank statement, wish, invoices, groups</span><span class="p">10</span></li>
-      <li><span class="n">9</span><span class="t">Profile, privacy and your data</span><span class="d">Your work, download or delete everything</span><span class="p">11</span></li>
-      <li><span class="n">10</span><span class="t">Questions and fixes</span><span class="d">When something doesn't work</span><span class="p">12</span></li>
+      <li><span class="n">8</span><span class="t">Slow-week money</span><span class="d">New in 2.6.0 · good weeks, lean weeks, less debt</span><span class="p">10</span></li>
+      <li><span class="n">9</span><span class="t">More tools</span><span class="d">Bill photo, bank statement, wish, invoices, groups</span><span class="p">11</span></li>
+      <li><span class="n">10</span><span class="t">Profile, privacy and your data</span><span class="d">Your work, download or delete everything</span><span class="p">12</span></li>
+      <li><span class="n">11</span><span class="t">Questions and fixes</span><span class="d">When something doesn't work</span><span class="p">13</span></li>
     </ol>
     <div class="note green" style="margin-top:10mm">
       <b>How to read this manual.</b> Words in <span class="say">green boxes</span> are things you can say to FLOVA. You can say them in English, Hindi, Kannada, Tamil or Telugu.
@@ -219,7 +220,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <h3>You can spend today</h3>
         <p>The amount you can safely spend today. Tap the speaker to hear it.</p>
         <h3>Money lasts N days</h3>
-        <p>How long your money lasts at your normal spending. Swipe the top card for more.</p>
+        <p>How long your money lasts at your normal spending. Swipe the top cards for <b>Slow-week money</b> (Chapter 8), Today, and Money in hand.</p>
         <h3>Check in by voice</h3>
         <p>A 20-second count of your cash and bank money. Do it when the numbers feel off (see Chapter 5).</p>
         <h3>Useful for you</h3>
@@ -333,6 +334,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <tr><td>🌙 Evening check-in</td><td>Once a day at the time you choose (default 8 pm). Skipped on days you already logged something.</td></tr>
       <tr><td>⚠️ Low money</td><td>When your money may run short before your next payout, or within 3 days if none is expected. At most once in 3 days, at 9 am or 6 pm.</td></tr>
       <tr><td>🤝 Udhaar &amp; coming money</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+      <tr><td>🛟 Slow-week check</td><td>Sunday 7 pm, only after a good week with money still to keep or udhaar to pay back (new in 2.6.0).</td></tr>
     </table>
     <h2>Turn them on</h2>
     <ol class="steps">
@@ -352,7 +354,33 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 <!-- ============ 8. MORE TOOLS ============ -->
 <section class="page">
   <div class="inner">
-    <div class="kicker">Chapter 8</div>
+    <div class="kicker">Chapter 8 · New in 2.6.0</div>
+    <h1 class="title">Slow-week money</h1>
+    <div class="split">
+      <div>
+        <p class="lead">Some weeks pay well, some don't, but rent and food cost the same. FLOVA helps you save in the good weeks so a lean week doesn't mean borrowing.</p>
+        <h3>FLOVA learns your normal week</h3>
+        <p>After 3 weeks of logged work, FLOVA knows what a normal week and a slow week look like for <i>you</i>. Customer money never counts as your earnings.</p>
+        <h3>Good week</h3>
+        <p>Earned more than normal? The <b>Slow-week money</b> card (second card on Home) suggests keeping part of the extra, for example <b>Keep ₹700</b>. If you owe someone, it may also suggest paying back part of it.</p>
+        <h3>Lean week</h3>
+        <p>Short this week? FLOVA offers your slow-week money <b>first</b>, before you think of borrowing.</p>
+        <h3>Your goal</h3>
+        <p>The card shows how many days your slow-week money covers and your goal, sized from your real slow weeks (1 to 3 weeks of costs), plus <b>Debt this month: down ₹X</b>.</p>
+      </div>
+      <div><img class="shot" src="img/app-slowweek.jpg" alt=""><div class="shot-cap">Good week card (demo data)</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card green"><h3>Say it or ask it</h3><ul><li>“Keep 1000 for slow week”</li><li>“Use 500 from slow week money”</li><li>“Paid back 700 to Anil bhai”</li><li>“Am I ready for a slow week?”</li></ul></div>
+      <div class="card haldi"><h3>Good to know</h3><ul><li>Nothing moves until you tap <b>Keep</b>, <b>Use</b> or <b>Record</b>. FLOVA never pays anyone; record a payment only after you have paid.</li><li>Kept money is left out of “You can spend today”.</li><li>A Sunday 7 pm reminder comes after a good week (Profile → Reminders).</li><li>Tap × to hide a suggestion for this week.</li></ul></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>10</span></div>
+</section>
+
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 9</div>
     <h1 class="title">More tools</h1>
     <p class="lead">Everything lives under <b>More</b> in the bottom bar.</p>
     <div class="grid2">
@@ -366,13 +394,13 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <div class="card"><h3>📜 Activity</h3><p>Every entry in one list. Tap one to edit or delete it.</p></div>
     </div>
   </div>
-  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>10</span></div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>11</span></div>
 </section>
 
 <!-- ============ 9. PROFILE & PRIVACY ============ -->
 <section class="page">
   <div class="inner">
-    <div class="kicker">Chapter 9</div>
+    <div class="kicker">Chapter 10</div>
     <h1 class="title">Profile, privacy and your data</h1>
     <h2 style="margin-top:0">Profile</h2>
     <ul>
@@ -395,13 +423,13 @@ td:first-child { font-weight: 600; white-space: nowrap; }
     </ul>
     <p class="small muted">Read the full Privacy Policy and Terms in the app (Profile → Your data) or at myflova.vercel.app/privacy and /terms. FLOVA helps you plan; it is not financial advice.</p>
   </div>
-  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>11</span></div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>12</span></div>
 </section>
 
 <!-- ============ 10. FAQ ============ -->
 <section class="page">
   <div class="inner">
-    <div class="kicker">Chapter 10</div>
+    <div class="kicker">Chapter 11</div>
     <h1 class="title">Questions and fixes</h1>
     <div class="grid2 qa">
       <div>
@@ -433,7 +461,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <b>Need help or found a problem?</b> Open an issue at <b>github.com/syed-imadulla/FLOVA/issues</b>. Please don't post amounts, names or account details there.
     </div>
   </div>
-  <div class="folio"><span><b>FLOVA</b> User Manual · v2.5.0</span><span>12</span></div>
+  <div class="folio"><span><b>FLOVA</b> User Manual · v2.6.0</span><span>13</span></div>
 </section>
 
 </body>

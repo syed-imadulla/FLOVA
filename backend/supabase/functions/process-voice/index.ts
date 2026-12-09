@@ -427,12 +427,15 @@ Follow these strict rules:
      - Leave these events out of "transactions". Keep any other real income or expense from the same utterance (e.g. in "Earned 900 and lent 300 to Ravi", return only the ₹900 income).
      - If nothing else remains, set entry_intent="unknown", transactions=[], transaction=null, clarification_required=true, and add the question "Is this a loan you took, a loan you gave, or money moved between your own accounts?".
      - EMI or instalment payments (e.g. "paid 2000 bike EMI") remain normal expenses.
-   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "debt_overview", "what_if", or "general"), and leave transaction=null. For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
+   - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "slow_week_status", "debt_overview", "what_if", or "general"), and leave transaction=null. Use "slow_week_status" for questions like "am I ready for a slow week", "how is my buffer", "slow week money", or "agla hafta kam kamai hua toh". For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
+   - If the user wants to keep money for a slow week (e.g. "Keep 1000 for slow week", "slow week ke liye 500 rakh do", "buffer mein 1000 daal do"), set entry_intent="slow_week_keep", populate slow_week_action={ "action": "keep", "amount": <number in rupees> }, and leave transaction=null.
+   - If the user wants to use money from their slow-week pot (e.g. "Use 500 from slow week money"), set entry_intent="slow_week_use", populate slow_week_action={ "action": "use", "amount": <number in rupees> }, and leave transaction=null.
+   - If the user says they paid back a person they owe (e.g. "Paid back 700 to Anil bhai", "Anil ko 700 wapas diye", "ಅನಿಲ್‌ಗೆ 700 ವಾಪಸ್ ಕೊಟ್ಟೆ"), set entry_intent="debt_repayment", populate debt_repayment_action={ "amount": <number in rupees>, "person_name": string | null }, and leave transaction=null, transactions=[] (repayments are NEVER income or expense).
    - All amounts in the DTO MUST be decimal rupee strings (e.g. "120" or "450.50") or null.
 
 4. Output Schema (JSON only):
 {
-  "entry_intent": "transaction" | "expected_payout" | "balance_checkin" | "financial_query" | "unknown",
+  "entry_intent": "transaction" | "expected_payout" | "balance_checkin" | "financial_query" | "slow_week_keep" | "slow_week_use" | "debt_repayment" | "unknown",
   "action_intent": "create" | "correct" | "clarify" | "cancel" | "confirm" | "unknown",
   "target_id": null,
   "transactions": [
@@ -471,7 +474,7 @@ Follow these strict rules:
     "checked_at": string | null
   } | null,
   "financial_query": {
-    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "safe_to_spend" | "wish_status" | "debt_overview" | "what_if" | "general",
+    "query_type": "runway_check" | "balance_check" | "payout_check" | "commitment_check" | "safe_to_spend" | "wish_status" | "slow_week_status" | "debt_overview" | "what_if" | "general",
     "target_date": string | null,
     "target_entity": string | null,
     "scenario_params": {
@@ -480,6 +483,14 @@ Follow these strict rules:
       "one_time_expense_rupees": number | null,
       "one_time_income_rupees": number | null
     } | null
+  } | null,
+  "slow_week_action": {
+    "action": "keep" | "use",
+    "amount": number
+  } | null,
+  "debt_repayment_action": {
+    "amount": number,
+    "person_name": string | null
   } | null,
   "metadata": {
     "certainty": number,

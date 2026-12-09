@@ -9,6 +9,9 @@ export const ALLOWED_ENTRY_INTENTS = new Set([
   "balance_checkin",
   "financial_query",
   "query",
+  "slow_week_keep",
+  "slow_week_use",
+  "debt_repayment",
   "unknown",
 ]);
 
@@ -28,6 +31,7 @@ export const ALLOWED_QUERY_TYPES = new Set([
   "commitment_check",
   "safe_to_spend",
   "wish_status",
+  "slow_week_status",
   "debt_overview",
   "what_if",
   "general",
@@ -91,6 +95,74 @@ export function sanitizeVoiceExtraction(
     extraction.transactions = [];
   }
 
+  if (extraction.entry_intent === "debt_repayment") {
+    const rawAmt =
+      extraction.debt_repayment_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const rawName =
+      extraction.debt_repayment_action?.person_name ??
+      extraction.person_name ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.debt_repayment_action = null;
+    } else {
+      extraction.debt_repayment_action = {
+        amount: Math.round(numAmt * 100) / 100,
+        person_name: typeof rawName === "string" && rawName.trim() ? rawName.trim().slice(0, 80) : null,
+      };
+    }
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
+  if (extraction.entry_intent === "slow_week_keep" || extraction.entry_intent === "slow_week_use") {
+    const rawAmt =
+      extraction.slow_week_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.slow_week_action = null;
+    } else {
+      extraction.slow_week_action = {
+        action: extraction.entry_intent === "slow_week_keep" ? "keep" : "use",
+        amount: Math.round(numAmt * 100) / 100,
+      };
+    }
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
+  if (extraction.entry_intent === "debt_repayment") {
+    const rawAmt =
+      extraction.debt_repayment_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const rawName =
+      extraction.debt_repayment_action?.person_name ??
+      extraction.person_name ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.debt_repayment_action = null;
+    } else {
+      extraction.debt_repayment_action = {
+        amount: Math.round(numAmt * 100) / 100,
+        person_name: typeof rawName === "string" && rawName.trim() ? rawName.trim().slice(0, 80) : null,
+      };
+    }
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
   if (
     (extraction.entry_intent === "financial_query" || extraction.entry_intent === "query") &&
     extraction.financial_query
@@ -139,6 +211,74 @@ export function sanitizeVoiceExtraction(
       target_entity: typeof fq.target_entity === "string" ? fq.target_entity : null,
       scenario_params: sanitizedScenario,
     };
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
+  if (extraction.entry_intent === "debt_repayment") {
+    const rawAmt =
+      extraction.debt_repayment_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const rawName =
+      extraction.debt_repayment_action?.person_name ??
+      extraction.person_name ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.debt_repayment_action = null;
+    } else {
+      extraction.debt_repayment_action = {
+        amount: Math.round(numAmt * 100) / 100,
+        person_name: typeof rawName === "string" && rawName.trim() ? rawName.trim().slice(0, 80) : null,
+      };
+    }
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
+  if (extraction.entry_intent === "slow_week_keep" || extraction.entry_intent === "slow_week_use") {
+    const rawAmt =
+      extraction.slow_week_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.slow_week_action = null;
+    } else {
+      extraction.slow_week_action = {
+        action: extraction.entry_intent === "slow_week_keep" ? "keep" : "use",
+        amount: Math.round(numAmt * 100) / 100,
+      };
+    }
+    extraction.transaction = null;
+    extraction.transactions = [];
+  }
+
+  if (extraction.entry_intent === "debt_repayment") {
+    const rawAmt =
+      extraction.debt_repayment_action?.amount ??
+      extraction.amount ??
+      extraction.transaction?.amount ??
+      null;
+    const rawName =
+      extraction.debt_repayment_action?.person_name ??
+      extraction.person_name ??
+      null;
+    const numAmt = typeof rawAmt === "string" ? Number(rawAmt) : typeof rawAmt === "number" ? rawAmt : NaN;
+    if (!Number.isFinite(numAmt) || numAmt <= 0 || numAmt > 1000000) {
+      extraction.entry_intent = "unknown";
+      extraction.debt_repayment_action = null;
+    } else {
+      extraction.debt_repayment_action = {
+        amount: Math.round(numAmt * 100) / 100,
+        person_name: typeof rawName === "string" && rawName.trim() ? rawName.trim().slice(0, 80) : null,
+      };
+    }
     extraction.transaction = null;
     extraction.transactions = [];
   }

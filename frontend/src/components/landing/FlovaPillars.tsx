@@ -62,13 +62,28 @@ const PILLARS = [
       </svg>
     ),
   },
+  {
+    id: "slow-week-money",
+    badge: "05",
+    tag: "Good Week, Lean Week",
+    title: "Save in Good Weeks, Stop Borrowing in Lean Ones",
+    description:
+      "FLOVA learns your normal week from your own earnings. After a good week it suggests keeping part of the extra as slow-week money and paying back some udhaar; in a short week it offers that money first, so the borrow-repay loop breaks.",
+    detail: "Learned from your real swings—nothing moves without your tap.",
+    accent: "bg-brand-50 border-brand-200 text-[#0B5D4F]",
+    icon: (
+      <svg className="w-6 h-6 text-[#0B5D4F]" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+      </svg>
+    ),
+  },
 ];
 
 export const FlovaPillars: React.FC = () => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const progress = useScrollProgress(sectionRef);
   const settled = useSettledAtTop(sectionRef);
-  // Complete all 4 card transitions within the first 140svh of the 240svh net scroll
+  // Complete all card transitions within the first 140svh of the 240svh net scroll
   const deckProgress = Math.min(1, progress * (240 / 140));
 
   return (
@@ -91,7 +106,7 @@ export const FlovaPillars: React.FC = () => {
               className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
             />
             <p className="mt-2.5 text-xs sm:text-sm text-brand-100/90 max-w-2xl mx-auto leading-relaxed">
-              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer money, pending payouts, and upcoming EMIs never get mixed up.
+              Monthly salary apps break when every week looks different. FLOVA builds five guardrails around irregular cash flow—so customer money, pending payouts, upcoming EMIs and lean weeks never catch you out.
             </p>
           </div>
 
@@ -99,8 +114,13 @@ export const FlovaPillars: React.FC = () => {
           <div className="hidden lg:block relative max-w-3xl mx-auto h-[465px]">
             {(() => {
               const seg = (s: number, e: number) => Math.min(1, Math.max(0, (deckProgress - s) / (e - s)));
-              // Hold plateaus at stage=1 (0.22..0.36) and stage=2 (0.58..0.72) so each card rests for reading
-              const stage = seg(0.0, 0.22) + seg(0.36, 0.58) + seg(0.72, 0.94);
+              // One move per card after the first, with a resting plateau between moves so each card
+              // can be read (for 4 cards: 0..0.22, 0.36..0.58, 0.72..0.94).
+              const moves = PILLARS.length - 1;
+              const period = 0.94 / (moves - 1 + 0.611);
+              const move = period * 0.611;
+              let stage = 0;
+              for (let i = 0; i < moves; i += 1) stage += seg(i * period, i * period + move);
               return PILLARS.map((p, idx) => {
                 const t = idx === 0 ? 1 : Math.min(1, Math.max(0, stage - (idx - 1)));
                 const bottomDepth = idx === 0 ? 0 : Math.max(0, idx - 1 - stage);
