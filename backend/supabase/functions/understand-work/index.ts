@@ -9,7 +9,7 @@
 // =====================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { cleanResult } from "./workResult.ts";
+import { cleanResult, modelOptions, pickModels } from "./workResult.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +19,24 @@ const corsHeaders = {
 
 const LANG_NAMES: Record<string, string> = { en: "English", hi: "Hindi", kn: "Kannada", ta: "Tamil", te: "Telugu" };
 const MAX_TEXT = 300;
-const MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+let modelCache: { at: number; ids: string[] } | null = null;
+
+async function listModels(key: string): Promise<string[]> {
+  if (modelCache && Date.now() - modelCache.at < 10 * 60_000) return modelCache.ids;
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(3_000),
+    });
+    if (!res.ok) return [];
+    const body = await res.json();
+    const ids: string[] = (body?.data ?? []).filter((m: { active?: boolean }) => m?.active !== false).map((m: { id: string }) => m.id);
+    modelCache = { at: Date.now(), ids };
+    return ids;
+  } catch {
+    return [];
+  }
+}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -73,7 +90,8 @@ Deno.serve(async (req: Request) => {
     const key = Deno.env.get("GROQ_API_KEY");
     if (!key) return json({ error: "AI is not configured.", code: "AI_UNAVAILABLE" }, 503);
 
-    for (const model of MODELS) {
+    const models = pickModels(await listModels(key), Deno.env.get("GROQ_CHAT_MODEL"));
+    for (const model of models) {
       try {
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
@@ -86,7 +104,7 @@ Deno.serve(async (req: Request) => {
             ],
             response_format: { type: "json_object" },
             temperature: 0.1,
-            max_tokens: 120,
+            ...modelOptions(model),
           }),
           signal: AbortSignal.timeout(6_000),
         });

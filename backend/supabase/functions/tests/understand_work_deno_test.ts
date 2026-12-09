@@ -20,3 +20,13 @@ Deno.test("understand-work: missing or broken output is safe", () => {
   assertEquals(cleanResult({ category: "DRIVER", label: "x".repeat(99) }).category, "driver");
   assertEquals(cleanResult({ label: "x".repeat(99) }).label?.length, 40);
 });
+
+import { modelOptions, pickModels } from "../understand-work/workResult.ts";
+
+Deno.test("understand-work: picks models Groq actually offers", () => {
+  const listed = ["whisper-large-v3", "openai/gpt-oss-20b", "meta-llama/llama-prompt-guard-2-22m", "qwen/qwen3.8-27b", "openai/gpt-oss-120b"];
+  assertEquals(pickModels(listed), ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]);
+  assertEquals(pickModels(listed, "qwen/qwen3.8-27b")[0], "qwen/qwen3.8-27b");
+  assertEquals(pickModels([]).length, 3);
+  assertEquals(modelOptions("openai/gpt-oss-120b").reasoning_effort, "low");
+});
