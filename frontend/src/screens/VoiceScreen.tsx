@@ -1114,6 +1114,97 @@ export function VoiceScreen() {
       }
     }
 
+    // Slow-week keep/use and voice udhaar repayment have their own confirm cards; handle them before
+    // the generic action detector, which cannot match names like "Anil ko 700 wapas diye".
+    if ((intent as string) === "slow_week_keep" || (intent as string) === "slow_week_use") {
+      const actionObj = (dto as unknown as { slow_week_action?: { action?: string; amount?: number } }).slow_week_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      if ((intent as string) === "slow_week_keep") {
+        const cap = Math.max(0, intel?.safeToSpendThisWeekPaise ?? 0);
+        if (cap <= 0) {
+          const msg = "Your safe-to-spend this week is ₹0, so nothing can be kept right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, cap);
+        setSlowWeekOffer({
+          action: "keep",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > cap ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > cap
+            ? `Capped at your safe-to-spend (${formatINR(finalPaise)}). Keep ${formatINR(finalPaise)} for a slow week?`
+            : `Keep ${formatINR(finalPaise)} for a slow week?`;
+        void speakAuto(prompt, spoken);
+        return;
+      } else {
+        const pot = findSlowWeekPot(wishGoals);
+        const potBal = pot ? toPaise(pot.saved_amount) : 0;
+        if (!pot || potBal <= 0) {
+          const msg = "Your slow-week money pot is empty right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, potBal);
+        setSlowWeekOffer({
+          action: "use",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > potBal ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > potBal
+            ? `Capped at your slow-week money (${formatINR(finalPaise)}). Use ${formatINR(finalPaise)}?`
+            : `Use ${formatINR(finalPaise)} from slow-week money?`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+    }
+
+    if ((intent as string) === "debt_repayment") {
+      const actionObj = (dto as unknown as { debt_repayment_action?: { amount?: number; person_name?: string | null } }).debt_repayment_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      const [debts, people] = await Promise.all([
+        listPeerDebts().catch(() => []),
+        listPeople().catch(() => []),
+      ]);
+      const matchRes = matchOwedDebtByName(actionObj?.person_name, debts, people);
+      if (matchRes.status === "owes_nobody") {
+        const msg = "You don't owe anyone right now.";
+        setStatusNotice(msg);
+        void speakAuto(msg, spoken);
+        return;
+      }
+      if (matchRes.status === "matched") {
+        const offer = prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName);
+        setDebtRepayPicker(null);
+        setDebtRepayOffer(offer);
+        const prompt =
+          offer.cappedFromPaise !== null
+            ? `Capped at what you owe ${offer.personName} (${formatINR(offer.amountPaise)}). Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}?`
+            : `Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}? Only after you've paid.`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+      setDebtRepayOffer(null);
+      setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
+      const msg = "Which person did you pay back?";
+      void speakAuto(msg, spoken);
+      return;
+    }
+
     // Lending, borrowing, paying back, savings, wishes and bills are never ordinary income or spending:
     // they become their own reviewable actions. Own-account transfers are explained and not saved.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
@@ -1223,95 +1314,6 @@ export function VoiceScreen() {
         },
       };
       openOrMergeBatch(items, actions, review, said, spoken);
-      return;
-    }
-
-    if ((intent as string) === "slow_week_keep" || (intent as string) === "slow_week_use") {
-      const actionObj = (dto as unknown as { slow_week_action?: { action?: string; amount?: number } }).slow_week_action;
-      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
-      const requestedPaise = Math.round(rawAmt * 100);
-      if (requestedPaise <= 0) {
-        setUnclear("Please say a valid rupee amount.");
-        return;
-      }
-      if ((intent as string) === "slow_week_keep") {
-        const cap = Math.max(0, intel?.safeToSpendThisWeekPaise ?? 0);
-        if (cap <= 0) {
-          const msg = "Your safe-to-spend this week is ₹0, so nothing can be kept right now.";
-          setStatusNotice(msg);
-          void speakAuto(msg, spoken);
-          return;
-        }
-        const finalPaise = Math.min(requestedPaise, cap);
-        setSlowWeekOffer({
-          action: "keep",
-          amountPaise: finalPaise,
-          cappedFromPaise: requestedPaise > cap ? requestedPaise : null,
-        });
-        const prompt =
-          requestedPaise > cap
-            ? `Capped at your safe-to-spend (${formatINR(finalPaise)}). Keep ${formatINR(finalPaise)} for a slow week?`
-            : `Keep ${formatINR(finalPaise)} for a slow week?`;
-        void speakAuto(prompt, spoken);
-        return;
-      } else {
-        const pot = findSlowWeekPot(wishGoals);
-        const potBal = pot ? toPaise(pot.saved_amount) : 0;
-        if (!pot || potBal <= 0) {
-          const msg = "Your slow-week money pot is empty right now.";
-          setStatusNotice(msg);
-          void speakAuto(msg, spoken);
-          return;
-        }
-        const finalPaise = Math.min(requestedPaise, potBal);
-        setSlowWeekOffer({
-          action: "use",
-          amountPaise: finalPaise,
-          cappedFromPaise: requestedPaise > potBal ? requestedPaise : null,
-        });
-        const prompt =
-          requestedPaise > potBal
-            ? `Capped at your slow-week money (${formatINR(finalPaise)}). Use ${formatINR(finalPaise)}?`
-            : `Use ${formatINR(finalPaise)} from slow-week money?`;
-        void speakAuto(prompt, spoken);
-        return;
-      }
-    }
-
-    if ((intent as string) === "debt_repayment") {
-      const actionObj = (dto as unknown as { debt_repayment_action?: { amount?: number; person_name?: string | null } }).debt_repayment_action;
-      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
-      const requestedPaise = Math.round(rawAmt * 100);
-      if (requestedPaise <= 0) {
-        setUnclear("Please say a valid rupee amount.");
-        return;
-      }
-      const [debts, people] = await Promise.all([
-        listPeerDebts().catch(() => []),
-        listPeople().catch(() => []),
-      ]);
-      const matchRes = matchOwedDebtByName(actionObj?.person_name, debts, people);
-      if (matchRes.status === "owes_nobody") {
-        const msg = "You don't owe anyone right now.";
-        setStatusNotice(msg);
-        void speakAuto(msg, spoken);
-        return;
-      }
-      if (matchRes.status === "matched") {
-        const offer = prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName);
-        setDebtRepayPicker(null);
-        setDebtRepayOffer(offer);
-        const prompt =
-          offer.cappedFromPaise !== null
-            ? `Capped at what you owe ${offer.personName} (${formatINR(offer.amountPaise)}). Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}?`
-            : `Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}? Only after you've paid.`;
-        void speakAuto(prompt, spoken);
-        return;
-      }
-      setDebtRepayOffer(null);
-      setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
-      const msg = "Which person did you pay back?";
-      void speakAuto(msg, spoken);
       return;
     }
 
