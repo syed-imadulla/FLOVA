@@ -131,7 +131,7 @@ const VoiceScreenMock: React.FC = () => (
     </div>
 
     <div className="rounded-[18px] bg-white/10 px-3 py-2 text-[9.5px] leading-snug text-brand-50">
-      <span className="font-bold text-haldi-300">FLOVA</span> I heard 3 entries: ₹1,200 in and ₹280 out. Say &ldquo;yes&rdquo; to save.
+      <span className="font-bold text-haldi-300">FLOVA</span> I heard 3 entries: ₹1,500 in and ₹480 out. Say &ldquo;yes&rdquo; to save.
     </div>
   </div>
 );
