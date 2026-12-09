@@ -3,7 +3,7 @@
    Exact editorial visual, typographic, spatial & motion choreography blueprint
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,400;1,600&display=swap');
+/* Fonts are bundled in main.tsx (no Google Fonts request). */
 
 :root {
   --hero-bg: #F8F7F4;

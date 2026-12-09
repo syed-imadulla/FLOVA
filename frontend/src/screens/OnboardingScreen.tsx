@@ -30,7 +30,8 @@ import { useProfile } from "../profile/useProfile";
 import { createTtsController } from "../services/tts";
 import { PAYOUT_PATTERNS, WORK_PROFILES, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Splash, cx } from "../ui/kit";
-import { IconCheck, IconKeyboard, IconMic } from "../ui/icons";
+import { IconCheck } from "../ui/icons";
+import { TalkFooter } from "../ui/TalkFooter";
 import { useSpeechToText } from "../voice/useSpeechToText";
 
 const LANG_KEY = "flova.voiceLanguage";
@@ -46,12 +47,12 @@ const ROW: Record<OnbLang, Record<"name" | "work" | "payout" | "variability" | "
   te: { name: "పేరు", work: "పని", payout: "డబ్బు వచ్చేది", variability: "సంపాదన", cod: "ఇతరుల డబ్బు", living: "ఇల్లు, రోజుకు", workCost: "పని, రోజుకు", cushion: "దాచేది", unknown: "తెలియదు" },
 };
 
-const UI: Record<OnbLang, { listening: string; speaking: string; tap: string; type: string; send: string; skip: string; save: string; change: string; saving: string; choose: string }> = {
-  en: { listening: "Listening…", speaking: "FLOVA is speaking", tap: "Tap the mic and answer", type: "Type instead", send: "Send", skip: "Skip", save: "Yes, save", change: "Tap a line to change it", saving: "Saving…", choose: "Choose your language" },
-  hi: { listening: "सुन रहा हूँ…", speaking: "FLOVA बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", send: "भेजें", skip: "छोड़ें", save: "हाँ, सेव करें", change: "बदलने के लिए लाइन दबाएं", saving: "सेव हो रहा है…", choose: "Choose your language" },
-  kn: { listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "FLOVA ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", send: "ಕಳುಹಿಸಿ", skip: "ಬಿಡಿ", save: "ಹೌದು, ಉಳಿಸಿ", change: "ಬದಲಾಯಿಸಲು ಸಾಲು ಒತ್ತಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", choose: "Choose your language" },
-  ta: { listening: "கேட்கிறேன்…", speaking: "FLOVA பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", send: "அனுப்பு", skip: "தவிர்", save: "ஆமாம், சேமி", change: "மாற்ற வரியை அழுத்துங்கள்", saving: "சேமிக்கிறது…", choose: "Choose your language" },
-  te: { listening: "వింటున్నాను…", speaking: "FLOVA మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", send: "పంపు", skip: "వదిలేయి", save: "అవును, సేవ్ చేయి", change: "మార్చడానికి లైన్ నొక్కండి", saving: "సేవ్ అవుతోంది…", choose: "Choose your language" },
+const UI: Record<OnbLang, { listening: string; speaking: string; tap: string; type: string; speak: string; send: string; skip: string; save: string; change: string; saving: string; choose: string }> = {
+  en: { listening: "Listening…", speaking: "FLOVA is speaking", tap: "Tap the mic and answer", type: "Type instead", speak: "Speak instead", send: "Send", skip: "Skip", save: "Yes, save", change: "Tap a line to change it", saving: "Saving…", choose: "Choose your language" },
+  hi: { listening: "सुन रहा हूँ…", speaking: "FLOVA बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", speak: "बोलकर बताएं", send: "भेजें", skip: "छोड़ें", save: "हाँ, सेव करें", change: "बदलने के लिए लाइन दबाएं", saving: "सेव हो रहा है…", choose: "Choose your language" },
+  kn: { listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "FLOVA ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", speak: "ಮಾತಾಡಿ", send: "ಕಳುಹಿಸಿ", skip: "ಬಿಡಿ", save: "ಹೌದು, ಉಳಿಸಿ", change: "ಬದಲಾಯಿಸಲು ಸಾಲು ಒತ್ತಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", choose: "Choose your language" },
+  ta: { listening: "கேட்கிறேன்…", speaking: "FLOVA பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", speak: "பேசுங்கள்", send: "அனுப்பு", skip: "தவிர்", save: "ஆமாம், சேமி", change: "மாற்ற வரியை அழுத்துங்கள்", saving: "சேமிக்கிறது…", choose: "Choose your language" },
+  te: { listening: "వింటున్నాను…", speaking: "FLOVA మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", speak: "మాట్లాడండి", send: "పంపు", skip: "వదిలేయి", save: "అవును, సేవ్ చేయి", change: "మార్చడానికి లైన్ నొక్కండి", saving: "సేవ్ అవుతోంది…", choose: "Choose your language" },
 };
 
 const YES_NO: Record<OnbLang, [string, string]> = { en: ["Yes", "No"], hi: ["हाँ", "नहीं"], kn: ["ಹೌದು", "ಇಲ್ಲ"], ta: ["ஆமாம்", "இல்லை"], te: ["అవును", "లేదు"] };
@@ -87,6 +88,9 @@ export function OnboardingScreen() {
   const [misses, setMisses] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [typing, setTyping] = useState(!speech.supported);
+  // Read when the mic would open: after "Type instead" the mic never opens on its own.
+  const typingRef = useRef(typing);
+  typingRef.current = typing;
   const [typed, setTyped] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveErr, setSaveErr] = useState<string | null>(null);
@@ -148,7 +152,7 @@ export function OnboardingScreen() {
       setSpeaking(false);
       // The phone's speaker can still be finishing the last word: wait before opening the mic,
       // or FLOVA hears itself.
-      if (thenListen) setTimeout(() => aliveRef.current && listen(l), 600);
+      if (thenListen) setTimeout(() => aliveRef.current && !typingRef.current && listen(l), 600);
     },
     [listen, speech]
   );
@@ -262,9 +266,11 @@ export function OnboardingScreen() {
   const choices = phase === "talk" && misses > 0 ? tapChoices(step, lang) : [];
 
   return (
-    <div className="flova-app min-h-dvh bg-[#F1E8D6] text-ink antialiased">
-      <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+20px)] flex flex-col">
-        <header className="flex items-center gap-3">
+    // Exactly the visible height (the body already sits below the status bar): the middle scrolls, the
+    // controls stay pinned above the gesture bar and the keyboard, on every phone.
+    <div className="flova-app h-[calc(100dvh-var(--sat))] overflow-hidden bg-canvas text-ink antialiased">
+      <div className="mx-auto h-full w-full max-w-[480px] px-5 pt-3 flex flex-col">
+        <header className="shrink-0 flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="w-9 h-9 rounded-xl object-contain" />
           <span className="font-display text-[20px] font-black text-brand-800">FLOVA</span>
           {phase === "talk" ? (
@@ -277,7 +283,8 @@ export function OnboardingScreen() {
         </header>
 
         {phase === "language" ? (
-          <main className="flex-1 flex flex-col justify-center py-8">
+          <main className="flex-1 min-h-0 overflow-y-auto flex flex-col py-4">
+            <div className="my-auto pb-[calc(var(--sab)+12px)]">
             <h1 className="font-display text-[28px] leading-9 font-bold text-ink">{ui.choose}</h1>
             <p className="mt-1 text-[15px] text-ink-muted">FLOVA will talk to you in this language.</p>
             <div className="mt-6 space-y-2.5">
@@ -293,11 +300,13 @@ export function OnboardingScreen() {
                 </button>
               ))}
             </div>
+            </div>
           </main>
         ) : (
           <>
-            <main className="flex-1 flex flex-col justify-center py-8 gap-5">
-              <p aria-live="polite" className="font-display text-[26px] leading-[34px] font-bold text-ink">
+            <main className="flex-1 min-h-0 overflow-y-auto flex flex-col py-3">
+              <div className="my-auto flex flex-col gap-4">
+              <p aria-live="polite" className="font-display text-[clamp(21px,6.4vw,26px)] leading-[1.3] font-bold text-ink">
                 {said}
               </p>
 
@@ -340,72 +349,58 @@ export function OnboardingScreen() {
               ) : null}
 
               {saveErr ? <p className="text-[14px] text-terra-700">{saveErr}</p> : null}
+              </div>
             </main>
 
-            <footer className="flex flex-col items-center gap-3">
-              {step === "summary" ? (
-                <button type="button" disabled={saving} onClick={() => void finish(answers)} className="w-full min-h-[56px] rounded-[20px] bg-brand-700 text-white font-display text-[18px] font-bold flex items-center justify-center gap-2 disabled:opacity-60">
-                  <IconCheck size={20} strokeWidth={3} /> {saving ? ui.saving : ui.save}
-                </button>
-              ) : null}
-
-              {typing ? (
-                <form
-                  className="w-full flex gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!typed.trim()) return;
-                    ttsRef.current?.stop();
-                    speech.reset();
-                    handleReply(typed);
-                    setTyped("");
-                  }}
-                >
-                  <input
-                    value={typed}
-                    onChange={(e) => setTyped(e.target.value)}
-                    aria-label={said}
-                    className="flex-1 min-w-0 h-[52px] rounded-[16px] border-[1.5px] border-line bg-white px-4 text-[17px] outline-none focus:border-brand-700"
-                  />
-                  <button type="submit" className="h-[52px] px-5 rounded-[16px] bg-brand-700 text-white font-bold">
-                    {ui.send}
+            <TalkFooter
+              typing={typing}
+              micSupported={speech.supported}
+              listening={listening}
+              speaking={speaking}
+              typed={typed}
+              inputLabel={said}
+              labels={{ listening: ui.listening, speaking: ui.speaking, tap: ui.tap, type: ui.type, speak: ui.speak, send: ui.send }}
+              onTyped={setTyped}
+              onSubmit={() => {
+                if (!typed.trim()) return;
+                ttsRef.current?.stop();
+                speech.reset();
+                handleReply(typed);
+                setTyped("");
+              }}
+              onMic={() => {
+                if (listening) return speech.stop();
+                ttsRef.current?.stop();
+                setSpeaking(false);
+                listen(lang);
+              }}
+              onTypeMode={() => {
+                typingRef.current = true;
+                speech.reset(); // close the mic now and drop anything half-heard
+                setTyping(true);
+              }}
+              onSpeakMode={() => {
+                typingRef.current = false;
+                setTyping(false);
+                ttsRef.current?.stop();
+                setSpeaking(false);
+                listen(lang);
+              }}
+              primary={
+                step === "summary" ? (
+                  <button type="button" disabled={saving} onClick={() => void finish(answers)} className="w-full min-h-[54px] rounded-[20px] bg-brand-700 text-white font-display text-[18px] font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                    <IconCheck size={20} strokeWidth={3} /> {saving ? ui.saving : ui.save}
                   </button>
-                </form>
-              ) : null}
-
-              {speech.supported ? (
-                <button
-                  type="button"
-                  aria-label={listening ? ui.listening : ui.tap}
-                  onClick={() => {
-                    if (listening) return speech.stop();
-                    ttsRef.current?.stop();
-                    setSpeaking(false);
-                    listen(lang);
-                  }}
-                  className={cx(
-                    "w-[76px] h-[76px] rounded-full flex items-center justify-center transition-all active:scale-95",
-                    listening ? "bg-haldi-500 text-ink shadow-[0_0_0_10px_rgba(242,183,5,0.25)]" : "bg-brand-700 text-white"
-                  )}
-                >
-                  <IconMic size={30} />
-                </button>
-              ) : null}
-              <p className="text-[14px] text-ink-muted min-h-[20px]">{listening ? ui.listening : speaking ? ui.speaking : ui.tap}</p>
-
-              <div className="flex items-center gap-5 text-[15px] font-semibold text-brand-800">
-                {!typing ? (
-                  <button type="button" onClick={() => setTyping(true)} className="inline-flex items-center gap-1.5 min-h-[40px]">
-                    <IconKeyboard size={17} /> {ui.type}
-                  </button>
-                ) : null}
-                {isOptionalStep(step) ? (
-                  <button type="button" onClick={() => goTo(nextStep(step, answers))} className="min-h-[40px]">
+                ) : null
+              }
+              links={
+                isOptionalStep(step) ? (
+                  <button type="button" onClick={() => goTo(nextStep(step, answers))} className="min-h-[44px]">
                     {ui.skip}
                   </button>
-                ) : null}
-              </div>
-            </footer>
+                ) : null
+              }
+            />
           </>
         )}
       </div>

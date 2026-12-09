@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Web_App-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Live Web App"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.3.0-0F5C4C.svg?style=flat" alt="Release v2.3.0"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.4.0-0F5C4C.svg?style=flat" alt="Release v2.4.0"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F5C4C.svg?style=flat" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React"></a>
@@ -310,14 +310,14 @@ PYTHONPATH=. pytest tests/
 FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releases**. It is not published to Google Play.
 
 ### Downloading the APK
-- Download the official release APK: [**FLOVA v2.3.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.3.0/FLOVA-v2.3.0-android.apk)
+- Download the official release APK: [**FLOVA v2.4.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)
 - Package Identifier: `in.flova.app`
-- Version: `2.3.0` (versionCode `9`)
+- Version: `2.4.0` (versionCode `10`)
 - Minimum Android Version: Android 7.0 (API 24)
 - Target Android Version: Android 15/16 (API 36)
 
 ### Sideloading Instructions
-1. Download `FLOVA-v2.3.0-android.apk` to your Android device.
+1. Download `FLOVA-v2.4.0-android.apk` to your Android device.
 2. In your device settings, enable **Install unknown apps** for your browser or file manager.
 3. Open the downloaded APK and tap **Install** (or **Update** if upgrading from v1.0.x).
 4. Launch FLOVA and tap **Continue with Google** to sign in.
@@ -326,10 +326,10 @@ FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releas
 All official FLOVA builds are signed with a permanent RSA 4096-bit release certificate. Users can verify the package integrity using the Android SDK:
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.3.0-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.4.0-android.apk
 ```
 
-**APK SHA-256:** `17d88765db09cc985f2b06c0213ff1d112fe549e151034437a26c062558cece6`
+**APK SHA-256:** `9984e25e4cb0fe1d81d67ed30fd27d0910b375320b087c0f9ccb34c1662b0123`
 
 **Expected Certificate Fingerprints:**
 - **SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
@@ -413,4 +413,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 - **GitHub Repository:** [https://github.com/syed-imadulla/FLOVA](https://github.com/syed-imadulla/FLOVA)
 - **Live Web Application:** [https://myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [https://github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [Download v2.3.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.3.0/FLOVA-v2.3.0-android.apk)
+- **Latest Android APK:** [Download v2.4.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)

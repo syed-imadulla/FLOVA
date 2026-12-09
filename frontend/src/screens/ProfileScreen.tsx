@@ -1,6 +1,6 @@
 // Profile & settings — the inputs the runway engine uses. Empty estimates stay unknown (never 0).
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { paiseToInput } from "../app/moneyText";
 import { PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS } from "../app/profileLabels";
 import { useDataVersion } from "../data/DataVersionProvider";
@@ -8,6 +8,7 @@ import { toPaiseOrNull } from "../lib/money";
 import { parseOptionalRupees } from "../profile/parseRupees";
 import { useProfile } from "../profile/useProfile";
 import { signOut } from "../services/auth";
+import { deleteMyAccount, downloadMyData } from "../services/privacy";
 import { WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Button, Card, MoneyInput, Notice, Screen, Skeleton, cx } from "../ui/kit";
 import { IconLogout, IconMic } from "../ui/icons";
@@ -204,6 +205,8 @@ export function ProfileScreen() {
       >
         <IconMic size={18} /> Answer these by voice
       </button>
+      <YourData onSignedOut={() => navigate("/login", { replace: true })} />
+
       <button
         type="button"
         disabled={signingOut}
@@ -281,5 +284,103 @@ function ChoicePills({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Download a copy of everything, or delete the account for good (DPDP Act rights). */
+function YourData({ onSignedOut }: { onSignedOut: () => void }) {
+  const [downloading, setDownloading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [note, setNote] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+
+  async function download() {
+    setNote(null);
+    setDownloading(true);
+    try {
+      await downloadMyData();
+      setNote({ tone: "success", text: "Your data file is ready." });
+    } catch (e) {
+      setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not download. Try again." });
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function erase() {
+    setNote(null);
+    setDeleting(true);
+    try {
+      await deleteMyAccount();
+      onSignedOut();
+    } catch (e) {
+      setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not delete. Try again." });
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Card className="p-4 space-y-3">
+      <ProfileHeading en="Your data" />
+      <p className="text-[14px] leading-[1.45] text-ink-muted">
+        Your money records belong to you. Download a copy any time, or delete everything. Read our{" "}
+        <Link to="/privacy" className="font-semibold text-brand-700 underline">Privacy Policy</Link> and{" "}
+        <Link to="/terms" className="font-semibold text-brand-700 underline">Terms</Link>.
+      </p>
+      <button
+        type="button"
+        onClick={download}
+        disabled={downloading}
+        className="w-full min-h-[48px] rounded-[16px] bg-brand-50 border-[1.5px] border-brand-700/25 text-[15px] font-semibold text-brand-800 disabled:opacity-60"
+      >
+        {downloading ? "Preparing your file…" : "Download my data"}
+      </button>
+      {!confirming ? (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="w-full min-h-[44px] text-[14px] font-semibold text-terra-600 underline"
+        >
+          Delete my account
+        </button>
+      ) : (
+        <div className="rounded-[16px] border-[1.5px] border-terra-600/40 bg-terra-50 p-3 space-y-2.5">
+          <p className="text-[14px] leading-[1.45] text-ink">
+            This deletes your account, every transaction, bill, check-in, udhaar record and receipt photo. It cannot be undone.
+            Download your data first if you want a copy.
+          </p>
+          <label htmlFor="delete-confirm" className="block text-[13px] font-semibold text-ink">
+            Type DELETE to confirm
+          </label>
+          <input
+            id="delete-confirm"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoCapitalize="characters"
+            autoComplete="off"
+            className="w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-white px-3 text-[15px] text-ink"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => { setConfirming(false); setTyped(""); }}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-white border-[1.5px] border-line text-[14px] font-semibold text-ink"
+            >
+              Keep my account
+            </button>
+            <button
+              type="button"
+              onClick={erase}
+              disabled={typed.trim().toUpperCase() !== "DELETE" || deleting}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-terra-600 text-white text-[14px] font-bold disabled:opacity-50"
+            >
+              {deleting ? "Deleting…" : "Delete forever"}
+            </button>
+          </div>
+        </div>
+      )}
+      {note ? <Notice tone={note.tone}>{note.text}</Notice> : null}
+    </Card>
   );
 }

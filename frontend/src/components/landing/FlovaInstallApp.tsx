@@ -34,7 +34,7 @@ export const FlovaInstallApp: React.FC = () => {
             />
             <p className="mt-4 text-base sm:text-lg text-[#5E554A] leading-relaxed">
               Experience the full voice-first financial companion natively on your smartphone.
-              Includes conversational voice in 10+ languages, follow-up Q&amp;A, native receipt camera OCR, and offline security.
+              Speak in English, Hindi, Kannada, Tamil or Telugu, answer follow-up questions, and scan bills with your camera. No bank login needed.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -53,12 +53,12 @@ export const FlovaInstallApp: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#5E554A] font-medium">
                 <span className="inline-flex items-center gap-1 bg-[#F5EEE0] px-2.5 py-1 rounded-md text-[#1F1A14] font-semibold font-mono tabular-nums">
-                  v2.3.0 (Build 9)
+                  v2.4.0 (Build 10)
                 </span>
-                <span>APK Size: ~50 MB</span>
+                <span>APK Size: ~6 MB</span>
                 <span>Android 7.0+</span>
                 <a
-                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.3.0"
+                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.4.0"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
@@ -69,7 +69,7 @@ export const FlovaInstallApp: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
                 {[
-                  { title: "Offline Voice", sub: "Log in 10+ languages" },
+                  { title: "Voice in 5 languages", sub: "English, Hindi, Kannada, Tamil, Telugu" },
                   { title: "Receipt OCR", sub: "Scan fuel & parts bills" },
                   { title: "Zero Bank Login", sub: "Private RLS isolation" },
                 ].map((cap) => (
@@ -82,7 +82,7 @@ export const FlovaInstallApp: React.FC = () => {
             </div>
 
             <div className="mt-8 pt-6 border-t border-[#EADFCB]">
-              <p className="text-xs font-bold text-[#8A8072] mb-3">
+              <p className="text-xs font-bold text-[#766C5E] mb-3">
                 Other ways to install
               </p>
               {state === "prompt" && (

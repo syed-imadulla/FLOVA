@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "./motion";
+import { CONTACT_EMAIL, CONTACT_URL } from "../../legal/contact";
 
 const EXPLORE_LINKS = [
   { href: "#features", label: "Guardrails" },
@@ -35,7 +36,7 @@ export const FlovaFooter: React.FC = () => {
               <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
                 <span className="text-xl font-black text-white tracking-tight block leading-none">FLOVA</span>
-                <span className="text-[11px] font-mono text-brand-300/80">v2.3.0 · Every rupee has a story</span>
+                <span className="text-[11px] font-mono text-brand-300/80">v2.4.0 · Every rupee has a story</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
@@ -100,6 +101,11 @@ export const FlovaFooter: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-3">
           <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
+          <nav aria-label="Legal" className="flex items-center gap-4">
+            <Link to="/privacy" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Privacy Policy</Link>
+            <Link to="/terms" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Terms of Use</Link>
+            <a href={CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : CONTACT_URL} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Contact</a>
+          </nav>
           <p className="text-[11px] text-zinc-500 text-center sm:text-right">
             Projections are computed using deterministic integer paise math from user-confirmed entries.
           </p>

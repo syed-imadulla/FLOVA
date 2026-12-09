@@ -4,6 +4,31 @@ import { getSession, signUp } from "../../services/auth";
 import { signInWithGoogle } from "../../services/socialAuth";
 import { resolvePostLoginDestination } from "../../services/postLoginRouting";
 import { IS_NATIVE_APP } from "../../native/platform";
+import { supabase } from "../../lib/supabase";
+import { LEGAL_UPDATED } from "../../legal/contact";
+
+/** What the person agreed to, saved with their account (DPDP Act: record of consent). */
+function consentRecord() {
+  return { terms_accepted_at: new Date().toISOString(), terms_version: LEGAL_UPDATED, age_confirmed_18: true };
+}
+
+async function recordConsent() {
+  try {
+    await supabase.auth.updateUser({ data: consentRecord() });
+  } catch {
+    // Signing in already succeeded; the box was ticked on screen.
+  }
+}
+
+function friendlySignupError(err: unknown): string {
+  const m = err instanceof Error ? err.message : "";
+  if (/already registered|already exists/i.test(m)) return "This email already has an account. Log in instead.";
+  if (/invalid.*email|email.*invalid/i.test(m)) return "Enter a valid email address, like name@gmail.com.";
+  if (/password/i.test(m)) return "Choose a stronger password (at least 6 characters).";
+  if (/network|fetch|failed to fetch/i.test(m)) return "No internet connection. Check it and try again.";
+  if (/rate|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
+  return "We couldn't create your account. Please try again.";
+}
 
 export function SignupPage() {
   const [email, setEmail] = useState("");
@@ -13,19 +38,27 @@ export function SignupPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const navigate = useNavigate();
+
+  const AGREE_FIRST = "Tick the box to confirm you are 18+ and agree to the Terms and Privacy Policy.";
 
   async function handleGoogleSignIn() {
     setError(null);
     setNotice(null);
+    if (!agreed) {
+      setError(AGREE_FIRST);
+      return;
+    }
     setIsGoogleSubmitting(true);
     try {
       await signInWithGoogle();
+      await recordConsent();
       const destination = await resolvePostLoginDestination();
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sign up with Google");
+      setError(err instanceof Error ? err.message : "Google sign-up didn't finish. Please try again.");
     } finally {
       setIsGoogleSubmitting(false);
     }
@@ -36,16 +69,20 @@ export function SignupPage() {
     setError(null);
     setNotice(null);
 
+    if (!agreed) {
+      setError(AGREE_FIRST);
+      return;
+    }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError("Use at least 6 characters for your password.");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const user = await signUp(email, password, displayName.trim() || undefined);
+      const user = await signUp(email, password, displayName.trim() || undefined, consentRecord());
       if (!user) {
-        throw new Error("Sign-up failed: No user returned");
+        throw new Error("We couldn't create your account. Please try again.");
       }
       const session = await getSession();
       if (!session) {
@@ -55,7 +92,7 @@ export function SignupPage() {
         navigate(destination, { replace: true });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sign up");
+      setError(friendlySignupError(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -95,6 +132,20 @@ export function SignupPage() {
               {notice}
             </div>
           )}
+
+          <label className="mb-3 flex items-start gap-2.5 text-left text-xs leading-snug text-[#3D3A33] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => { setAgreed(e.target.checked); setError(null); }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0B5D4F]"
+            />
+            <span>
+              I am 18 or older and I agree to the{" "}
+              <Link to="/terms" className="font-bold text-[#0B5D4F] underline">Terms of Use</Link> and{" "}
+              <Link to="/privacy" className="font-bold text-[#0B5D4F] underline">Privacy Policy</Link>.
+            </span>
+          </label>
 
           {/* Primary Action: Google Sign-up */}
           <button

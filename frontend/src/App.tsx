@@ -22,6 +22,8 @@ const FlovaLandingPage = lazy(() =>
 const NotFoundScreen = lazy(() =>
   import("./screens/NotFoundScreen").then((m) => ({ default: m.NotFoundScreen }))
 );
+const PrivacyScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.PrivacyScreen })));
+const TermsScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.TermsScreen })));
 const SignupPage = lazy(() =>
   import("./pages/auth/SignupPage").then((m) => ({ default: m.SignupPage }))
 );
@@ -142,6 +144,8 @@ export default function App() {
                 <Route path="/signup" element={<RedirectIfAuthed><SignupPage /></RedirectIfAuthed>} />
                 <Route path="/forgot-password" element={<RedirectIfAuthed><ForgotPasswordPage /></RedirectIfAuthed>} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/privacy" element={<PrivacyScreen />} />
+                <Route path="/terms" element={<TermsScreen />} />
 
                 {/* Signed in, before onboarding */}
                 <Route path="/onboarding" element={<RequireAuth><OnboardingScreen /></RequireAuth>} />

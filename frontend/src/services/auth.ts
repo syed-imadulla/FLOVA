@@ -4,10 +4,16 @@ import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { signOutAll } from "./socialAuth";
 
-export async function signUp(email: string, password: string, displayName?: string): Promise<User | null> {
+export async function signUp(
+  email: string,
+  password: string,
+  displayName?: string,
+  consent?: Record<string, string | boolean>,
+): Promise<User | null> {
+  const meta = { ...(displayName ? { display_name: displayName } : {}), ...(consent ?? {}) };
   const { data, error } = await supabase.auth.signUp({
     email, password,
-    options: { data: displayName ? { display_name: displayName } : undefined },
+    options: { data: Object.keys(meta).length ? meta : undefined },
   });
   if (error) throw new Error(`Sign-up failed: ${error.message}`);
   // data.session is null when email confirmation is ON in the Supabase dashboard.

@@ -494,5 +494,37 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// =====================================================================
+// Data access and deletion requests (20261210000100)
+// =====================================================================
+{
+  const D = "44444444-4444-4444-4444-444444444444";
+  await db.exec(`reset role; insert into auth.users (id, email, raw_user_meta_data) values ('${D}', 'd@example.test', '{"display_name":"Deletes Me"}');`);
+  await as(D, `insert into public.transactions (type, amount, category, expense_type) values ('expense', 120, 'food', 'living')`);
+
+  const exp = (await as(D, `select public.export_my_data() d`)).rows[0].d;
+  ok(exp.user_id === D && exp.email === "d@example.test", "privacy: export names the signed-in person");
+  ok(Array.isArray(exp.transactions) && exp.transactions.length === 1 && exp.transactions.every((t) => t.user_id === D), "privacy: export holds only the person's own transactions");
+  ok(Array.isArray(exp.profiles) && exp.profiles.length === 1 && exp.profiles[0].id === D, "privacy: export holds only the person's own profile");
+  const expA = (await as(A, `select public.export_my_data() d`)).rows[0].d;
+  ok(expA.transactions.every((t) => t.user_id === A), "privacy: another person's export never includes these rows");
+
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
+  await expectError(`select public.export_my_data()`, "privacy: anon cannot export data");
+  await expectError(`select public.delete_my_account()`, "privacy: anon cannot delete an account");
+  await db.exec(`reset role;`);
+
+  await as(D, `select public.delete_my_account()`);
+  await db.exec(`reset role;`);
+  const left = (await db.query(`select
+      (select count(*)::int from auth.users where id = '${D}') u,
+      (select count(*)::int from public.profiles where id = '${D}') p,
+      (select count(*)::int from public.transactions where user_id = '${D}') t`)).rows[0];
+  ok(left.u === 0 && left.p === 0 && left.t === 0, "privacy: deleting the account removes the login, profile and transactions");
+  ok((await db.query(`select count(*)::int c from public.financial_audit_log where user_id = '${D}'`)).rows[0].c === 0, "privacy: deleting the account removes the person's audit history");
+  await expectError(`delete from public.financial_audit_log where user_id = '${A}'`, "privacy: the audit log stays append-only for everyone else");
+  ok((await db.query(`select count(*)::int c from auth.users where id = '${A}'`)).rows[0].c === 1, "privacy: deleting one account leaves other people alone");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

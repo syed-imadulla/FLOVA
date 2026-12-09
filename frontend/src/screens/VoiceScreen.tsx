@@ -217,6 +217,12 @@ export function VoiceScreen() {
   const { data: intel, rawInput, transactions: recentTx } = useFinancialIntelligence({ horizonDays: 7 });
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
+  // Read at the moment the mic would open (after FLOVA finishes speaking), not when the sentence began:
+  // choosing Type, or tapping into any text box, means the mic never opens on its own.
+  const modeRef = useRef<"voice" | "type">("voice");
+  modeRef.current = mode;
+  const typingRef = useRef(false);
+  const canAutoListen = () => modeRef.current === "voice" && !typingRef.current;
   const [lang, setLang] = useState<string>(readLang);
   const [sessionState, setSessionState] = useState<AssistantSessionState>(() => getAssistantSession(userId, readLang()));
   const [text, setText] = useState("");
@@ -545,7 +551,7 @@ export function VoiceScreen() {
           spoken: true,
           keepListening,
           played,
-          voiceMode: mode === "voice",
+          voiceMode: modeRef.current === "voice",
           browserSpeech: useBrowserSpeech,
           visible: typeof document === "undefined" || document.visibilityState === "visible",
           autoListens: autoListensRef.current,
@@ -553,6 +559,7 @@ export function VoiceScreen() {
       ) {
         return;
       }
+      if (!canAutoListen()) return;
       autoListensRef.current += 1;
       handledSpeech.current = "";
       speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
@@ -612,7 +619,7 @@ export function VoiceScreen() {
         spoken,
         keepListening,
         played,
-        voiceMode: mode === "voice",
+        voiceMode: modeRef.current === "voice",
         browserSpeech: useBrowserSpeech,
         visible: typeof document === "undefined" || document.visibilityState === "visible",
         autoListens: autoListensRef.current,
@@ -620,7 +627,7 @@ export function VoiceScreen() {
     ) {
       return;
     }
-    if (listeningRef.current) return;
+    if (listeningRef.current || !canAutoListen()) return;
     autoListensRef.current += 1;
     handledSpeech.current = "";
     speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
@@ -635,12 +642,12 @@ export function VoiceScreen() {
       keepListening,
       played,
       hasPendingAction: Boolean(live.pending_action),
-      voiceMode: mode === "voice",
+      voiceMode: modeRef.current === "voice",
       browserSpeech: useBrowserSpeech,
       visible: typeof document === "undefined" || document.visibilityState === "visible",
       autoListens: autoListensRef.current,
     });
-    if (!go || listeningRef.current) return;
+    if (!go || listeningRef.current || !canAutoListen()) return;
     autoListensRef.current += 1;
     handledSpeech.current = "";
     speech.start(lang, { ...FOLLOW_UP_LISTEN, quiet: true });
@@ -1409,7 +1416,20 @@ export function VoiceScreen() {
       : null;
 
   return (
-    <div className="relative min-h-[calc(100dvh-124px-var(--sab))] md:min-h-0">
+    <div
+      className="relative min-h-[calc(100dvh-124px-var(--sab))] md:min-h-0"
+      onFocusCapture={(e) => {
+        const t = e.target as HTMLElement;
+        if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") {
+          typingRef.current = true;
+          if (listeningRef.current) speech.reset();
+        }
+      }}
+      onBlurCapture={(e) => {
+        const t = e.target as HTMLElement;
+        if (t.tagName === "INPUT" || t.tagName === "TEXTAREA") typingRef.current = false;
+      }}
+    >
       {/* Full-screen peacock background (phone). On wide screens the panel keeps its own rounded card. */}
       <div
         aria-hidden="true"
@@ -1481,7 +1501,12 @@ export function VoiceScreen() {
             role="tab"
             aria-selected={mode === m}
             onClick={() => {
-              if (listening) toggleMic();
+              if (m === "type") {
+                // Typing: close the mic straight away and drop anything half-heard.
+                if (listeningRef.current) speech.reset();
+                if (recorder.status === "recording") recorder.resetRecording();
+              } else if (listening) toggleMic();
+              modeRef.current = m;
               setMode(m);
             }}
             className={cx(
@@ -1513,7 +1538,7 @@ export function VoiceScreen() {
             </div>
           ) : null}
 
-          <div className="relative w-[210px] h-[210px] mt-6 flex items-center justify-center">
+          <div className="relative w-[min(210px,25dvh)] h-[min(210px,25dvh)] mt-[min(24px,2.5dvh)] flex items-center justify-center">
             {listening ? (
               <>
                 <span className="absolute inset-6 rounded-full bg-haldi-500/45 animate-pulseRing motion-reduce:animate-none" />
@@ -1527,13 +1552,13 @@ export function VoiceScreen() {
               disabled={busy || !canRecord}
               onClick={toggleMic}
               aria-label={listening ? "Stop" : "Start speaking"}
-              className="relative w-[150px] h-[150px] rounded-full flex items-center justify-center bg-haldi-500 text-[#3B2A06] shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition-transform active:scale-95 disabled:opacity-60"
+              className="relative w-[min(150px,18dvh)] h-[min(150px,18dvh)] rounded-full flex items-center justify-center bg-haldi-500 text-[#3B2A06] shadow-[0_14px_40px_rgba(0,0,0,0.3)] transition-transform active:scale-95 disabled:opacity-60"
             >
               {listening ? <IconStop size={48} /> : <IconMic size={60} />}
             </button>
           </div>
 
-          <div className="min-h-[96px] mt-5 w-full flex flex-col items-center justify-center">
+          <div className="min-h-[min(96px,11dvh)] mt-[min(20px,2dvh)] w-full flex flex-col items-center justify-center">
             {busy ? (
               <p className="text-[17px] font-semibold text-white inline-flex items-center gap-2">
                 <IconSparkle size={18} className="animate-spin [animation-duration:2s]" /> Understanding…

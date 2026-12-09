@@ -61,6 +61,7 @@ async function groqListModels(apiKey: string): Promise<string[]> {
   try {
     const res = await fetch("https://api.groq.com/openai/v1/models", {
       headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(5_000),
     });
     if (!res.ok) return [];
     const body = await res.json();
@@ -372,6 +373,8 @@ Return strictly a JSON object matching this schema.`;
             response_format: { type: "json_object" },
             temperature: 0.1,
           }),
+          // A slow provider must not leave the person waiting forever: fail and offer manual entry.
+          signal: AbortSignal.timeout(30_000),
         })
     );
 
