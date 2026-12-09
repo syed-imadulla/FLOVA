@@ -29,6 +29,8 @@ export interface WeekPatternInput {
   safeToSpendThisWeekPaise: Paise;
   shortfallBeforeNextIncomePaise: Paise;
   slowWeekPotBalancePaise: Paise;
+  /** Contributions to the slow-week pot in the current Mon–Sun week (paise). */
+  keptThisWeekPaise?: Paise;
 }
 
 export interface WeekPatternReasons {
@@ -172,10 +174,11 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     MIN_GOOD_EXTRA_PAISE
   );
 
+  const keptThisWeek = Math.max(0, Math.round(input.keptThisWeekPaise ?? 0));
   let suggestedKeepPaise = 0;
   if (status === "ready" && extraEarnedPaise >= goodThresholdPaise) {
-    const halfFloored =
-      Math.floor((extraEarnedPaise * 0.5) / ROUND_STEP_PAISE) * ROUND_STEP_PAISE;
+    const remainingToKeep = Math.max(0, Math.round(extraEarnedPaise * 0.5) - keptThisWeek);
+    const halfFloored = Math.floor(remainingToKeep / ROUND_STEP_PAISE) * ROUND_STEP_PAISE;
     const capped = Math.min(halfFloored, safeToSpend);
     if (capped >= MIN_SUGGESTED_KEEP_PAISE) {
       suggestedKeepPaise = capped;
@@ -235,12 +238,40 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
   };
 }
 
-/** Sum of saved_amount (paise) of active "lean_week" pots. Other pots are never auto-reserved. */
+/** True when a wish goal is a live slow-week pot (active or completed, not paused/archived/cancelled). */
+export function isSlowWeekPotLive(goal: Pick<WishGoal, "category" | "status">): boolean {
+  return goal.category === "lean_week" && (goal.status === "active" || goal.status === "completed");
+}
+
+/** Returns the live slow-week pot, if any. Shared by HomeScreen and reserve calculation. */
+export function findSlowWeekPot(wishGoals: WishGoal[]): WishGoal | null {
+  return wishGoals.find(isSlowWeekPotLive) ?? null;
+}
+
+/** Sum of saved_amount (paise) of live (active or completed) "lean_week" pots. Other pots are never auto-reserved. */
 export function computeLeanWeekReservedPaise(wishGoals: WishGoal[]): Paise {
   let total = 0;
   for (const g of wishGoals) {
-    if (g.status === "active" && g.category === "lean_week") {
+    if (isSlowWeekPotLive(g)) {
       total += toPaise(g.saved_amount);
+    }
+  }
+  return total;
+}
+
+/** Sum of contributions to live slow-week pots during the current Mon–Sun week. */
+export function sumKeptThisWeekPaise(wishGoals: WishGoal[], todayISO: ISODate): Paise {
+  const today = todayISO.slice(0, 10);
+  const thisWeekStart = mondayOfWeek(today);
+  let total = 0;
+  for (const g of wishGoals) {
+    if (!isSlowWeekPotLive(g)) continue;
+    for (const c of g.contributions ?? []) {
+      const raw = c.contributed_at || "";
+      const d = raw.length > 10 ? isoTimestampToLocalDate(raw) : raw.slice(0, 10);
+      if (d >= thisWeekStart && d <= today) {
+        total += toPaise(c.amount);
+      }
     }
   }
   return total;

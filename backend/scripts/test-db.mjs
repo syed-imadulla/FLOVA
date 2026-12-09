@@ -556,6 +556,7 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   const leanGoalId = leanGoalRes.rows[0].id;
   await as(A, `insert into public.wish_contributions (goal_id, user_id, amount) values ('${leanGoalId}', '${A}', 1400.00)`);
 
+  await asError(A, `insert into public.wish_withdrawals (goal_id, user_id, amount) values ('${leanGoalId}', '${A}', 100.00)`, "withdraw: direct INSERT into wish_withdrawals is rejected");
   await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 0, 'zero')`, "withdraw: amount must be > 0");
   await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', -100, 'neg')`, "withdraw: negative amount rejected");
   await asError(A, `select * from public.withdraw_from_wish_goal('${leanGoalId}', 1500.00, 'too much')`, "withdraw: cannot withdraw more than saved");

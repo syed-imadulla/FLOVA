@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1796838061.925971,
-    "seen": 1796838333.5312374,
-    "ast_hash": "0983e74222fd86ea197f3e996af88da9",
+    "mtime": 1796839311.9316192,
+    "seen": 1796839399.2656348,
+    "ast_hash": "2c5cf1dec3a62b75496f6936c0c82bf8",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796838144.5141475,
-    "seen": 1796838333.537066,
-    "ast_hash": "182067d5f572c44e0e906932c1f5ceae",
+    "mtime": 1796839311.8026204,
+    "seen": 1796839399.2715535,
+    "ast_hash": "305119fb855d76847f1a3810e82ccf5c",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796834356.5652711,
-    "seen": 1796834659.800528,
+    "mtime": 1796838575.2738526,
+    "seen": 1796839399.2661896,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796834356.5652711,
-    "seen": 1796834659.8009143,
+    "mtime": 1796838575.2738526,
+    "seen": 1796839399.266569,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -4044,21 +4044,21 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/leanWeekReservation.test.ts": {
-    "mtime": 1796838258.7430086,
-    "seen": 1796838333.5378428,
-    "ast_hash": "963108dc7bfc308f5f07e718d74c9f00",
+    "mtime": 1796839324.8404934,
+    "seen": 1796839399.2723768,
+    "ast_hash": "17e4520eef0ad5171a73f691888fb3bc",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/weekPattern.test.ts": {
-    "mtime": 1796838178.795806,
-    "seen": 1796838333.5400114,
-    "ast_hash": "d27c50d2d00d7c2750f4a4b9a2fa76b6",
+    "mtime": 1796839324.8794932,
+    "seen": 1796839399.2745473,
+    "ast_hash": "64ec47f57c73133e0f61378ae9a5992c",
     "semantic_hash": ""
   },
   "frontend/src/stability/weekPattern.ts": {
-    "mtime": 1796838258.6890092,
-    "seen": 1796838333.5404983,
-    "ast_hash": "c6416e597af96649ea141e5229479c37",
+    "mtime": 1796839311.7596207,
+    "seen": 1796839399.275061,
+    "ast_hash": "677c5313552aed15f302318fba819a41",
     "semantic_hash": ""
   }
 }

@@ -12,7 +12,7 @@ import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartMo
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { listTransactions } from "../services/data";
-import { analyzeWeekPattern } from "../stability/weekPattern";
+import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../stability/weekPattern";
 import type { Transaction } from "../types/contracts";
 import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
@@ -130,14 +130,12 @@ export function HomeScreen() {
     }
   };
 
-  const leanWeekGoal = useMemo(
-    () =>
-      wishGoals.find(
-        (g) => g.category === "lean_week" && (g.status === "active" || g.status === "completed")
-      ) ?? null,
-    [wishGoals]
-  );
+  const leanWeekGoal = useMemo(() => findSlowWeekPot(wishGoals), [wishGoals]);
   const slowWeekPotBalancePaise = leanWeekGoal ? toPaise(leanWeekGoal.saved_amount) : 0;
+  const keptThisWeekPaise = useMemo(
+    () => sumKeptThisWeekPaise(wishGoals, today),
+    [wishGoals, today]
+  );
   const dailyEssentialCostPaise =
     toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
 
@@ -150,6 +148,7 @@ export function HomeScreen() {
         safeToSpendThisWeekPaise: intel?.safeToSpendThisWeekPaise ?? 0,
         shortfallBeforeNextIncomePaise: intel?.safeToSpend?.shortfallPaise ?? 0,
         slowWeekPotBalancePaise,
+        keptThisWeekPaise,
       }),
     [
       stabilityTxs,
@@ -158,6 +157,7 @@ export function HomeScreen() {
       intel?.safeToSpendThisWeekPaise,
       intel?.safeToSpend?.shortfallPaise,
       slowWeekPotBalancePaise,
+      keptThisWeekPaise,
     ]
   );
 

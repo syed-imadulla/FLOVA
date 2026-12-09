@@ -26,22 +26,8 @@ CREATE POLICY "Users can select own wish withdrawals"
   TO authenticated
   USING (auth.uid() = user_id);
 
-DROP POLICY IF EXISTS "Users can insert own wish withdrawals" ON public.wish_withdrawals;
-CREATE POLICY "Users can insert own wish withdrawals"
-  ON public.wish_withdrawals
-  FOR INSERT
-  TO authenticated
-  WITH CHECK (
-    auth.uid() = user_id
-    AND EXISTS (
-      SELECT 1 FROM public.wish_goals
-       WHERE wish_goals.id = wish_withdrawals.goal_id
-         AND wish_goals.user_id = auth.uid()
-    )
-  );
-
 REVOKE ALL ON public.wish_withdrawals FROM PUBLIC, anon;
-GRANT SELECT, INSERT ON public.wish_withdrawals TO authenticated;
+GRANT SELECT ON public.wish_withdrawals TO authenticated;
 
 -- Keep wish_goals.saved_amount net of withdrawals whenever contributions change.
 CREATE OR REPLACE FUNCTION public.sync_wish_contribution()

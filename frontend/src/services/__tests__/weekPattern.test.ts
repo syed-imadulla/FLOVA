@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeWeekPattern, type StabilityTx } from "../../stability/weekPattern";
+import { analyzeWeekPattern, sumKeptThisWeekPaise, type StabilityTx } from "../../stability/weekPattern";
+import type { WishGoal } from "../../types/contracts";
 
 function makeIncome(
   date: string,
@@ -212,4 +213,72 @@ test("weekPattern: coverDays is 0 when daily essential cost is 0", () => {
   });
   assert.equal(res.coverDays, 0);
   assert.equal(res.weeklyEssentialsPaise, 0);
+});
+
+test("weekPattern: keptThisWeekPaise prevents repeat good-week offer and ignores last week's contributions", () => {
+  const baseWeeks = [
+    makeIncome("2026-11-16", "3000.00"),
+    makeIncome("2026-11-23", "3000.00"),
+    makeIncome("2026-11-30", "3000.00"),
+  ];
+  const goalWithContribs: WishGoal = {
+    id: "g1",
+    user_id: "u1",
+    title: "Slow-week money",
+    target_amount: "2100.00",
+    saved_amount: "2400.00",
+    target_date: null,
+    category: "lean_week",
+    icon: null,
+    status: "completed",
+    created_at: "2026-11-01T00:00:00Z",
+    updated_at: "2026-12-08T00:00:00Z",
+    contributions: [
+      { id: "c-old", goal_id: "g1", user_id: "u1", amount: "1000.00", contributed_at: "2026-12-06", notes: null, created_at: "2026-12-06T12:00:00Z" }, // last Sunday
+      { id: "c-this", goal_id: "g1", user_id: "u1", amount: "1400.00", contributed_at: "2026-12-08", notes: null, created_at: "2026-12-08T12:00:00Z" }, // this Tuesday
+    ],
+  };
+
+  // (d) Only this week's contribution (₹1,400) counts; last Sunday's (₹1,000) is excluded
+  const keptThisWeek = sumKeptThisWeekPaise([goalWithContribs], TODAY);
+  assert.equal(keptThisWeek, 140000);
+
+  // (a) Extra ₹2,800, kept ₹0 -> suggest ₹1,400
+  const aRes = analyzeWeekPattern({
+    transactions: [...baseWeeks, makeIncome("2026-12-08", "5800.00")],
+    todayISO: TODAY,
+    dailyEssentialCostPaise: 30000,
+    safeToSpendThisWeekPaise: 500000,
+    shortfallBeforeNextIncomePaise: 0,
+    slowWeekPotBalancePaise: 0,
+    keptThisWeekPaise: 0,
+  });
+  assert.equal(aRes.goodWeek, true);
+  assert.equal(aRes.suggestedKeepPaise, 140000);
+
+  // (b) Extra ₹2,800, kept ₹1,400 -> no good-week card
+  const bRes = analyzeWeekPattern({
+    transactions: [...baseWeeks, makeIncome("2026-12-08", "5800.00")],
+    todayISO: TODAY,
+    dailyEssentialCostPaise: 30000,
+    safeToSpendThisWeekPaise: 500000,
+    shortfallBeforeNextIncomePaise: 0,
+    slowWeekPotBalancePaise: 140000,
+    keptThisWeekPaise: keptThisWeek,
+  });
+  assert.equal(bRes.goodWeek, false);
+  assert.equal(bRes.suggestedKeepPaise, 0);
+
+  // (c) Extra grows to ₹4,000 (earned ₹7,000), kept ₹1,400 -> suggest ₹600
+  const cRes = analyzeWeekPattern({
+    transactions: [...baseWeeks, makeIncome("2026-12-08", "7000.00")],
+    todayISO: TODAY,
+    dailyEssentialCostPaise: 30000,
+    safeToSpendThisWeekPaise: 500000,
+    shortfallBeforeNextIncomePaise: 0,
+    slowWeekPotBalancePaise: 140000,
+    keptThisWeekPaise: keptThisWeek,
+  });
+  assert.equal(cRes.goodWeek, true);
+  assert.equal(cRes.suggestedKeepPaise, 60000);
 });
