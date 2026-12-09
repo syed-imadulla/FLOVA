@@ -1,7 +1,8 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { cancelTodaysCheckinNudge } from "../notifications/reminderScheduler";
+import { cancelTodaysCheckinNudge, refreshReminders } from "../notifications/reminderScheduler";
+import { resolveReminderLang } from "../notifications/reminderPlan";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
 import { formatINR, toPaise } from "../lib/money";
@@ -451,6 +452,7 @@ export function HomeScreen() {
         {user?.id && intel && !loading ? (
           <StabilityCard
             userId={user.id}
+            lang={resolveReminderLang(userLang) === "hi" ? "hi" : "en"}
             todayISO={today}
             pattern={weekPattern}
             leanWeekGoal={leanWeekGoal}
@@ -461,6 +463,7 @@ export function HomeScreen() {
             onUpdated={async () => {
               bump();
               await reloadIntel();
+              void refreshReminders();
             }}
           />
         ) : null}

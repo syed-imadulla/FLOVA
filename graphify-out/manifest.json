@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796839699.3338523,
-    "seen": 1796839779.171877,
-    "ast_hash": "8b7f939e04807ae33a5b06ea17e0c063",
+    "mtime": 1796840442.090622,
+    "seen": 1796840680.2795792,
+    "ast_hash": "d16bc1af9003a0429be90a0127e61584",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -918,9 +918,9 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/process-voice/index.ts": {
-    "mtime": 1796819842.9143608,
-    "seen": 1796825268.9479046,
-    "ast_hash": "7488318b6a9111e0bacfafb48f9f3e85",
+    "mtime": 1796840377.483251,
+    "seen": 1796840680.265734,
+    "ast_hash": "28efd1c08fdfd3f89ce15d04eb33fc03",
     "semantic_hash": ""
   },
   "frontend/postcss.config.js": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/voice.ts": {
-    "mtime": 1796782764.955236,
-    "seen": 1796818349.1339607,
-    "ast_hash": "6b40e239e25953341e5effafea849e9f",
+    "mtime": 1796840512.0439408,
+    "seen": 1796840680.2747476,
+    "ast_hash": "e036582f01d11581699b53e3f85fbcca",
     "semantic_hash": ""
   },
   "frontend/src/voice/useAudioRecorder.ts": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796839699.274853,
-    "seen": 1796839779.1629617,
-    "ast_hash": "ac62115212a7470de8719dcef008ed49",
+    "mtime": 1796840099.219961,
+    "seen": 1796840680.271362,
+    "ast_hash": "16861316d513105d8ddb64a10b6730e0",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -1476,15 +1476,15 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/ProfileScreen.tsx": {
-    "mtime": 1796825470.582967,
-    "seen": 1796826603.4665642,
-    "ast_hash": "b9d14f03c7dcbe036fff66dfc0bf75af",
+    "mtime": 1796840511.8929422,
+    "seen": 1796840680.2716534,
+    "ast_hash": "c48acaf213a9444d7158d314a9842050",
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1796819842.9373603,
-    "seen": 1796825268.9541068,
-    "ast_hash": "85efea7adcbcd638adced7af77ab064c",
+    "mtime": 1796840988.981309,
+    "seen": 1796841079.3208082,
+    "ast_hash": "48e99dcb5fed930990a0cf4d3f5032cc",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -3192,15 +3192,15 @@
     "semantic_hash": ""
   },
   "frontend/src/ai/financialTools.ts": {
-    "mtime": 1796480881.9248269,
-    "seen": 1796521987.9168692,
-    "ast_hash": "8f429b5dc6199d26a800d8de9955ac11",
+    "mtime": 1796840608.6220002,
+    "seen": 1796840680.2668653,
+    "ast_hash": "82029df66246a66cf8a4252d964a6f9f",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase6aFinancialTools.test.ts": {
-    "mtime": 1796480881.9370131,
-    "seen": 1796521987.9200478,
-    "ast_hash": "d08ed31107b4c94a4552ba48c3b55168",
+    "mtime": 1796840608.7309992,
+    "seen": 1796840680.2727468,
+    "ast_hash": "416ddc7ec79123ebb20eccfdcfe3d768",
     "semantic_hash": ""
   },
   "frontend/src/ai/sessionContext.ts": {
@@ -3294,9 +3294,9 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/process-voice/intentSchema.ts": {
-    "mtime": 1796480881.9182048,
-    "seen": 1796521987.9163191,
-    "ast_hash": "f64331d2e7c6b7dfa13256f005d852ac",
+    "mtime": 1796840377.4332516,
+    "seen": 1796840680.2657368,
+    "ast_hash": "7473fe06bb4dc08afdcf56b096c8f814",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7FGVoiceGatewayAndUx.test.ts": {
@@ -3492,9 +3492,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ai/agents/agents.ts": {
-    "mtime": 1796838144.4361484,
-    "seen": 1796838333.5324693,
-    "ast_hash": "f41dd07b1bc7ccbb9ef647d53f248b37",
+    "mtime": 1796840511.600945,
+    "seen": 1796840680.2666845,
+    "ast_hash": "9167f10e6d0ac993691b44322257ce07",
     "semantic_hash": ""
   },
   "frontend/src/ai/agents/fallbackComposer.ts": {
@@ -3534,9 +3534,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/askFlova.ts": {
-    "mtime": 1796527977.028798,
-    "seen": 1796741161.3151438,
-    "ast_hash": "88c974e4489a11d3b2c70b3ec90a204b",
+    "mtime": 1796840856.8235831,
+    "seen": 1796841079.3235683,
+    "ast_hash": "c8edcc4a445b3bf2673b51572891f26c",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/voiceSelfConfirmGuard.test.ts": {
@@ -3888,21 +3888,21 @@
     "semantic_hash": ""
   },
   "frontend/src/notifications/reminderPlan.ts": {
-    "mtime": 1796825470.5819669,
-    "seen": 1796826603.4658267,
-    "ast_hash": "e8d738bc1e0ffe4395d750b9da17d2ad",
+    "mtime": 1796840550.8875625,
+    "seen": 1796840680.2708292,
+    "ast_hash": "16227bce8eec36fe2cdc4fbd43a4ec11",
     "semantic_hash": ""
   },
   "frontend/src/notifications/reminderScheduler.ts": {
-    "mtime": 1796825470.5819669,
-    "seen": 1796826603.4658284,
-    "ast_hash": "d42c86be861f2beff9f9929ab163f8d8",
+    "mtime": 1796840201.6559634,
+    "seen": 1796840680.270831,
+    "ast_hash": "ee91138a315ec632ae1ee1eab45af519",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/reminderPlan.test.ts": {
-    "mtime": 1796825470.582967,
-    "seen": 1796826603.4683836,
-    "ast_hash": "a40a07cbc87a9f17800a573dc5baf04b",
+    "mtime": 1796840512.222939,
+    "seen": 1796840680.273435,
+    "ast_hash": "625e3dc548a06d41b85204d51af5fadf",
     "semantic_hash": ""
   },
   "frontend/src/services/workUnderstanding.ts": {
@@ -4038,9 +4038,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/StabilityCard.tsx": {
-    "mtime": 1796839699.2028537,
-    "seen": 1796839779.1593847,
-    "ast_hash": "6ea60884b184a69c6ceedf44ff2af57a",
+    "mtime": 1796840099.1539617,
+    "seen": 1796840680.2678843,
+    "ast_hash": "582b8e02171b561195b8bd4fe28fd3fe",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/leanWeekReservation.test.ts": {
@@ -4071,6 +4071,18 @@
     "mtime": 1796839661.7692175,
     "seen": 1796839779.1666799,
     "ast_hash": "c1e2be02bf6bf23e3a94b61605ed7793",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/phase3Proactive.test.ts": {
+    "mtime": 1796840512.10594,
+    "seen": 1796840680.272714,
+    "ast_hash": "c8edcdd2d25862095d144bf0d267f457",
+    "semantic_hash": ""
+  },
+  "frontend/src/stability/slowWeekActions.ts": {
+    "mtime": 1796840099.112962,
+    "seen": 1796840680.2748291,
+    "ast_hash": "d1ac74b5eeed7e3e6394ccfce9bdceee",
     "semantic_hash": ""
   }
 }

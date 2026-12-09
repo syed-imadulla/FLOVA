@@ -150,9 +150,9 @@ function buildFixture() {
   };
 }
 
-test("All 8 allowlisted financial read tools execute and match authoritative engine values", () => {
+test("All 9 allowlisted financial read tools execute and match authoritative engine values", () => {
   const ctx = buildFixture();
-  assert.equal(FINANCIAL_TOOL_NAMES.length, 8);
+  assert.equal(FINANCIAL_TOOL_NAMES.length, 9);
 
   // 1. get_safe_to_spend
   const sts = executeFinancialTool("get_safe_to_spend", {}, ctx);

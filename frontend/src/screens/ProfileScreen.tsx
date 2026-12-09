@@ -350,7 +350,7 @@ function RemindersCard() {
     }
   }
 
-  async function toggle(key: "bill" | "checkin" | "lowMoney" | "udhaar", type: ReminderType) {
+  async function toggle(key: "bill" | "checkin" | "lowMoney" | "udhaar" | "stability", type: ReminderType) {
     if (!hasPermission) {
       const res = await requestReminderPermission();
       setPermState(res);
@@ -382,11 +382,12 @@ function RemindersCard() {
     if (hasPermission) void refreshReminders();
   }
 
-  const rows: Array<{ key: "bill" | "checkin" | "lowMoney" | "udhaar"; type: ReminderType; label: string; sub: string }> = [
+  const rows: Array<{ key: "bill" | "checkin" | "lowMoney" | "udhaar" | "stability"; type: ReminderType; label: string; sub: string }> = [
     { key: "bill", type: "bill", label: "Bills due", sub: "2 days before and on the due date" },
     { key: "checkin", type: "checkin", label: "Evening check-in", sub: "Daily nudge if nothing is logged" },
     { key: "lowMoney", type: "low_money", label: "Low money", sub: "When money may run short, at most once in 3 days" },
     { key: "udhaar", type: "udhaar", label: "Udhaar & coming money", sub: "On the expected date" },
+    { key: "stability", type: "stability", label: "Slow-week Sunday check", sub: "Sunday 7 PM nudge in a good week" },
   ];
 
   return (

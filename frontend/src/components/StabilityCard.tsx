@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { formatINR } from "../lib/money";
 import { recordDebtSettlement } from "../services/peerDebts";
-import { addWishContribution, createWishGoal, withdrawFromWishGoal } from "../services/wish";
+import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
 import type { DebtPaymentSuggestion, MonthDebtProgressResult } from "../stability/debtProgress";
 import type { WeekPatternResult } from "../stability/weekPattern";
 import type { ISODate, Paise, PeerDebt, WishGoal } from "../types/contracts";
-import { L } from "../ui/labels";
+import { L, type BiText } from "../ui/labels";
 
 interface StabilityCardProps {
   userId: string;
+  lang?: "en" | "hi";
   todayISO: ISODate;
   pattern: WeekPatternResult;
   leanWeekGoal: WishGoal | null;
@@ -42,6 +43,7 @@ function isDismissed(key: string): boolean {
 
 export function StabilityCard({
   userId,
+  lang = "en",
   todayISO,
   pattern,
   leanWeekGoal,
@@ -51,6 +53,7 @@ export function StabilityCard({
   debtProgress,
   onUpdated,
 }: StabilityCardProps) {
+  const t = (bi: BiText) => bi[lang];
   const [saving, setSaving] = useState(false);
   const [confirmDebt, setConfirmDebt] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -82,23 +85,14 @@ export function StabilityCard({
     setErrorMsg(null);
     setFeedback(null);
     try {
-      let goalId = leanWeekGoal?.id;
-      if (!goalId) {
-        const targetPaise = Math.max(pattern.targetPaise, pattern.suggestedKeepPaise, 10000);
-        const created = await createWishGoal({
-          title: L.slowWeekPotTitle.en,
-          targetAmountPaise: targetPaise,
-          category: "lean_week",
-          targetDate: null,
-        });
-        goalId = created.id;
-      }
-      await addWishContribution(goalId, {
+      await keepForSlowWeek({
         amountPaise: pattern.suggestedKeepPaise,
-        notes: "Kept from good week",
+        leanWeekGoal,
+        targetPaise: pattern.targetPaise,
+        note: "Kept from good week",
       });
       const amtStr = formatINR(pattern.suggestedKeepPaise);
-      setFeedback(L.stabilityKeptDone.en.replace("{amount}", amtStr));
+      setFeedback(t(L.stabilityKeptDone).replace("{amount}", amtStr));
       await onUpdated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not save right now.");
@@ -113,9 +107,13 @@ export function StabilityCard({
     setErrorMsg(null);
     setFeedback(null);
     try {
-      await withdrawFromWishGoal(leanWeekGoal.id, pattern.suggestedUsePaise, "Used in short week");
+      await useFromSlowWeek({
+        amountPaise: pattern.suggestedUsePaise,
+        leanWeekGoal,
+        note: "Used in short week",
+      });
       const amtStr = formatINR(pattern.suggestedUsePaise);
-      setFeedback(L.stabilityUsedDone.en.replace("{amount}", amtStr));
+      setFeedback(t(L.stabilityUsedDone).replace("{amount}", amtStr));
       await onUpdated();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not update right now.");
@@ -138,7 +136,7 @@ export function StabilityCard({
       });
       const amtStr = formatINR(debtSuggestion.amountPaise);
       setFeedback(
-        L.stabilityRecordedDebtDone.en
+        t(L.stabilityRecordedDebtDone)
           .replace("{amount}", amtStr)
           .replace("{name}", debtSuggestion.creditorName)
       );
@@ -172,7 +170,7 @@ export function StabilityCard({
         className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-3"
       >
         <p className="text-[14px] font-semibold text-ink leading-snug">
-          {L.stabilityLeanPrompt.en.replace("{amount}", amtStr)}
+          {t(L.stabilityLeanPrompt).replace("{amount}", amtStr)}
         </p>
         {errorMsg ? <p className="text-[12px] text-terra-700">{errorMsg}</p> : null}
         <div className="flex items-center gap-2.5">
@@ -182,7 +180,7 @@ export function StabilityCard({
             onClick={handleUse}
             className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
           >
-            {L.stabilityUseBtn.en.replace("{amount}", amtStr)}
+            {t(L.stabilityUseBtn).replace("{amount}", amtStr)}
           </button>
           <button
             type="button"
@@ -190,7 +188,7 @@ export function StabilityCard({
             onClick={() => dismiss(leanKey)}
             className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
           >
-            {L.stabilityNotNow.en}
+            {t(L.stabilityNotNow)}
           </button>
         </div>
       </div>
@@ -205,16 +203,16 @@ export function StabilityCard({
 
     const promptText =
       canKeep && canPayDebt
-        ? L.stabilityGoodKeepAndDebtPrompt.en
+        ? t(L.stabilityGoodKeepAndDebtPrompt)
             .replace("{extra}", extraStr)
             .replace("{keep}", keepStr)
             .replace("{repay}", repayStr)
             .replace("{name}", creditorName)
         : canKeep
-          ? L.stabilityGoodPrompt.en
+          ? t(L.stabilityGoodPrompt)
               .replace("{extra}", extraStr)
               .replace("{keep}", keepStr)
-          : L.stabilityGoodDebtOnlyPrompt.en
+          : t(L.stabilityGoodDebtOnlyPrompt)
               .replace("{extra}", extraStr)
               .replace("{repay}", repayStr)
               .replace("{name}", creditorName);
@@ -231,7 +229,7 @@ export function StabilityCard({
         {confirmDebt && canPayDebt ? (
           <div className="rounded-xl bg-surface border border-brand-200 p-3 space-y-2.5">
             <p className="text-[13px] font-medium text-ink leading-snug">
-              {L.stabilityConfirmDebtTitle.en
+              {t(L.stabilityConfirmDebtTitle)
                 .replace("{amount}", repayStr)
                 .replace("{name}", creditorName)}
             </p>
@@ -242,7 +240,7 @@ export function StabilityCard({
                 onClick={handleRecordDebt}
                 className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
               >
-                {L.stabilityRecordBtn.en}
+                {t(L.stabilityRecordBtn)}
               </button>
               <button
                 type="button"
@@ -250,7 +248,7 @@ export function StabilityCard({
                 onClick={() => setConfirmDebt(false)}
                 className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
               >
-                {L.stabilityCancelBtn.en}
+                {t(L.stabilityCancelBtn)}
               </button>
             </div>
           </div>
@@ -263,7 +261,7 @@ export function StabilityCard({
                 onClick={handleKeep}
                 className="flex-1 min-w-[120px] min-h-[44px] rounded-xl bg-brand-700 px-3.5 py-2 text-[13.5px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
               >
-                {L.stabilityKeepBtn.en.replace("{amount}", keepStr)}
+                {t(L.stabilityKeepBtn).replace("{amount}", keepStr)}
               </button>
             ) : null}
             {canPayDebt ? (
@@ -273,7 +271,7 @@ export function StabilityCard({
                 onClick={() => setConfirmDebt(true)}
                 className="flex-1 min-w-[140px] min-h-[44px] rounded-xl bg-haldi-500 px-3.5 py-2 text-[13.5px] font-bold text-[#3B2A06] active:scale-[0.98] disabled:opacity-60"
               >
-                {L.stabilityPaidDebtBtn.en
+                {t(L.stabilityPaidDebtBtn)
                   .replace("{amount}", repayStr)
                   .replace("{name}", creditorName)}
               </button>
@@ -284,7 +282,7 @@ export function StabilityCard({
               onClick={() => dismiss(goodKey)}
               className="min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
             >
-              {L.stabilityNotNow.en}
+              {t(L.stabilityNotNow)}
             </button>
           </div>
         )}
@@ -299,7 +297,7 @@ export function StabilityCard({
         data-state="learning"
         className="rounded-[22px] bg-surface border border-line/70 px-4 py-3 text-[13px] text-ink-muted"
       >
-        {L.stabilityLearning.en}
+        {t(L.stabilityLearning)}
       </div>
     );
   }
@@ -313,12 +311,12 @@ export function StabilityCard({
 
     let debtLine: string | null = null;
     if (debtProgress.netChangePaise > 0) {
-      debtLine = L.stabilityDebtDown.en.replace(
+      debtLine = t(L.stabilityDebtDown).replace(
         "{amount}",
         formatINR(debtProgress.netChangePaise)
       );
     } else if (debtProgress.netChangePaise < 0) {
-      debtLine = L.stabilityDebtUp.en
+      debtLine = t(L.stabilityDebtUp)
         .replace("{net}", formatINR(Math.abs(debtProgress.netChangePaise)))
         .replace("{borrowed}", formatINR(debtProgress.borrowedPaise))
         .replace("{repaid}", formatINR(debtProgress.repaidPaise));
@@ -326,9 +324,9 @@ export function StabilityCard({
 
     const extraDebtBadge =
       debtProgress.owedNowPaise === 0
-        ? L.stabilityOweNobody.en
+        ? t(L.stabilityOweNobody)
         : debtProgress.borrowedPaise === 0
-          ? L.stabilityNoNewBorrowing.en
+          ? t(L.stabilityNoNewBorrowing)
           : null;
 
     return (
@@ -340,7 +338,7 @@ export function StabilityCard({
         {potBalancePaise > 0 ? (
           <>
             <div className="text-[13.5px] font-semibold text-ink">
-              {L.stabilityProgress.en
+              {t(L.stabilityProgress)
                 .replace("{amount}", amtStr)
                 .replace("{days}", String(Math.min(7, pattern.coverDays)))}
             </div>

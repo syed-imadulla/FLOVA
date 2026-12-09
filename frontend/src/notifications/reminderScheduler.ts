@@ -8,7 +8,9 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { IS_NATIVE_APP } from "../native/platform";
 import { getMyProfile, listCommitments, listPayouts, listTransactions, loadRunwayInput } from "../services/data";
-import { listPeerDebts } from "../services/peerDebts";
+import { listDebtSettlements, listPeerDebts } from "../services/peerDebts";
+import { listWishGoals } from "../services/wish";
+import { addDays } from "../engine/runway";
 import {
   buildReminderPlan,
   clampCheckinTime,
@@ -41,6 +43,7 @@ export function loadReminderPrefs(): ReminderPrefs {
       checkin: typeof parsed.checkin === "boolean" ? parsed.checkin : DEFAULT_REMINDER_PREFS.checkin,
       lowMoney: typeof parsed.lowMoney === "boolean" ? parsed.lowMoney : DEFAULT_REMINDER_PREFS.lowMoney,
       udhaar: typeof parsed.udhaar === "boolean" ? parsed.udhaar : DEFAULT_REMINDER_PREFS.udhaar,
+      stability: typeof parsed.stability === "boolean" ? parsed.stability : DEFAULT_REMINDER_PREFS.stability,
       checkinTime:
         typeof parsed.checkinTime === "string" && /^\d{1,2}:\d{2}$/.test(parsed.checkinTime)
           ? clampCheckinTime(parsed.checkinTime)
@@ -199,21 +202,26 @@ async function runRefreshReminders(): Promise<void> {
     await ensureChannel();
     const prefs = loadReminderPrefs();
 
-    if (!prefs.bill && !prefs.checkin && !prefs.lowMoney && !prefs.udhaar) {
+    if (!prefs.bill && !prefs.checkin && !prefs.lowMoney && !prefs.udhaar && !prefs.stability) {
       await cancelAllReminders();
       return;
     }
 
     const now = new Date();
     const todayISO = localDateISO(now);
+    const stabilityFrom = addDays(todayISO, -63);
 
-    const [profile, runwayInput, commitments, payouts, rawDebts] = await Promise.all([
-      getMyProfile().catch(() => null),
-      loadRunwayInput(),
-      listCommitments("upcoming"),
-      listPayouts(),
-      listPeerDebts().catch(() => []),
-    ]);
+    const [profile, runwayInput, commitments, payouts, rawDebts, stabilityTxs, wishGoals, debtSettlements] =
+      await Promise.all([
+        getMyProfile().catch(() => null),
+        loadRunwayInput(),
+        listCommitments("upcoming"),
+        listPayouts(),
+        listPeerDebts().catch(() => []),
+        prefs.stability ? listTransactions({ from: stabilityFrom, to: todayISO, limit: 1000 }).catch(() => []) : Promise.resolve([]),
+        prefs.stability ? listWishGoals().catch(() => []) : Promise.resolve([]),
+        prefs.stability ? listDebtSettlements().catch(() => []) : Promise.resolve([]),
+      ]);
 
     if (!profile) return;
 
@@ -236,6 +244,11 @@ async function runRefreshReminders(): Promise<void> {
       personName: nameByDebtId.get(d.id),
     }));
 
+    const creditorNamesById: Record<string, string> = {};
+    for (const d of runwayInput.peerDebts ?? []) {
+      if (d.personId && d.personName) creditorNamesById[d.personId] = d.personName;
+    }
+
     const lastLowMoney = getLastLowMoney();
     const plan = buildReminderPlan(
       {
@@ -246,6 +259,14 @@ async function runRefreshReminders(): Promise<void> {
         peerDebts,
         hasActivityToday: checkinToday || hasTxToday,
         lastLowMoney,
+        stabilityContext: prefs.stability
+          ? {
+              transactions: stabilityTxs,
+              wishGoals,
+              debtSettlements,
+              creditorNamesById,
+            }
+          : null,
       },
       prefs,
       now

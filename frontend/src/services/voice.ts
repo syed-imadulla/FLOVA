@@ -12,8 +12,10 @@ import { calculateConfirmedBalance } from "../engine/balance";
 import { extractTransaction } from "../voice/extractTransaction";
 import {
   executeFinancialTool,
+  formatSlowWeekAnswer,
   type DebtOverviewToolData,
   type SafeToSpendToolData,
+  type SlowWeekStatusToolData,
   type WhatIfScenarioToolData,
   type WishStatusToolData,
 } from "../ai/financialTools";
@@ -187,6 +189,64 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
 
   // 2. Graceful Local Fallback (ensures demo reliability under unstable network)
   const fallbackText = input.text?.trim() || "";
+
+  // Check slow-week voice actions / status locally first when offline
+  const keepMatch = fallbackText.match(
+    /(?:keep|save|put|rakh\s*do|daal\s*do)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:slow\s*week|buffer|धीमे)/i
+  ) || fallbackText.match(
+    /(?:slow\s*week|buffer|धीमे)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:keep|rakh|daal)/i
+  );
+  if (keepMatch) {
+    const amt = Number(keepMatch[1]);
+    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
+      return {
+        transcript: fallbackText,
+        extraction: {
+          entry_intent: "slow_week_keep",
+          action_intent: "create",
+          slow_week_action: { action: "keep", amount: amt },
+        } as unknown as FinancialExtractionDTO,
+        candidate: null,
+        source: "local_fallback",
+        offlineReason,
+      };
+    }
+  }
+
+  const useMatch = fallbackText.match(
+    /(?:use|withdraw|nikal|istemal)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:slow\s*week|buffer|धीमे)/i
+  );
+  if (useMatch) {
+    const amt = Number(useMatch[1]);
+    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
+      return {
+        transcript: fallbackText,
+        extraction: {
+          entry_intent: "slow_week_use",
+          action_intent: "create",
+          slow_week_action: { action: "use", amount: amt },
+        } as unknown as FinancialExtractionDTO,
+        candidate: null,
+        source: "local_fallback",
+        offlineReason,
+      };
+    }
+  }
+
+  if (/\b(slow\s*week|buffer)\b|agla\s*hafta|kam\s*kamai|धीमे\s*हफ्ते/i.test(fallbackText)) {
+    return {
+      transcript: fallbackText,
+      extraction: {
+        entry_intent: "financial_query",
+        action_intent: "unknown",
+        financial_query: { query_type: "slow_week_status", target_date: null, target_entity: null, scenario_params: null },
+      } as unknown as FinancialExtractionDTO,
+      candidate: null,
+      source: "local_fallback",
+      offlineReason,
+    };
+  }
+
   const localDTO = extractTransaction(fallbackText, input.language);
 
   const localCandidates: VoiceTransactionCandidate[] = [];
@@ -312,6 +372,30 @@ export function resolveFinancialQuery(
       details: [
         d.recommendationExplanation,
         "Goal progress does not move cash or bank balances unless explicitly reserved.",
+      ],
+    };
+  }
+
+  if ((queryType as string) === "slow_week_status") {
+    const res = executeFinancialTool("get_slow_week_status", {}, toolCtx);
+    if (!res.ok) {
+      return { queryType, status: "INSUFFICIENT_INFORMATION", answer: res.error, details: [] };
+    }
+    const d = res.data as SlowWeekStatusToolData;
+    if (res.status === "unavailable") {
+      return {
+        queryType,
+        status: "INSUFFICIENT_INFORMATION",
+        answer: "Slow-week status is unavailable right now. Complete a check-in first.",
+        details: [],
+      };
+    }
+    return {
+      queryType,
+      status: "CONFIRMED",
+      answer: formatSlowWeekAnswer(d, "en"),
+      details: [
+        `Normal week: ${formatINR(d.normalWeekPaise)} · This week: ${formatINR(d.thisWeekEarnedPaise)}`,
       ],
     };
   }

@@ -17,10 +17,14 @@ import {
 } from "../ai/sessionContext";
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
 import { confirmCandidateTransaction } from "../services/data";
+import { executeFinancialTool, formatSlowWeekAnswer, planFinancialQuery, type SlowWeekStatusToolData } from "../ai/financialTools";
 import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
 import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { refreshReminders } from "../notifications/reminderScheduler";
+import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
+import { findSlowWeekPot } from "../stability/weekPattern";
 import { useSession } from "../auth/useSession";
 import type { ExpenseType, Paise } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
@@ -214,7 +218,13 @@ export function VoiceScreen() {
   const requestSeqRef = useRef(0);
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
-  const { data: intel, rawInput, transactions: recentTx } = useFinancialIntelligence({ horizonDays: 7 });
+  const { data: intel, rawInput, transactions: recentTx, wishGoals, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
+  const [slowWeekOffer, setSlowWeekOffer] = useState<{
+    action: "keep" | "use";
+    amountPaise: number;
+    cappedFromPaise: number | null;
+  } | null>(null);
+  const [slowWeekSaving, setSlowWeekSaving] = useState(false);
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   // Read at the moment the mic would open (after FLOVA finishes speaking), not when the sentence began:
@@ -866,6 +876,32 @@ export function VoiceScreen() {
 
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
+        const isRecordNotQuestion = isRecordStatement(trimmedText);
+        if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
+          const resTool = executeFinancialTool("get_slow_week_status", {}, {
+            userId,
+            snapshot: intel,
+            runwayInput: rawInput,
+            transactions: recentTx ?? undefined,
+            wishGoals,
+          });
+          const ans =
+            resTool.ok && resTool.status !== "unavailable"
+              ? formatSlowWeekAnswer(resTool.data as SlowWeekStatusToolData, lang === "hi" ? "hi" : "en")
+              : "Slow-week status is unavailable right now. Complete a check-in first.";
+          const resolved: QueryResolutionResult = {
+            queryType: "slow_week_status",
+            status: resTool.ok && resTool.status !== "unavailable" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+            answer: ans,
+            details: [],
+          };
+          let nextSess = appendTurn({ ...workingSession, pendingClarification: null }, { role: "user", text: trimmedText, intent: "financial_query", queryType: resolved.queryType });
+          nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+          updateSession(nextSess);
+          setAnswer({ q: trimmedText, r: resolved });
+          void speakAnswer(resolved.answer, Boolean(input.spoken));
+          return;
+        }
         const convAnswer = resolveConversationalQuery({
           text: queryText,
           turns: workingSession.turns,
@@ -876,7 +912,6 @@ export function VoiceScreen() {
         });
         // "Earned 850 today" or "Paid rent 3000" records money; it is not a question, whatever
         // topic (earnings, bills, savings) the question matcher thought it was about.
-        const isRecordNotQuestion = isRecordStatement(trimmedText);
         if (convAnswer && !isRecordNotQuestion && prefersAgentAnswer(convAnswer.queryType)) {
           // Phase B: plain words in the user's language; the fixed answer stays as the offline backup.
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq, convAnswer);
@@ -1159,6 +1194,58 @@ export function VoiceScreen() {
       return;
     }
 
+    if ((intent as string) === "slow_week_keep" || (intent as string) === "slow_week_use") {
+      const actionObj = (dto as unknown as { slow_week_action?: { action?: string; amount?: number } }).slow_week_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      if ((intent as string) === "slow_week_keep") {
+        const cap = Math.max(0, intel?.safeToSpendThisWeekPaise ?? 0);
+        if (cap <= 0) {
+          const msg = "Your safe-to-spend this week is ₹0, so nothing can be kept right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, cap);
+        setSlowWeekOffer({
+          action: "keep",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > cap ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > cap
+            ? `Capped at your safe-to-spend (${formatINR(finalPaise)}). Keep ${formatINR(finalPaise)} for a slow week?`
+            : `Keep ${formatINR(finalPaise)} for a slow week?`;
+        void speakAuto(prompt, spoken);
+        return;
+      } else {
+        const pot = findSlowWeekPot(wishGoals);
+        const potBal = pot ? toPaise(pot.saved_amount) : 0;
+        if (!pot || potBal <= 0) {
+          const msg = "Your slow-week money pot is empty right now.";
+          setStatusNotice(msg);
+          void speakAuto(msg, spoken);
+          return;
+        }
+        const finalPaise = Math.min(requestedPaise, potBal);
+        setSlowWeekOffer({
+          action: "use",
+          amountPaise: finalPaise,
+          cappedFromPaise: requestedPaise > potBal ? requestedPaise : null,
+        });
+        const prompt =
+          requestedPaise > potBal
+            ? `Capped at your slow-week money (${formatINR(finalPaise)}). Use ${formatINR(finalPaise)}?`
+            : `Use ${formatINR(finalPaise)} from slow-week money?`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+    }
+
     if (intent === "transaction") {
 
       if (candidates.length > 1) {
@@ -1280,6 +1367,31 @@ export function VoiceScreen() {
     }
     if ((intent === "financial_query" || intent === "query") && (dto.financial_query || dto.query)) {
       const fq = (dto.financial_query || dto.query)!;
+      if ((fq.query_type as string) === "slow_week_status") {
+        const resTool = executeFinancialTool("get_slow_week_status", {}, {
+          userId,
+          snapshot: intel,
+          runwayInput: rawInput,
+          transactions: recentTx ?? undefined,
+          wishGoals,
+        });
+        const ans =
+          resTool.ok && resTool.status !== "unavailable"
+            ? formatSlowWeekAnswer(resTool.data as SlowWeekStatusToolData, lang === "hi" ? "hi" : "en")
+            : "Slow-week status is unavailable right now. Complete a check-in first.";
+        const resolved: QueryResolutionResult = {
+          queryType: "slow_week_status",
+          status: resTool.ok && resTool.status !== "unavailable" ? "CONFIRMED" : "INSUFFICIENT_INFORMATION",
+          answer: ans,
+          details: [],
+        };
+        let nextSess = appendTurn({ ...getAssistantSession(userId, lang), pendingClarification: null }, { role: "user", text: said, intent: "financial_query", queryType: resolved.queryType });
+        nextSess = appendTurn(nextSess, { role: "assistant", text: resolved.answer, intent: "financial_query", queryType: resolved.queryType });
+        updateSession(nextSess);
+        setAnswer({ q: said, r: resolved });
+        void speakAnswer(resolved.answer, spoken);
+        return;
+      }
       const unified = said
         ? resolveConversationalQuery({
             text: said,
@@ -1656,6 +1768,74 @@ export function VoiceScreen() {
         </Notice>
       ) : null}
       {statusNotice ? <Notice tone="info" title="FLOVA">{statusNotice}</Notice> : null}
+      {slowWeekOffer ? (
+        <div
+          data-testid="voice-slow-week-confirm"
+          className="rounded-[22px] bg-brand-50 border-[1.5px] border-brand-200 px-4 py-3.5 space-y-3"
+        >
+          <p className="text-[14px] font-semibold text-ink leading-snug">
+            {slowWeekOffer.cappedFromPaise !== null
+              ? slowWeekOffer.action === "keep"
+                ? `Capped at your safe-to-spend (${formatINR(slowWeekOffer.amountPaise)}). Keep ${formatINR(slowWeekOffer.amountPaise)} for a slow week?`
+                : `Capped at your slow-week money (${formatINR(slowWeekOffer.amountPaise)}). Use ${formatINR(slowWeekOffer.amountPaise)} from slow-week money?`
+              : slowWeekOffer.action === "keep"
+                ? `Keep ${formatINR(slowWeekOffer.amountPaise)} for a slow week?`
+                : `Use ${formatINR(slowWeekOffer.amountPaise)} from slow-week money?`}
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={slowWeekSaving}
+              onClick={async () => {
+                if (slowWeekSaving) return;
+                setSlowWeekSaving(true);
+                try {
+                  const pot = findSlowWeekPot(wishGoals);
+                  if (slowWeekOffer.action === "keep") {
+                    const targetPaise =
+                      ((rawInput?.profile.dailyLivingEstimate ?? 0) +
+                        (rawInput?.profile.dailyWorkEstimate ?? 0)) *
+                      7;
+                    await keepForSlowWeek({
+                      amountPaise: slowWeekOffer.amountPaise,
+                      leanWeekGoal: pot,
+                      targetPaise,
+                      note: "Kept by voice",
+                    });
+                    setStatusNotice(`Kept ${formatINR(slowWeekOffer.amountPaise)} in Slow-week money.`);
+                  } else if (pot) {
+                    await useFromSlowWeek({
+                      amountPaise: slowWeekOffer.amountPaise,
+                      leanWeekGoal: pot,
+                      note: "Used by voice",
+                    });
+                    setStatusNotice(`Used ${formatINR(slowWeekOffer.amountPaise)} from Slow-week money.`);
+                  }
+                  setSlowWeekOffer(null);
+                  bump();
+                  await reloadIntel();
+                  void refreshReminders();
+                } catch (err) {
+                  setStatusNotice(err instanceof Error ? err.message : "Could not update Slow-week money.");
+                } finally {
+                  setSlowWeekSaving(false);
+                }
+              }}
+              className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
+            >
+              {slowWeekOffer.action === "keep" ? "Keep" : "Use"}
+            </button>
+            <button
+              type="button"
+              disabled={slowWeekSaving}
+              onClick={() => setSlowWeekOffer(null)}
+              className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
       {billOffer ? (
         <Notice
           tone="info"

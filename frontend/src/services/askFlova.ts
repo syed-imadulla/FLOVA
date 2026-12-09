@@ -27,6 +27,7 @@ const KEEP_FIXED_ANSWER = new Set([
   "money_allocation_followup",
   "advisor_briefing",
   "advisor_followup",
+  "slow_week_status",
 ]);
 
 /** True when a question the fixed matcher recognised should still be answered by the agents. */

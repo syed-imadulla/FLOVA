@@ -26,9 +26,25 @@ import {
   simulateScenario,
   type ScenarioParameters,
 } from "../engine";
-import { toPaise } from "../lib/money";
+import { formatINR, toPaise } from "../lib/money";
 import { processRunwayFeed } from "../runway/adapter";
-import type { Commitment, ISODate, Paise, RunwayInput, Transaction } from "../types/contracts";
+import { monthDebtProgress } from "../stability/debtProgress";
+import {
+  analyzeWeekPattern,
+  findSlowWeekPot,
+  sumKeptThisWeekPaise,
+  type StabilityTx,
+} from "../stability/weekPattern";
+import type {
+  Commitment,
+  DebtSettlement,
+  ISODate,
+  Paise,
+  PeerDebt,
+  RunwayInput,
+  Transaction,
+  WishGoal,
+} from "../types/contracts";
 
 export const FINANCIAL_TOOL_NAMES = [
   "get_safe_to_spend",
@@ -37,6 +53,7 @@ export const FINANCIAL_TOOL_NAMES = [
   "get_commitments_status",
   "get_debt_overview",
   "get_wish_status",
+  "get_slow_week_status",
   "run_what_if_scenario",
   "get_money_allocation",
 ] as const;
@@ -49,6 +66,9 @@ export interface FinancialToolContext {
   runwayInput: RunwayInput | null;
   transactions?: Transaction[];
   commitments?: Commitment[];
+  wishGoals?: WishGoal[];
+  peerDebts?: PeerDebt[];
+  debtSettlements?: DebtSettlement[];
   todayISO?: ISODate;
 }
 
@@ -184,6 +204,53 @@ export interface WhatIfScenarioToolData {
 }
 
 export type MoneyAllocationToolData = MoneyAllocationResult;
+
+export interface SlowWeekStatusToolData {
+  status: "learning" | "ready";
+  savedPaise: Paise;
+  coverDays: number;
+  targetPaise: Paise;
+  percentReached: number;
+  normalWeekPaise: Paise;
+  thisWeekEarnedPaise: Paise;
+  goodWeek: boolean;
+  leanWeek: boolean;
+  debtNetChangePaise: number;
+  debtOwedNowPaise: Paise;
+}
+
+export function formatSlowWeekAnswer(
+  d: SlowWeekStatusToolData,
+  lang: "en" | "hi" = "en"
+): string {
+  if (d.status === "learning") {
+    return lang === "hi"
+      ? "मैं अभी आपका सामान्य हफ्ता सीख रहा हूँ — 3 हफ्ते तक काम की कमाई दर्ज करते रहें।"
+      : "I'm still learning your normal week — keep adding your work for 3 weeks.";
+  }
+
+  if (lang === "hi") {
+    const debtPart =
+      d.debtNetChangePaise > 0
+        ? ` इस महीने उधार: ${formatINR(d.debtNetChangePaise)} कम हुआ।`
+        : d.debtNetChangePaise < 0
+          ? ` इस महीने उधार: ${formatINR(Math.abs(d.debtNetChangePaise))} बढ़ा।`
+          : d.debtOwedNowPaise === 0
+            ? " आप पर किसी का उधार नहीं।"
+            : "";
+    return `आपके पास धीमे हफ्ते का ${formatINR(d.savedPaise)} पैसा है — यह आपके खर्च के ${d.coverDays} दिन चलाता है (एक हफ्ते का ${d.percentReached}%)।${debtPart}`;
+  }
+
+  const debtPart =
+    d.debtNetChangePaise > 0
+      ? ` Debt this month: down ${formatINR(d.debtNetChangePaise)}.`
+      : d.debtNetChangePaise < 0
+        ? ` Debt this month: up ${formatINR(Math.abs(d.debtNetChangePaise))}.`
+        : d.debtOwedNowPaise === 0
+          ? " You owe nobody."
+          : "";
+  return `You have ${formatINR(d.savedPaise)} slow-week money — covers ${d.coverDays} days of your costs (${d.percentReached}% of one week).${debtPart}`;
+}
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -618,6 +685,116 @@ export function executeFinancialTool(
       };
     }
 
+    case "get_slow_week_status": {
+      const argErr = validateNoArgs(rawArgs);
+      if (argErr) return { ok: false, tool: toolName, errorCode: "INVALID_ARGUMENTS", error: argErr };
+
+      const s = ctx.snapshot;
+      const rInput = ctx.runwayInput;
+      if (!s && !rInput) {
+        return {
+          ok: true,
+          tool: toolName,
+          status: "unavailable",
+          asOfDate: today,
+          unit: "paise",
+          readOnly: true,
+          data: {
+            status: "learning",
+            savedPaise: 0,
+            coverDays: 0,
+            targetPaise: 0,
+            percentReached: 0,
+            normalWeekPaise: 0,
+            thisWeekEarnedPaise: 0,
+            goodWeek: false,
+            leanWeek: false,
+            debtNetChangePaise: 0,
+            debtOwedNowPaise: 0,
+          } satisfies SlowWeekStatusToolData,
+          summary: "Slow-week status is unavailable.",
+        };
+      }
+
+      const wishGoals = ctx.wishGoals ?? [];
+      const leanGoal = findSlowWeekPot(wishGoals);
+      const savedFromGoals = leanGoal ? toPaise(leanGoal.saved_amount) : 0;
+      const savedFromReport =
+        s?.wishReport.goals.find((g) => g.title.toLowerCase().includes("slow-week"))?.savedPaise ?? 0;
+      const savedPaise = wishGoals.length > 0 ? savedFromGoals : savedFromReport;
+
+      const txs: StabilityTx[] =
+        ctx.transactions && ctx.transactions.length > 0
+          ? ctx.transactions
+          : (rInput?.transactionsSinceCheckin ?? []).map((t) => ({
+              type: t.type,
+              amount: "0.00" as const,
+              amountPaise: t.amount,
+              ownership: t.ownership,
+              transaction_date: t.date,
+              inflow_category: t.inflowCategory ?? null,
+            }));
+
+      const dailyCost =
+        (rInput?.profile.dailyLivingEstimate ?? 0) +
+        (rInput?.profile.dailyWorkEstimate ?? 0);
+
+      const pattern = analyzeWeekPattern({
+        transactions: txs,
+        todayISO: today,
+        dailyEssentialCostPaise: dailyCost,
+        safeToSpendThisWeekPaise: s?.safeToSpendThisWeekPaise ?? 0,
+        shortfallBeforeNextIncomePaise: s?.safeToSpend?.shortfallPaise ?? 0,
+        slowWeekPotBalancePaise: savedPaise,
+        keptThisWeekPaise: sumKeptThisWeekPaise(wishGoals, today),
+      });
+
+      const peerDebts = ctx.peerDebts ?? [];
+      const debtProgress =
+        peerDebts.length > 0 || (ctx.debtSettlements?.length ?? 0) > 0
+          ? monthDebtProgress({
+              peerDebts,
+              settlements: ctx.debtSettlements ?? [],
+              todayISO: today,
+            })
+          : {
+              borrowedPaise: 0,
+              repaidPaise: 0,
+              netChangePaise: 0,
+              owedNowPaise: s?.obligations.peerDebtLiabilityPaise ?? 0,
+            };
+
+      const percentReached =
+        pattern.targetPaise > 0
+          ? Math.min(100, Math.round((savedPaise / pattern.targetPaise) * 100))
+          : 0;
+
+      const data: SlowWeekStatusToolData = {
+        status: pattern.status,
+        savedPaise,
+        coverDays: pattern.coverDays,
+        targetPaise: pattern.targetPaise,
+        percentReached,
+        normalWeekPaise: pattern.normalWeekPaise,
+        thisWeekEarnedPaise: pattern.thisWeekEarnedPaise,
+        goodWeek: pattern.goodWeek,
+        leanWeek: pattern.leanWeek,
+        debtNetChangePaise: debtProgress.netChangePaise,
+        debtOwedNowPaise: debtProgress.owedNowPaise,
+      };
+
+      return {
+        ok: true,
+        tool: toolName,
+        status: "ready",
+        asOfDate: today,
+        unit: "paise",
+        readOnly: true,
+        data,
+        summary: formatSlowWeekAnswer(data, "en"),
+      };
+    }
+
     case "run_what_if_scenario": {
       if (!isPlainObject(rawArgs)) {
         return { ok: false, tool: toolName, errorCode: "INVALID_ARGUMENTS", error: "Scenario parameters must be a plain object." };
@@ -860,6 +1037,7 @@ export type CompoundQueryCategory =
   | "cash_shortage_cause"
   | "safe_to_spend"
   | "runway"
+  | "slow_week_status"
   | "commitments"
   | "debt_overview"
   | "wish_status"
@@ -1355,6 +1533,13 @@ export function planFinancialQuery(input: QueryPlannerInput): FinancialQueryPlan
       ],
       includeAdvisorBriefing: true,
     };
+  }
+
+  if (
+    /\b(slow[- ]?week|buffer)\b|agla hafta|kam kamai|धीमे हफ्ते|बफर/i.test(q) ||
+    input.queryTypeHint === "slow_week_status"
+  ) {
+    return { category: "slow_week_status", calls: [{ tool: "get_slow_week_status", args: {} }], includeAdvisorBriefing: false };
   }
 
   // 6. Low-income preparation / next week readiness ("Will I have enough money next week?")
