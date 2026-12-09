@@ -25,6 +25,14 @@ import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { refreshReminders } from "../notifications/reminderScheduler";
 import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
 import { findSlowWeekPot } from "../stability/weekPattern";
+import {
+  confirmDebtRepayment,
+  matchOwedDebtByName,
+  prepareDebtRepaymentOffer,
+  type DebtRepaymentOffer,
+  type OwedDebtCandidate,
+} from "../stability/debtRepaymentVoice";
+import { listPeerDebts, listPeople } from "../services/peerDebts";
 import { useSession } from "../auth/useSession";
 import type { ExpenseType, Paise } from "../types/contracts";
 import type { QueuedReviewCandidate, ReviewState } from "./AddScreen";
@@ -225,6 +233,12 @@ export function VoiceScreen() {
     cappedFromPaise: number | null;
   } | null>(null);
   const [slowWeekSaving, setSlowWeekSaving] = useState(false);
+  const [debtRepayPicker, setDebtRepayPicker] = useState<{
+    requestedPaise: number;
+    candidates: OwedDebtCandidate[];
+  } | null>(null);
+  const [debtRepayOffer, setDebtRepayOffer] = useState<DebtRepaymentOffer | null>(null);
+  const [debtRepaySaving, setDebtRepaySaving] = useState(false);
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
   // Read at the moment the mic would open (after FLOVA finishes speaking), not when the sentence began:
@@ -1246,6 +1260,43 @@ export function VoiceScreen() {
       }
     }
 
+    if ((intent as string) === "debt_repayment") {
+      const actionObj = (dto as unknown as { debt_repayment_action?: { amount?: number; person_name?: string | null } }).debt_repayment_action;
+      const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
+      const requestedPaise = Math.round(rawAmt * 100);
+      if (requestedPaise <= 0) {
+        setUnclear("Please say a valid rupee amount.");
+        return;
+      }
+      const [debts, people] = await Promise.all([
+        listPeerDebts().catch(() => []),
+        listPeople().catch(() => []),
+      ]);
+      const matchRes = matchOwedDebtByName(actionObj?.person_name, debts, people);
+      if (matchRes.status === "owes_nobody") {
+        const msg = "You don't owe anyone right now.";
+        setStatusNotice(msg);
+        void speakAuto(msg, spoken);
+        return;
+      }
+      if (matchRes.status === "matched") {
+        const offer = prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName);
+        setDebtRepayPicker(null);
+        setDebtRepayOffer(offer);
+        const prompt =
+          offer.cappedFromPaise !== null
+            ? `Capped at what you owe ${offer.personName} (${formatINR(offer.amountPaise)}). Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}?`
+            : `Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}? Only after you've paid.`;
+        void speakAuto(prompt, spoken);
+        return;
+      }
+      setDebtRepayOffer(null);
+      setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
+      const msg = "Which person did you pay back?";
+      void speakAuto(msg, spoken);
+      return;
+    }
+
     if (intent === "transaction") {
 
       if (candidates.length > 1) {
@@ -1829,6 +1880,84 @@ export function VoiceScreen() {
               type="button"
               disabled={slowWeekSaving}
               onClick={() => setSlowWeekOffer(null)}
+              className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {debtRepayPicker ? (
+        <div
+          data-testid="voice-debt-repay-picker"
+          className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-2.5"
+        >
+          <p className="text-[14px] font-semibold text-ink">Who did you pay back?</p>
+          <div className="space-y-2">
+            {debtRepayPicker.candidates.map((c) => (
+              <button
+                key={c.debt.id}
+                type="button"
+                onClick={() => {
+                  const offer = prepareDebtRepaymentOffer(debtRepayPicker.requestedPaise, c.debt, c.personName);
+                  setDebtRepayPicker(null);
+                  setDebtRepayOffer(offer);
+                }}
+                className="w-full min-h-[44px] flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2 text-left text-[13.5px] font-semibold text-ink active:scale-[0.98]"
+              >
+                <span>{c.personName}</span>
+                <span className="text-ink-muted">Owe {formatINR(c.debt.remaining_amount_paise)}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setDebtRepayPicker(null)}
+            className="w-full min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[13.5px] font-semibold text-ink-muted"
+          >
+            Cancel
+          </button>
+        </div>
+      ) : null}
+      {debtRepayOffer ? (
+        <div
+          data-testid="voice-debt-repay-confirm"
+          className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-3"
+        >
+          <p className="text-[14px] font-semibold text-ink leading-snug">
+            {debtRepayOffer.cappedFromPaise !== null
+              ? `Capped at what you owe ${debtRepayOffer.personName} (${formatINR(debtRepayOffer.amountPaise)}). `
+              : ""}
+            {`Record ${formatINR(debtRepayOffer.amountPaise)} paid back to ${debtRepayOffer.personName}? Only after you've paid.`}
+          </p>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              disabled={debtRepaySaving}
+              onClick={async () => {
+                if (debtRepaySaving) return;
+                setDebtRepaySaving(true);
+                try {
+                  await confirmDebtRepayment(debtRepayOffer);
+                  setStatusNotice(`Recorded ${formatINR(debtRepayOffer.amountPaise)} paid back to ${debtRepayOffer.personName}.`);
+                  setDebtRepayOffer(null);
+                  bump();
+                  await reloadIntel();
+                  void refreshReminders();
+                } catch (err) {
+                  setStatusNotice(err instanceof Error ? err.message : "Could not record repayment.");
+                } finally {
+                  setDebtRepaySaving(false);
+                }
+              }}
+              className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
+            >
+              Record
+            </button>
+            <button
+              type="button"
+              disabled={debtRepaySaving}
+              onClick={() => setDebtRepayOffer(null)}
               className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
             >
               Cancel

@@ -247,6 +247,29 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
     };
   }
 
+  const repayEn = fallbackText.match(/paid\s+back\s+(\d+(?:\.\d{1,2})?)\s+to\s+(.+)/i);
+  const repayHi = fallbackText.match(/(.+?)\s+ko\s+(\d+(?:\.\d{1,2})?)\s+wapas\s+diye/i);
+  const repayKn = fallbackText.match(/(.+?)\s+(\d+(?:\.\d{1,2})?)\s+ವಾಪಸ್\s+ಕೊಟ್ಟೆ/i);
+  if (repayEn || repayHi || repayKn) {
+    const amt = Number(repayEn ? repayEn[1] : repayHi ? repayHi[2] : repayKn![2]);
+    const rawName = (repayEn ? repayEn[2] : repayHi ? repayHi[1] : repayKn![1])
+      .replace(/ಗೆ$/u, "")
+      .trim();
+    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
+      return {
+        transcript: fallbackText,
+        extraction: {
+          entry_intent: "debt_repayment",
+          action_intent: "create",
+          debt_repayment_action: { amount: amt, person_name: rawName || null },
+        } as unknown as FinancialExtractionDTO,
+        candidate: null,
+        source: "local_fallback",
+        offlineReason,
+      };
+    }
+  }
+
   const localDTO = extractTransaction(fallbackText, input.language);
 
   const localCandidates: VoiceTransactionCandidate[] = [];
