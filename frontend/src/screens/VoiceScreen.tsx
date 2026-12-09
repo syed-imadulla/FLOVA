@@ -901,8 +901,9 @@ export function VoiceScreen() {
 
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
-        const isRecordNotQuestion = isRecordStatement(trimmedText);
-        if (!isRecordNotQuestion && !parseSlowWeekCommand(trimmedText) && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
+        // "Keep 1000 for slow week" / "use 500 from slow week money" are actions, not questions.
+        const isRecordNotQuestion = isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null;
+        if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
           const resTool = executeFinancialTool("get_slow_week_status", {}, {
             userId,
             snapshot: intel,
@@ -953,13 +954,13 @@ export function VoiceScreen() {
           return;
         }
         // Any other money question: ask the agents (never for statements that record money).
-        if (isQuestionUtterance(trimmedText) && !isRecordStatement(trimmedText)) {
+        if (isQuestionUtterance(trimmedText) && !isRecordNotQuestion) {
           await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
           return;
         }
       }
 
-      if (trimmedText && !input.blob && isFollowUp(trimmedText) && recentExchanges(workingSession.turns, Date.now()).length > 0) {
+      if (trimmedText && !input.blob && isFollowUp(trimmedText) && !parseSlowWeekCommand(trimmedText) && recentExchanges(workingSession.turns, Date.now()).length > 0) {
         await answerWithAgents(trimmedText, Boolean(input.spoken), seq);
         return;
       }

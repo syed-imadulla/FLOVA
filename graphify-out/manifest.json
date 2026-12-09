@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1796841771.3180268,
-    "seen": 1796842296.661826,
-    "ast_hash": "3a17a7f9dfe3d5c9eb6910534a9351f7",
+    "mtime": 1796842736.5998456,
+    "seen": 1796843085.6409695,
+    "ast_hash": "d30e9f0fa2769d549115110fe7c08353",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796838575.2738526,
-    "seen": 1796839399.2661896,
+    "mtime": 1796842752.2013798,
+    "seen": 1796843085.63519,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796838575.2738526,
-    "seen": 1796839399.266569,
+    "mtime": 1796842752.2013798,
+    "seen": 1796843085.6355734,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2268,8 +2268,8 @@
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1796834331.5020647,
-    "seen": 1796834659.8009887,
+    "mtime": 1796842752.304463,
+    "seen": 1796843085.635648,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
     "semantic_hash": ""
   },
