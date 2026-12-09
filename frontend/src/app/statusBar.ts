@@ -84,7 +84,8 @@ const PROBE_CLASS = "flova-sb-probe";
 /** Reads the colour just below the status bar. Layers that ignore taps (decorative bands) count too. */
 function sampleTopColor(): string {
   const root = document.documentElement;
-  const sat = parseFloat(getComputedStyle(root).getPropertyValue("--sat")) || 0;
+  // The body is padded by the status-bar height (--sat may be an env() expression, so read the result).
+  const sat = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
   const y = Math.max(1, Math.round(sat + 3));
   const x = Math.min(8, Math.max(1, window.innerWidth - 1));
   // elementsFromPoint skips "pointer-events: none" layers; the probe class switches that off for one read.

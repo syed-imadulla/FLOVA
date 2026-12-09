@@ -1,20 +1,20 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "./motion";
+import { CONTACT_EMAIL, CONTACT_URL } from "../../legal/contact";
 
 const EXPLORE_LINKS = [
   { href: "#features", label: "Guardrails" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#reality", label: "Indian reality" },
   { href: "#clarity", label: "Cash traps" },
-  { href: "#install", label: "Android & PWA" },
+  { href: "#install", label: "Download" },
 ];
 
-const APP_LINKS = [
-  { to: "/app", label: "Runway Dashboard" },
-  { to: "/voice", label: "Add by Voice" },
-  { to: "/commitments", label: "Commitments & Rent" },
-  { to: "/payouts", label: "Weekly Payouts" },
+const DOWNLOAD_LINKS = [
+  { href: "/download/flova-latest.apk", label: "Latest APK" },
+  { href: "https://github.com/syed-imadulla/FLOVA/releases", label: "All versions" },
+  { href: "#install", label: "How to install" },
 ];
 
 const SECURITY_ITEMS = [
@@ -35,7 +35,7 @@ export const FlovaFooter: React.FC = () => {
               <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
                 <span className="text-xl font-black text-white tracking-tight block leading-none">FLOVA</span>
-                <span className="text-[11px] font-mono text-brand-300/80">v2.3.0 · Every rupee has a story</span>
+                <span className="text-[11px] font-mono text-brand-300/80">v2.4.0 · Every rupee has a story</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
@@ -63,17 +63,17 @@ export const FlovaFooter: React.FC = () => {
             </ul>
           </div>
 
-          {/* Application */}
+          {/* Download */}
           <div className="lg:col-span-2">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2.5">
-              Application
+              Android app
             </h4>
             <ul className="space-y-1.5 text-xs">
-              {APP_LINKS.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} className="text-zinc-400 hover:text-white transition-colors">
+              {DOWNLOAD_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className="text-zinc-400 hover:text-white transition-colors">
                     {item.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -100,6 +100,11 @@ export const FlovaFooter: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-3">
           <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
+          <nav aria-label="Legal" className="flex items-center gap-4">
+            <Link to="/privacy" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Privacy Policy</Link>
+            <Link to="/terms" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Terms of Use</Link>
+            <a href={CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : CONTACT_URL} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Contact</a>
+          </nav>
           <p className="text-[11px] text-zinc-500 text-center sm:text-right">
             Projections are computed using deterministic integer paise math from user-confirmed entries.
           </p>

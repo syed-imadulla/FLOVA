@@ -5,6 +5,15 @@ import { signInWithGoogle } from "../../services/socialAuth";
 import { resolvePostLoginDestination } from "../../services/postLoginRouting";
 import { IS_NATIVE_APP } from "../../native/platform";
 
+function friendlyLoginError(err: unknown): string {
+  const m = err instanceof Error ? err.message : "";
+  if (/invalid login credentials/i.test(m)) return "That email and password don't match. Try again, or reset your password.";
+  if (/email not confirmed/i.test(m)) return "Confirm your email first. Check your inbox for the link.";
+  if (/network|failed to fetch/i.test(m)) return "No internet connection. Check it and try again.";
+  if (/rate|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
+  return "We couldn't sign you in. Please try again.";
+}
+
 export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +35,7 @@ export function LoginPage() {
       const destination = await resolvePostLoginDestination(from);
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sign in");
+      setError(friendlyLoginError(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -40,7 +49,7 @@ export function LoginPage() {
       const destination = await resolvePostLoginDestination(from);
       navigate(destination, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to sign in with Google");
+      setError(err instanceof Error && !/^Login failed/.test(err.message) ? err.message : "Google sign-in didn't finish. Please try again.");
     } finally {
       setIsGoogleSubmitting(false);
     }
@@ -173,6 +182,10 @@ export function LoginPage() {
               <Link to="/signup" className="font-bold text-[#0F5C4C] hover:underline">
                 Create Account
               </Link>
+            </p>
+            <p className="mt-2 text-[11px] leading-snug text-[#5E554A]">
+              By continuing, you confirm you are 18+ and agree to the{" "}
+              <Link to="/terms" className="underline">Terms</Link> and <Link to="/privacy" className="underline">Privacy Policy</Link>.
             </p>
           </div>
         </div>

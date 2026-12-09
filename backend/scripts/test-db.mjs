@@ -273,7 +273,10 @@ await expectError(`insert into public.transactions (type, amount, category) valu
 
 // 1. Seeded configurations exist
 const configs = await db.query(`select function_name, short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs order by function_name`);
-ok(configs.rows.length === 3 && configs.rows[0].function_name === "ask-flova" && configs.rows[1].function_name === "extract-receipt" && configs.rows[2].function_name === "process-voice", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt and process-voice");
+{
+  const names = configs.rows.map((r) => r.function_name).join(",");
+  ok(names === "ask-flova,extract-receipt,process-voice,understand-work", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt, process-voice and understand-work");
+}
 ok(configs.rows[0].short_max_calls === 30 && configs.rows[0].daily_max_calls === 200, "SEC-03: ask-flova has its own bucket (30 per 10 min, 200 per day)");
 ok(configs.rows[2].short_max_calls === 40 && configs.rows[2].daily_max_calls === 400, "SEC-03: process-voice limits raised (40 per 10 min, 400 per day; 20261209000100)");
 
@@ -491,6 +494,54 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await asError(A, `select public.close_commitment_occurrence('${rentId}', 'upcoming')`, "repeat: only paid or cancelled");
   await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
   await expectError(`select public.close_commitment_occurrence('${rentId}', 'paid')`, "repeat: anon cannot call close_commitment_occurrence");
+  await db.exec(`reset role;`);
+}
+
+// =====================================================================
+// Data access and deletion requests (20261210000100)
+// =====================================================================
+{
+  const D = "44444444-4444-4444-4444-444444444444";
+  await db.exec(`reset role; insert into auth.users (id, email, raw_user_meta_data) values ('${D}', 'd@example.test', '{"display_name":"Deletes Me"}');`);
+  await as(D, `insert into public.transactions (type, amount, category, expense_type) values ('expense', 120, 'food', 'living')`);
+
+  const exp = (await as(D, `select public.export_my_data() d`)).rows[0].d;
+  ok(exp.user_id === D && exp.email === "d@example.test", "privacy: export names the signed-in person");
+  ok(Array.isArray(exp.transactions) && exp.transactions.length === 1 && exp.transactions.every((t) => t.user_id === D), "privacy: export holds only the person's own transactions");
+  ok(Array.isArray(exp.profiles) && exp.profiles.length === 1 && exp.profiles[0].id === D, "privacy: export holds only the person's own profile");
+  const expA = (await as(A, `select public.export_my_data() d`)).rows[0].d;
+  ok(expA.transactions.every((t) => t.user_id === A), "privacy: another person's export never includes these rows");
+
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
+  await expectError(`select public.export_my_data()`, "privacy: anon cannot export data");
+  await expectError(`select public.delete_my_account()`, "privacy: anon cannot delete an account");
+  await db.exec(`reset role;`);
+
+  await as(D, `select public.delete_my_account()`);
+  await db.exec(`reset role;`);
+  const left = (await db.query(`select
+      (select count(*)::int from auth.users where id = '${D}') u,
+      (select count(*)::int from public.profiles where id = '${D}') p,
+      (select count(*)::int from public.transactions where user_id = '${D}') t`)).rows[0];
+  ok(left.u === 0 && left.p === 0 && left.t === 0, "privacy: deleting the account removes the login, profile and transactions");
+  ok((await db.query(`select count(*)::int c from public.financial_audit_log where user_id = '${D}'`)).rows[0].c === 0, "privacy: deleting the account removes the person's audit history");
+  await expectError(`delete from public.financial_audit_log where user_id = '${A}'`, "privacy: the audit log stays append-only for everyone else");
+  ok((await db.query(`select count(*)::int c from auth.users where id = '${A}'`)).rows[0].c === 1, "privacy: deleting one account leaves other people alone");
+}
+
+// =====================================================================
+// Work in own words (20261210000200)
+// =====================================================================
+{
+  await as(A, `update public.profiles set work_description = 'Mehendi artist at weddings', work_profile = 'service' where id = '${A}'`);
+  const w = (await as(A, `select work_description, work_profile::text wp from public.profiles where id = '${A}'`)).rows[0];
+  ok(w.work_description === "Mehendi artist at weddings" && w.wp === "service", "work: own words saved next to the work type");
+  await asError(A, `update public.profiles set work_description = '${"x".repeat(81)}' where id = '${A}'`, "work: description longer than 80 characters is refused");
+  await asError(A, `update public.profiles set work_description = '' where id = '${A}'`, "work: empty description is refused (use null)");
+  const other = (await as(B, `update public.profiles set work_description = 'hacked' where id = '${A}' returning id`)).rows.length;
+  ok(other === 0, "work: another person cannot change someone's work");
+  const cfg = (await db.query(`select short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs where function_name = 'understand-work'`)).rows[0];
+  ok(cfg && cfg.short_max_calls === 15 && cfg.daily_max_calls === 60, "work: understand-work is rate limited");
   await db.exec(`reset role;`);
 }
 

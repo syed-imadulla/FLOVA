@@ -1,7 +1,7 @@
 // =====================================================================
 // Scan a Receipt or UPI Payment Screenshot (FLOVA Catch - Phase 16 Repair)
 // Supports camera capture, phone gallery uploads (up to 20 MB), desktop
-// image drop, PWA Web Share Target, and payment SMS / text pasting.
+// image drop, Android share-to-FLOVA, and payment SMS / text pasting.
 // Features multi-step progress, client downscaling, and resilient retries.
 // Strictly read-only AI inference; confirmed only on /add.
 // =====================================================================
@@ -40,7 +40,7 @@ export function CatchScreen() {
     };
   }, [preview]);
 
-  // Handle incoming native shared content & PWA Web Share Target on mount
+  // Handle content shared to FLOVA from other Android apps on mount
   useEffect(() => {
     let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -107,45 +107,12 @@ export function CatchScreen() {
         return;
       }
 
-      const isShared = searchParams.get("shared") === "1";
+      // Text passed in the link (Android share falls back to this).
       const sharedTextParam = searchParams.get("text") || searchParams.get("url");
-
       if (sharedTextParam) {
         setMode("text");
         setText(sharedTextParam);
         setShareNotice("Payment information received from shared app.");
-        return;
-      }
-
-      if (isShared && typeof window !== "undefined" && "caches" in window) {
-        try {
-          const cache = await caches.open("flova-shared-cache");
-
-          // 1. Check for shared file
-          const fileRes = await cache.match("/shared-file");
-          if (fileRes) {
-            const blob = await fileRes.blob();
-            const fileName = fileRes.headers.get("X-File-Name") || "shared-payment.jpg";
-            const sharedFile = new File([blob], fileName, { type: blob.type || "image/jpeg" });
-            pick(sharedFile);
-            setShareNotice("Payment screenshot / receipt received from shared app.");
-            await cache.delete("/shared-file");
-          }
-
-          // 2. Check for shared text
-          const textRes = await cache.match("/shared-text");
-          if (textRes) {
-            const json = await textRes.json();
-            if (json?.text) {
-              setMode("text");
-              setText(json.text);
-              setShareNotice("Payment message received from shared app.");
-              await cache.delete("/shared-text");
-            }
-          }
-        } catch (err) {
-          console.warn("Could not retrieve shared content from cache:", err);
-        }
       }
     }
 

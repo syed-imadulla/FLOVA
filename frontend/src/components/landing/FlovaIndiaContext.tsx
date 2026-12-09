@@ -76,7 +76,7 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
             {item.subtext}
           </div>
         </div>
-        <div className="mt-4 pt-3 border-t border-[#EADFCB] text-[11px] text-[#8A8072] font-medium">
+        <div className="mt-4 pt-3 border-t border-[#EADFCB] text-[11px] text-[#766C5E] font-medium">
           Source: {item.source}
         </div>
       </div>
@@ -126,7 +126,7 @@ export const FlovaIndiaContext: React.FC = () => {
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#0B5D4F]" aria-hidden="true" />
               <span className="font-bold">{p.label}</span>
-              <span className="text-[#8A8072]">({p.platforms})</span>
+              <span className="text-[#766C5E]">({p.platforms})</span>
             </div>
           ))}
         </div>

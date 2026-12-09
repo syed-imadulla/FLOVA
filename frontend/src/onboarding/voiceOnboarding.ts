@@ -26,6 +26,10 @@ export type OnbStep = "name" | "work" | "payout" | "variability" | "cod" | "livi
 export interface OnbAnswers {
   name: string | null;
   work: WorkProfile | null;
+  /** Their work in their own words ("Mehendi artist"); saved as profile.work_description. */
+  workLabel: string | null;
+  /** Typical daily costs of that work ("henna cones or travel"), used in the work-cost question. */
+  workCostHint: string | null;
   payout: PayoutPattern | null;
   variability: IncomeVariability | null;
   cod: boolean | null;
@@ -37,6 +41,8 @@ export interface OnbAnswers {
 export const EMPTY_ANSWERS: OnbAnswers = {
   name: null,
   work: null,
+  workLabel: null,
+  workCostHint: null,
   payout: null,
   variability: null,
   cod: null,
@@ -228,7 +234,17 @@ export function lines(lang: OnbLang): Lines {
   return LINES[lang] ?? LINES.en;
 }
 
-export function questionFor(step: OnbStep, lang: OnbLang): string {
+/** "And how much on work each day? Like {costs}." in each language, when FLOVA knows the person's work. */
+const WORK_COST_WITH: Record<OnbLang, (x: string) => string> = {
+  en: (x) => `And how much on work each day? Like ${x}.`,
+  hi: (x) => `और काम पर रोज़ कितना खर्च होता है? जैसे ${x}।`,
+  kn: (x) => `ಕೆಲಸಕ್ಕೆ ದಿನಕ್ಕೆ ಎಷ್ಟು ಖರ್ಚಾಗುತ್ತೆ? ${x} ತರ.`,
+  ta: (x) => `வேலைக்கு தினமும் எவ்வளவு செலவாகும்? ${x} போல.`,
+  te: (x) => `పనికి రోజుకు ఎంత ఖర్చవుతుంది? ${x} లాగా.`,
+};
+
+export function questionFor(step: OnbStep, lang: OnbLang, a?: OnbAnswers): string {
+  if (step === "workCost" && a?.workCostHint) return (WORK_COST_WITH[lang] ?? WORK_COST_WITH.en)(a.workCostHint);
   return lines(lang)[step];
 }
 
@@ -304,6 +320,31 @@ export function readWork(text: string): WorkProfile | null {
   return null;
 }
 
+/**
+ * The person's work in their own words, from any answer to "What work do you do?": "I am a tailor"
+ * → "Tailor", "mehendi at weddings" → "Mehendi at weddings". Null when the reply is not a work answer
+ * (yes / no, skip, "other", a number, too long to be one).
+ */
+export function workWords(text: string): string | null {
+  let t = text.trim().replace(/[.!?।]+$/u, "").trim();
+  if (t.length < 2 || t.length > 120 || /^\d+$/.test(t) || isSkip(t)) return null;
+  if (readYesNo(t) !== null && t.split(/\s+/).length <= 2) return null;
+  if (/^(other|something else|कुछ और|दूसरा|ಬೇರೆ|வேறு|వేరే)$/iu.test(t)) return null;
+  // Fillers and noise the mic catches are not work: "hmm", "umm", "hello", "what?", "हम्म", "अच्छा".
+  if (/^(h+m+|m+h*m*|u+m+|u+h+|a+h+|e+r+m*|o+h+|hello|hi|hey|what|sorry|pardon|again|wait|haan|han|ha|hm|acha|accha|achha|ok|okay|yeah|hmm+|हम्म+|हाँ|हां|अच्छा|क्या|ಹಾ|ಏನು|என்ன|ஆமா|ఏంటి|ఆ)$/iu.test(t)) return null;
+  if (!/[\p{L}\p{M}]{2,}/u.test(t)) return null;
+  t = t
+    .replace(/^(so|well|okay|ok|actually|basically)[,\s]+/i, "")
+    .replace(/^(i am|i'm|im|i work as|i work in|i work at|i do|i run|i have|my work is|my job is|i'm working as|i am working as|working as)\s+/i, "")
+    .replace(/^(an?|the)\s+/i, "")
+    .replace(/^(मैं|मै|ನಾನು|நான்|నేను)\s+/u, "")
+    .replace(/\s+(हूँ|हूं|करता हूँ|करती हूँ|करता हूं|करती हूं|ಮಾಡ್ತೀನಿ|ಮಾಡುತ್ತೇನೆ|செய்கிறேன்|చేస్తాను)$/u, "")
+    .trim();
+  if (t.length < 2) return null;
+  if (t.length > 60) t = t.slice(0, 60).replace(/\s+\S*$/, "");
+  return /^[a-z]/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+}
+
 export function readPayout(text: string): PayoutPattern | null {
   if (/each job|every job|per job|per order|every order|each order|after (each|every|the)? ?(job|work|order|trip)|trip|हर काम|काम के बाद|हर ऑर्डर|ಪ್ರತಿ ಕೆಲಸ|ಕೆಲಸ ಆದ ಮೇಲೆ|ಕೆಲಸ ಮುಗಿದ ಮೇಲೆ|ஒவ்வொரு வேலை|வேலை முடிந்ததும்|ప్రతి పని|పని అయ్యాక/iu.test(text)) return "per_job";
   if (/every day|each day|daily|per day|डेली|ಡೈಲಿ|டெய்லி|డైలీ|\broz|rozana|रोज़|रोज|हर दिन|प्रतिदिन|ಪ್ರತಿದಿನ|ದಿನಾ|ದಿನಾಲೂ|தினமும்|தினசரி|ప్రతి రోజు|రోజూ|ప్రతిరోజు/iu.test(text)) return "daily";
@@ -362,8 +403,13 @@ export function readAnswer(step: OnbStep, text: string, a: OnbAnswers, lang: Onb
       return name ? { ok: true, answers: { ...a, name }, ack: L.gotIt(name) } : { ok: false };
     }
     case "work": {
+      // Any real answer is accepted: known words pick the work type now; anything else is kept in the
+      // person's own words as "other" and refined in the background (see services/workUnderstanding).
       const work = readWork(t);
-      return work ? { ok: true, answers: { ...a, work }, ack: L.gotIt(null) } : { ok: false };
+      const workLabel = workWords(t);
+      if (work) return { ok: true, answers: { ...a, work, workLabel: work === "other" ? a.workLabel : workLabel }, ack: L.gotIt(null) };
+      if (workLabel) return { ok: true, answers: { ...a, work: "other", workLabel, workCostHint: null }, ack: L.gotIt(null) };
+      return { ok: false };
     }
     case "payout": {
       const payout = readPayout(t);

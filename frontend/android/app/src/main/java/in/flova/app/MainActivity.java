@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
 
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
@@ -15,6 +16,7 @@ import com.getcapacitor.BridgeActivity;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -31,6 +33,10 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().addJavascriptInterface(new FlovaSystemUIBridge(), "FlovaSystemUI");
+            // Honour the page's meta viewport width, so screens can be laid out at one design width and
+            // scaled to each phone (see src/native/fitViewport.ts). Text size stays at 100%.
+            getBridge().getWebView().getSettings().setUseWideViewPort(true);
+            getBridge().getWebView().getSettings().setLoadWithOverviewMode(true);
         }
         handleSendIntent(getIntent());
     }
@@ -52,6 +58,33 @@ public class MainActivity extends BridgeActivity {
                     Log.w(TAG, "setStatusBar failed: " + e.getMessage());
                 }
             });
+        }
+
+        /** "Download my data": save a text file the person can keep, via the Android share sheet. */
+        @JavascriptInterface
+        public boolean shareFile(String fileName, String mimeType, String content) {
+            try {
+                String safe = fileName == null ? "flova-export.json" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                if (safe.isEmpty() || safe.length() > 80) safe = "flova-export.json";
+                File dir = new File(getCacheDir(), "exports");
+                if (!dir.exists() && !dir.mkdirs()) return false;
+                File out = new File(dir, safe);
+                try (FileOutputStream fos = new FileOutputStream(out)) {
+                    fos.write((content == null ? "" : content).getBytes(StandardCharsets.UTF_8));
+                }
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", out);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mimeType == null || mimeType.isEmpty() ? "application/json" : mimeType);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, safe);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent chooser = Intent.createChooser(send, "Save your FLOVA data");
+                runOnUiThread(() -> startActivity(chooser));
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, "shareFile failed: " + e.getMessage());
+                return false;
+            }
         }
     }
 

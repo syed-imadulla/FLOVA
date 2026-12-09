@@ -1,6 +1,6 @@
 // Profile & settings — the inputs the runway engine uses. Empty estimates stay unknown (never 0).
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { paiseToInput } from "../app/moneyText";
 import { PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS } from "../app/profileLabels";
 import { useDataVersion } from "../data/DataVersionProvider";
@@ -8,6 +8,8 @@ import { toPaiseOrNull } from "../lib/money";
 import { parseOptionalRupees } from "../profile/parseRupees";
 import { useProfile } from "../profile/useProfile";
 import { signOut } from "../services/auth";
+import { deleteMyAccount, downloadMyData } from "../services/privacy";
+import { understandWork } from "../services/workUnderstanding";
 import { WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Button, Card, MoneyInput, Notice, Screen, Skeleton, cx } from "../ui/kit";
 import { IconLogout, IconMic } from "../ui/icons";
@@ -19,6 +21,8 @@ export function ProfileScreen() {
   const [signingOut, setSigningOut] = useState(false);
   const [name, setName] = useState("");
   const [work, setWork] = useState<WorkProfile>("other");
+  const [workWords, setWorkWords] = useState("");
+  const [workNote, setWorkNote] = useState<string | null>(null);
   const [variability, setVariability] = useState<IncomeVariability>("variable");
   const [payout, setPayout] = useState<PayoutPattern>("weekly");
   const [cod, setCod] = useState(false);
@@ -33,6 +37,7 @@ export function ProfileScreen() {
     if (!profile) return;
     setName(profile.display_name ?? "");
     setWork(profile.work_profile);
+    setWorkWords(profile.work_description ?? "");
     setVariability(profile.income_variability ?? "variable");
     setPayout(profile.payout_pattern);
     setCod(!!profile.handles_cod);
@@ -40,6 +45,20 @@ export function ProfileScreen() {
     setWorkCost(paiseToInput(toPaiseOrNull(profile.daily_work_estimate)));
     setCushion(paiseToInput(toPaiseOrNull(profile.safe_runway_buffer)));
   }, [profile]);
+
+  /** After the person describes their work, pick the nearest work type (they can still change it). */
+  async function readWorkWords() {
+    const text = workWords.trim();
+    if (!text || text === (profile?.work_description ?? "")) return;
+    setWorkNote("Understanding your work…");
+    const ai = await understandWork(text, profile?.preferred_language ?? "en");
+    if (!ai) {
+      setWorkNote("Pick the closest type below.");
+      return;
+    }
+    setWork(ai.category);
+    setWorkNote(`FLOVA picked “${WORK_LABELS[ai.category].label}”. Change it below if it's wrong.`);
+  }
 
   async function submit() {
     const l = parseOptionalRupees(living);
@@ -57,6 +76,7 @@ export function ProfileScreen() {
       await save({
         display_name: name.trim() || null,
         work_profile: work,
+        work_description: workWords.trim().slice(0, 80) || null,
         income_variability: variability,
         payout_pattern: payout,
         handles_cod: cod,
@@ -108,7 +128,21 @@ export function ProfileScreen() {
       {/* Work */}
       <Card className="p-4">
         <ProfileHeading en="What work do you do?" />
-        <div className="grid grid-cols-3 gap-2 mt-3">
+        <label htmlFor="profile-work" className="mt-2 block text-[13.5px] text-ink-muted">
+          In your own words, any work at all
+        </label>
+        <input
+          id="profile-work"
+          value={workWords}
+          maxLength={80}
+          onChange={(e) => { setWorkWords(e.target.value); setWorkNote(null); }}
+          onBlur={() => void readWorkWords()}
+          placeholder="Like: tailor, mehendi artist, tea stall"
+          className="mt-1 w-full min-h-[48px] rounded-[14px] border-[1.5px] border-line bg-white px-3.5 text-[16px] text-ink placeholder:text-ink-faint focus:border-brand-700 outline-none"
+        />
+        {workNote ? <p className="mt-1.5 text-[13px] text-brand-800" role="status">{workNote}</p> : null}
+        <p className="mt-3 text-[13px] font-semibold text-ink-muted">Closest type</p>
+        <div className="grid grid-cols-3 gap-2 mt-1.5">
           {WORK_PROFILES.map((w) => (
             <button
               key={w}
@@ -204,6 +238,8 @@ export function ProfileScreen() {
       >
         <IconMic size={18} /> Answer these by voice
       </button>
+      <YourData onSignedOut={() => navigate("/login", { replace: true })} />
+
       <button
         type="button"
         disabled={signingOut}
@@ -281,5 +317,103 @@ function ChoicePills({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Download a copy of everything, or delete the account for good (DPDP Act rights). */
+function YourData({ onSignedOut }: { onSignedOut: () => void }) {
+  const [downloading, setDownloading] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [note, setNote] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+
+  async function download() {
+    setNote(null);
+    setDownloading(true);
+    try {
+      await downloadMyData();
+      setNote({ tone: "success", text: "Your data file is ready." });
+    } catch (e) {
+      setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not download. Try again." });
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  async function erase() {
+    setNote(null);
+    setDeleting(true);
+    try {
+      await deleteMyAccount();
+      onSignedOut();
+    } catch (e) {
+      setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not delete. Try again." });
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Card className="p-4 space-y-3">
+      <ProfileHeading en="Your data" />
+      <p className="text-[14px] leading-[1.45] text-ink-muted">
+        Your money records belong to you. Download a copy any time, or delete everything. Read our{" "}
+        <Link to="/privacy" className="font-semibold text-brand-700 underline">Privacy Policy</Link> and{" "}
+        <Link to="/terms" className="font-semibold text-brand-700 underline">Terms</Link>.
+      </p>
+      <button
+        type="button"
+        onClick={download}
+        disabled={downloading}
+        className="w-full min-h-[48px] rounded-[16px] bg-brand-50 border-[1.5px] border-brand-700/25 text-[15px] font-semibold text-brand-800 disabled:opacity-60"
+      >
+        {downloading ? "Preparing your file…" : "Download my data"}
+      </button>
+      {!confirming ? (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="w-full min-h-[44px] text-[14px] font-semibold text-terra-600 underline"
+        >
+          Delete my account
+        </button>
+      ) : (
+        <div className="rounded-[16px] border-[1.5px] border-terra-600/40 bg-terra-50 p-3 space-y-2.5">
+          <p className="text-[14px] leading-[1.45] text-ink">
+            This deletes your account, every transaction, bill, check-in, udhaar record and receipt photo. It cannot be undone.
+            Download your data first if you want a copy.
+          </p>
+          <label htmlFor="delete-confirm" className="block text-[13px] font-semibold text-ink">
+            Type DELETE to confirm
+          </label>
+          <input
+            id="delete-confirm"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoCapitalize="characters"
+            autoComplete="off"
+            className="w-full min-h-[44px] rounded-[12px] border-[1.5px] border-line bg-white px-3 text-[15px] text-ink"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => { setConfirming(false); setTyped(""); }}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-white border-[1.5px] border-line text-[14px] font-semibold text-ink"
+            >
+              Keep my account
+            </button>
+            <button
+              type="button"
+              onClick={erase}
+              disabled={typed.trim().toUpperCase() !== "DELETE" || deleting}
+              className="flex-1 min-h-[44px] rounded-[12px] bg-terra-600 text-white text-[14px] font-bold disabled:opacity-50"
+            >
+              {deleting ? "Deleting…" : "Delete forever"}
+            </button>
+          </div>
+        </div>
+      )}
+      {note ? <Notice tone={note.tone}>{note.text}</Notice> : null}
+    </Card>
   );
 }
