@@ -4,6 +4,8 @@ import { PhoneAppPreview } from "./PhoneAppPreview";
 
 /** Every published APK, newest first (GitHub releases). */
 export const RELEASES_URL = "https://github.com/syed-imadulla/FLOVA/releases";
+/** Published PDF user manual on GitHub releases. */
+export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/download/v2.5.0/FLOVA-User-Manual-v2.5.0.pdf";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
@@ -88,6 +90,14 @@ export const FlovaInstallApp: React.FC = () => {
                   >
                     Release notes
                   </a>
+                  <a
+                    href={MANUAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
+                  >
+                    User manual (PDF)
+                  </a>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
@@ -111,6 +121,18 @@ export const FlovaInstallApp: React.FC = () => {
                   <li>If Android asks, allow installing apps from your browser.</li>
                   <li>Tap <b>Install</b>. Updates install over the old version and keep your data.</li>
                 </ol>
+                <p className="text-xs sm:text-[13px] text-[#5E554A] pt-0.5">
+                  New to FLOVA?{" "}
+                  <a
+                    href={MANUAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
+                  >
+                    Read the user manual (PDF, 12 pages)
+                  </a>
+                  .
+                </p>
                 <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-xs sm:text-[13px]">
                   <a
                     href={RELEASES_URL}

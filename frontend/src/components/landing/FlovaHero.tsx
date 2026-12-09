@@ -41,27 +41,47 @@ export const FlovaHero: React.FC = () => {
   const progress = useScrollProgress(heroRef);
   const [slotIdx, setSlotIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(() =>
+    typeof document !== "undefined" ? document.visibilityState === "hidden" : false
+  );
+  const [timerResetKey, setTimerResetKey] = useState(0);
+  const hasCycledRef = useRef(false);
+
+  useEffect(() => {
+    const onVisibilityChange = () => setHidden(document.visibilityState === "hidden");
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, []);
 
   useEffect(() => {
     if (progress > 0.25 && paused) setPaused(false);
   }, [progress, paused]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || hidden) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let intervalId = 0;
-    // Advance the first screen briskly on initial load, then cycle every 2.0s
-    const firstId = window.setTimeout(() => {
+    let firstId = 0;
+    const advance = () => {
+      hasCycledRef.current = true;
       setSlotIdx((i) => (i + 1) % HERO_SLOTS.length);
-      intervalId = window.setInterval(() => {
-        setSlotIdx((i) => (i + 1) % HERO_SLOTS.length);
-      }, 2000);
-    }, 900);
+    };
+
+    if (!hasCycledRef.current) {
+      // First change after 3.5s on initial load, then cycle every 5s
+      firstId = window.setTimeout(() => {
+        advance();
+        intervalId = window.setInterval(advance, 5000);
+      }, 3500);
+    } else {
+      // Restart full 5s cycle after pill click, hover leave, or tab becoming visible
+      intervalId = window.setInterval(advance, 5000);
+    }
     return () => {
-      window.clearTimeout(firstId);
+      if (firstId) window.clearTimeout(firstId);
       if (intervalId) window.clearInterval(intervalId);
     };
-  }, [paused]);
+  }, [paused, hidden, timerResetKey]);
 
   const active = HERO_SLOTS[slotIdx];
   const wordmarkTransform = `translate3d(0, ${(progress * -36).toFixed(1)}px, 0) scale(${(1 + progress * 0.04).toFixed(3)})`;
@@ -152,8 +172,10 @@ export const FlovaHero: React.FC = () => {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => {
-                  setPaused(true);
+                  hasCycledRef.current = true;
                   setSlotIdx(idx);
+                  setPaused(false);
+                  setTimerResetKey((k) => k + 1);
                 }}
                 className={`flova-btn-motion rounded-full px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] ${
                   selected

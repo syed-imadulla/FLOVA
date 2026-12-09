@@ -62,40 +62,35 @@
   animation: flovaVerbIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Stride-style 3D card-flip entrance for phone screen transitions */
+/* Soft crossfade entrance for phone screen transitions */
 @keyframes flovaPhoneFlip {
-  0% {
-    opacity: 0.25;
-    transform: perspective(1000px) rotateY(-24deg) scale(0.96);
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
   }
-  60% {
+  to {
     opacity: 1;
-    transform: perspective(1000px) rotateY(4deg) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: perspective(1000px) rotateY(0deg) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .flova-phone-flip {
-  animation: flovaPhoneFlip 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transform-style: preserve-3d;
+  animation: flovaPhoneFlip 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes flovaPanelEnter {
   from {
     opacity: 0;
-    transform: perspective(900px) translate3d(0, 16px, -20px) rotateX(5deg) scale(0.985);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .flova-panel-enter {
-  animation: flovaPanelEnter 420ms var(--flova-ease) both;
+  animation: flovaPanelEnter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes flovaHeroEnter {

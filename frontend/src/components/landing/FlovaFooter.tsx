@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Reveal } from "./motion";
 import { CONTACT_EMAIL, CONTACT_URL } from "../../legal/contact";
+import { MANUAL_URL } from "./FlovaInstallApp";
 
 const EXPLORE_LINKS = [
   { href: "#features", label: "Guardrails" },
@@ -14,6 +15,7 @@ const EXPLORE_LINKS = [
 const DOWNLOAD_LINKS = [
   { href: "/download/flova-latest.apk", label: "Latest APK" },
   { href: "https://github.com/syed-imadulla/FLOVA/releases", label: "All versions" },
+  { href: MANUAL_URL, label: "User manual (PDF)" },
   { href: "#install", label: "How to install" },
 ];
 
@@ -69,13 +71,20 @@ export const FlovaFooter: React.FC = () => {
               Android app
             </h4>
             <ul className="space-y-1.5 text-xs">
-              {DOWNLOAD_LINKS.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href} className="text-zinc-400 hover:text-white transition-colors">
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {DOWNLOAD_LINKS.map((item) => {
+                const isExternal = item.href.startsWith("http");
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="text-zinc-400 hover:text-white transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
