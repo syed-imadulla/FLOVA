@@ -1,6 +1,14 @@
 // Bills & debts — upcoming commitments the runway deducts on their due date.
 import { useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { IS_NATIVE_APP } from "../native/platform";
+import {
+  checkReminderPermission,
+  hasAskedBillReminderPrompt,
+  markAskedBillReminderPrompt,
+  refreshReminders,
+  requestReminderPermission,
+} from "../notifications/reminderScheduler";
 import { buildCommitmentsIntelligenceModel } from "../app/insightsCommitmentsModel";
 import { paiseToInput } from "../app/moneyText";
 import {
@@ -51,6 +59,7 @@ export function CommitmentsScreen() {
   const [selected, setSelected] = useState<Commitment | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionErr, setActionErr] = useState<string | null>(null);
+  const [askReminderPrompt, setAskReminderPrompt] = useState(false);
   const today = todayLocalISO();
   const model = useMemo(
     () => buildCommitmentsIntelligenceModel({ items, filter, intel, todayISO: today }),
@@ -66,6 +75,7 @@ export function CommitmentsScreen() {
       // Paid / cancelled go through the database step that also creates the next repeating bill.
       if (status === "paid" || status === "cancelled") await close(selected.id, status, createNext);
       else await setStatus(selected.id, status);
+      void refreshReminders();
       const c = selected;
       setSelected(null);
       if (recordExpense) {
@@ -85,6 +95,37 @@ export function CommitmentsScreen() {
     <Screen title="Bills" subtitle="Rent, EMI, fees and money you owe" back="/more">
       {nav?.aiNote ? <Notice tone="info">{nav.aiNote}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
+      {askReminderPrompt ? (
+        <Card tone="soft" className="p-3.5 space-y-2">
+          <p className="text-[14px] font-semibold text-ink">
+            Want a gentle reminder 2 days before bills are due?
+          </p>
+          <p className="text-[12px] text-ink-muted">
+            Reminders are set on this phone only.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              onClick={async () => {
+                markAskedBillReminderPrompt();
+                setAskReminderPrompt(false);
+                const res = await requestReminderPermission();
+                if (res === "granted") void refreshReminders();
+              }}
+            >
+              Allow reminders
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                markAskedBillReminderPrompt();
+                setAskReminderPrompt(false);
+              }}
+            >
+              Not now
+            </Button>
+          </div>
+        </Card>
+      ) : null}
 
       <Card className="p-4 flex items-center gap-3">
         <IconCalendar className="text-brand-700 shrink-0" />
@@ -154,7 +195,16 @@ export function CommitmentsScreen() {
               await add(c);
               setFormOpen(false);
               if (nav?.prefill) navigate("/commitments", { replace: true, state: null });
+              if (IS_NATIVE_APP && !hasAskedBillReminderPrompt()) {
+                const perm = await checkReminderPermission();
+                if (perm === "prompt") {
+                  setAskReminderPrompt(true);
+                } else {
+                  markAskedBillReminderPrompt();
+                }
+              }
             }
+            void refreshReminders();
           }}
         />
       ) : (

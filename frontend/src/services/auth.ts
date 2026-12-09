@@ -2,6 +2,7 @@
 // FLOVA never stores passwords itself.
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
+import { cancelAllReminders } from "../notifications/reminderScheduler";
 import { signOutAll } from "./socialAuth";
 
 export async function signUp(
@@ -27,6 +28,7 @@ export async function signIn(email: string, password: string): Promise<Session> 
 }
 
 export async function signOut(): Promise<void> {
+  await cancelAllReminders();
   await signOutAll();
 }
 

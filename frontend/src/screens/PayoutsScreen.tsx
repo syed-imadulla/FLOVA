@@ -2,6 +2,7 @@
 // the received amount is derived by the database from linked income transactions.
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
+import { refreshReminders } from "../notifications/reminderScheduler";
 import { paiseToInput } from "../app/moneyText";
 import { usePayouts } from "../data/usePayouts";
 import { todayLocalISO } from "../data/dates";
@@ -59,6 +60,7 @@ export function PayoutsScreen() {
           onSave={async (p) => {
             await add(p);
             setFormOpen(false);
+            void refreshReminders();
           }}
         />
       ) : (
@@ -127,10 +129,12 @@ export function PayoutsScreen() {
         onReceive={async (amount, date, idem) => {
           await receive(receiving!.id, amount, date, idem);
           setReceiving(null);
+          void refreshReminders();
         }}
         onCancelPayout={async () => {
           await setStatus(receiving!.id, "cancelled");
           setReceiving(null);
+          void refreshReminders();
         }}
       />
     </Screen>

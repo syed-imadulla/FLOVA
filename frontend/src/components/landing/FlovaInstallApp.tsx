@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MaskReveal, Reveal, Tilt3D, useSettledAtTop } from "./motion";
 import { PhoneAppPreview } from "./PhoneAppPreview";
 
@@ -10,106 +10,132 @@ const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefine
 
 export const FlovaInstallApp: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const settled = useSettledAtTop(wrapRef);
+  const [canStick, setCanStick] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const contentH = contentRef.current?.offsetHeight ?? 0;
+      // Only pin when desktop width (>= 1024) and content + 88px navbar/bottom breathing room fits cleanly
+      setCanStick(vw >= 1024 && contentH > 0 && contentH + 88 <= vh);
+    };
+    check();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
+    if (ro && contentRef.current) ro.observe(contentRef.current);
+    window.addEventListener("resize", check);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, []);
 
   return (
-    <div ref={wrapRef} id="install" className="relative z-[16] scroll-mt-16 lg:h-[235svh] lg:-mb-[100svh]">
+    <div
+      ref={wrapRef}
+      id="install"
+      className={`relative z-[16] scroll-mt-16 ${canStick ? "lg:h-[235svh] lg:-mb-[100svh]" : ""}`}
+    >
       <section
-        className={`lg:sticky lg:top-0 min-h-[100svh] flex items-center py-16 sm:py-20 bg-white shadow-[0_-20px_50px_rgba(31,26,20,0.08)] transition-[border-radius] duration-200 ${
+        className={`${
+          canStick ? "lg:sticky lg:top-0 lg:min-h-[100svh]" : ""
+        } flex items-center py-14 sm:py-16 lg:pt-20 lg:pb-8 bg-white shadow-[0_-20px_50px_rgba(31,26,20,0.08)] transition-[border-radius] duration-200 overflow-x-clip ${
           settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
         }`}
       >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 md:items-center">
-          <Reveal>
-            <span className="inline-block px-3.5 py-1.5 rounded-full bg-[#E3F1EC] text-[#0B5D4F] text-xs font-bold mb-4">
-              Get FLOVA for Android
-            </span>
-            <MaskReveal
-              lines={["Direct Download", "for Android"]}
-              className="text-3xl sm:text-4xl font-black tracking-tight text-[#1F1A14] leading-tight"
-            />
-            <p className="mt-4 text-base sm:text-lg text-[#5E554A] leading-relaxed">
-              Experience the full voice-first financial companion natively on your smartphone.
-              Speak in English, Hindi, Kannada, Tamil or Telugu, answer follow-up questions, and scan bills with your camera. No bank login needed.
-            </p>
+        <div ref={contentRef} className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-8 lg:gap-8 md:grid-cols-2 md:items-center">
+            <Reveal>
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#E3F1EC] text-[#0B5D4F] text-xs font-bold mb-2.5">
+                Get FLOVA for Android
+              </span>
+              <MaskReveal
+                lines={["Direct Download", "for Android"]}
+                className="text-3xl sm:text-4xl lg:text-4xl font-black tracking-tight text-[#1F1A14] leading-[1.08]"
+              />
+              <p className="mt-2.5 text-sm sm:text-base text-[#5E554A] leading-relaxed">
+                Experience the full voice-first financial companion natively on your smartphone.
+                Speak in English, Hindi, Kannada, Tamil or Telugu, answer follow-up questions, and scan bills with your camera. No bank login needed.
+              </p>
 
-            <div className="mt-8 space-y-4">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <a
-                  href="/download/flova-latest.apk"
-                  download="flova-latest.apk"
-                  className="flova-btn-motion inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-[#0B5D4F] text-white font-bold text-base shadow-lg hover:bg-[#08483D] active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] focus-visible:ring-offset-2"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
-                  <span>Download for Android</span>
-                </a>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#5E554A] font-medium">
-                <span className="inline-flex items-center gap-1 bg-[#F5EEE0] px-2.5 py-1 rounded-md text-[#1F1A14] font-semibold font-mono tabular-nums">
-                  v2.4.0 (Build 10)
-                </span>
-                <span>APK Size: ~6 MB</span>
-                <span>Android 7.0+</span>
-                <a
-                  href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.4.0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
-                >
-                  Release notes
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                {[
-                  { title: "Voice in 5 languages", sub: "English, Hindi, Kannada, Tamil, Telugu" },
-                  { title: "Receipt OCR", sub: "Scan fuel & parts bills" },
-                  { title: "Zero Bank Login", sub: "Private RLS isolation" },
-                ].map((cap) => (
-                  <div key={cap.title} className="rounded-xl bg-[#FBF6EC] border border-[#EADFCB] px-3 py-2.5">
-                    <div className="text-xs font-bold text-[#1F1A14]">{cap.title}</div>
-                    <div className="text-[11px] text-[#5E554A] mt-0.5">{cap.sub}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-[#EADFCB] space-y-3">
-              <p className="text-xs font-bold text-[#766C5E]">How to install</p>
-              <ol className="list-decimal pl-5 space-y-1 text-sm text-[#3D352B]">
-                <li>Tap <b>Download for Android</b> and open the file when it finishes.</li>
-                <li>If Android asks, allow installing apps from your browser.</li>
-                <li>Tap <b>Install</b>. Updates install over the old version and keep your data.</li>
-              </ol>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
-                <a
-                  href={RELEASES_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[#0B5D4F] underline underline-offset-4"
-                >
-                  All versions and older APKs
-                </a>
-                {PLAY_STORE_URL ? (
-                  <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0B5D4F] underline underline-offset-4">
-                    Get it on Google Play
+              <div className="mt-4 space-y-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <a
+                    href="/download/flova-latest.apk"
+                    download="flova-latest.apk"
+                    className="flova-btn-motion inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#0B5D4F] text-white font-bold text-sm sm:text-base shadow-lg hover:bg-[#08483D] active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] focus-visible:ring-offset-2"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download for Android</span>
                   </a>
-                ) : null}
-              </div>
-            </div>
-          </Reveal>
+                </div>
 
-          <Reveal delayMs={120} className="flex justify-center">
-            <Tilt3D maxDeg={8} className="flex justify-center">
-              <PhoneAppPreview mode="home" compact />
-            </Tilt3D>
-          </Reveal>
+                <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#5E554A] font-medium">
+                  <span className="inline-flex items-center gap-1 bg-[#F5EEE0] px-2.5 py-0.5 rounded-md text-[#1F1A14] font-semibold font-mono tabular-nums">
+                    v2.5.0 (Build 11)
+                  </span>
+                  <span>APK Size: ~6 MB</span>
+                  <span>Android 7.0+</span>
+                  <a
+                    href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.5.0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
+                  >
+                    Release notes
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                  {[
+                    { title: "Voice in 5 languages", sub: "English, Hindi, Kannada, Tamil, Telugu" },
+                    { title: "Receipt OCR", sub: "Scan fuel & parts bills" },
+                    { title: "Zero Bank Login", sub: "Private RLS isolation" },
+                  ].map((cap) => (
+                    <div key={cap.title} className="rounded-xl bg-[#FBF6EC] border border-[#EADFCB] px-2.5 py-2">
+                      <div className="text-xs font-bold text-[#1F1A14]">{cap.title}</div>
+                      <div className="text-[11px] text-[#5E554A] mt-0.5 leading-snug">{cap.sub}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3.5 border-t border-[#EADFCB] space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#766C5E]">How to install</p>
+                <ol className="list-decimal pl-4 space-y-0.5 text-xs sm:text-[13px] text-[#3D352B] leading-snug">
+                  <li>Tap <b>Download for Android</b> and open the file when it finishes.</li>
+                  <li>If Android asks, allow installing apps from your browser.</li>
+                  <li>Tap <b>Install</b>. Updates install over the old version and keep your data.</li>
+                </ol>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-xs sm:text-[13px]">
+                  <a
+                    href={RELEASES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B5D4F] underline underline-offset-4"
+                  >
+                    All versions and older APKs
+                  </a>
+                  {PLAY_STORE_URL ? (
+                    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0B5D4F] underline underline-offset-4">
+                      Get it on Google Play
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delayMs={120} className="flex justify-center">
+              <Tilt3D maxDeg={8} className="flex justify-center">
+                <PhoneAppPreview mode="home" compact />
+              </Tilt3D>
+            </Reveal>
+          </div>
         </div>
-      </div>
       </section>
     </div>
   );

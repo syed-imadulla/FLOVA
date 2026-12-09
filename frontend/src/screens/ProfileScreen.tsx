@@ -7,6 +7,16 @@ import { useDataVersion } from "../data/DataVersionProvider";
 import { toPaiseOrNull } from "../lib/money";
 import { parseOptionalRupees } from "../profile/parseRupees";
 import { useProfile } from "../profile/useProfile";
+import { IS_NATIVE_APP } from "../native/platform";
+import { clampCheckinTime, type ReminderPrefs, type ReminderType } from "../notifications/reminderPlan";
+import {
+  cancelRemindersOfType,
+  checkReminderPermission,
+  loadReminderPrefs,
+  refreshReminders,
+  requestReminderPermission,
+  saveReminderPrefs,
+} from "../notifications/reminderScheduler";
 import { signOut } from "../services/auth";
 import { deleteMyAccount, downloadMyData } from "../services/privacy";
 import { understandWork } from "../services/workUnderstanding";
@@ -238,6 +248,7 @@ export function ProfileScreen() {
       >
         <IconMic size={18} /> Answer these by voice
       </button>
+      {IS_NATIVE_APP ? <RemindersCard /> : null}
       <YourData onSignedOut={() => navigate("/login", { replace: true })} />
 
       <button
@@ -317,6 +328,136 @@ function ChoicePills({
         </button>
       ))}
     </div>
+  );
+}
+
+function RemindersCard() {
+  const [prefs, setPrefs] = useState<ReminderPrefs>(() => loadReminderPrefs());
+  const [permState, setPermState] = useState<"granted" | "denied" | "prompt">("prompt");
+
+  useEffect(() => {
+    if (!IS_NATIVE_APP) return;
+    void checkReminderPermission().then(setPermState);
+  }, []);
+
+  const hasPermission = permState === "granted";
+
+  async function enableReminders() {
+    const res = await requestReminderPermission();
+    setPermState(res);
+    if (res === "granted") {
+      void refreshReminders();
+    }
+  }
+
+  async function toggle(key: "bill" | "checkin" | "lowMoney" | "udhaar", type: ReminderType) {
+    if (!hasPermission) {
+      const res = await requestReminderPermission();
+      setPermState(res);
+      if (res !== "granted") return;
+      const next: ReminderPrefs = { ...prefs, [key]: true };
+      setPrefs(next);
+      saveReminderPrefs(next);
+      void refreshReminders();
+      return;
+    }
+
+    const nextVal = !prefs[key];
+    const next: ReminderPrefs = { ...prefs, [key]: nextVal };
+    setPrefs(next);
+    saveReminderPrefs(next);
+
+    if (!nextVal) {
+      await cancelRemindersOfType(type);
+      return;
+    }
+    void refreshReminders();
+  }
+
+  function updateTime(time: string) {
+    const clamped = clampCheckinTime(time || "20:00");
+    const next: ReminderPrefs = { ...prefs, checkinTime: clamped };
+    setPrefs(next);
+    saveReminderPrefs(next);
+    if (hasPermission) void refreshReminders();
+  }
+
+  const rows: Array<{ key: "bill" | "checkin" | "lowMoney" | "udhaar"; type: ReminderType; label: string; sub: string }> = [
+    { key: "bill", type: "bill", label: "Bills due", sub: "2 days before and on the due date" },
+    { key: "checkin", type: "checkin", label: "Evening check-in", sub: "Daily nudge if nothing is logged" },
+    { key: "lowMoney", type: "low_money", label: "Low money", sub: "When money may run short, at most once in 3 days" },
+    { key: "udhaar", type: "udhaar", label: "Udhaar & coming money", sub: "On the expected date" },
+  ];
+
+  return (
+    <Card className="p-4 space-y-3">
+      <ProfileHeading en="Reminders" />
+      <p className="text-[13px] text-ink-muted">Reminders are set on this phone only.</p>
+
+      {!hasPermission ? (
+        <Button variant="secondary" onClick={() => void enableReminders()}>
+          Turn on reminders
+        </Button>
+      ) : null}
+
+      <div className="divide-y divide-line">
+        {rows.map((r) => {
+          const on = prefs[r.key] && hasPermission;
+          return (
+            <div key={r.key} className="py-2.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold text-ink">{r.label}</p>
+                <p className="text-[12px] text-ink-muted">{r.sub}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={on}
+                aria-label={r.label}
+                onClick={() => void toggle(r.key, r.type)}
+                className={cx(
+                  "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors",
+                  on ? "bg-brand-700" : "bg-line"
+                )}
+              >
+                <span
+                  className={cx(
+                    "inline-block h-5 w-5 transform rounded-full bg-white transition-transform",
+                    on ? "translate-x-6" : "translate-x-1"
+                  )}
+                />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {prefs.checkin && hasPermission ? (
+        <div className="space-y-1 pt-1">
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="reminder-checkin-time" className="text-[14px] font-semibold text-ink">
+              Check-in time
+            </label>
+            <input
+              id="reminder-checkin-time"
+              type="time"
+              min="07:00"
+              max="21:30"
+              value={prefs.checkinTime}
+              onChange={(e) => updateTime(e.target.value)}
+              className="min-h-[40px] rounded-[12px] border-[1.5px] border-line bg-white px-3 text-[14px] font-semibold text-ink tabular-nums"
+            />
+          </div>
+          <p className="text-[12px] text-ink-muted">Between 7am and 9:30pm</p>
+        </div>
+      ) : null}
+
+      {permState === "denied" ? (
+        <Notice tone="warn">
+          Notifications are turned off in Android settings. To get reminders, allow notifications for FLOVA in your phone&apos;s Settings → Apps → FLOVA.
+        </Notice>
+      ) : null}
+    </Card>
   );
 }
 

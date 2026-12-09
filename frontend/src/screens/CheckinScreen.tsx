@@ -1,6 +1,7 @@
 // Balance check-in — the confirmed baseline the whole runway is built on.
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { refreshReminders } from "../notifications/reminderScheduler";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { useLatestCheckin } from "../data/useLatestCheckin";
 import { formatINR, toPaise } from "../lib/money";
@@ -57,6 +58,7 @@ export function CheckinScreen() {
     try {
       await add({ cash: (c.ok && c.paise) || 0, bank: (b.ok && b.paise) || 0, notMine: (h.ok && h.paise) || 0 });
       bump();
+      void refreshReminders();
       navigate("/app", { replace: true });
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Could not save check-in");
