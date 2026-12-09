@@ -125,7 +125,7 @@ const VoiceScreenMock: React.FC = () => (
         ))}
       </div>
       <p className="mt-2 font-display text-[12.5px] font-bold leading-snug text-white">
-        &ldquo;Earned 1200 Swiggy, petrol 200, lunch 80&rdquo;
+        &ldquo;Earned 1500 repair job, parts 400, lunch 80&rdquo;
       </p>
       <p className="mt-0.5 text-[9.5px] text-brand-100">Listening… in your language</p>
     </div>
@@ -224,7 +224,7 @@ const HomeScreenMock: React.FC = () => (
             </svg>
           </span>
           <div className="mt-1 text-[10px] font-bold text-ink">Coming money</div>
-          <div className="text-[9px] text-ink-muted">Swiggy <b className="font-display text-ink">₹3,000</b></div>
+          <div className="text-[9px] text-ink-muted">Client <b className="font-display text-ink">₹3,000</b></div>
         </div>
         <div className="rounded-[14px] border-[1.5px] border-line bg-white p-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700" aria-hidden="true">
@@ -301,7 +301,7 @@ const CheckinScreenMock: React.FC = () => (
           <span className="font-semibold tabular-nums text-ink">₹3,050</span>
         </div>
         <div className="flex items-center justify-between px-2.5 py-1.5">
-          <span className="text-ink-muted">Someone else&apos;s (COD)</span>
+          <span className="text-ink-muted">Someone else&apos;s</span>
           <span className="font-semibold tabular-nums text-terra-700">₹1,500</span>
         </div>
         <div className="flex items-center justify-between bg-brand-50 px-2.5 py-1.5">

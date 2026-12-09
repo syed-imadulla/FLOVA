@@ -20,7 +20,7 @@ const DOWNLOAD_LINKS = [
 const SECURITY_ITEMS = [
   "No bank login or password",
   "No UPI PIN or OTP requested",
-  "Customer COD & parts cash isolated",
+  "Customer advances & parts cash isolated",
   "Postgres Row-Level Security",
 ];
 
@@ -39,7 +39,7 @@ export const FlovaFooter: React.FC = () => {
               </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
-              Deterministic financial runway planner engineered for mechanics, plumbers, cab &amp; auto drivers, freelancers, local vendors, and delivery workers across India.
+              Deterministic financial runway planner engineered for mechanics, plumbers, electricians, tailors, local vendors, freelancers and drivers across India.
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-zinc-300">
               <span className="h-2 w-2 rounded-full bg-brand-400" aria-hidden="true" />

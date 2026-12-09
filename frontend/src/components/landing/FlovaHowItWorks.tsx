@@ -18,7 +18,7 @@ const STEPS: Array<{
     description:
       "Enter what you actually have in your physical wallet and verified bank account. FLOVA anchors all calculations in verifiable, ground-truth cash—never assumptions.",
     details: [
-      "Separates personal notes from customer COD",
+      "Separates your money from customer money",
       "Verifies starting baseline for the week",
       "Zero bank integration or account linking needed",
     ],
@@ -29,7 +29,7 @@ const STEPS: Array<{
     title: "Tell Me Your Day & Set Bills by Voice",
     tagline: "Voice, UPI share, or scan",
     description:
-      "Speak your whole day in one go (\"Earned 1200 from Swiggy, petrol 200, lunch 80\") or set up repeating bills (\"Rent 3000 every month on the 5th\") in Hindi, Kannada, Tamil, Telugu, Malayalam, or English.",
+      "Speak your whole day in one go (\"Earned 1500 from a repair job, parts 400, lunch 80\") or set up repeating bills (\"Rent 3000 every month on the 5th\") in English, Hindi, Kannada, Tamil or Telugu.",
     details: [
       "Extended \"Tell me your day\" listening for evening summaries",
       "Voice bill setup pre-fills due dates & repeats for review",

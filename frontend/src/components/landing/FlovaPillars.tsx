@@ -20,10 +20,10 @@ const PILLARS = [
   {
     id: "cod-ringfence",
     badge: "02",
-    tag: "COD Ringfencing",
-    title: "Keep Customer COD Out of Your Fuel Budget",
+    tag: "Customer Money Ringfencing",
+    title: "Keep Customer Money Out of Your Daily Budget",
     description:
-      "When delivery cash sits in the same pocket as your own earnings, it is easy to spend money that belongs to the platform. FLOVA isolates COD collections automatically so payout day never catches you short.",
+      "When a customer's advance, parts money or cash you collect for a company sits in the same pocket as your own earnings, it is easy to spend money that isn't yours. FLOVA keeps it separate so the day you pay it back never catches you short.",
     detail: "Segregated as custodial funds in memory and Postgres.",
     accent: "bg-haldi-50 border-haldi-200 text-haldi-900",
     icon: (
@@ -91,7 +91,7 @@ export const FlovaPillars: React.FC = () => {
               className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
             />
             <p className="mt-2.5 text-xs sm:text-sm text-brand-100/90 max-w-2xl mx-auto leading-relaxed">
-              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer COD, pending payouts, and upcoming EMIs never get mixed up.
+              Monthly salary apps break when every week looks different. FLOVA builds four guardrails around irregular cash flow—so customer money, pending payouts, and upcoming EMIs never get mixed up.
             </p>
           </div>
 

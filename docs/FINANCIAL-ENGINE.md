@@ -19,8 +19,8 @@ The available cash baseline is calculated in `frontend/src/engine/balance.ts`:
 $$\text{Available Personal Cash} = (\text{Confirmed Personal Income} - \text{Confirmed Expenses}) + (\text{Cash in Hand} + \text{Bank Balance})$$
 
 ### Inclusion & Segregation Rules
-- **Custodial Money (`ownership = 'not_mine'`):** Cash on Delivery (COD) collections or company handovers are isolated into `not_mine_amount`. They are never counted toward personal income or personal spendable runway.
-- **Expected Payouts (`expected_payout`):** Future gig platform payouts (e.g. Swiggy/Zomato Wednesday payouts) are tracked as receivables; they are excluded from the current available cash balance until explicitly confirmed as received.
+- **Custodial Money (`ownership = 'not_mine'`):** A customer's advance for parts, cash on delivery (COD) collections or company handovers are isolated into `not_mine_amount`. They are never counted toward personal income or personal spendable runway.
+- **Expected Payouts (`expected_payout`):** Future gig platform payouts (e.g. a weekly platform payout or a client paying an invoice) are tracked as receivables; they are excluded from the current available cash balance until explicitly confirmed as received.
 - **Cancelled/Failed Transactions:** Excluded from calculations.
 
 ---

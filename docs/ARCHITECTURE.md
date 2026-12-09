@@ -2,7 +2,7 @@
 
 **Product:** FLOVA  
 **Tagline:** *Every rupee has a story. FLOVA remembers.*  
-**Target User:** Indian gig workers, delivery drivers, freelancers, small vendors, and tradespeople facing irregular cash flows.
+**Target User:** Indian gig workers with irregular cash flows: mechanics, plumbers, electricians, tailors, small vendors, drivers, freelancers and other tradespeople.
 
 ---
 
@@ -12,7 +12,7 @@ FLOVA is built upon five non-negotiable architectural invariants:
 
 1. **AI Suggests, User Confirms:** AI extraction (speech-to-text, LLM intent parsing, receipt vision OCR) produces candidate drafts. No candidate is ever directly written to the transaction database. User confirmation in `/add` is strictly required.
 2. **Deterministic Financial Computation:** All financial balances, runway projections, and daily limits are calculated by a deterministic TypeScript engine in `frontend/src/engine/` using integer paise. LLMs never calculate financial balances or perform authoritative arithmetic.
-3. **Strict Money Segregation:** Personal income/expenses, custodial third-party collections (Cash on Delivery / `not_mine`), and expected future payouts (`expected_payout`) are strictly isolated in memory and PostgreSQL.
+3. **Strict Money Segregation:** Personal income/expenses, custodial third-party money (a customer's advance, cash on delivery, money held for others / `not_mine`), and expected future payouts (`expected_payout`) are strictly isolated in memory and PostgreSQL.
 4. **Truthful Uncertainty:** Missing or ambiguous attributes (amounts, expense classifications, dates) remain `null` and flag `needsReview: true`. The system never invents or hallucinates financial data.
 5. **Zero Trust & Row Level Security:** Supabase Auth and PostgreSQL Row Level Security (RLS) enforce tenant isolation. Client requests never specify `user_id`; database defaults resolve `auth.uid()`.
 
