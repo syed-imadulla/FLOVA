@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FLOVA User Manual · v2.5.0</title>
+<style>
+@font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 800; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-devanagari-700-normal.woff2) format("woff2"); unicode-range: U+0900-097F; }
+@font-face { font-family: "Hind"; font-weight: 400; src: url(fonts/hind-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hind"; font-weight: 600; src: url(fonts/hind-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hind"; font-weight: 400; src: url(fonts/hind-devanagari-400-normal.woff2) format("woff2"); unicode-range: U+0900-097F; }
+
+:root {
+  --brand: #0B5D4F; --brand-dark: #063A31; --brand-50: #E3F1EC; --brand-100: #CDE6DD;
+  --haldi: #F2B32B; --haldi-50: #FDF0D2; --haldi-700: #A8730A;
+  --terra: #B8532F; --terra-50: #F8E6DD;
+  --ink: #1F1A14; --ink-soft: #3D352B; --ink-muted: #5E554A; --line: #EADFCB; --canvas: #FBF6EC;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Hind", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Telugu", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, h3, .display { font-family: "Baloo 2", sans-serif; line-height: 1.15; margin: 0; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 18px; }
+li { margin-bottom: 3px; }
+b, strong { font-weight: 600; color: var(--ink); }
+
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: white; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.inner { padding: 20mm 18mm 22mm; height: 100%; }
+.folio { position: absolute; bottom: 9mm; left: 18mm; right: 18mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--ink-muted); border-top: 1px solid var(--line); padding-top: 3mm; }
+.folio b { color: var(--brand); font-family: "Baloo 2"; font-weight: 700; }
+
+/* cover */
+.cover { background: var(--brand); color: white; }
+.cover .inner { display: flex; flex-direction: column; padding: 22mm 20mm; }
+.cover .logo { display: flex; align-items: center; gap: 12px; }
+.cover .logo img { width: 54px; height: 54px; border-radius: 14px; background: white; }
+.cover .logo span { font-family: "Baloo 2"; font-weight: 800; font-size: 26pt; letter-spacing: 0.5px; }
+.cover h1 { font-size: 46pt; font-weight: 800; margin-top: 26mm; color: white; }
+.cover .tag { font-size: 15pt; color: var(--haldi); font-family: "Baloo 2"; font-weight: 700; margin-top: 4mm; }
+.cover .lede { font-size: 12pt; color: #CDE6DD; max-width: 120mm; margin-top: 6mm; }
+.cover .phones { position: absolute; right: 16mm; bottom: 36mm; display: flex; gap: 6mm; align-items: flex-end; }
+.cover .phones img { width: 60mm; border-radius: 13.5% / 6.8%; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.35)); }
+.cover .phones img:first-child { width: 50mm; margin-bottom: 16mm; }
+.cover .meta { position: absolute; left: 20mm; bottom: 20mm; font-size: 10pt; color: #CDE6DD; }
+.cover .meta b { color: white; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 8.5pt; font-weight: 600; }
+.cover .pill { background: var(--haldi); color: var(--ink); margin-top: 8mm; font-size: 10pt; padding: 4px 14px; }
+
+/* section heads */
+.kicker { font-family: "Baloo 2"; font-weight: 700; color: var(--haldi-700); font-size: 10pt; letter-spacing: 1.5px; text-transform: uppercase; }
+h1.title { font-size: 26pt; color: var(--brand); margin: 2mm 0 5mm; font-weight: 800; }
+h2 { font-size: 15pt; color: var(--brand); margin: 6mm 0 2.5mm; font-weight: 700; }
+h3 { font-size: 12pt; color: var(--ink); margin: 4mm 0 1.5mm; font-weight: 700; }
+.lead { font-size: 11.5pt; color: var(--ink-soft); }
+
+/* components */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 4mm 4.5mm; background: var(--canvas); }
+.card h3 { margin-top: 0; }
+.card.green { background: var(--brand-50); border-color: var(--brand-100); }
+.card.haldi { background: var(--haldi-50); border-color: #F8D47A; }
+.card.terra { background: var(--terra-50); border-color: #EBC3B1; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 3mm; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -0.5mm; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--brand); color: white; font-family: "Baloo 2"; font-weight: 700; font-size: 10pt; display: flex; align-items: center; justify-content: center; }
+.say { display: inline-block; background: var(--brand-50); color: var(--brand-dark); border-radius: 8px; padding: 0 6px; font-weight: 600; }
+.note { border-left: 4px solid var(--haldi); background: var(--haldi-50); padding: 3mm 4mm; border-radius: 0 10px 10px 0; margin: 3mm 0; }
+.note.green { border-color: var(--brand); background: var(--brand-50); }
+.note.terra { border-color: var(--terra); background: var(--terra-50); }
+.split { display: grid; grid-template-columns: 1fr 58mm; gap: 8mm; align-items: start; }
+.shot { width: 58mm; border-radius: 13.5% / 6.8%; filter: drop-shadow(0 8px 16px rgba(31,26,20,0.18)); }
+.shot-cap { font-size: 8.5pt; color: var(--ink-muted); text-align: center; margin-top: 2mm; }
+table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+th { text-align: left; font-family: "Baloo 2"; font-weight: 700; color: var(--brand); border-bottom: 2px solid var(--brand-100); padding: 2mm 2mm; }
+td { border-bottom: 1px solid var(--line); padding: 2mm 2mm; vertical-align: top; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.toc { list-style: none; padding: 0; margin-top: 6mm; }
+.toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.6mm 0; border-bottom: 1px dashed var(--line); font-size: 12pt; }
+.toc .n { font-family: "Baloo 2"; font-weight: 800; color: var(--haldi-700); width: 9mm; }
+.toc .t { flex: 1; font-weight: 600; }
+.toc .d { color: var(--ink-muted); font-size: 9.5pt; flex: 2; }
+.toc .p { font-family: "Baloo 2"; font-weight: 700; color: var(--brand); }
+.icon { display: inline-flex; width: 7mm; height: 7mm; border-radius: 8px; align-items: center; justify-content: center; font-size: 11pt; margin-right: 2mm; vertical-align: middle; }
+.big-number { font-family: "Baloo 2"; font-weight: 800; font-size: 22pt; color: var(--brand); line-height: 1; }
+.muted { color: var(--ink-muted); }
+.small { font-size: 9pt; }
+.lang-row { display: flex; gap: 2mm; flex-wrap: wrap; margin: 2mm 0 3mm; }
+.lang-row span { background: white; border: 1px solid var(--brand-100); border-radius: 999px; padding: 1mm 3.5mm; font-weight: 600; font-size: 10pt; }
+.qa h3 { font-size: 11pt; margin-top: 3.5mm; }
+.qa p { color: var(--ink-soft); }
+.back { background: var(--canvas); }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="inner">
+    <div class="logo"><img src="img/app-icon.png" alt=""><span>FLOVA</span></div>
+    <h1>User Manual</h1>
+    <div class="tag">Every rupee has a story. FLOVA remembers.</div>
+    <p class="lede">The voice-first money companion for people whose income changes every day: delivery partners, drivers, mechanics, vendors, tailors and every kind of work.</p>
+    <div><span class="pill">Android app · Version 2.5.0 (Build 11)</span></div>
+  </div>
+  <div class="phones">
+    <img src="img/hero-tell-me-your-day.png" alt="">
+    <img src="img/hero-safe-to-spend.png" alt="">
+  </div>
+  <div class="meta">
+    <b>Download:</b> myflova.vercel.app &nbsp;·&nbsp; <b>All versions:</b> github.com/syed-imadulla/FLOVA/releases<br>
+    Updated December 2026
+  </div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Inside</div>
+    <h1 class="title">Contents</h1>
+    <ol class="toc">
+      <li><span class="n">1</span><span class="t">What FLOVA does</span><span class="d">The one question it answers</span><span class="p">3</span></li>
+      <li><span class="n">2</span><span class="t">Install and update</span><span class="d">Download the APK, sign up, first questions</span><span class="p">4</span></li>
+      <li><span class="n">3</span><span class="t">The Home screen</span><span class="d">Safe to spend, how long money lasts</span><span class="p">5</span></li>
+      <li><span class="n">4</span><span class="t">Talk to FLOVA</span><span class="d">Tell me your day, ask questions, languages</span><span class="p">6</span></li>
+      <li><span class="n">5</span><span class="t">Cash count</span><span class="d">Keep the numbers true</span><span class="p">7</span></li>
+      <li><span class="n">6</span><span class="t">Bills, coming money and udhaar</span><span class="d">Plan for what is due and what is owed</span><span class="p">8</span></li>
+      <li><span class="n">7</span><span class="t">Reminders</span><span class="d">New in 2.5.0</span><span class="p">9</span></li>
+      <li><span class="n">8</span><span class="t">More tools</span><span class="d">Bill photo, bank statement, wish, invoices, groups</span><span class="p">10</span></li>
+      <li><span class="n">9</span><span class="t">Profile, privacy and your data</span><span class="d">Your work, download or delete everything</span><span class="p">11</span></li>
+      <li><span class="n">10</span><span class="t">Questions and fixes</span><span class="d">When something doesn't work</span><span class="p">12</span></li>
+    </ol>
+    <div class="note green" style="margin-top:10mm">
+      <b>How to read this manual.</b> Words in <span class="say">green boxes</span> are things you can say to FLOVA. You can say them in English, Hindi, Kannada, Tamil or Telugu.
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>2</span></div>
+</section>
+
+<!-- ============ 1. WHAT ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 1</div>
+    <h1 class="title">What FLOVA does</h1>
+    <p class="lead">Your bank app shows your balance. A notebook shows where money went. FLOVA answers the question in between:</p>
+    <div class="card green" style="margin:4mm 0 6mm; text-align:center; padding:6mm">
+      <div class="display" style="font-size:17pt; color:var(--brand-dark)">“Can I spend this today and still pay rent, fuel and what I owe?”</div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>💰 Safe to spend today</h3><p>What you can spend today after keeping aside upcoming bills, daily costs and your emergency money.</p></div>
+      <div class="card"><h3>📅 Money lasts</h3><p>How many days your money will last, and the first day it may run short if nothing changes.</p></div>
+      <div class="card"><h3>🧾 Not your money stays separate</h3><p>Cash you carry for customers or a company (like cash on delivery) is never counted as yours.</p></div>
+      <div class="card"><h3>🎙️ Speak, don't type</h3><p>Tell FLOVA your day in your own language. It writes the entries; you check them.</p></div>
+    </div>
+
+    <h2>Three promises</h2>
+    <div class="grid3">
+      <div class="card haldi"><h3>You confirm</h3><p>AI only suggests. Nothing is saved until you say <span class="say">yes</span> or tap <b>Yes, save</b>.</p></div>
+      <div class="card haldi"><h3>Exact maths</h3><p>Every rupee is counted by fixed rules in the app, not guessed by AI. Coming money is not counted until it reaches you.</p></div>
+      <div class="card haldi"><h3>Private</h3><p>Only you can see your entries. No bank login is needed. You can download or delete everything.</p></div>
+    </div>
+
+    <h2>Who it is for</h2>
+    <p>Anyone whose income is different every day or week: delivery and ride partners, auto and cab drivers, plumbers, electricians, mechanics, tailors, vendors, daily-wage and seasonal workers, freelancers. If your work isn't on any list, describe it in your own words. FLOVA understands it.</p>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>3</span></div>
+</section>
+
+<!-- ============ 2. INSTALL ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 2</div>
+    <h1 class="title">Install and update</h1>
+    <h2>Install the app</h2>
+    <ol class="steps">
+      <li>On your Android phone, open <b>myflova.vercel.app</b> and tap <b>Download for Android</b> (about 6 MB, Android 7.0 or newer).</li>
+      <li>Open the downloaded file. If Android asks, allow <b>Install unknown apps</b> for your browser.</li>
+      <li>Tap <b>Install</b>. FLOVA is not on the Play Store, so Android may show a safety warning. Choose <b>Install anyway</b> or <b>More details → Install anyway</b>.</li>
+    </ol>
+    <div class="note"><b>Updating?</b> Download the new version the same way and tap <b>Update</b>. Your entries stay. Older versions are always available at github.com/syed-imadulla/FLOVA/releases.</div>
+
+    <h2>Create your account</h2>
+    <ol class="steps">
+      <li>Open FLOVA and tick the box: you are 18 or older and agree to the Terms and Privacy Policy.</li>
+      <li>Sign up with <b>Google</b> or with your <b>email and a password</b>. Sign-in happens only in the app; the website is just for downloading.</li>
+      <li>Allow the <b>microphone</b> when asked, so you can speak to FLOVA.</li>
+    </ol>
+
+    <h2>Answer a few questions (about 1 minute)</h2>
+    <p>FLOVA asks these by voice. Speak or type your answers. You can skip the ones you're unsure about.</p>
+    <table>
+      <tr><th>FLOVA asks</th><th>Why</th></tr>
+      <tr><td>What should I call you?</td><td>So it can greet you.</td></tr>
+      <tr><td>What work do you do?</td><td>Any work, in your own words: <span class="say">I put mehendi at weddings</span>, <span class="say">सिलाई का काम</span>. FLOVA picks the closest type and learns what your work costs look like.</td></tr>
+      <tr><td>How do you get paid?</td><td>Every day, every week, after each job, or no fixed time.</td></tr>
+      <tr><td>Is your income the same every week?</td><td>Helps decide how careful to be.</td></tr>
+      <tr><td>Do you carry cash for customers?</td><td>Only for work like delivery. Keeps that money separate.</td></tr>
+      <tr><td>Daily spend at home, and on work</td><td>Food, rent, family; and fuel, phone or your work's costs.</td></tr>
+      <tr><td>Money to always keep safe</td><td>Your emergency cushion. FLOVA never counts it as spendable.</td></tr>
+    </table>
+    <p class="small muted" style="margin-top:2mm">At the end FLOVA reads back what it heard. Say <span class="say">yes</span> to save. You can change any answer later in Profile.</p>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>4</span></div>
+</section>
+
+<!-- ============ 3. HOME ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 3</div>
+    <h1 class="title">The Home screen</h1>
+    <div class="split">
+      <div>
+        <p class="lead">Open FLOVA and the first thing you see is the answer you need most.</p>
+        <h3>You can spend today</h3>
+        <p>The amount you can safely spend today. Tap the speaker to hear it.</p>
+        <h3>Money lasts N days</h3>
+        <p>How long your money lasts at your normal spending. Swipe the top card for more.</p>
+        <h3>Check in by voice</h3>
+        <p>A 20-second count of your cash and bank money. Do it when the numbers feel off (see Chapter 5).</p>
+        <h3>Useful for you</h3>
+        <ul>
+          <li><b>Bills</b>: the next bill and how many days are left.</li>
+          <li><b>My wish</b>: progress towards something you're saving for.</li>
+          <li><b>Coming money</b>: payouts you're expecting.</li>
+          <li><b>Udhaar</b>: who owes you, and whom you owe.</li>
+        </ul>
+        <h3>The bottom bar</h3>
+        <p><b>Home</b>, <b>Activity</b> (every entry, editable), the big <b>mic</b> in the middle, <b>Insights</b> (your money week by week) and <b>More</b> (every tool).</p>
+      </div>
+      <div><img class="shot" src="img/hero-safe-to-spend.png" alt=""><div class="shot-cap">Home (example data)</div></div>
+    </div>
+    <div class="note green"><b>Why can the number be lower than my balance?</b> Because FLOVA keeps aside money for bills that are coming, your daily costs until the next income, your emergency money, and cash that belongs to others. That is the point: it shows what's truly yours to spend.</div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>5</span></div>
+</section>
+
+<!-- ============ 4. VOICE ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 4</div>
+    <h1 class="title">Talk to FLOVA</h1>
+    <div class="split">
+      <div>
+        <h2 style="margin-top:0">Tell me your day</h2>
+        <ol class="steps">
+          <li>Tap the big <b>mic</b>.</li>
+          <li>Say everything at once: <span class="say">Earned 1200 Swiggy, petrol 200, lunch 80</span>. Pause up to 4 seconds; FLOVA keeps listening for up to 90 seconds.</li>
+          <li>FLOVA shows <b>Is this right?</b> with each entry. Fix anything, then say <span class="say">yes</span> or tap <b>Yes, save</b>. Say <span class="say">discard</span> to throw it away.</li>
+        </ol>
+        <p>Prefer typing? Switch to <b>Type</b> at the top. The mic stops while you type.</p>
+        <h2>Ask anything about your money</h2>
+        <p><span class="say">How did my day go?</span> <span class="say">When is my rent due?</span> <span class="say">Can I afford a 2,000 phone?</span> <span class="say">and this week?</span></p>
+        <p>Answers use your real numbers and are spoken back. After an answer the mic opens again; say <span class="say">stop</span>, <span class="say">that's all</span>, <span class="say">बस</span> or <span class="say">ಸಾಕು</span> to finish.</p>
+      </div>
+      <div><img class="shot" src="img/hero-tell-me-your-day.png" alt=""><div class="shot-cap">Tell me your day (example)</div></div>
+    </div>
+    <h2>Languages</h2>
+    <div class="lang-row"><span>English</span><span>हिन्दी</span><span>ಕನ್ನಡ</span><span>தமிழ்</span><span>తెలుగు</span></div>
+    <p>Pick your language with the <b>English ▾</b> button on the Voice screen. To change only the reply language, say <span class="say">Reply in Kannada</span> or <span class="say">हिंदी में बताओ</span>.</p>
+    <div class="grid2">
+      <div class="card"><h3>Bills by voice</h3><p><span class="say">Rent 3000 every month on the 5th</span> fills the Bills form for you to check.</p></div>
+      <div class="card"><h3>Money for others</h3><p><span class="say">Collected 1500 cash on delivery</span> is kept as someone else's money, not yours.</p></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>6</span></div>
+</section>
+
+<!-- ============ 5. CASH COUNT ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 5</div>
+    <h1 class="title">Cash count</h1>
+    <div class="split">
+      <div>
+        <p class="lead">FLOVA is only as good as the numbers it has. A quick count every day or two keeps every answer true.</p>
+        <ol class="steps">
+          <li>On Home tap <b>Check in by voice</b>, or More → <b>Cash count</b>.</li>
+          <li>Say what you have: <span class="say">1200 cash, 3050 in bank, 1500 is customer money</span>.</li>
+          <li>FLOVA works out what's yours (here ₹2,750) and asks you to confirm.</li>
+        </ol>
+        <h3>What to count</h3>
+        <table>
+          <tr><td>Cash in hand</td><td>Notes and coins in your pocket and at home.</td></tr>
+          <tr><td>Bank / UPI</td><td>Your bank and wallet balances.</td></tr>
+          <tr><td>Someone else's</td><td>Cash on delivery, a customer's advance, money you hold for a company. Never counted as yours.</td></tr>
+        </table>
+        <div class="note"><b>When to count.</b> At the end of the day, after a big payment, or when FLOVA's number looks wrong. A low-money reminder is only sent when your last count is 3 days old or newer.</div>
+      </div>
+      <div><img class="shot" src="img/hero-cash-check-in.png" alt=""><div class="shot-cap">Cash count (example)</div></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>7</span></div>
+</section>
+
+<!-- ============ 6. BILLS ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 6</div>
+    <h1 class="title">Bills, coming money and udhaar</h1>
+    <div class="split">
+      <div>
+        <h2 style="margin-top:0">Bills</h2>
+        <p>Rent, EMI, school fees, electricity and money you owe. Add them by voice or in More → <b>Bills</b>. Set how often they repeat (every month, every 6 months…). FLOVA keeps money aside for them before showing what's safe to spend. When you pay, mark it paid; repeating bills move to the next date.</p>
+        <h2>Coming money</h2>
+        <p>Payouts you're expecting, like a weekly app settlement or a customer's payment. They are <b>not counted until they reach you</b>. When the money arrives, mark it received.</p>
+      </div>
+      <div><img class="shot" src="img/hero-bills-by-voice.png" alt=""><div class="shot-cap">Bills by voice (example)</div></div>
+    </div>
+    <h2>Udhaar and lend &amp; borrow</h2>
+    <div class="grid2">
+      <div class="card"><h3>Udhaar</h3><p>People you deal with and what each one owes you or you owe them. Add a due date and FLOVA reminds you on that day.</p></div>
+      <div class="card"><h3>Lend &amp; borrow</h3><p>A clear view of who owes whom. Money others owe you is kept apart and never counted as spendable until it is paid.</p></div>
+    </div>
+    <div class="note green"><b>Tip.</b> Say <span class="say">Ramesh will pay 500 on Friday</span> and confirm. On Friday FLOVA reminds you, and when Ramesh pays, record it so your numbers stay right.</div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>8</span></div>
+</section>
+
+<!-- ============ 7. REMINDERS ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 7 · New in 2.5.0</div>
+    <h1 class="title">Reminders</h1>
+    <p class="lead">FLOVA can now remind you, even when the app is closed.</p>
+    <table>
+      <tr><th>Reminder</th><th>When it comes</th></tr>
+      <tr><td>🧾 Bills</td><td>2 days before the due date and on the due date, at 9 am. Stops once marked paid.</td></tr>
+      <tr><td>🌙 Evening check-in</td><td>Once a day at the time you choose (default 8 pm). Skipped on days you already logged something.</td></tr>
+      <tr><td>⚠️ Low money</td><td>When your money may run short before your next payout, or within 3 days if none is expected. At most once in 3 days, at 9 am or 6 pm.</td></tr>
+      <tr><td>🤝 Udhaar &amp; coming money</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+    </table>
+    <h2>Turn them on</h2>
+    <ol class="steps">
+      <li>Go to More → <b>Profile</b> and scroll to <b>Reminders</b>.</li>
+      <li>Tap <b>Turn on reminders</b> and choose <b>Allow</b> when Android asks.</li>
+      <li>Switch off any type you don't want, and pick your check-in time (between 7 am and 9:30 pm).</li>
+    </ol>
+    <p>FLOVA asks for notification permission only here, or once after you save a bill. It never asks at sign-up.</p>
+    <div class="grid2">
+      <div class="card green"><h3>Private by design</h3><ul><li>Set on your phone only. Nothing is sent to a server.</li><li>Amounts are hidden on the lock screen.</li><li>No reminders between 10 pm and 7 am.</li><li>Signing out or deleting your account removes them all.</li></ul></div>
+      <div class="card haldi"><h3>Not arriving?</h3><ul><li>Check Profile → Reminders shows the switches on.</li><li>Allow notifications for FLOVA in Android Settings → Apps → FLOVA.</li><li>On Xiaomi, Oppo, Vivo, Realme: set FLOVA's battery use to <b>No restrictions</b> and allow <b>Autostart</b>.</li><li>Reminders may arrive a few minutes late. That is normal.</li></ul></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>9</span></div>
+</section>
+
+<!-- ============ 8. MORE TOOLS ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 8</div>
+    <h1 class="title">More tools</h1>
+    <p class="lead">Everything lives under <b>More</b> in the bottom bar.</p>
+    <div class="grid2">
+      <div class="card"><h3>📷 Bill photo</h3><p>Take a photo of a fuel bill, parts bill, UPI screen or SMS. FLOVA reads the amount and shows an entry to check. You can also <b>share</b> a payment message from another app to FLOVA.</p></div>
+      <div class="card"><h3>🏦 Bank statement</h3><p>Add many entries at once from your bank's statement file (CSV). Duplicates are skipped, and you review everything before it is saved.</p></div>
+      <div class="card"><h3>🐷 Wish</h3><p>Save for something you want: a phone, school fees, a festival. FLOVA suggests how much to put aside on good days.</p></div>
+      <div class="card"><h3>🧾 Make invoice</h3><p>Make a simple bill for a customer and track when they pay.</p></div>
+      <div class="card"><h3>👥 Group</h3><p>Split shared costs with a team or roommates and see who owes whom.</p></div>
+      <div class="card"><h3>✍️ Write entry</h3><p>Add an income or expense by hand when you'd rather not speak.</p></div>
+      <div class="card"><h3>📊 Insights</h3><p>Your money week by week: what came in, what went out, and where.</p></div>
+      <div class="card"><h3>📜 Activity</h3><p>Every entry in one list. Tap one to edit or delete it.</p></div>
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>10</span></div>
+</section>
+
+<!-- ============ 9. PROFILE & PRIVACY ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 9</div>
+    <h1 class="title">Profile, privacy and your data</h1>
+    <h2 style="margin-top:0">Profile</h2>
+    <ul>
+      <li><b>Your name</b>. (Choose your speaking language with the <b>English ▾</b> button on the Voice screen.)</li>
+      <li><b>Your work, in your own words</b>: type anything (<span class="say">AC repair</span>, <span class="say">tea stall</span>). FLOVA picks the closest type and shows it; change it if it's wrong.</li>
+      <li>How you get paid, how steady your income is, your daily costs and emergency money.</li>
+      <li><b>Reminders</b> (Chapter 7).</li>
+    </ul>
+    <h2>Your data</h2>
+    <div class="grid2">
+      <div class="card green"><h3>Download my data</h3><p>Get a copy of everything FLOVA has about you, as a file you can save or share.</p></div>
+      <div class="card terra"><h3>Delete my account</h3><p>Erases your account and all your entries for good. This cannot be undone.</p></div>
+    </div>
+    <h2>How your money data is protected</h2>
+    <ul>
+      <li>Your entries are stored securely and <b>only your account can read them</b>. The database checks this on every request.</li>
+      <li>FLOVA <b>never asks for your bank login</b>, never reads your SMS, and has no ads or ad tracking.</li>
+      <li>Voice and photos are sent to AI services only to turn them into suggested entries. Nothing is saved until you confirm.</li>
+      <li>Safety limits: one entry can be at most ₹10,00,000, and all entries on one day together at most ₹10,00,000.</li>
+    </ul>
+    <p class="small muted">Read the full Privacy Policy and Terms in the app (Profile → Your data) or at myflova.vercel.app/privacy and /terms. FLOVA helps you plan; it is not financial advice.</p>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual</span><span>11</span></div>
+</section>
+
+<!-- ============ 10. FAQ ============ -->
+<section class="page">
+  <div class="inner">
+    <div class="kicker">Chapter 10</div>
+    <h1 class="title">Questions and fixes</h1>
+    <div class="grid2 qa">
+      <div>
+        <h3>Android says the app may be harmful.</h3>
+        <p>That warning appears for apps installed outside the Play Store. Download only from myflova.vercel.app or GitHub, then choose <b>Install anyway</b>.</p>
+        <h3>FLOVA doesn't hear me.</h3>
+        <p>Allow the microphone in Android Settings → Apps → FLOVA → Permissions. Speak after the mic turns on, close to the phone.</p>
+        <h3>The voice sounds robotic.</h3>
+        <p>With a weak internet connection FLOVA uses your phone's own voice. It switches back to its clear voice when the connection improves.</p>
+        <h3>The safe-to-spend number looks wrong.</h3>
+        <p>Do a <b>Cash count</b> (Chapter 5). Check Activity for a missing or double entry, and Bills for anything already paid.</p>
+        <h3>I saved something by mistake.</h3>
+        <p>Open <b>Activity</b>, tap the entry and edit or delete it.</p>
+      </div>
+      <div>
+        <h3>Does FLOVA work without internet?</h3>
+        <p>FLOVA needs internet to load your numbers, understand your voice and photos, and save entries. Reminders already set still arrive offline.</p>
+        <h3>Reminders don't arrive.</h3>
+        <p>See “Not arriving?” in Chapter 7. Battery savers on some phones stop reminders until you allow FLOVA.</p>
+        <h3>The app is slow to open.</h3>
+        <p>It loads your latest numbers when it opens. On a slow connection this can take a few seconds.</p>
+        <h3>How do I update?</h3>
+        <p>Download the latest APK from the website and install it over the old one. Your data stays.</p>
+        <h3>I forgot my password.</h3>
+        <p>Tap <b>Forgot password</b> on the sign-in screen. The email link opens a page where you set a new one.</p>
+      </div>
+    </div>
+    <div class="note green" style="margin-top:6mm">
+      <b>Need help or found a problem?</b> Open an issue at <b>github.com/syed-imadulla/FLOVA/issues</b>. Please don't post amounts, names or account details there.
+    </div>
+  </div>
+  <div class="folio"><span><b>FLOVA</b> User Manual · v2.5.0</span><span>12</span></div>
+</section>
+
+</body>
+</html>
