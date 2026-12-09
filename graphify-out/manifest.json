@@ -96,14 +96,14 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1796825072.0185099,
-    "seen": 1796825268.948772,
+    "mtime": 1796825470.5609672,
+    "seen": 1796826603.4616354,
     "ast_hash": "b8c6f1ed7c5c3848898a82656b13363a",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1796821994.1813703,
-    "seen": 1796825268.9488428,
+    "mtime": 1796825470.579967,
+    "seen": 1796826603.461712,
     "ast_hash": "866895e354b8efb7da11ad4e4a109f08",
     "semantic_hash": ""
   },
@@ -156,8 +156,8 @@
     "semantic_hash": ""
   },
   "frontend/src/services/auth.ts": {
-    "mtime": 1796821994.19337,
-    "seen": 1796825268.956664,
+    "mtime": 1796825470.582967,
+    "seen": 1796826603.4692924,
     "ast_hash": "de4c3a7e271844409ee458843847baaf",
     "semantic_hash": ""
   },
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796825238.748709,
-    "seen": 1796825268.963027,
-    "ast_hash": "6a4993697bf0d88aa58a7c9b88034eb1",
+    "mtime": 1796826536.522322,
+    "seen": 1796826603.4744878,
+    "ast_hash": "d70f2f20b39d8f22e41eb490d21775d8",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -1266,14 +1266,14 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaFooter.tsx": {
-    "mtime": 1796825071.883572,
-    "seen": 1796825268.9507284,
+    "mtime": 1796825470.579967,
+    "seen": 1796826603.46305,
     "ast_hash": "170d2f8b950060da21fc052bbefb3f6a",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHero.tsx": {
-    "mtime": 1796825071.8830001,
-    "seen": 1796825268.9507306,
+    "mtime": 1796825470.579967,
+    "seen": 1796826603.4630516,
     "ast_hash": "08dde92649082603e23e6ec0d4311128",
     "semantic_hash": ""
   },
@@ -1440,20 +1440,20 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/CheckinScreen.tsx": {
-    "mtime": 1796822003.4722888,
-    "seen": 1796825268.9539018,
+    "mtime": 1796825470.5819669,
+    "seen": 1796826603.46629,
     "ast_hash": "1bf7a8001617c8b0db0286a253b1fce4",
     "semantic_hash": ""
   },
   "frontend/src/screens/CommitmentsScreen.tsx": {
-    "mtime": 1796822003.4522889,
-    "seen": 1796825268.9539042,
+    "mtime": 1796825470.5819669,
+    "seen": 1796826603.466292,
     "ast_hash": "bc4f5035cb196458e2d68764b753f586",
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796822003.4842887,
-    "seen": 1796825268.953933,
+    "mtime": 1796825470.5819669,
+    "seen": 1796826603.46632,
     "ast_hash": "73b8c6d0e5972080a6af769fe094c369",
     "semantic_hash": ""
   },
@@ -1470,14 +1470,14 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/PayoutsScreen.tsx": {
-    "mtime": 1796822003.4632888,
-    "seen": 1796825268.9541001,
+    "mtime": 1796825470.582967,
+    "seen": 1796826603.4665608,
     "ast_hash": "7c0c614a57f553cde1c279809db5d6e4",
     "semantic_hash": ""
   },
   "frontend/src/screens/ProfileScreen.tsx": {
-    "mtime": 1796824280.4585028,
-    "seen": 1796825268.9541037,
+    "mtime": 1796825470.582967,
+    "seen": 1796826603.4665642,
     "ast_hash": "b9d14f03c7dcbe036fff66dfc0bf75af",
     "semantic_hash": ""
   },
@@ -2208,14 +2208,14 @@
     "semantic_hash": ""
   },
   "frontend/android/app/build.gradle": {
-    "mtime": 1796825071.8778143,
-    "seen": 1796825268.9482157,
+    "mtime": 1796825470.558967,
+    "seen": 1796826603.461147,
     "ast_hash": "0d8d997b78b0d49ea2b5c62c7a8138c8",
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796825155.5327706,
-    "seen": 1796825268.948218,
+    "mtime": 1796825470.5599673,
+    "seen": 1796826603.4611497,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796825155.5327706,
-    "seen": 1796825268.9486723,
+    "mtime": 1796825470.5599673,
+    "seen": 1796826603.4615374,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2454,8 +2454,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaInstallApp.tsx": {
-    "mtime": 1796825071.8803563,
-    "seen": 1796825268.9507837,
+    "mtime": 1796825470.579967,
+    "seen": 1796826603.4631147,
     "ast_hash": "07bcaea1e87428d88b69e3a8d7e83925",
     "semantic_hash": ""
   },
@@ -2772,8 +2772,8 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/PeopleScreen.tsx": {
-    "mtime": 1796822018.2401593,
-    "seen": 1796825268.954102,
+    "mtime": 1796825470.582967,
+    "seen": 1796826603.4665625,
     "ast_hash": "e317158285c195b1731d5196d97d9f84",
     "semantic_hash": ""
   },
@@ -3012,8 +3012,8 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796825081.963999,
-    "seen": 1796825268.9629436,
+    "mtime": 1796825470.558967,
+    "seen": 1796826603.4744034,
     "ast_hash": "4897932b8ef045093798c9b34750a302",
     "semantic_hash": ""
   },
@@ -3846,8 +3846,8 @@
     "semantic_hash": ""
   },
   "frontend/src/services/privacy.ts": {
-    "mtime": 1796821994.20537,
-    "seen": 1796825268.9568553,
+    "mtime": 1796825470.583967,
+    "seen": 1796826603.4694815,
     "ast_hash": "0c5a5f0a55374a3e6e2008d8b4cbb97c",
     "semantic_hash": ""
   },
@@ -3882,26 +3882,26 @@
     "semantic_hash": ""
   },
   "frontend/src/native/ReminderListener.tsx": {
-    "mtime": 1796821988.4014208,
-    "seen": 1796825268.95344,
+    "mtime": 1796825470.580967,
+    "seen": 1796826603.4656944,
     "ast_hash": "98cfd0d16b41882ee03ffd88abb29f46",
     "semantic_hash": ""
   },
   "frontend/src/notifications/reminderPlan.ts": {
-    "mtime": 1796824280.4095032,
-    "seen": 1796825268.9535527,
+    "mtime": 1796825470.5819669,
+    "seen": 1796826603.4658267,
     "ast_hash": "e8d738bc1e0ffe4395d750b9da17d2ad",
     "semantic_hash": ""
   },
   "frontend/src/notifications/reminderScheduler.ts": {
-    "mtime": 1796824280.435503,
-    "seen": 1796825268.953554,
+    "mtime": 1796825470.5819669,
+    "seen": 1796826603.4658284,
     "ast_hash": "d42c86be861f2beff9f9929ab163f8d8",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/reminderPlan.test.ts": {
-    "mtime": 1796824280.4945025,
-    "seen": 1796825268.9557598,
+    "mtime": 1796825470.582967,
+    "seen": 1796826603.4683836,
     "ast_hash": "a40a07cbc87a9f17800a573dc5baf04b",
     "semantic_hash": ""
   },
@@ -3912,9 +3912,51 @@
     "semantic_hash": ""
   },
   "docs/antigravity/reminders-and-download-fit.md": {
-    "mtime": 1796821256.1888409,
-    "seen": 1796825268.9639049,
+    "mtime": 1796825470.558967,
+    "seen": 1796826603.4754274,
     "ast_hash": "09b4a79d9066c5b83e520004c8b187eb",
+    "semantic_hash": ""
+  },
+  "docs/manual/manual.html": {
+    "mtime": 1796826496.3760705,
+    "seen": 1796826603.475452,
+    "ast_hash": "e867a6cb5ecd73b91f3bb0d3c03e85ce",
+    "semantic_hash": ""
+  },
+  "docs/manual/FLOVA-User-Manual-v2.5.0.pdf": {
+    "mtime": 1796826498.0916684,
+    "seen": 1796826603.4757752,
+    "ast_hash": "3eb0c5c267da202a1effccdce22a036e",
+    "semantic_hash": ""
+  },
+  "docs/manual/img/app-icon.png": {
+    "mtime": 1796826315.3043203,
+    "seen": 1796826603.475829,
+    "ast_hash": "3847ca1c37c0b5e14b75dfdb81a6c8d0",
+    "semantic_hash": ""
+  },
+  "docs/manual/img/hero-bills-by-voice.png": {
+    "mtime": 1796826238.3670168,
+    "seen": 1796826603.4758308,
+    "ast_hash": "5934f316182abc17cbc48e4b6a5b6ec2",
+    "semantic_hash": ""
+  },
+  "docs/manual/img/hero-cash-check-in.png": {
+    "mtime": 1796826240.6029966,
+    "seen": 1796826603.4758322,
+    "ast_hash": "a2a0896e6ab85a5b9572c66f9168fa3b",
+    "semantic_hash": ""
+  },
+  "docs/manual/img/hero-safe-to-spend.png": {
+    "mtime": 1796826236.033038,
+    "seen": 1796826603.4758337,
+    "ast_hash": "44a9cd6a1fefd24b8f527f606fda22b0",
+    "semantic_hash": ""
+  },
+  "docs/manual/img/hero-tell-me-your-day.png": {
+    "mtime": 1796826233.7610586,
+    "seen": 1796826603.4758353,
+    "ast_hash": "9129a4e2e728154da2c1c941640e6159",
     "semantic_hash": ""
   }
 }
