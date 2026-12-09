@@ -4,6 +4,17 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-09
+
+### Added
+- **Reminders on the phone**: bill reminders (2 days before and on the due day, 9:00), one evening check-in nudge at a chosen time (skipped on days something was logged), a low-money heads-up (only when the last balance check-in is at most 3 days old, at most once in 3 days, at 9:00 or 18:00), and udhaar / coming-money reminders on the promised or expected date. Written in the person's language; tapping one opens the matching screen.
+- **Reminder settings in Profile**: one switch per type, a check-in time between 7:00 and 21:30, and "Turn on reminders", which is the only place notification permission is asked (plus one gentle offer after saving a bill). Never asked at sign-up.
+- **Private by design**: reminders are planned and set on the phone only (`@capacitor/local-notifications`), nothing is sent to a server, amounts are hidden on the lock screen, and quiet hours are 22:00 to 07:00. Signing out or deleting the account cancels all reminders. Money figures come from the existing runway engine (`src/notifications/reminderPlan.ts`, `reminderScheduler.ts`).
+- New permissions: notifications, restore reminders after restart, wake lock. No exact-alarm permission: reminders are inexact on purpose, so Android never opens the "Alarms and reminders" settings page.
+
+### Fixed
+- **Website Download section fits the screen**: on laptops the install steps and "All versions and older APKs" link were cut off below the pinned section. The section is more compact and only pins when it fits the screen height.
+
 ## [2.4.0] - 2026-12-09
 
 ### Added

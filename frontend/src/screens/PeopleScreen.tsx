@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { todayLocalISO } from "../data/dates";
 import { formatINR, toPaiseStrict } from "../lib/money";
 import { useDataVersion } from "../data/DataVersionProvider";
+import { refreshReminders } from "../notifications/reminderScheduler";
 import {
   computePeopleSummaries,
   createPerson,
@@ -187,6 +188,7 @@ export function PeopleScreen() {
       });
       setEditingDebt(null);
       bump();
+      void refreshReminders();
     } catch (err) {
       setEditDebtErr(err instanceof Error ? err.message : "Could not update debt.");
     } finally {
@@ -200,6 +202,7 @@ export function PeopleScreen() {
       await deletePeerDebt(debtId);
       setConfirmDeleteDebtId(null);
       bump();
+      void refreshReminders();
     } catch (err) {
       setDebtActionErr(err instanceof Error ? err.message : "Could not delete debt.");
     }
@@ -211,6 +214,7 @@ export function PeopleScreen() {
       await reverseDebtSettlement(settlementId);
       setConfirmReverseId(null);
       bump();
+      void refreshReminders();
     } catch (err) {
       setDebtActionErr(err instanceof Error ? err.message : "Could not reverse repayment.");
     }

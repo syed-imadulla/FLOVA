@@ -1,6 +1,7 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { cancelTodaysCheckinNudge } from "../notifications/reminderScheduler";
 import { useSession } from "../auth/useSession";
 import { todayLocalISO } from "../data/dates";
 import { formatINR } from "../lib/money";
@@ -29,6 +30,15 @@ export function HomeScreen() {
   const { wish } = useWish();
   const { checkin, loading: checkinLoading } = useLatestCheckin();
   const showCheckinCard = !checkinLoading && needsCheckinToday(checkin?.checked_at, today);
+
+  useEffect(() => {
+    if (checkinLoading || todayActivity.loading) return;
+    const hasTodayActivity =
+      (todayActivity.items?.length ?? 0) > 0 || !needsCheckinToday(checkin?.checked_at, today);
+    if (hasTodayActivity) {
+      void cancelTodaysCheckinNudge();
+    }
+  }, [checkinLoading, checkin?.checked_at, todayActivity.loading, todayActivity.items, today]);
 
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);

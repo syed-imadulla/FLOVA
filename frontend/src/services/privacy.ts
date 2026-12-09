@@ -2,6 +2,7 @@
 // Both run as the signed-in person; the database functions only ever touch that person's rows.
 import { supabase } from "../lib/supabase";
 import { IS_NATIVE_APP } from "../native/platform";
+import { cancelAllReminders } from "../notifications/reminderScheduler";
 import { RECEIPTS_BUCKET } from "./receiptStorage";
 import { signOut } from "./auth";
 
@@ -58,6 +59,7 @@ export async function deleteMyAccount(): Promise<void> {
 
   const { error } = await supabase.rpc("delete_my_account");
   if (error) throw new Error("Could not delete your account. Check your internet and try again.");
+  await cancelAllReminders();
   try {
     await signOut();
   } catch {

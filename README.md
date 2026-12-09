@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Website-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Website and APK download"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.4.0-0F5C4C.svg?style=flat" alt="Release v2.4.0"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.5.0-0F5C4C.svg?style=flat" alt="Release v2.5.0"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F5C4C.svg?style=flat" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React"></a>
@@ -149,6 +149,10 @@ Conventional personal finance applications are built on the assumption of a pred
 - **Smart CSV Bank Statement Import:** Client-side CSV parsing and candidate review flow before any transaction is saved.
 
 ---
+
+### 9. Reminders on the Phone
+- **Bills, check-in, low money and udhaar:** bill reminders 2 days before and on the due day, one evening check-in nudge, a low-money heads-up (only on fresh data, at most once in 3 days) and reminders on promised or expected payment dates, in the person's language.
+- **Private and local:** planned and set on the phone only, nothing sent to a server, amounts hidden on the lock screen, quiet hours 22:00–07:00. Permission is asked only from Profile → Reminders, never at sign-up.
 
 ## Visual Identity
 
@@ -309,14 +313,14 @@ PYTHONPATH=. pytest tests/
 FLOVA for Android is distributed as a signed APK (about 6 MB) from the website and **GitHub Releases**, where every older version is also available. It is not published to Google Play.
 
 ### Downloading the APK
-- Download the official release APK: [**FLOVA v2.4.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)
+- Download the official release APK: [**FLOVA v2.5.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.5.0/FLOVA-v2.5.0-android.apk)
 - Package Identifier: `in.flova.app`
-- Version: `2.4.0` (versionCode `10`)
+- Version: `2.5.0` (versionCode `11`)
 - Minimum Android Version: Android 7.0 (API 24)
 - Target Android Version: Android 15/16 (API 36)
 
 ### Sideloading Instructions
-1. Download `FLOVA-v2.4.0-android.apk` to your Android device.
+1. Download `FLOVA-v2.5.0-android.apk` to your Android device.
 2. In your device settings, enable **Install unknown apps** for your browser or file manager.
 3. Open the downloaded APK and tap **Install** (or **Update** if upgrading from v1.0.x).
 4. Launch FLOVA, tick the 18+ / Terms box and sign up with Google or email (sign-in happens only in the app).
@@ -325,10 +329,10 @@ FLOVA for Android is distributed as a signed APK (about 6 MB) from the website a
 All official FLOVA builds are signed with a permanent RSA 4096-bit release certificate. Users can verify the package integrity using the Android SDK:
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.4.0-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.5.0-android.apk
 ```
 
-**APK SHA-256:** `4d5d98170218f71f0a60fd550a8454d010ab35b046db5f7447cc26c1cb7e15ff`
+**APK SHA-256:** `13c6a90c4013e62ae3e9275f422d924c43f442181daf24a9e868fd2ecdd12626`
 
 **Expected Certificate Fingerprints:**
 - **SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
@@ -343,7 +347,7 @@ apksigner verify --verbose --print-certs FLOVA-v2.4.0-android.apk
 FLOVA maintains a test harness across frontend, backend, and machine learning components:
 
 ```bash
-# 1. Frontend Unit & Integration Tests (550 tests)
+# 1. Frontend Unit & Integration Tests (564 tests)
 cd frontend
 npm test
 
@@ -412,4 +416,4 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 - **GitHub Repository:** [https://github.com/syed-imadulla/FLOVA](https://github.com/syed-imadulla/FLOVA)
 - **Website & APK download:** [https://myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [https://github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [Download v2.4.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)
+- **Latest Android APK:** [Download v2.5.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.5.0/FLOVA-v2.5.0-android.apk)

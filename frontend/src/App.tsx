@@ -12,6 +12,7 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { AdaptiveStatusBar } from "./app/statusBar";
 import { AndroidBackButton } from "./native/AndroidBackButton";
 import { AppUrlListener } from "./native/AppUrlListener";
+import { ReminderListener } from "./native/ReminderListener";
 import { APP_START_PATH, IS_NATIVE_APP } from "./native/platform";
 import { Splash } from "./ui/kit";
 
@@ -139,6 +140,7 @@ export default function App() {
       <AndroidBackButton />
       <AdaptiveStatusBar />
       <AppUrlListener />
+      <ReminderListener />
       <AuthProvider>
         <ProfileProvider>
           <DataVersionProvider>
