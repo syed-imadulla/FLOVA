@@ -330,15 +330,15 @@ ok(checkZeroQuota.rows.length === 0, "Pre-val: Quota row was NOT created or cons
 // =====================================================================
 // TEST 2: Requests within the configured limit succeed
 // =====================================================================
-for (let i = 1; i <= 10; i++) {
+for (let i = 1; i <= 40; i++) {
   const res = await handleEdgeFunctionRequest({
     functionName: "process-voice",
     token: "token-user-a",
     payload: { text: `Spoken expense #${i}` },
   });
-  ok(res.status === 200 && res.body.success === true, `Req 2: User A voice call ${i}/10 succeeds`);
+  ok(res.status === 200 && res.body.success === true, `Req 2: User A voice call ${i}/40 succeeds`);
 }
-ok(aiProviderCallCount.voice === 10, "Req 2: AI provider invoked exactly 10 times for legitimate requests");
+ok(aiProviderCallCount.voice === 40, "Req 2: AI provider invoked exactly 40 times for legitimate requests");
 
 // =====================================================================
 // TEST 3 & 4: Requests exceeding the limit receive HTTP 429 with Retry-After
@@ -348,11 +348,11 @@ const exceedRes = await handleEdgeFunctionRequest({
   token: "token-user-a",
   payload: { text: "Spoken expense #11" },
 });
-ok(exceedRes.status === 429, "Req 3: 11th request receives HTTP 429 Too Many Requests");
+ok(exceedRes.status === 429, "Req 3: 41st request receives HTTP 429 Too Many Requests");
 ok(exceedRes.body.code === "RATE_LIMIT_EXCEEDED", "Req 3: Machine-readable code RATE_LIMIT_EXCEEDED returned");
 ok(Number(exceedRes.headers["Retry-After"]) > 0, "Req 4: Retry-After header contains positive seconds value");
 ok(exceedRes.body.retryAfter === Number(exceedRes.headers["Retry-After"]), "Req 4: Body retryAfter matches Retry-After header");
-ok(aiProviderCallCount.voice === 10, "Req 10: AI provider was NOT invoked for 11th rate-limited request (still 10)");
+ok(aiProviderCallCount.voice === 40, "Req 10: AI provider was NOT invoked for 11th rate-limited request (still 40)");
 
 // =====================================================================
 // TEST 5: User A cannot consume or manipulate User B's quota
@@ -363,7 +363,7 @@ const userBFirst = await handleEdgeFunctionRequest({
   payload: { text: "User B voice check" },
 });
 ok(userBFirst.status === 200, "Req 5: User B request succeeds even when User A is completely rate-limited");
-ok(aiProviderCallCount.voice === 11, "Req 5: User B successfully executed their own separate quota");
+ok(aiProviderCallCount.voice === 41, "Req 5: User B successfully executed their own separate quota");
 
 // =====================================================================
 // TEST 6: Different Edge Functions have independent buckets
@@ -416,7 +416,7 @@ const resumeRes = await handleEdgeFunctionRequest({
   payload: { text: "Spoken expense after window reset" },
 });
 ok(resumeRes.status === 200, "Req 8 & 11: User A successfully executes voice request after window resets");
-ok(aiProviderCallCount.voice === 12, "Req 11: AI provider is invoked again once window reset allows request");
+ok(aiProviderCallCount.voice === 42, "Req 11: AI provider is invoked again once window reset allows request");
 
 // =====================================================================
 // TEST 9: Limiter database failures do not permit expensive processing (Fail-Closed)
@@ -429,7 +429,7 @@ const dbFailureRes = await handleEdgeFunctionRequest({
 });
 ok(dbFailureRes.status === 503, "Req 9: DB failure returns HTTP 503 Service Unavailable");
 ok(dbFailureRes.body.code === "RATE_LIMIT_UNAVAILABLE", "Req 9: Fail-closed machine-readable error returned");
-ok(aiProviderCallCount.voice === 12, "Req 9: AI provider was NOT invoked during DB failure (count stayed at 12)");
+ok(aiProviderCallCount.voice === 42, "Req 9: AI provider was NOT invoked during DB failure (count stayed at 42)");
 
 // =====================================================================
 // TEST 10: Verify both process-voice and extract-receipt edge functions
