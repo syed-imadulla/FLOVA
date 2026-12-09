@@ -43,8 +43,8 @@ b, strong { font-weight: 600; color: var(--ink); }
 .cover .tag { font-size: 15pt; color: var(--haldi); font-family: "Baloo 2"; font-weight: 700; margin-top: 4mm; }
 .cover .lede { font-size: 12pt; color: #CDE6DD; max-width: 120mm; margin-top: 6mm; }
 .cover .phones { position: absolute; right: 16mm; bottom: 36mm; display: flex; gap: 6mm; align-items: flex-end; }
-.cover .phones img { width: 60mm; border-radius: 13.5% / 6.8%; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.35)); }
-.cover .phones img:first-child { width: 50mm; margin-bottom: 16mm; }
+.cover .phones img { width: 56mm; border: 1.8mm solid #15120E; border-radius: 8mm; background:#15120E; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.35)); }
+.cover .phones img:first-child { width: 46mm; margin-bottom: 16mm; }
 .cover .meta { position: absolute; left: 20mm; bottom: 20mm; font-size: 10pt; color: #CDE6DD; }
 .cover .meta b { color: white; }
 .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 8.5pt; font-weight: 600; }
@@ -74,7 +74,7 @@ h3 { font-size: 12pt; color: var(--ink); margin: 4mm 0 1.5mm; font-weight: 700; 
 .note.green { border-color: var(--brand); background: var(--brand-50); }
 .note.terra { border-color: var(--terra); background: var(--terra-50); }
 .split { display: grid; grid-template-columns: 1fr 58mm; gap: 8mm; align-items: start; }
-.shot { width: 58mm; border-radius: 13.5% / 6.8%; filter: drop-shadow(0 8px 16px rgba(31,26,20,0.18)); }
+.shot { width: 54mm; border: 1.6mm solid #1F1A14; border-radius: 7mm; background:#1F1A14; filter: drop-shadow(0 8px 16px rgba(31,26,20,0.18)); }
 .shot-cap { font-size: 8.5pt; color: var(--ink-muted); text-align: center; margin-top: 2mm; }
 table { width: 100%; border-collapse: collapse; font-size: 10pt; }
 th { text-align: left; font-family: "Baloo 2"; font-weight: 700; color: var(--brand); border-bottom: 2px solid var(--brand-100); padding: 2mm 2mm; }
@@ -109,8 +109,8 @@ td:first-child { font-weight: 600; white-space: nowrap; }
     <div><span class="pill">Android app · Version 2.5.0 (Build 11)</span></div>
   </div>
   <div class="phones">
-    <img src="img/hero-tell-me-your-day.png" alt="">
-    <img src="img/hero-safe-to-spend.png" alt="">
+    <img src="img/app-voice.jpg" alt="">
+    <img src="img/app-home.jpg" alt="">
   </div>
   <div class="meta">
     <b>Download:</b> myflova.vercel.app &nbsp;·&nbsp; <b>All versions:</b> github.com/syed-imadulla/FLOVA/releases<br>
@@ -232,7 +232,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <h3>The bottom bar</h3>
         <p><b>Home</b>, <b>Activity</b> (every entry, editable), the big <b>mic</b> in the middle, <b>Insights</b> (your money week by week) and <b>More</b> (every tool).</p>
       </div>
-      <div><img class="shot" src="img/hero-safe-to-spend.png" alt=""><div class="shot-cap">Home (example data)</div></div>
+      <div><img class="shot" src="img/app-home.jpg" alt=""><div class="shot-cap">Home (demo data)</div></div>
     </div>
     <div class="note green"><b>Why can the number be lower than my balance?</b> Because FLOVA keeps aside money for bills that are coming, your daily costs until the next income, your emergency money, and cash that belongs to others. That is the point: it shows what's truly yours to spend.</div>
   </div>
@@ -257,7 +257,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <p><span class="say">How did my day go?</span> <span class="say">When is my rent due?</span> <span class="say">Can I afford a 2,000 phone?</span> <span class="say">and this week?</span></p>
         <p>Answers use your real numbers and are spoken back. After an answer the mic opens again; say <span class="say">stop</span>, <span class="say">that's all</span>, <span class="say">बस</span> or <span class="say">ಸಾಕು</span> to finish.</p>
       </div>
-      <div><img class="shot" src="img/hero-tell-me-your-day.png" alt=""><div class="shot-cap">Tell me your day (example)</div></div>
+      <div><img class="shot" src="img/app-confirm.jpg" alt=""><div class="shot-cap">Check before saving (demo data)</div></div>
     </div>
     <h2>Languages</h2>
     <div class="lang-row"><span>English</span><span>हिन्दी</span><span>ಕನ್ನಡ</span><span>தமிழ்</span><span>తెలుగు</span></div>
@@ -291,7 +291,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         </table>
         <div class="note"><b>When to count.</b> At the end of the day, after a big payment, or when FLOVA's number looks wrong. A low-money reminder is only sent when your last count is 3 days old or newer.</div>
       </div>
-      <div><img class="shot" src="img/hero-cash-check-in.png" alt=""><div class="shot-cap">Cash count (example)</div></div>
+      <div><img class="shot" src="img/app-checkin.jpg" alt=""><div class="shot-cap">Cash count</div></div>
     </div>
   </div>
   <div class="folio"><span><b>FLOVA</b> User Manual</span><span>7</span></div>
@@ -309,7 +309,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <h2>Coming money</h2>
         <p>Payouts you're expecting, like a weekly app settlement or a customer's payment. They are <b>not counted until they reach you</b>. When the money arrives, mark it received.</p>
       </div>
-      <div><img class="shot" src="img/hero-bills-by-voice.png" alt=""><div class="shot-cap">Bills by voice (example)</div></div>
+      <div><img class="shot" src="img/app-commitments.jpg" alt=""><div class="shot-cap">Bills (demo data)</div></div>
     </div>
     <h2>Udhaar and lend &amp; borrow</h2>
     <div class="grid2">
