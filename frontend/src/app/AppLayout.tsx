@@ -24,22 +24,6 @@ export function AppLayout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  // Adapt the top status-bar area and icon contrast to each screen's top surface colour.
-  useEffect(() => {
-    const isPeacockTop = pathname === "/app" || pathname === "/app/";
-    const bg = isPeacockTop ? "#0B5D4F" : "#FBF6EC";
-    document.documentElement.style.setProperty("--status-bar-bg", bg);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
-    (window as { FlovaSystemUI?: { setStatusBar?: (hex: string, lightIcons: boolean) => void } })
-      .FlovaSystemUI?.setStatusBar?.(bg, isPeacockTop);
-
-    return () => {
-      document.documentElement.style.setProperty("--status-bar-bg", "#FBF6EC");
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#FBF6EC");
-      (window as { FlovaSystemUI?: { setStatusBar?: (hex: string, lightIcons: boolean) => void } })
-        .FlovaSystemUI?.setStatusBar?.("#FBF6EC", false);
-    };
-  }, [pathname]);
 
   const insightsActive = pathname.startsWith("/insights");
   const moreActive = MORE_PATHS.some((p) => pathname.startsWith(p));

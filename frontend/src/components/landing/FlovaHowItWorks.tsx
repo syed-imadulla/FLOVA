@@ -71,19 +71,19 @@ export const FlovaHowItWorks: React.FC = () => {
     <section
       ref={containerRef}
       id="how-it-works"
-      className={`relative z-[12] bg-[#EEF4EC] min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(10,30,24,0.14)] transition-[border-radius] duration-200 ${
+      className={`relative z-[12] bg-[#E3F1EC] min-h-[100svh] lg:h-[340svh] lg:-mb-[100svh] shadow-[0_-20px_50px_rgba(31,26,20,0.14)] transition-[border-radius] duration-200 ${
         settled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
       }`}
     >
       <div className="lg:sticky lg:top-0 lg:h-[100svh] flex items-center py-14 lg:pt-20 lg:pb-8">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-6">
-            <span className="text-xs font-bold text-[#0F5C4C] block mb-1.5">
+            <span className="text-xs font-bold text-[#0B5D4F] block mb-1.5">
               Simple 3-step routine
             </span>
             <MaskReveal
               lines={["How FLOVA Works Every Day"]}
-              className="text-3xl sm:text-4xl font-black text-[#16181D] tracking-tight"
+              className="text-3xl sm:text-4xl font-black text-[#1F1A14] tracking-tight"
             />
           </div>
 
@@ -95,7 +95,7 @@ export const FlovaHowItWorks: React.FC = () => {
                   <div
                     key={s.step}
                     className={`h-1 rounded-full transition-colors duration-300 ${
-                      idx <= activeStep ? "bg-[#0F5C4C]" : "bg-[#D5E2D2]"
+                      idx <= activeStep ? "bg-[#0B5D4F]" : "bg-[#CDE6DD]"
                     }`}
                   />
                 ))}
@@ -108,38 +108,38 @@ export const FlovaHowItWorks: React.FC = () => {
                     key={s.step}
                     type="button"
                     onClick={() => setManualStep(index)}
-                    className={`flova-card-motion w-full text-left p-5 rounded-2xl border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4C] ${
+                    className={`flova-card-motion w-full text-left p-5 rounded-2xl border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] ${
                       isSelected
-                        ? "bg-white border-[#0F5C4C] shadow-md"
-                        : "bg-white/70 hover:bg-white border-[#DDE7DA] shadow-xs"
+                        ? "bg-white border-[#0B5D4F] shadow-md"
+                        : "bg-white/70 hover:bg-white border-[#CDE6DD] shadow-xs"
                     }`}
                   >
                     <div className="flex items-start gap-3.5">
                       <span
                         className={`flova-btn-motion text-xs font-bold font-mono tabular-nums px-2.5 py-1 rounded-lg border shrink-0 ${
                           isSelected
-                            ? "bg-[#0F5C4C] text-white border-[#0F5C4C]"
-                            : "bg-[#F4F6F0] text-[#4A524C] border-[#DDE7DA]"
+                            ? "bg-[#0B5D4F] text-white border-[#0B5D4F]"
+                            : "bg-[#F5EEE0] text-[#3D352B] border-[#CDE6DD]"
                         }`}
                       >
                         {s.step}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-base sm:text-lg font-bold text-[#16181D]">
+                          <h3 className="text-base sm:text-lg font-bold text-[#1F1A14]">
                             {s.title}
                           </h3>
-                          <span className="text-xs font-semibold text-[#0F5C4C]">
+                          <span className="text-xs font-semibold text-[#0B5D4F]">
                             {s.tagline}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs sm:text-sm text-[#4A524C] leading-relaxed">
+                        <p className="mt-1 text-xs sm:text-sm text-[#3D352B] leading-relaxed">
                           {s.description}
                         </p>
                         {isSelected && (
-                          <ul className="flova-panel-enter mt-2.5 space-y-1 pt-2.5 border-t border-[#F0ECE1]">
+                          <ul className="flova-panel-enter mt-2.5 space-y-1 pt-2.5 border-t border-[#F5EEE0]">
                             {s.details.map((d, i) => (
-                              <li key={i} className="text-xs text-[#0F5C4C] flex items-center gap-2 font-medium">
+                              <li key={i} className="text-xs text-[#0B5D4F] flex items-center gap-2 font-medium">
                                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>

@@ -10,7 +10,7 @@ import { useProfile } from "../profile/useProfile";
 import { signOut } from "../services/auth";
 import { WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Button, Card, MoneyInput, Notice, Screen, Skeleton, cx } from "../ui/kit";
-import { IconLogout } from "../ui/icons";
+import { IconLogout, IconMic } from "../ui/icons";
 
 export function ProfileScreen() {
   const navigate = useNavigate();
@@ -197,6 +197,13 @@ export function ProfileScreen() {
         Save
       </Button>
 
+      <button
+        type="button"
+        onClick={() => navigate("/onboarding?redo=1")}
+        className="w-full min-h-[52px] rounded-[18px] bg-brand-700 text-white flex items-center justify-center gap-2 text-[16px] font-bold"
+      >
+        <IconMic size={18} /> Answer these by voice
+      </button>
       <button
         type="button"
         disabled={signingOut}

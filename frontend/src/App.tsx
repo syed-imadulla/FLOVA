@@ -9,6 +9,7 @@ import { ProfileProvider } from "./profile/ProfileProvider";
 import { RequireOnboarded } from "./profile/RequireOnboarded";
 import { AppLayout } from "./app/AppLayout";
 import { HomeScreen } from "./screens/HomeScreen";
+import { AdaptiveStatusBar } from "./app/statusBar";
 import { AndroidBackButton } from "./native/AndroidBackButton";
 import { AppUrlListener } from "./native/AppUrlListener";
 import { APP_START_PATH, IS_NATIVE_APP } from "./native/platform";
@@ -44,6 +45,9 @@ const InsightsScreen = lazy(() =>
 );
 const MoreScreen = lazy(() =>
   import("./screens/MoreScreen").then((m) => ({ default: m.MoreScreen }))
+);
+const VoiceCheckinScreen = lazy(() =>
+  import("./screens/VoiceCheckinScreen").then((m) => ({ default: m.VoiceCheckinScreen }))
 );
 const CheckinScreen = lazy(() =>
   import("./screens/CheckinScreen").then((m) => ({ default: m.CheckinScreen }))
@@ -123,6 +127,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AndroidBackButton />
+      <AdaptiveStatusBar />
       <AppUrlListener />
       <AuthProvider>
         <ProfileProvider>
@@ -140,6 +145,7 @@ export default function App() {
 
                 {/* Signed in, before onboarding */}
                 <Route path="/onboarding" element={<RequireAuth><OnboardingScreen /></RequireAuth>} />
+                <Route path="/checkin/voice" element={<RequireAuth><VoiceCheckinScreen /></RequireAuth>} />
 
                 {/* The app: one persistent layout with the bottom navbar; screens swap inside it. */}
                 <Route

@@ -4,6 +4,22 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-09
+
+### Added
+- **Voice onboarding**: pick one of five languages (English, Hindi, Kannada, Tamil, Telugu), then FLOVA asks short questions out loud and reads spoken replies. Unclear replies get a simpler question with examples; nothing is saved until the person says yes to the summary. Redo it from Profile → "Answer these by voice".
+- **Voice check-in**: right after onboarding, and from a new "Check in by voice" card on Home when today's check-in is not done, FLOVA asks for cash in hand, bank / UPI and money held for others, reads back the total and saves only after a yes (`/checkin/voice`).
+- **Spoken numbers and dates in all five languages** for voice follow-ups ("five hundred", "पांच सौ", "ಐನೂರು", "1.5 lakh", "9 तारीख", "20 ನೇ ತಾರೀಖು"); follow-up questions and confirmations are asked in the chosen language.
+- **Coming money and cash counts work offline** with local matching when FLOVA AI is unavailable.
+- **Website in the Haldi & Peacock look**: the landing page uses the app palette (peacock green, haldi, chalk cream, warm ink), and every phone mockup now shows the current app screens (Home with the peacock band and voice check-in card, the Speak screen, a bill set up by voice with the review sheet, and the voice cash count).
+
+### Fixed
+- **Dates taken as money**: "9th of December" given as an amount is refused and asked again; as a due date it is read correctly.
+- **Invented amounts**: AI candidates with an amount the person never said are dropped.
+- **"FLOVA AI is offline"** now shows the real reason (daily limit, too many requests, sign-in expired, no internet). The process-voice limit is raised to 40 per 10 minutes and 400 per day (`20261209000100_raise_voice_rate_limit.sql`).
+- **Status bar** now takes the actual colour of the top of every screen (read from the page on navigation and scroll) with matching light or dark icons, replacing the per-screen list.
+- **Onboarding reply bubble** no longer shows the previous answer under the next question, and replies appear sooner. Onboarding understands words the phone writes in local script ("स्विगी", "डेली", "मैं सैयद हूँ", "illa").
+
 ## [2.2.1] - 2026-12-08
 
 ### Fixed

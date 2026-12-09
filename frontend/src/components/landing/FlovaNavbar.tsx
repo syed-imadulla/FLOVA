@@ -58,8 +58,8 @@ export const FlovaNavbar: React.FC = () => {
 
   const pillSurface =
     scrolled || open
-      ? "bg-white/90 border-[#E5E2DC] shadow-[0_10px_32px_rgba(22,24,29,0.10)]"
-      : "bg-white/75 border-[#E5E2DC]/80 shadow-[0_6px_24px_rgba(22,24,29,0.06)]";
+      ? "bg-white/90 border-[#EADFCB] shadow-[0_10px_32px_rgba(31,26,20,0.10)]"
+      : "bg-white/75 border-[#EADFCB]/80 shadow-[0_6px_24px_rgba(31,26,20,0.06)]";
 
   return (
     <header className="fixed top-[calc(var(--sat)+12px)] left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pointer-events-none">
@@ -77,7 +77,7 @@ export const FlovaNavbar: React.FC = () => {
             className={`pointer-events-auto justify-self-start inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
             <img src="/favicon.svg" alt="FLOVA" className="h-7 w-7 rounded-full object-contain" />
-            <span className="text-[15px] font-black tracking-tight text-[#16181D]">FLOVA</span>
+            <span className="text-[15px] font-black tracking-tight text-[#1F1A14]">FLOVA</span>
           </Link>
 
           {/* Center: Main Navigation Capsule */}
@@ -94,8 +94,8 @@ export const FlovaNavbar: React.FC = () => {
                   onClick={() => scrollTo(l.id)}
                   className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12.5px] transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? "bg-[#0F5C4C] text-white font-bold shadow-xs"
-                      : "text-[#4A524C] font-semibold hover:text-[#16181D] hover:bg-black/[0.04]"
+                      ? "bg-[#0B5D4F] text-white font-bold shadow-xs"
+                      : "text-[#3D352B] font-semibold hover:text-[#1F1A14] hover:bg-black/[0.04]"
                   }`}
                 >
                   {l.label}
@@ -111,7 +111,7 @@ export const FlovaNavbar: React.FC = () => {
             {!session ? (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#16181D] transition-colors hover:bg-black/[0.04]"
+                className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#1F1A14] transition-colors hover:bg-black/[0.04]"
               >
                 Sign in
               </Link>
@@ -119,7 +119,7 @@ export const FlovaNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate(primary.to)}
-              className="flova-btn-motion inline-flex h-8 items-center rounded-full bg-[#0F5C4C] px-4 text-[12.5px] font-bold text-white shadow-xs hover:bg-[#0c4a3d] active:scale-[0.98] cursor-pointer"
+              className="flova-btn-motion inline-flex h-8 items-center rounded-full bg-[#0B5D4F] px-4 text-[12.5px] font-bold text-white shadow-xs hover:bg-[#08483D] active:scale-[0.98] cursor-pointer"
             >
               {primary.label}
             </button>
@@ -128,7 +128,7 @@ export const FlovaNavbar: React.FC = () => {
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#16181D] transition-colors hover:bg-black/[0.05] lg:hidden"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1F1A14] transition-colors hover:bg-black/[0.05] lg:hidden"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -139,14 +139,14 @@ export const FlovaNavbar: React.FC = () => {
 
         {/* Mobile dropdown capsule */}
         {open ? (
-          <div className="pointer-events-auto mt-2 w-full rounded-2xl border border-[#E5E2DC] bg-white/95 backdrop-blur-xl p-2 shadow-xl lg:hidden">
+          <div className="pointer-events-auto mt-2 w-full rounded-2xl border border-[#EADFCB] bg-white/95 backdrop-blur-xl p-2 shadow-xl lg:hidden">
             <div className="space-y-0.5">
               {LINKS.map((l) => (
                 <button
                   key={l.id}
                   type="button"
                   onClick={() => scrollTo(l.id)}
-                  className="flex h-10 w-full items-center rounded-xl px-3 text-left text-sm font-semibold text-[#2B302C] hover:bg-[#0F5C4C]/[0.06]"
+                  className="flex h-10 w-full items-center rounded-xl px-3 text-left text-sm font-semibold text-[#1F1A14] hover:bg-[#0B5D4F]/[0.06]"
                 >
                   {l.label}
                 </button>
@@ -155,7 +155,7 @@ export const FlovaNavbar: React.FC = () => {
                 <Link
                   to="/login"
                   onClick={() => setOpen(false)}
-                  className="mt-1 flex h-10 w-full items-center justify-center rounded-xl border border-[#E7E4DD] text-sm font-semibold text-[#16181D]"
+                  className="mt-1 flex h-10 w-full items-center justify-center rounded-xl border border-[#EADFCB] text-sm font-semibold text-[#1F1A14]"
                 >
                   Sign in
                 </Link>

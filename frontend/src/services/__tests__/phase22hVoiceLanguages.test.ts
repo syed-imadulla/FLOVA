@@ -1,0 +1,111 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { applyActionAnswer, actionQuestion, detectVoiceActions, readDateReply, type VoiceAction } from "../../voice/voiceActions";
+import { looksLikeDate, wordsToDigits } from "../../voice/spokenNumbers";
+import { localConfirmLine } from "../../voice/voiceActionText";
+
+const T = "2026-12-09";
+const G = { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null };
+type Bill = Extract<VoiceAction, { kind: "bill" }>;
+
+describe("Phase 22h: dates are dates, never money", () => {
+  const [emi] = detectVoiceActions("I have upcoming EMI", T, G).actions as Bill[];
+  it("a date reply to 'how much' is refused, so the amount is asked again", () => {
+    for (const r of ["9th of December", "9th of this month", "on the 9th", "9 तारीख", "ಡಿಸೆಂಬರ್ 9"]) {
+      assert.equal(applyActionAnswer(emi, "amount", r, T), null, r);
+      assert.ok(looksLikeDate(r), r);
+    }
+  });
+  it("the same replies answer 'when is it due'", () => {
+    for (const r of ["9th of December", "9th of this month", "ninth of December", "December 9th", "9 तारीख", "9 ನೇ ತಾರೀಖು", "9 ஆம் தேதி", "9 వ తేదీ"]) {
+      assert.equal((applyActionAnswer(emi, "dueDate", r, T) as Bill | null)?.dueDate, "2026-12-09", r);
+    }
+  });
+  it("reads today, tomorrow, next week and months in every language", () => {
+    assert.equal(readDateReply("कल", T), "2026-12-10");
+    assert.equal(readDateReply("ನಾಳೆ", T), "2026-12-10");
+    assert.equal(readDateReply("நாளை", T), "2026-12-10");
+    assert.equal(readDateReply("రేపు", T), "2026-12-10");
+    assert.equal(readDateReply("अगले हफ्ते", T), "2026-12-16");
+    assert.equal(readDateReply("ಮುಂದಿನ ತಿಂಗಳು", T), "2027-01-09");
+    assert.equal(readDateReply("20 दिसंबर", T), "2026-12-20");
+    assert.equal(readDateReply("டிசம்பர் 20", T), "2026-12-20");
+    assert.equal(readDateReply("3 महीने में", T), "2027-03-09");
+  });
+});
+
+describe("Phase 22h: spoken numbers", () => {
+  it("turns number words into digits in all languages", () => {
+    assert.equal(wordsToDigits("five hundred"), "500");
+    assert.equal(wordsToDigits("two thousand five hundred"), "2500");
+    assert.equal(wordsToDigits("1.5 lakh"), "150000");
+    assert.equal(wordsToDigits("पांच सौ"), "500");
+    assert.equal(wordsToDigits("दो हजार"), "2000");
+    assert.equal(wordsToDigits("ಐನೂರು"), "500");
+    assert.equal(wordsToDigits("ಎರಡು ಸಾವಿರ"), "2000");
+    assert.equal(wordsToDigits("ஐநூறு"), "500");
+    assert.equal(wordsToDigits("ఐదు వందలు"), "500");
+    assert.equal(wordsToDigits("ek hazaar"), "1000");
+  });
+  it("keeps small words that are not money", () => {
+    assert.equal(wordsToDigits("I have one bill"), "I have one bill");
+    assert.equal(wordsToDigits("Ravi ke saath gaya"), "Ravi ke saath gaya");
+  });
+  it("a spoken amount answers 'how much'", () => {
+    const [emi] = detectVoiceActions("I have upcoming EMI", T, G).actions;
+    assert.equal((applyActionAnswer(emi, "amount", "five thousand", T) as Bill).amountPaise, 500000);
+    assert.equal((applyActionAnswer(emi, "amount", "पांच हजार", T) as Bill).amountPaise, 500000);
+  });
+});
+
+describe("Phase 22h: questions and confirmations in the person's language", () => {
+  const [emi] = detectVoiceActions("I have upcoming EMI", T, G).actions;
+  it("asks in the person's language and keeps EMI in capitals in English", () => {
+    assert.equal(actionQuestion(emi, "dueDate"), "When is the EMI due?");
+    assert.equal(actionQuestion(emi, "amount"), "How much is the EMI?");
+    assert.equal(actionQuestion(emi, "dueDate", "hi"), "EMI कब भरना है?");
+    assert.equal(actionQuestion(emi, "dueDate", "kn"), "EMI ಯಾವಾಗ ಕಟ್ಟಬೇಕು?");
+    assert.equal(actionQuestion(emi, "dueDate", "ta"), "EMI எப்போது கட்ட வேண்டும்?");
+    assert.equal(actionQuestion(emi, "dueDate", "te"), "EMI ఎప్పుడు కట్టాలి?");
+  });
+  it("confirm lines in each language, English handled by the caller", () => {
+    assert.match(localConfirmLine("kn", 1, "EMI ₹5,000")!, /ಹೌದು/);
+    assert.match(localConfirmLine("hi", 3, "")!, /3/);
+    assert.equal(localConfirmLine("en", 1, "x"), null);
+  });
+  it("Indian-language yes and once answer the repeat question", () => {
+    const b = { ...emi, amountPaise: 500000, dueDate: "2026-12-20" } as Bill;
+    assert.deepEqual((applyActionAnswer(b, "repeat", "ಹೌದು", T) as Bill).repeat, { unit: "month", every: 1 });
+    assert.deepEqual((applyActionAnswer(b, "repeat", "हर महीने", T) as Bill).repeat, { unit: "month", every: 1 });
+    assert.deepEqual((applyActionAnswer(b, "repeat", "ஒரு முறை", T) as Bill).skipped, ["repeat"]);
+  });
+});
+
+describe("Phase 22h: the voice screen answers the open question first", () => {
+  const voice = readFileSync(new URL("../../screens/VoiceScreen.tsx", import.meta.url), "utf8");
+  it("only a sentence with its own money word becomes a new entry while asking", () => {
+    assert.match(voice, /const isStrongStatement = isNewStatement && STRONG_RECORD_RE\.test\(text\);/);
+    assert.match(voice, /cur\.actionAsk && !isStrongStatement && !wantsCancel && answerAction\(text, spoken, l\)/);
+    assert.match(voice, /localRetryPrefix\(l\) \+ batchPromptLine\(cur, l\)/);
+  });
+  it("drops entries whose amount was never said", () => {
+    assert.match(voice, /const spokenAmounts = amountsSaid\(said\);/);
+  });
+});
+
+describe("Phase 22h: coming money and cash count work without the online helper", () => {
+  it("reads coming money with who and when, and asks what is missing", () => {
+    const [p] = detectVoiceActions("Swiggy will pay me 3000 on Friday", T, G).actions;
+    assert.equal(p.kind, "payout");
+    assert.deepEqual(p.kind === "payout" && [p.amountPaise, p.source, p.expectedDate], [300000, "Swiggy", "2026-12-11"]);
+    const [q] = detectVoiceActions("3000 payment is coming", T, G).actions;
+    assert.equal(q.kind, "payout");
+    assert.ok(!detectVoiceActions("Ravi will pay me back 500", T, G).actions.some((a) => a.kind === "payout"));
+  });
+  it("reads a cash count, and never a spend as one", () => {
+    const [c] = detectVoiceActions("I have 800 cash and 2000 in bank", T, G).actions;
+    assert.deepEqual(c.kind === "cash" && [c.cashPaise, c.bankPaise], [80000, 200000]);
+    assert.equal(detectVoiceActions("spent 200 cash on tea", T, G).actions.length, 0);
+  });
+});

@@ -1,228 +1,413 @@
-// Onboarding — how you earn. Occupation, income behaviour and payout timing are separate
-// questions, and empty spending estimates stay unknown (never assumed to be 0).
-import { useEffect, useRef, useState } from "react";
+// Onboarding by voice. First the person picks a language; then FLOVA asks a few short questions out
+// loud in that language and listens for spoken answers (typing works too). A reply it does not
+// understand gets a simpler question with examples. Nothing is saved until the person says "yes" to the
+// summary. Empty spending answers stay unknown (never ₹0).
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { paiseToInput } from "../app/moneyText";
 import { PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS } from "../app/profileLabels";
 import { useDataVersion } from "../data/DataVersionProvider";
-import { toPaiseOrNull } from "../lib/money";
-import { parseOptionalRupees } from "../profile/parseRupees";
+import { formatINR, toPaiseOrNull } from "../lib/money";
+import {
+  EMPTY_ANSWERS,
+  ONB_LANGS,
+  isOptionalStep,
+  lines,
+  localValue,
+  nextStep,
+  questionFor,
+  readAnswer,
+  readChangeTarget,
+  readLanguage,
+  readYesNo,
+  retryFor,
+  stepsFor,
+  stripEcho,
+  type OnbAnswers,
+  type OnbLang,
+  type OnbStep,
+} from "../onboarding/voiceOnboarding";
 import { useProfile } from "../profile/useProfile";
-import { INCOME_VARIABILITIES, PAYOUT_PATTERNS, WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
-import { Button, Card, Field, MoneyInput, Notice, SelectInput, Splash, TextInput, cx } from "../ui/kit";
-import { IconCheck, IconShield } from "../ui/icons";
+import { createTtsController } from "../services/tts";
+import { PAYOUT_PATTERNS, WORK_PROFILES, type PayoutPattern, type WorkProfile } from "../types/contracts";
+import { Splash, cx } from "../ui/kit";
+import { IconCheck, IconKeyboard, IconMic } from "../ui/icons";
+import { useSpeechToText } from "../voice/useSpeechToText";
+
+const LANG_KEY = "flova.voiceLanguage";
+
+type Phase = "language" | "talk";
+
+/** Short row names for the summary card, in the person's language. */
+const ROW: Record<OnbLang, Record<"name" | "work" | "payout" | "variability" | "cod" | "living" | "workCost" | "cushion" | "unknown", string>> = {
+  en: { name: "Name", work: "Work", payout: "Paid", variability: "Income", cod: "Cash for others", living: "Home, per day", workCost: "Work, per day", cushion: "Keep safe", unknown: "Not sure" },
+  hi: { name: "नाम", work: "काम", payout: "पैसे मिलते हैं", variability: "कमाई", cod: "दूसरों का कैश", living: "घर, रोज़", workCost: "काम, रोज़", cushion: "बचाकर रखना", unknown: "पता नहीं" },
+  kn: { name: "ಹೆಸರು", work: "ಕೆಲಸ", payout: "ಹಣ ಸಿಗೋದು", variability: "ಸಂಪಾದನೆ", cod: "ಬೇರೆಯವರ ಕ್ಯಾಶ್", living: "ಮನೆ, ದಿನಕ್ಕೆ", workCost: "ಕೆಲಸ, ದಿನಕ್ಕೆ", cushion: "ಉಳಿಸಿಡೋದು", unknown: "ಗೊತ್ತಿಲ್ಲ" },
+  ta: { name: "பெயர்", work: "வேலை", payout: "பணம் கிடைப்பது", variability: "வருமானம்", cod: "மற்றவர் பணம்", living: "வீடு, தினமும்", workCost: "வேலை, தினமும்", cushion: "சேமிப்பு", unknown: "தெரியாது" },
+  te: { name: "పేరు", work: "పని", payout: "డబ్బు వచ్చేది", variability: "సంపాదన", cod: "ఇతరుల డబ్బు", living: "ఇల్లు, రోజుకు", workCost: "పని, రోజుకు", cushion: "దాచేది", unknown: "తెలియదు" },
+};
+
+const UI: Record<OnbLang, { listening: string; speaking: string; tap: string; type: string; send: string; skip: string; save: string; change: string; saving: string; choose: string }> = {
+  en: { listening: "Listening…", speaking: "FLOVA is speaking", tap: "Tap the mic and answer", type: "Type instead", send: "Send", skip: "Skip", save: "Yes, save", change: "Tap a line to change it", saving: "Saving…", choose: "Choose your language" },
+  hi: { listening: "सुन रहा हूँ…", speaking: "FLOVA बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", send: "भेजें", skip: "छोड़ें", save: "हाँ, सेव करें", change: "बदलने के लिए लाइन दबाएं", saving: "सेव हो रहा है…", choose: "Choose your language" },
+  kn: { listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "FLOVA ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", send: "ಕಳುಹಿಸಿ", skip: "ಬಿಡಿ", save: "ಹೌದು, ಉಳಿಸಿ", change: "ಬದಲಾಯಿಸಲು ಸಾಲು ಒತ್ತಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", choose: "Choose your language" },
+  ta: { listening: "கேட்கிறேன்…", speaking: "FLOVA பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", send: "அனுப்பு", skip: "தவிர்", save: "ஆமாம், சேமி", change: "மாற்ற வரியை அழுத்துங்கள்", saving: "சேமிக்கிறது…", choose: "Choose your language" },
+  te: { listening: "వింటున్నాను…", speaking: "FLOVA మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", send: "పంపు", skip: "వదిలేయి", save: "అవును, సేవ్ చేయి", change: "మార్చడానికి లైన్ నొక్కండి", saving: "సేవ్ అవుతోంది…", choose: "Choose your language" },
+};
+
+const YES_NO: Record<OnbLang, [string, string]> = { en: ["Yes", "No"], hi: ["हाँ", "नहीं"], kn: ["ಹೌದು", "ಇಲ್ಲ"], ta: ["ஆமாம்", "இல்லை"], te: ["అవును", "లేదు"] };
+
+/** Tap answers, shown only after a spoken reply was not understood. */
+function tapChoices(step: OnbStep, lang: OnbLang): Array<{ label: string; reply: string }> {
+  if (step === "work") return WORK_PROFILES.map((w: WorkProfile) => ({ label: `${WORK_LABELS[w].icon} ${WORK_LABELS[w].label}`, reply: w === "other" ? "other" : WORK_LABELS[w].label }));
+  if (step === "payout") return PAYOUT_PATTERNS.filter((p: PayoutPattern) => p !== "milestone").map((p) => ({ label: PAYOUT_LABELS[p], reply: p === "per_job" ? "after each job" : p === "variable" ? "different times" : PAYOUT_LABELS[p] }));
+  if (step === "variability") return [
+    { label: VARIABILITY_LABELS.regular, reply: "same" },
+    { label: VARIABILITY_LABELS.variable, reply: "it changes" },
+    { label: VARIABILITY_LABELS.seasonal, reply: "season" },
+    { label: VARIABILITY_LABELS.unpredictable, reply: "hard to say" },
+  ];
+  if (step === "cod") return [{ label: YES_NO[lang][0], reply: "yes" }, { label: YES_NO[lang][1], reply: "no" }];
+  return [];
+}
 
 export function OnboardingScreen() {
   const navigate = useNavigate();
   const { bump } = useDataVersion();
   const { profile, save, loading } = useProfile();
-  const [step, setStep] = useState<1 | 2>(1);
-  const [name, setName] = useState("");
-  const [work, setWork] = useState<WorkProfile>("other");
-  const [variability, setVariability] = useState<IncomeVariability>("variable");
-  const [payout, setPayout] = useState<PayoutPattern>("weekly");
-  const [cod, setCod] = useState(false);
-  const [living, setLiving] = useState("");
-  const [workCost, setWorkCost] = useState("");
-  const [cushion, setCushion] = useState("");
-  const [errs, setErrs] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
-  const submittingRef = useRef(false);
-  const [saveErr, setSaveErr] = useState<string | null>(null);
+  const speech = useSpeechToText();
+  const ttsRef = useRef<ReturnType<typeof createTtsController> | null>(null);
+  if (!ttsRef.current) ttsRef.current = createTtsController();
 
+  const [phase, setPhase] = useState<Phase>("language");
+  const [lang, setLang] = useState<OnbLang>("en");
+  const [step, setStep] = useState<OnbStep>("name");
+  const [answers, setAnswers] = useState<OnbAnswers>(EMPTY_ANSWERS);
+  const [said, setSaid] = useState<string>(""); // what FLOVA is saying now
+  const [heard, setHeard] = useState<string>(""); // the person's last reply
+  const [misses, setMisses] = useState(0);
+  const [speaking, setSpeaking] = useState(false);
+  const [typing, setTyping] = useState(!speech.supported);
+  const [typed, setTyped] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveErr, setSaveErr] = useState<string | null>(null);
+  const handledRef = useRef("");
+  const aliveRef = useRef(true);
+
+  // "/onboarding?redo=1" (from Profile) answers the questions again by voice; otherwise a finished
+  // onboarding goes straight to the app.
+  const redo = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("redo") === "1";
   useEffect(() => {
-    if (!profile) return;
-    if (profile.onboarding_completed) {
-      navigate("/app", { replace: true });
-      return;
-    }
-    setName(profile.display_name ?? "");
-    setWork(profile.work_profile);
-    setVariability(profile.income_variability ?? "variable");
-    setPayout(profile.payout_pattern);
-    setCod(!!profile.handles_cod);
-    setLiving(paiseToInput(toPaiseOrNull(profile.daily_living_estimate)));
-    setWorkCost(paiseToInput(toPaiseOrNull(profile.daily_work_estimate)));
-    setCushion(paiseToInput(toPaiseOrNull(profile.safe_runway_buffer)));
+    if (profile?.onboarding_completed && !redo) navigate("/app", { replace: true });
+  }, [profile, navigate, redo]);
+
+  // Start from what the profile already holds, so skipping a question never clears an answer.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (!profile || prefilled.current) return;
+    prefilled.current = true;
+    const paise = (v: Parameters<typeof toPaiseOrNull>[0]) => toPaiseOrNull(v);
+    setAnswers({
+      name: profile.display_name?.trim() || null,
+      work: profile.onboarding_completed ? profile.work_profile : null,
+      payout: profile.onboarding_completed ? profile.payout_pattern : null,
+      variability: profile.onboarding_completed ? profile.income_variability ?? null : null,
+      cod: profile.onboarding_completed ? !!profile.handles_cod : null,
+      living: paise(profile.daily_living_estimate),
+      workCost: paise(profile.daily_work_estimate),
+      cushion: paise(profile.safe_runway_buffer),
+    });
   }, [profile]);
 
-  async function submit(opts?: { skipEstimates?: boolean }) {
-    if (saving || submittingRef.current) return;
-    const skip = !!opts?.skipEstimates;
-    const l = skip ? { ok: true as const, paise: null } : parseOptionalRupees(living);
-    const w = skip ? { ok: true as const, paise: null } : parseOptionalRupees(workCost);
-    const c = skip ? { ok: true as const, paise: null } : parseOptionalRupees(cushion);
-    const e: Record<string, string> = {};
-    if (!l.ok) e.living = l.message;
-    if (!w.ok) e.work = w.message;
-    if (!c.ok) e.cushion = c.message;
-    setErrs(e);
-    if (!l.ok || !w.ok || !c.ok) return;
-    submittingRef.current = true;
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      ttsRef.current?.stop();
+      speech.reset();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const listen = useCallback(
+    (l: OnbLang) => {
+      if (!speech.supported || !aliveRef.current) return;
+      handledRef.current = "";
+      speech.start(l, { silenceMs: 1100, maxSeconds: 20, noSpeechMs: 8000, quiet: true });
+    },
+    [speech]
+  );
+
+  /** Say a line, then open the mic for the answer. */
+  const say = useCallback(
+    async (text: string, l: OnbLang, thenListen = true) => {
+      speech.reset();
+      setSaid(text);
+      setSpeaking(true);
+      await ttsRef.current!.speak(text, l);
+      if (!aliveRef.current) return;
+      setSpeaking(false);
+      // The phone's speaker can still be finishing the last word: wait before opening the mic,
+      // or FLOVA hears itself.
+      if (thenListen) setTimeout(() => aliveRef.current && listen(l), 600);
+    },
+    [listen, speech]
+  );
+
+  function chooseLanguage(l: OnbLang) {
+    setLang(l);
+    try {
+      localStorage.setItem(LANG_KEY, l);
+    } catch {
+      /* private mode: the choice still holds for this visit */
+    }
+    setPhase("talk");
+    setStep("name");
+    setMisses(0);
+    void say(`${lines(l).welcome} ${questionFor("name", l)}`, l);
+  }
+
+  async function finish(final: OnbAnswers) {
+    if (saving) return;
     setSaving(true);
     setSaveErr(null);
     try {
       await save({
-        display_name: name.trim() || null,
-        work_profile: work,
-        income_variability: variability,
-        payout_pattern: payout,
-        handles_cod: cod,
-        daily_living_estimate: l.paise,
-        daily_work_estimate: w.paise,
-        safe_runway_buffer: c.paise,
+        display_name: final.name,
+        work_profile: final.work ?? "other",
+        income_variability: final.variability ?? "variable",
+        payout_pattern: final.payout ?? "variable",
+        handles_cod: !!final.cod,
+        daily_living_estimate: final.living,
+        daily_work_estimate: final.workCost,
+        safe_runway_buffer: final.cushion,
         onboarding_completed: true,
       });
       bump();
-      navigate("/app", { replace: true });
+      await say(lines(lang).saved, lang, false);
+      // First time: count the money by voice straight away, in the same language.
+      navigate(redo ? "/app" : "/checkin/voice?first=1", { replace: true });
     } catch (er) {
       setSaveErr(er instanceof Error ? er.message : "Could not save");
-    } finally {
-      submittingRef.current = false;
       setSaving(false);
     }
   }
 
+  function goTo(next: OnbStep, prefix = "") {
+    setStep(next);
+    setMisses(0);
+    setHeard(""); // a new question starts with no old reply on screen
+    const q = questionFor(next, lang);
+    void say(prefix ? `${prefix} ${q}` : q, lang);
+  }
+
+  function handleReply(text: string) {
+    const reply = text.trim();
+    if (!reply || saving) return;
+    setHeard(reply);
+
+    if (step === "summary") {
+      const target = readChangeTarget(reply);
+      if (target) return goTo(target);
+      const yn = readYesNo(reply);
+      if (yn === true) return void finish(answers);
+      if (yn === false) return void say(lines(lang).change, lang);
+      return void say(lines(lang).confirmRetry, lang);
+    }
+
+    const r = readAnswer(step, reply, answers, lang);
+    if (r.ok) {
+      // "Skip" keeps an answer the profile already had; it never wipes it.
+      const merged = { ...r.answers };
+      for (const k of Object.keys(merged) as Array<keyof OnbAnswers>) {
+        if (merged[k] === null && answers[k] !== null) (merged as Record<string, unknown>)[k] = answers[k];
+      }
+      setAnswers(merged);
+      return goTo(nextStep(step, merged), r.ack);
+    }
+    const n = misses + 1;
+    setMisses(n);
+    // Two misses on a question that can be left out: move on rather than loop.
+    if (n >= 2 && isOptionalStep(step)) return goTo(nextStep(step, answers));
+    void say(retryFor(step, lang), lang);
+  }
+
+  // A finished spoken reply.
+  useEffect(() => {
+    if (speech.status !== "done") return;
+    const t = speech.finalText.trim();
+    if (!t || handledRef.current === t) return;
+    handledRef.current = t;
+    if (phase === "language") {
+      const l = readLanguage(t);
+      if (l) chooseLanguage(l);
+      return;
+    }
+    // Use the whole reply when it already answers; strip echoed question words only when it does not
+    // ("after each job" repeats the question's own words and must stay whole).
+    const cut = stripEcho(t, said);
+    const whole = step === "summary" || readAnswer(step, t, answers, lang).ok;
+    handleReply(whole || cut === t ? t : cut);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech.status, speech.finalText]);
+
   if (loading || (!profile && !saveErr)) return <Splash />;
+
+  const steps = stepsFor(answers);
+  const at = Math.max(0, steps.indexOf(step));
+  const listening = speech.status === "listening";
+  const ui = UI[lang];
+  // While listening, show only what is being said now (final words plus live words); never the
+  // previous answer.
+  const bubble = listening ? `${speech.finalText} ${speech.interim}`.trim() : heard;
+  const choices = phase === "talk" && misses > 0 ? tapChoices(step, lang) : [];
 
   return (
     <div className="flova-app min-h-dvh bg-[#F1E8D6] text-ink antialiased">
-      <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas px-4 pt-8 pb-10 space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="FLOVA" className="w-11 h-11 rounded-2xl object-contain shadow-xs" />
-            <span className="text-xl font-black text-brand-800">FLOVA</span>
-          </div>
-          <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-800">
-            Step {step} of 2
-          </span>
-        </div>
+      <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-canvas px-5 pt-[calc(env(safe-area-inset-top)+20px)] pb-[calc(env(safe-area-inset-bottom)+20px)] flex flex-col">
+        <header className="flex items-center gap-3">
+          <img src="/favicon.svg" alt="" className="w-9 h-9 rounded-xl object-contain" />
+          <span className="font-display text-[20px] font-black text-brand-800">FLOVA</span>
+          {phase === "talk" ? (
+            <div className="ml-auto flex gap-1.5" aria-label={`Question ${at + 1} of ${steps.length}`}>
+              {steps.map((s, i) => (
+                <span key={s} className={cx("h-1.5 rounded-full transition-all", i <= at ? "w-5 bg-brand-700" : "w-1.5 bg-line")} />
+              ))}
+            </div>
+          ) : null}
+        </header>
 
-        <div>
-          <h1 className="text-[24px] leading-8 font-bold text-ink">
-            {step === 1
-              ? profile?.onboarding_completed
-                ? "Update how you earn"
-                : "Tell FLOVA how you earn"
-              : "Optional daily estimates"}
-          </h1>
-          <p className="mt-1 text-[14px] text-ink-muted">
-            {step === 1
-              ? "Built for irregular income. You can change all of this later in Profile."
-              : "These help FLOVA estimate your 7-day runway and Safe-to-Spend. Skip anything you're unsure about — empty fields stay unknown (never ₹0)."}
-          </p>
-        </div>
-
-        {step === 1 ? (
-          <>
-            <Card className="p-4">
-              <Field label="Your name (optional)">{(id) => <TextInput id={id} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Name" />}</Field>
-            </Card>
-
-            <section className="space-y-2">
-              <h2 className="px-1 text-[15px] font-bold text-ink">What kind of work do you do?</h2>
-              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Main work">
-                {WORK_PROFILES.map((w) => {
-                  const on = work === w;
-                  return (
-                    <button
-                      key={w}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      onClick={() => setWork(w)}
-                      className={cx(
-                        "relative h-[92px] rounded-2xl border px-1.5 flex flex-col items-center justify-center gap-1 text-center transition-colors",
-                        on ? "border-brand-700 bg-brand-50" : "border-line bg-white hover:border-brand-200"
-                      )}
-                    >
-                      {on ? (
-                        <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-brand-700 text-white flex items-center justify-center">
-                          <IconCheck size={12} strokeWidth={3} />
-                        </span>
-                      ) : null}
-                      <span className="text-2xl" aria-hidden="true">{WORK_LABELS[w].icon}</span>
-                      <span className={cx("text-[12px] leading-4 font-semibold", on ? "text-brand-900" : "text-ink-soft")}>{WORK_LABELS[w].label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <Card className="p-4 space-y-4">
-              <Field label="How does your income behave?">
-                {(id) => (
-                  <SelectInput id={id} value={variability} onChange={(e) => setVariability(e.target.value as IncomeVariability)}>
-                    {INCOME_VARIABILITIES.map((v) => (
-                      <option key={v} value={v}>
-                        {VARIABILITY_LABELS[v]}
-                      </option>
-                    ))}
-                  </SelectInput>
-                )}
-              </Field>
-              <Field label="When do you usually get paid?">
-                {(id) => (
-                  <SelectInput id={id} value={payout} onChange={(e) => setPayout(e.target.value as PayoutPattern)}>
-                    {PAYOUT_PATTERNS.map((p) => (
-                      <option key={p} value={p}>
-                        {PAYOUT_LABELS[p]}
-                      </option>
-                    ))}
-                  </SelectInput>
-                )}
-              </Field>
-              <label className="flex items-start gap-3 rounded-xl bg-[#F5EEE0] p-3 cursor-pointer">
-                <input type="checkbox" className="mt-0.5 h-5 w-5 accent-brand-700" checked={cod} onChange={(e) => setCod(e.target.checked)} />
-                <span className="text-[13px] text-ink-soft">
-                  <b className="text-ink">I collect cash for others (COD)</b>
-                  <br />
-                  Off unless you turn it on. That money is never counted as yours.
-                </span>
-              </label>
-            </Card>
-
-            <Button onClick={() => setStep(2)}>
-              Continue
-            </Button>
-          </>
+        {phase === "language" ? (
+          <main className="flex-1 flex flex-col justify-center py-8">
+            <h1 className="font-display text-[28px] leading-9 font-bold text-ink">{ui.choose}</h1>
+            <p className="mt-1 text-[15px] text-ink-muted">FLOVA will talk to you in this language.</p>
+            <div className="mt-6 space-y-2.5">
+              {ONB_LANGS.map((l) => (
+                <button
+                  key={l.value}
+                  type="button"
+                  onClick={() => chooseLanguage(l.value)}
+                  className="w-full min-h-[64px] rounded-[20px] bg-white border-[1.5px] border-line px-5 flex items-center justify-between text-left active:scale-[0.99] hover:border-brand-300"
+                >
+                  <span className="font-display text-[21px] font-bold text-ink">{l.label}</span>
+                  <span className="text-[15px] text-ink-muted">{l.hello}</span>
+                </button>
+              ))}
+            </div>
+          </main>
         ) : (
           <>
-            <section className="space-y-2">
-              <h2 className="px-1 text-[15px] font-bold text-ink">Your usual daily spending</h2>
-              <Card className="p-4 space-y-4">
-                <Field label="Living costs per day" hint="Food, home, personal. Leave empty if unsure." error={errs.living}>
-                  {(id) => <MoneyInput id={id} value={living} onChange={setLiving} invalid={!!errs.living} />}
-                </Field>
-                <Field label="Work costs per day" hint="Fuel, phone, tools, supplies" error={errs.work}>
-                  {(id) => <MoneyInput id={id} value={workCost} onChange={setWorkCost} invalid={!!errs.work} />}
-                </Field>
-                <Field label="Safety cushion (optional)" hint="Money to keep aside for emergencies" error={errs.cushion}>
-                  {(id) => <MoneyInput id={id} value={cushion} onChange={setCushion} invalid={!!errs.cushion} />}
-                </Field>
-              </Card>
-            </section>
+            <main className="flex-1 flex flex-col justify-center py-8 gap-5">
+              <p aria-live="polite" className="font-display text-[26px] leading-[34px] font-bold text-ink">
+                {said}
+              </p>
 
-            {saveErr ? <Notice tone="danger">{saveErr}</Notice> : null}
-            <div className="space-y-2.5">
-              <Button onClick={() => submit()} loading={saving}>
-                {profile?.onboarding_completed ? "Save" : "Start using FLOVA"}
-              </Button>
-              <div className="grid grid-cols-2 gap-2.5">
-                <Button variant="secondary" onClick={() => setStep(1)} disabled={saving}>
-                  Back
-                </Button>
-                <Button variant="ghost" onClick={() => submit({ skipEstimates: true })} disabled={saving}>
-                  Skip for now
-                </Button>
+              {step === "summary" ? (
+                <div className="rounded-[22px] bg-white border-[1.5px] border-line divide-y divide-line overflow-hidden">
+                  {(
+                    [
+                      ["name", "name", answers.name ?? "—"],
+                      ["work", "work", answers.work ? localValue(lang, "work", answers.work) ?? WORK_LABELS[answers.work].label : "—"],
+                      ["payout", "payout", answers.payout ? localValue(lang, "payout", answers.payout) ?? PAYOUT_LABELS[answers.payout] : "—"],
+                      ["variability", "variability", answers.variability ? localValue(lang, "variability", answers.variability) ?? VARIABILITY_LABELS[answers.variability] : "—"],
+                      ...(steps.includes("cod") ? [["cod", "cod", YES_NO[lang][answers.cod ? 0 : 1]]] : []),
+                      ["living", "living", answers.living !== null ? formatINR(answers.living) : ROW[lang].unknown],
+                      ["workCost", "workCost", answers.workCost !== null ? formatINR(answers.workCost) : ROW[lang].unknown],
+                      ["cushion", "cushion", answers.cushion !== null ? formatINR(answers.cushion) : ROW[lang].unknown],
+                    ] as Array<[keyof (typeof ROW)["en"], OnbStep, string]>
+                  ).map(([label, target, value]) => (
+                    <button key={label} type="button" onClick={() => goTo(target)} className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left active:bg-canvas">
+                      <span className="text-[14px] text-ink-muted">{ROW[lang][label]}</span>
+                      <span className="text-[16px] font-semibold text-ink text-right">{value}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
+              {bubble ? (
+                <p className="self-end max-w-[85%] rounded-[18px] rounded-br-md bg-brand-50 px-4 py-2.5 text-[17px] text-brand-900">
+                  {bubble}
+                </p>
+              ) : null}
+
+              {choices.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {choices.map((c) => (
+                    <button key={c.label} type="button" onClick={() => handleReply(c.reply)} className="min-h-[44px] rounded-full border-[1.5px] border-line bg-white px-4 text-[15px] font-semibold text-ink active:scale-[0.98]">
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
+              {saveErr ? <p className="text-[14px] text-terra-700">{saveErr}</p> : null}
+            </main>
+
+            <footer className="flex flex-col items-center gap-3">
+              {step === "summary" ? (
+                <button type="button" disabled={saving} onClick={() => void finish(answers)} className="w-full min-h-[56px] rounded-[20px] bg-brand-700 text-white font-display text-[18px] font-bold flex items-center justify-center gap-2 disabled:opacity-60">
+                  <IconCheck size={20} strokeWidth={3} /> {saving ? ui.saving : ui.save}
+                </button>
+              ) : null}
+
+              {typing ? (
+                <form
+                  className="w-full flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!typed.trim()) return;
+                    ttsRef.current?.stop();
+                    speech.reset();
+                    handleReply(typed);
+                    setTyped("");
+                  }}
+                >
+                  <input
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                    aria-label={said}
+                    className="flex-1 min-w-0 h-[52px] rounded-[16px] border-[1.5px] border-line bg-white px-4 text-[17px] outline-none focus:border-brand-700"
+                  />
+                  <button type="submit" className="h-[52px] px-5 rounded-[16px] bg-brand-700 text-white font-bold">
+                    {ui.send}
+                  </button>
+                </form>
+              ) : null}
+
+              {speech.supported ? (
+                <button
+                  type="button"
+                  aria-label={listening ? ui.listening : ui.tap}
+                  onClick={() => {
+                    if (listening) return speech.stop();
+                    ttsRef.current?.stop();
+                    setSpeaking(false);
+                    listen(lang);
+                  }}
+                  className={cx(
+                    "w-[76px] h-[76px] rounded-full flex items-center justify-center transition-all active:scale-95",
+                    listening ? "bg-haldi-500 text-ink shadow-[0_0_0_10px_rgba(242,183,5,0.25)]" : "bg-brand-700 text-white"
+                  )}
+                >
+                  <IconMic size={30} />
+                </button>
+              ) : null}
+              <p className="text-[14px] text-ink-muted min-h-[20px]">{listening ? ui.listening : speaking ? ui.speaking : ui.tap}</p>
+
+              <div className="flex items-center gap-5 text-[15px] font-semibold text-brand-800">
+                {!typing ? (
+                  <button type="button" onClick={() => setTyping(true)} className="inline-flex items-center gap-1.5 min-h-[40px]">
+                    <IconKeyboard size={17} /> {ui.type}
+                  </button>
+                ) : null}
+                {isOptionalStep(step) ? (
+                  <button type="button" onClick={() => goTo(nextStep(step, answers))} className="min-h-[40px]">
+                    {ui.skip}
+                  </button>
+                ) : null}
               </div>
-            </div>
+            </footer>
           </>
         )}
-
-        <p className="flex items-center justify-center gap-1.5 text-[11.5px] text-ink-faint">
-          <IconShield size={14} /> No bank passwords or UPI PINs. Ever.
-        </p>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export const FlovaLandingPage: React.FC = () => {
   const bottomSettled = useSettledAtTop(bottomRef);
 
   return (
-    <div className="flova-landing min-h-screen bg-[#FAF7F2] text-[#16181D] font-sans selection:bg-[#0F5C4C] selection:text-white">
+    <div className="flova-landing min-h-screen bg-[#FBF6EC] text-[#1F1A14] font-sans selection:bg-[#0B5D4F] selection:text-white">
       {/* 1. Top Navigation Bar */}
       <FlovaNavbar />
 
@@ -46,7 +46,7 @@ export const FlovaLandingPage: React.FC = () => {
       {/* 9. Bottom CTA + Footer together fill one full 100svh screen at any viewport height */}
       <div
         ref={bottomRef}
-        className={`relative z-[17] min-h-[100svh] flex flex-col justify-between bg-[#0F5C4C] shadow-[0_-20px_50px_rgba(10,30,24,0.20)] overflow-hidden transition-[border-radius] duration-200 ${
+        className={`relative z-[17] min-h-[100svh] flex flex-col justify-between bg-[#0B5D4F] shadow-[0_-20px_50px_rgba(31,26,20,0.20)] overflow-hidden transition-[border-radius] duration-200 ${
           bottomSettled ? "rounded-t-none" : "rounded-t-2xl sm:rounded-t-3xl"
         }`}
       >

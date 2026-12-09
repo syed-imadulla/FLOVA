@@ -275,7 +275,7 @@ await expectError(`insert into public.transactions (type, amount, category) valu
 const configs = await db.query(`select function_name, short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs order by function_name`);
 ok(configs.rows.length === 3 && configs.rows[0].function_name === "ask-flova" && configs.rows[1].function_name === "extract-receipt" && configs.rows[2].function_name === "process-voice", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt and process-voice");
 ok(configs.rows[0].short_max_calls === 30 && configs.rows[0].daily_max_calls === 200, "SEC-03: ask-flova has its own bucket (30 per 10 min, 200 per day)");
-ok(configs.rows[2].short_max_calls === 10 && configs.rows[2].daily_max_calls === 50, "SEC-03: process-voice limits unchanged (10 per 10 min, 50 per day)");
+ok(configs.rows[2].short_max_calls === 40 && configs.rows[2].daily_max_calls === 400, "SEC-03: process-voice limits raised (40 per 10 min, 400 per day; 20261209000100)");
 
 // 2. Anon cannot execute check_and_consume_rate_limit
 await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false); set role anon;`);
@@ -287,17 +287,17 @@ await asError("", `select public.check_and_consume_rate_limit('process-voice')`,
 // 4. Invalid function name rejected
 await asError(A, `select public.check_and_consume_rate_limit('unknown-malicious-func')`, "SEC-03: unconfigured function name rejected");
 
-// 5. User A consumes quota for process-voice up to short window limit (10)
+// 5. User A consumes quota for process-voice up to short window limit (40)
 let lastResA = null;
-for (let i = 1; i <= 10; i++) {
+for (let i = 1; i <= 40; i++) {
   const r = await as(A, `select public.check_and_consume_rate_limit('process-voice') as res`);
   lastResA = r.rows[0]?.res;
-  ok(lastResA && lastResA.allowed === true && lastResA.short_count === i, `SEC-03: User A call ${i}/10 allowed on process-voice`);
+  ok(lastResA && lastResA.allowed === true && lastResA.short_count === i, `SEC-03: User A call ${i}/40 allowed on process-voice`);
 }
 
-// 6. User A exceeds short window limit (11th request receives allowed: false, 429 details)
+// 6. User A exceeds short window limit (41st request receives allowed: false, 429 details)
 const exceedResA = (await as(A, `select public.check_and_consume_rate_limit('process-voice') as res`)).rows[0].res;
-ok(exceedResA.allowed === false && exceedResA.reason === "short_window_exceeded" && exceedResA.retry_after > 0, "SEC-03: User A 11th call blocked with short_window_exceeded and retry_after");
+ok(exceedResA.allowed === false && exceedResA.reason === "short_window_exceeded" && exceedResA.retry_after > 0, "SEC-03: User A 41st call blocked with short_window_exceeded and retry_after");
 
 // 7. Isolation between users: User B's quota is unaffected by User A's consumption
 const userBRes = (await as(B, `select public.check_and_consume_rate_limit('process-voice') as res`)).rows[0].res;
