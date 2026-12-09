@@ -490,6 +490,22 @@ Follow these strict rules:
   }
 }`;
 
+    // The person's own work (from onboarding), so purchases for that work are filed as work expenses
+    // (thread for a tailor, henna cones for a mehendi artist). Read through RLS: only their own row.
+    let workContext = "";
+    try {
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("work_profile, work_description")
+        .maybeSingle();
+      const desc = typeof prof?.work_description === "string" ? prof.work_description.replace(/["\n\r]/g, " ").trim().slice(0, 80) : "";
+      if (prof?.work_profile || desc) {
+        workContext = `\n\nAbout this person's work: ${desc ? `"${desc}"` : "not described"} (FLOVA work type: ${prof?.work_profile ?? "other"}). Things they buy or pay for to do this work (materials, tools, supplies, travel to jobs, work phone) are expense_type="work"; home and personal costs are "living".`;
+      }
+    } catch {
+      // Without the profile, extraction works exactly as before.
+    }
+
     const pendingContext = body.pendingAction
       ? `\n\nPending transaction awaiting user review/confirmation: type=${body.pendingAction.type || "unknown"}, amount=₹${body.pendingAction.amount || "?"}, category=${body.pendingAction.category || "other"}, expenseType=${body.pendingAction.expenseType || "?"}. If the user explicitly confirms/saves it, set entry_intent="transaction" and action_intent="confirm". If they cancel/discard it, set action_intent="cancel". If they correct a field, set action_intent="correct".`
       : "";
@@ -505,7 +521,7 @@ Follow these strict rules:
           model,
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: `${todayContext()}${pendingContext}\n\nSpoken utterance:\n"${transcript}"` },
+            { role: "user", content: `${todayContext()}${workContext}${pendingContext}\n\nSpoken utterance:\n"${transcript}"` },
           ],
           response_format: { type: "json_object" },
           temperature: 0.1,

@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.4.0] - 2026-12-09
 
 ### Added
+- **Any work, in your own words**: onboarding accepts any answer to "What work do you do?" ("mehendi at weddings", "सिलाई का काम", "bamboo baskets at the weekly market"). FLOVA keeps the person's words (`profiles.work_description`), picks the nearest work type instantly for known words, and reads anything else with the new `understand-work` edge function (Groq, rate limited 15 per 10 min / 60 per day). The work-cost question then uses costs of that work ("like henna cones or travel"), and the voice assistant files purchases for that work as work expenses. Profile has an "In your own words" field. Migration `20261210000200_work_in_own_words.sql`.
+- **The website is only a landing page**: no sign-in or sign-up on the web; the navbar, call-to-action and footer download the latest APK, link to all older versions (GitHub releases) and explain how to install. Login, sign-up and every app screen exist only in the Android app. `/privacy`, `/terms` and `/reset-password` (opened from password-reset emails) stay on the web.
 - **Same look on every phone (Android app)**: screens are laid out at one design width (390 px) and scaled down to fit narrower phones (never below 86 %), so cards, text and the bottom bar keep their proportions instead of wrapping (`src/native/fitViewport.ts`, `setUseWideViewPort` in `MainActivity`). The Voice screen's mic shrinks on short screens.
 - **Your data in Profile**: "Download my data" saves everything FLOVA stores as one JSON file (a download on the web, the Android share sheet in the app), and "Delete my account" removes the account, every record, the audit history and receipt photos after typing DELETE (`20261210000100_data_access_and_deletion.sql`: `export_my_data`, `delete_my_account`).
 - **Privacy Policy and Terms of Use** (`/privacy`, `/terms`), written for the DPDP Act 2023: what is collected, the services that process it (Supabase, Groq, Sarvam AI, Google, Vercel), no ads or trackers, no AI training, 18+, rights and contact. Linked from sign-up, login, Profile and the website footer.
 - **Consent at sign-up**: an "I am 18 or older and agree" box is required before email or Google sign-up; the time and terms version are saved with the account.
 - **Social preview image** (1200×630) and Open Graph / Twitter tags, and a new 404 page in the app style.
+
+### Removed
+- **Installable web app (PWA)**: no web manifest, install button or offline cache. Browsers that installed the old web app get a self-removing service worker that clears its cache on the next visit. Sharing to FLOVA stays on Android.
 
 ### Fixed
 - **APK is 5.8 MB instead of 67 MB**: the website's download folder (with the previous APK) was being packed into every APK; the Android build now skips it (`ignoreAssetsPattern` `!download:!*.apk`). Faster download and install, and one less reason for scanners to look twice.

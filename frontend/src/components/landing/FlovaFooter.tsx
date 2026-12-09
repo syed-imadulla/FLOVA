@@ -8,14 +8,13 @@ const EXPLORE_LINKS = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#reality", label: "Indian reality" },
   { href: "#clarity", label: "Cash traps" },
-  { href: "#install", label: "Android & PWA" },
+  { href: "#install", label: "Download" },
 ];
 
-const APP_LINKS = [
-  { to: "/app", label: "Runway Dashboard" },
-  { to: "/voice", label: "Add by Voice" },
-  { to: "/commitments", label: "Commitments & Rent" },
-  { to: "/payouts", label: "Weekly Payouts" },
+const DOWNLOAD_LINKS = [
+  { href: "/download/flova-latest.apk", label: "Latest APK" },
+  { href: "https://github.com/syed-imadulla/FLOVA/releases", label: "All versions" },
+  { href: "#install", label: "How to install" },
 ];
 
 const SECURITY_ITEMS = [
@@ -64,17 +63,17 @@ export const FlovaFooter: React.FC = () => {
             </ul>
           </div>
 
-          {/* Application */}
+          {/* Download */}
           <div className="lg:col-span-2">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2.5">
-              Application
+              Android app
             </h4>
             <ul className="space-y-1.5 text-xs">
-              {APP_LINKS.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} className="text-zinc-400 hover:text-white transition-colors">
+              {DOWNLOAD_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className="text-zinc-400 hover:text-white transition-colors">
                     {item.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

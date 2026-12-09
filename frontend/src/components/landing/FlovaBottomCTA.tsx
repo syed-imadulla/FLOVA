@@ -1,10 +1,8 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import { MaskReveal, Reveal } from "./motion";
+import { RELEASES_URL } from "./FlovaInstallApp";
 
 export const FlovaBottomCTA: React.FC = () => {
-  const navigate = useNavigate();
-
   return (
     <section className="relative flex-1 flex items-center pt-24 pb-12 sm:pt-28 sm:pb-14 bg-[#0B5D4F] text-white overflow-hidden">
       <Reveal className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
@@ -22,20 +20,21 @@ export const FlovaBottomCTA: React.FC = () => {
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5">
-          <button
-            type="button"
-            onClick={() => navigate("/signup")}
-            className="flova-btn-motion w-full sm:w-auto px-7 py-3 rounded-xl bg-haldi-500 text-[#3B2A06] hover:bg-haldi-400 font-black text-sm sm:text-base shadow-xl active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5D4F]"
+          <a
+            href="/download/flova-latest.apk"
+            download="flova-latest.apk"
+            className="flova-btn-motion w-full sm:w-auto px-7 py-3 rounded-xl bg-haldi-500 text-[#3B2A06] hover:bg-haldi-400 font-black text-sm sm:text-base shadow-xl active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5D4F]"
           >
-            Start your free runway
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/login")}
-            className="flova-btn-motion w-full sm:w-auto px-7 py-3 rounded-xl bg-transparent hover:bg-white/10 text-white font-bold text-sm sm:text-base border border-white/30 active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5D4F]"
+            Download FLOVA for Android
+          </a>
+          <a
+            href={RELEASES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flova-btn-motion w-full sm:w-auto px-7 py-3 rounded-xl bg-transparent hover:bg-white/10 text-white font-bold text-sm sm:text-base border border-white/30 active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5D4F]"
           >
-            Sign in to account
-          </button>
+            All versions
+          </a>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-5 text-xs text-brand-200 font-medium">
@@ -52,7 +51,7 @@ export const FlovaBottomCTA: React.FC = () => {
             No banking credentials or OTPs
           </span>
           <a href="#install" className="underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded">
-            Download for Android
+            How to install
           </a>
         </div>
       </Reveal>

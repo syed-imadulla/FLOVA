@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useSession } from "../../auth/useSession";
+import { Link } from "react-router-dom";
 
 const LINKS = [
   { id: "features", label: "Features" },
@@ -8,15 +7,13 @@ const LINKS = [
   { id: "reality", label: "Reality" },
   { id: "clarity", label: "Clarity" },
   { id: "stories", label: "Stories" },
-  { id: "install", label: "Install app" },
+  { id: "install", label: "Download" },
 ];
 
 export const FlovaNavbar: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
-  const navigate = useNavigate();
-  const { session } = useSession();
 
   useEffect(() => {
     const onScroll = () => {
@@ -54,7 +51,6 @@ export const FlovaNavbar: React.FC = () => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const primary = session ? { label: "Open app", to: "/app" } : { label: "Get started", to: "/signup" };
 
   const pillSurface =
     scrolled || open
@@ -104,25 +100,20 @@ export const FlovaNavbar: React.FC = () => {
             })}
           </nav>
 
-          {/* Right: Separate Sign-in & CTA Capsule */}
+          {/* Right: download capsule */}
           <div
             className={`pointer-events-auto justify-self-end flex items-center gap-1.5 rounded-full border p-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
-            {!session ? (
-              <Link
-                to="/login"
-                className="hidden sm:inline-flex rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold text-[#1F1A14] transition-colors hover:bg-black/[0.04]"
-              >
-                Sign in
-              </Link>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => navigate(primary.to)}
-              className="flova-btn-motion inline-flex h-8 items-center rounded-full bg-[#0B5D4F] px-4 text-[12.5px] font-bold text-white shadow-xs hover:bg-[#08483D] active:scale-[0.98] cursor-pointer"
+            <a
+              href="/download/flova-latest.apk"
+              download="flova-latest.apk"
+              className="flova-btn-motion inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0B5D4F] px-4 text-[12.5px] font-bold text-white shadow-xs hover:bg-[#08483D] active:scale-[0.98]"
             >
-              {primary.label}
-            </button>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download APK
+            </a>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -151,15 +142,6 @@ export const FlovaNavbar: React.FC = () => {
                   {l.label}
                 </button>
               ))}
-              {!session ? (
-                <Link
-                  to="/login"
-                  onClick={() => setOpen(false)}
-                  className="mt-1 flex h-10 w-full items-center justify-center rounded-xl border border-[#EADFCB] text-sm font-semibold text-[#1F1A14]"
-                >
-                  Sign in
-                </Link>
-              ) : null}
             </div>
           </div>
         ) : null}

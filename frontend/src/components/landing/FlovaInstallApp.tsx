@@ -1,7 +1,9 @@
 import React, { useRef } from "react";
-import { promptInstall, useInstallState } from "../../pwa/installPrompt";
 import { MaskReveal, Reveal, Tilt3D, useSettledAtTop } from "./motion";
 import { PhoneAppPreview } from "./PhoneAppPreview";
+
+/** Every published APK, newest first (GitHub releases). */
+export const RELEASES_URL = "https://github.com/syed-imadulla/FLOVA/releases";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
@@ -9,11 +11,6 @@ const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefine
 export const FlovaInstallApp: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const settled = useSettledAtTop(wrapRef);
-  const state = useInstallState();
-
-  async function install() {
-    await promptInstall();
-  }
 
   return (
     <div ref={wrapRef} id="install" className="relative z-[16] scroll-mt-16 lg:h-[235svh] lg:-mb-[100svh]">
@@ -81,40 +78,27 @@ export const FlovaInstallApp: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-[#EADFCB]">
-              <p className="text-xs font-bold text-[#766C5E] mb-3">
-                Other ways to install
-              </p>
-              {state === "prompt" && (
-                <button
-                  type="button"
-                  onClick={install}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#0B5D4F] hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
+            <div className="mt-8 pt-6 border-t border-[#EADFCB] space-y-3">
+              <p className="text-xs font-bold text-[#766C5E]">How to install</p>
+              <ol className="list-decimal pl-5 space-y-1 text-sm text-[#3D352B]">
+                <li>Tap <b>Download for Android</b> and open the file when it finishes.</li>
+                <li>If Android asks, allow installing apps from your browser.</li>
+                <li>Tap <b>Install</b>. Updates install over the old version and keep your data.</li>
+              </ol>
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm">
+                <a
+                  href={RELEASES_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#0B5D4F] underline underline-offset-4"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9h18" />
-                  </svg>
-                  <span>Install Web App (PWA) instead</span>
-                </button>
-              )}
-              {state === "ios" && (
-                <p className="text-xs text-[#5E554A]">
-                  iPhone user? Tap Share and choose <b>Add to Home Screen</b>.
-                </p>
-              )}
-              <div className="mt-2 text-xs text-[#5E554A]">
+                  All versions and older APKs
+                </a>
                 {PLAY_STORE_URL ? (
-                  <a
-                    href={PLAY_STORE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B5D4F] underline underline-offset-4"
-                  >
-                    Get on Google Play Store
+                  <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0B5D4F] underline underline-offset-4">
+                    Get it on Google Play
                   </a>
-                ) : (
-                  <span>Google Play Store listing: coming soon</span>
-                )}
+                ) : null}
               </div>
             </div>
           </Reveal>

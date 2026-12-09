@@ -39,7 +39,7 @@ export const FlovaLandingPage: React.FC = () => {
         {/* 7. User Stories / Testimonials Band */}
         <FlovaUserStories />
 
-        {/* 8. Install the app (PWA install / Google Play) */}
+        {/* 8. Download the Android app (APK) */}
         <FlovaInstallApp />
       </main>
 

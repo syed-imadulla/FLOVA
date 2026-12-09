@@ -148,6 +148,8 @@ export interface Profile {
   id: string;
   display_name: string | null;
   work_profile: WorkProfile;
+  /** The person's work in their own words ("Mehendi artist"); null until they describe it. */
+  work_description?: string | null;
   payout_pattern: PayoutPattern;
   income_variability: IncomeVariability;
   handles_cod: boolean;
@@ -283,7 +285,7 @@ export interface RepeatRule {
 
 // ---------- inputs (what the app sends; user_id is filled by the DB from the session) ----------
 export type ProfileUpdate = Partial<Pick<Profile,
-  "display_name" | "work_profile" | "payout_pattern" | "income_variability" | "handles_cod" | "preferred_language" | "onboarding_completed">> & {
+  "display_name" | "work_profile" | "work_description" | "payout_pattern" | "income_variability" | "handles_cod" | "preferred_language" | "onboarding_completed">> & {
   daily_living_estimate?: Paise | null;
   daily_work_estimate?: Paise | null;
   safe_runway_buffer?: Paise | null;

@@ -14,10 +14,10 @@ describe("Phase 10.6: Release Validation & Reliability Guards", () => {
     assert.match(appSrc, /window\.location\.reload\(\)/);
   });
 
-  it("falls back to cached /index.html on offline navigate requests in sw.js while skipping API/Supabase", () => {
+  it("sw.js no longer caches the site: it clears old caches and unregisters", () => {
     const swSrc = fs.readFileSync(path.join(FRONTEND_ROOT, "public/sw.js"), "utf8");
-    assert.match(swSrc, /url\.hostname\.includes\("supabase"\)/);
-    assert.match(swSrc, /event\.request\.mode === "navigate"/);
-    assert.match(swSrc, /caches\.match\("\/index\.html"\)/);
+    assert.match(swSrc, /caches\.delete/);
+    assert.match(swSrc, /registration\.unregister\(\)/);
+    assert.doesNotMatch(swSrc, /addEventListener\("fetch"/);
   });
 });

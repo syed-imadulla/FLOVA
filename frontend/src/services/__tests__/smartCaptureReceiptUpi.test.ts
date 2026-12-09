@@ -362,29 +362,14 @@ async function runTests() {
   });
 
   // -----------------------------------------------------------------
-  // 7. PWA Share Target & Manifest Invariants
+  // 7. Sharing is Android-only (no web app share target)
   // -----------------------------------------------------------------
-  await it("PWA Share Target: manifest.webmanifest includes share_target POST /share-target", () => {
+  await it("No web share target: the manifest is gone and Catch reads no web share cache", () => {
     const manifestPath = path.resolve(__dirname, "../../../public/manifest.webmanifest");
-    assertTrue(fs.existsSync(manifestPath), "manifest.webmanifest exists");
-
-    const content = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    assertTrue(content.share_target !== undefined, "manifest defines share_target");
-    assertStrictEqual(content.share_target.action, "/share-target", "Share action is /share-target");
-    assertStrictEqual(content.share_target.method, "POST", "Share method is POST");
-    assertStrictEqual(content.share_target.enctype, "multipart/form-data", "enctype is multipart/form-data");
-    assertTrue(content.share_target.params?.files !== undefined, "Accepts shared files");
-    assertStrictEqual(content.share_target.params.files[0]?.name, "media", "File parameter is 'media'");
-  });
-
-  await it("PWA Service Worker: sw.js intercepts /share-target and caches to flova-shared-cache", () => {
-    const swPath = path.resolve(__dirname, "../../../public/sw.js");
-    assertTrue(fs.existsSync(swPath), "sw.js exists");
-
-    const swContent = fs.readFileSync(swPath, "utf-8");
-    assertTrue(swContent.includes("/share-target"), "Service worker handles /share-target endpoint");
-    assertTrue(swContent.includes("flova-shared-cache"), "Uses dedicated flova-shared-cache");
-    assertTrue(swContent.includes("/catch?shared=1"), "Redirects shared payload to /catch?shared=1");
+    assertTrue(!fs.existsSync(manifestPath), "manifest.webmanifest removed");
+    const catchSrc = fs.readFileSync(path.resolve(__dirname, "../../screens/CatchScreen.tsx"), "utf-8");
+    assertTrue(!catchSrc.includes("flova-shared-cache"), "Catch no longer reads the web share cache");
+    assertTrue(catchSrc.includes("claimAndResolveShare"), "Android share-to-FLOVA kept");
   });
 
   console.log("\n=====================================================================");

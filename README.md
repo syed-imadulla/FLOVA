@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Web_App-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Live Web App"></a>
+  <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Website-myflova.vercel.app-0F5C4C.svg?style=flat" alt="Website and APK download"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/releases"><img src="https://img.shields.io/badge/Release-v2.4.0-0F5C4C.svg?style=flat" alt="Release v2.4.0"></a>
   <a href="https://github.com/syed-imadulla/FLOVA/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F5C4C.svg?style=flat" alt="License: MIT"></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
@@ -131,6 +131,7 @@ Conventional personal finance applications are built on the assumption of a pred
 - **Conversational Follow-Ups & Auto-Listen:** Follow-up questions (*"and this week?"*, *"why?"*) resolve using recent exchange context while grounding all numbers in current facts; spoken answers quietly reopen the mic until *"stop"* / *"that's all"* / *"ಸಾಕು"* / *"बस"* or silence.
 - **Reply Language by Voice & Any-Script Commands:** Say *"Reply in Kannada"* or *"हिंदी में बताओ"* to lock reply language independently of input recognition, and confirm or discard pending drafts in any Indian script (*"कन्फर्म एंड सेव"*, *"डिस्कार्ड"*, *"ಸೇವ್ ಮಾಡಬೇಡ"*).
 - **Multi-Agent Q&A (`ask-flova`):** Ask *"How did my day go?"*, *"When is my rent due?"*, or *"Can I afford this?"* and receive plain-language, number-grounded answers in your language with offline fallback.
+- **Any Work, in Your Own Words:** onboarding accepts any answer to "What work do you do?" (tailor, mehendi artist, bamboo baskets…). FLOVA keeps the person's words, picks the nearest work type (instant rules, then the `understand-work` edge function), asks about the costs of that work, and files purchases for it as work expenses.
 - **Local Fallback Pipeline:** Architecture preserves dormant support for self-hosted AI4Bharat IndicConformer on dedicated GPU instances.
 
 ### 6. Smart Capture & Receipt OCR
@@ -168,9 +169,7 @@ FLOVA is built with an offline-tolerant, decoupled architecture:
 │                          System Architecture                           │
 └────────────────────────────────────────────────────────────────────────┘
 
- [Android Release APK] (in.flova.app)     [Web Progressive Web App]
-         │                                            │
-         └─────────────────────┬──────────────────────┘
+ [Android Release APK] (in.flova.app)     [Website: landing page + APK download]
                                │
                        Vite + React 18 SPA
                       (Tailwind CSS, Router)
@@ -307,7 +306,7 @@ PYTHONPATH=. pytest tests/
 
 ## Android Installation
 
-FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releases**. It is not published to Google Play.
+FLOVA for Android is distributed as a signed APK (about 6 MB) from the website and **GitHub Releases**, where every older version is also available. It is not published to Google Play.
 
 ### Downloading the APK
 - Download the official release APK: [**FLOVA v2.4.0 Android APK**](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)
@@ -320,7 +319,7 @@ FLOVA for Android is distributed as an optimized, signed APK via **GitHub Releas
 1. Download `FLOVA-v2.4.0-android.apk` to your Android device.
 2. In your device settings, enable **Install unknown apps** for your browser or file manager.
 3. Open the downloaded APK and tap **Install** (or **Update** if upgrading from v1.0.x).
-4. Launch FLOVA and tap **Continue with Google** to sign in.
+4. Launch FLOVA, tick the 18+ / Terms box and sign up with Google or email (sign-in happens only in the app).
 
 ### Permanent Certificate Verification
 All official FLOVA builds are signed with a permanent RSA 4096-bit release certificate. Users can verify the package integrity using the Android SDK:
@@ -329,7 +328,7 @@ All official FLOVA builds are signed with a permanent RSA 4096-bit release certi
 apksigner verify --verbose --print-certs FLOVA-v2.4.0-android.apk
 ```
 
-**APK SHA-256:** `9984e25e4cb0fe1d81d67ed30fd27d0910b375320b087c0f9ccb34c1662b0123`
+**APK SHA-256:** `4d5d98170218f71f0a60fd550a8454d010ab35b046db5f7447cc26c1cb7e15ff`
 
 **Expected Certificate Fingerprints:**
 - **SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
@@ -344,7 +343,7 @@ apksigner verify --verbose --print-certs FLOVA-v2.4.0-android.apk
 FLOVA maintains a test harness across frontend, backend, and machine learning components:
 
 ```bash
-# 1. Frontend Unit & Integration Tests (451 tests, 79 suites)
+# 1. Frontend Unit & Integration Tests (550 tests)
 cd frontend
 npm test
 
@@ -352,11 +351,11 @@ npm test
 npx tsc --noEmit -p .
 npm run build
 
-# 3. Backend Database Migrations, RLS & Repeating Commitments (154 checks)
+# 3. Backend Database Migrations, RLS, Privacy & Repeating Commitments (199 checks)
 cd ../backend
 npm run test:db
 
-# 4. Edge Function Rate Limiting & Streaming Hardening (54 checks + 28 Deno tests)
+# 4. Edge Function Rate Limiting & Streaming Hardening (84 checks + 20 Deno tests)
 npm run test:rate-limit
 npm run test:deno
 
@@ -369,7 +368,7 @@ PYTHONPATH=. pytest tests/
 
 ## Deployment
 
-- **Production Web Application:** Deployed to Vercel at [myflova.vercel.app](https://myflova.vercel.app)
+- **Website:** landing page and APK download, deployed to Vercel at [myflova.vercel.app](https://myflova.vercel.app). There is no web app or web sign-in: the app runs only on Android.
 - **App Links AssetLinks:** Served at `https://myflova.vercel.app/.well-known/assetlinks.json`
 - **Database:** Supabase Managed PostgreSQL in Mumbai (`ap-south-1`)
 - **Serverless Compute:** Supabase Edge Functions in Deno runtime
@@ -411,6 +410,6 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ## Project Links
 
 - **GitHub Repository:** [https://github.com/syed-imadulla/FLOVA](https://github.com/syed-imadulla/FLOVA)
-- **Live Web Application:** [https://myflova.vercel.app](https://myflova.vercel.app)
+- **Website & APK download:** [https://myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [https://github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
 - **Latest Android APK:** [Download v2.4.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.4.0/FLOVA-v2.4.0-android.apk)

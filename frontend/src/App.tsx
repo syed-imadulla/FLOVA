@@ -125,6 +125,14 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   }
 }
 
+/** Website: app links (/login, /app, …) lead to the landing page; anything else shows the 404 page. */
+const APP_ONLY_PATHS = /^\/(login|signup|forgot-password|onboarding|checkin|app|activity|voice|people|money|groups|insights|more|add|catch|payouts|commitments|invoices|wish|profile|import|bills|dashboard|history|transactions|overview|settings|plan|quick-capture|voice-transcription|catch-receipt|share-target)(\/|$)/;
+
+function WebsiteFallback() {
+  const path = typeof window !== "undefined" ? window.location.pathname : "";
+  return APP_ONLY_PATHS.test(path) ? <Navigate to="/" replace /> : <NotFoundScreen />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -138,14 +146,20 @@ export default function App() {
               <Suspense fallback={<Splash />}>
               <Routes>
                 {/* Public */}
-                {/* The landing page is website-only; the Android app starts at login (→ /app if signed in). */}
+                {/* The website is only a landing page with the APK download; the app itself (login, sign-up and
+                    every screen) exists only in the Android app, which starts at login (→ /app if signed in). */}
                 <Route path="/" element={IS_NATIVE_APP ? <Navigate to={APP_START_PATH} replace /> : <FlovaLandingPage />} />
-                <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
-                <Route path="/signup" element={<RedirectIfAuthed><SignupPage /></RedirectIfAuthed>} />
-                <Route path="/forgot-password" element={<RedirectIfAuthed><ForgotPasswordPage /></RedirectIfAuthed>} />
+                {/* Password-reset emails open this page on the website, so it stays on both. */}
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/privacy" element={<PrivacyScreen />} />
                 <Route path="/terms" element={<TermsScreen />} />
+
+                {!IS_NATIVE_APP && <Route path="*" element={<WebsiteFallback />} />}
+
+                {IS_NATIVE_APP && (<>
+                <Route path="/login" element={<RedirectIfAuthed><LoginPage /></RedirectIfAuthed>} />
+                <Route path="/signup" element={<RedirectIfAuthed><SignupPage /></RedirectIfAuthed>} />
+                <Route path="/forgot-password" element={<RedirectIfAuthed><ForgotPasswordPage /></RedirectIfAuthed>} />
 
                 {/* Signed in, before onboarding */}
                 <Route path="/onboarding" element={<RequireAuth><OnboardingScreen /></RequireAuth>} />
@@ -194,6 +208,7 @@ export default function App() {
                 <Route path="/voice-transcription" element={<Navigate to="/voice" replace />} />
                 <Route path="/catch-receipt" element={<Navigate to="/catch" replace />} />
                 <Route path="*" element={<NotFoundScreen />} />
+                </>)}
               </Routes>
               </Suspense>
             </RouteErrorBoundary>

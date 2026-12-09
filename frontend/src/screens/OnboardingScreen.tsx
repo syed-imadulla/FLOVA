@@ -28,6 +28,7 @@ import {
 } from "../onboarding/voiceOnboarding";
 import { useProfile } from "../profile/useProfile";
 import { createTtsController } from "../services/tts";
+import { mergeWorkUnderstanding, understandWork } from "../services/workUnderstanding";
 import { PAYOUT_PATTERNS, WORK_PROFILES, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Splash, cx } from "../ui/kit";
 import { IconCheck } from "../ui/icons";
@@ -83,6 +84,9 @@ export function OnboardingScreen() {
   const [lang, setLang] = useState<OnbLang>("en");
   const [step, setStep] = useState<OnbStep>("name");
   const [answers, setAnswers] = useState<OnbAnswers>(EMPTY_ANSWERS);
+  // Latest answers for code that runs later (the next question, the background work reading).
+  const answersRef = useRef<OnbAnswers>(EMPTY_ANSWERS);
+  answersRef.current = answers;
   const [said, setSaid] = useState<string>(""); // what FLOVA is saying now
   const [heard, setHeard] = useState<string>(""); // the person's last reply
   const [misses, setMisses] = useState(0);
@@ -113,6 +117,8 @@ export function OnboardingScreen() {
     setAnswers({
       name: profile.display_name?.trim() || null,
       work: profile.onboarding_completed ? profile.work_profile : null,
+      workLabel: profile.work_description?.trim() || null,
+      workCostHint: null,
       payout: profile.onboarding_completed ? profile.payout_pattern : null,
       variability: profile.onboarding_completed ? profile.income_variability ?? null : null,
       cod: profile.onboarding_completed ? !!profile.handles_cod : null,
@@ -178,6 +184,7 @@ export function OnboardingScreen() {
       await save({
         display_name: final.name,
         work_profile: final.work ?? "other",
+        work_description: final.workLabel?.trim().slice(0, 80) || null,
         income_variability: final.variability ?? "variable",
         payout_pattern: final.payout ?? "variable",
         handles_cod: !!final.cod,
@@ -196,11 +203,11 @@ export function OnboardingScreen() {
     }
   }
 
-  function goTo(next: OnbStep, prefix = "") {
+  function goTo(next: OnbStep, prefix = "", a: OnbAnswers = answersRef.current) {
     setStep(next);
     setMisses(0);
     setHeard(""); // a new question starts with no old reply on screen
-    const q = questionFor(next, lang);
+    const q = questionFor(next, lang, a);
     void say(prefix ? `${prefix} ${q}` : q, lang);
   }
 
@@ -226,13 +233,28 @@ export function OnboardingScreen() {
         if (merged[k] === null && answers[k] !== null) (merged as Record<string, unknown>)[k] = answers[k];
       }
       setAnswers(merged);
-      return goTo(nextStep(step, merged), r.ack);
+      answersRef.current = merged;
+      // Any work can be described; read it properly in the background while the next questions go on.
+      if (step === "work") void refineWork(reply, merged);
+      return goTo(nextStep(step, merged), r.ack, merged);
     }
     const n = misses + 1;
     setMisses(n);
     // Two misses on a question that can be left out: move on rather than loop.
     if (n >= 2 && isOptionalStep(step)) return goTo(nextStep(step, answers));
     void say(retryFor(step, lang), lang);
+  }
+
+  /** Ask the AI what this work is; apply it only if the person has not changed their work meanwhile. */
+  async function refineWork(reply: string, base: OnbAnswers) {
+    const ai = await understandWork(reply, lang);
+    if (!ai || !aliveRef.current) return;
+    setAnswers((cur) => {
+      if (cur.work !== base.work || cur.workLabel !== base.workLabel) return cur;
+      const next = { ...cur, ...mergeWorkUnderstanding(cur, ai) };
+      answersRef.current = next;
+      return next;
+    });
   }
 
   // A finished spoken reply.
@@ -315,7 +337,7 @@ export function OnboardingScreen() {
                   {(
                     [
                       ["name", "name", answers.name ?? "—"],
-                      ["work", "work", answers.work ? localValue(lang, "work", answers.work) ?? WORK_LABELS[answers.work].label : "—"],
+                      ["work", "work", workSummary(answers, lang)],
                       ["payout", "payout", answers.payout ? localValue(lang, "payout", answers.payout) ?? PAYOUT_LABELS[answers.payout] : "—"],
                       ["variability", "variability", answers.variability ? localValue(lang, "variability", answers.variability) ?? VARIABILITY_LABELS[answers.variability] : "—"],
                       ...(steps.includes("cod") ? [["cod", "cod", YES_NO[lang][answers.cod ? 0 : 1]]] : []),
@@ -406,4 +428,11 @@ export function OnboardingScreen() {
       </div>
     </div>
   );
+}
+
+/** "Mehendi artist (Service work)": their own words first, then the work type FLOVA will use. */
+function workSummary(a: OnbAnswers, lang: OnbLang): string {
+  if (!a.work) return a.workLabel ?? "—";
+  const type = localValue(lang, "work", a.work) ?? WORK_LABELS[a.work].label;
+  return a.workLabel && a.workLabel.toLowerCase() !== type.toLowerCase() ? `${a.workLabel} (${type})` : type;
 }
