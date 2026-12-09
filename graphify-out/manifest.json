@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "frontend/src/wish/wishService.ts": {
-    "mtime": 1795244485.4376616,
-    "seen": 1795417321.4044216,
-    "ast_hash": "033f6c68c97378d429592bcc207462e4",
+    "mtime": 1796843316.2647927,
+    "seen": 1796843439.1259346,
+    "ast_hash": "46a1061a8defaf5fc1bb11447a958e66",
     "semantic_hash": ""
   },
   "backend/scripts/seed-demo.mjs": {
@@ -1452,9 +1452,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1796842093.9268591,
-    "seen": 1796842296.6614842,
-    "ast_hash": "ee5f7ff19cbadeb471b45b047d872fe6",
+    "mtime": 1796843198.1540818,
+    "seen": 1796843439.1214397,
+    "ast_hash": "6a82d1b8e751af3d4a47e1b9687e31bb",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1796842736.5998456,
-    "seen": 1796843085.6409695,
-    "ast_hash": "d30e9f0fa2769d549115110fe7c08353",
+    "mtime": 1796843316.265904,
+    "seen": 1796843439.1217792,
+    "ast_hash": "d5e49339d6cdd4ebee39969b363905f8",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796842752.2013798,
-    "seen": 1796843085.63519,
+    "mtime": 1796843391.0971782,
+    "seen": 1796843439.1161056,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796842752.2013798,
-    "seen": 1796843085.6355734,
+    "mtime": 1796843391.0971782,
+    "seen": 1796843439.1165519,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2268,8 +2268,8 @@
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1796842752.304463,
-    "seen": 1796843085.635648,
+    "mtime": 1796843391.2081063,
+    "seen": 1796843439.1166263,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
     "semantic_hash": ""
   },
@@ -2646,9 +2646,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/wishIntelligenceModel.ts": {
-    "mtime": 1796480881.9270134,
-    "seen": 1796521987.916989,
-    "ast_hash": "b8f869d247e29634fec58b1412166492",
+    "mtime": 1796843344.9954002,
+    "seen": 1796843439.117593,
+    "ast_hash": "9cf3eb638e8f2c625fb761b37cafad19",
     "semantic_hash": ""
   },
   "frontend/src/engine/__tests__/groupSplitEngine.test.ts": {
@@ -3696,9 +3696,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ui/labels.ts": {
-    "mtime": 1796842161.0698187,
-    "seen": 1796842296.6652787,
-    "ast_hash": "10f7cf013c905f271fff49d6db93e040",
+    "mtime": 1796843285.018207,
+    "seen": 1796843439.125382,
+    "ast_hash": "d8616772dd033f6cb713883de19aad3b",
     "semantic_hash": ""
   },
   ".planning/phases/22-ui-redesign-haldi-peacock/22-01-PLAN.md": {
@@ -4038,9 +4038,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/StabilityCard.tsx": {
-    "mtime": 1796842161.0706093,
-    "seen": 1796842296.6580007,
-    "ast_hash": "6741c6e3c3cde87c0fe700d29bdb39c4",
+    "mtime": 1796843177.8697138,
+    "seen": 1796843439.1179612,
+    "ast_hash": "3e991a519b8f7be56ee725957a3768f6",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/leanWeekReservation.test.ts": {

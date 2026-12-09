@@ -55,6 +55,15 @@ export const L = {
     en: "Slow-week money {amount} · covers {days} of {goalDays} days",
     hi: "धीमे हफ्ते का पैसा {amount} · {goalDays} में से {days} दिन चलता है",
   },
+  stabilitySlideTitle: { en: "Slow-week money", hi: "धीमे हफ्ते का पैसा" },
+  stabilityGoodShort: { en: "Good week!", hi: "अच्छा हफ्ता!" },
+  stabilityGoodExtra: { en: "{extra} more than your normal week", hi: "आम हफ्ते से {extra} ज़्यादा" },
+  stabilityPaidShort: { en: "I paid {name} {amount}", hi: "मैंने {name} को {amount} दिए" },
+  stabilityCoverLine: { en: "Covers {days} of {goalDays} days", hi: "{goalDays} में से {days} दिन चलता है" },
+  stabilityEmpty: {
+    en: "Nothing kept yet. After a good week, keep some here.",
+    hi: "अभी कुछ नहीं रखा। अच्छे हफ्ते के बाद यहाँ रखें।",
+  },
   stabilitySwing: {
     en: "Normal week {normal} · slow week about {slow}",
     hi: "आम हफ्ता {normal} · धीमा हफ्ता करीब {slow}",

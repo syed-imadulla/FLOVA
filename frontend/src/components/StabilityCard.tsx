@@ -149,231 +149,176 @@ export function StabilityCard({
     }
   };
 
-  if (feedback) {
-    return (
-      <div
-        data-testid="stability-card"
-        data-state="feedback"
-        className="rounded-[22px] bg-brand-50 border border-brand-200 px-4 py-3 text-[14px] font-semibold text-brand-800"
-      >
-        {feedback}
+  const btnPrimary =
+    "flex-1 min-w-0 min-h-[44px] rounded-[14px] bg-brand-700 px-3 py-2 text-[13.5px] font-bold text-white leading-tight active:scale-[0.98] disabled:opacity-60";
+  const btnHaldi =
+    "flex-1 min-w-0 min-h-[44px] rounded-[14px] bg-haldi-500 px-3 py-2 text-[13.5px] font-bold text-[#3B2A06] leading-tight active:scale-[0.98] disabled:opacity-60";
+  const btnQuiet =
+    "min-h-[44px] rounded-[14px] border-[1.5px] border-line bg-white px-3.5 py-2 text-[13.5px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60";
+
+  // Same size and look as the other Home carousel cards.
+  const slide = (state: string, body: React.ReactNode, onDismiss?: () => void) => (
+    <div
+      data-testid="stability-card"
+      data-state={state}
+      className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[15px] font-semibold text-brand-700 truncate">{t(L.stabilitySlideTitle)}</span>
+        {onDismiss ? (
+          <button
+            type="button"
+            aria-label={t(L.stabilityNotNow)}
+            disabled={saving}
+            onClick={onDismiss}
+            className="-mr-1.5 -mt-1 w-9 h-9 grid place-items-center rounded-full text-ink-muted text-[20px] leading-none active:bg-line/40"
+          >
+            ×
+          </button>
+        ) : null}
       </div>
+      <div className="flex-1 min-h-0 flex flex-col justify-between mt-1">{body}</div>
+    </div>
+  );
+
+  if (feedback) {
+    return slide(
+      "feedback",
+      <p className="font-display text-[19px] font-bold leading-snug text-brand-800 my-auto">{feedback}</p>
     );
   }
 
   if (showLean) {
     const amtStr = formatINR(pattern.suggestedUsePaise);
-    return (
-      <div
-        data-testid="stability-card"
-        data-state="lean"
-        className="rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 space-y-3"
-      >
-        <p className="text-[14px] font-semibold text-ink leading-snug">
+    return slide(
+      "lean",
+      <>
+        <p className="text-[14.5px] font-semibold text-ink leading-snug line-clamp-3">
           {t(L.stabilityLeanPrompt).replace("{amount}", amtStr)}
         </p>
-        {errorMsg ? <p className="text-[12px] text-terra-700">{errorMsg}</p> : null}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleUse}
-            className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
-          >
+        {errorMsg ? <p className="text-[12px] text-terra-700 truncate">{errorMsg}</p> : null}
+        <div className="flex gap-2">
+          <button type="button" disabled={saving} onClick={handleUse} className={btnPrimary}>
             {t(L.stabilityUseBtn).replace("{amount}", amtStr)}
           </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => dismiss(leanKey)}
-            className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
-          >
-            {t(L.stabilityNotNow)}
-          </button>
         </div>
-      </div>
+      </>,
+      () => dismiss(leanKey)
     );
   }
 
   if (showGood) {
-    const extraStr = formatINR(pattern.extraEarnedPaise);
     const keepStr = canKeep ? formatINR(pattern.suggestedKeepPaise) : "";
     const repayStr = canPayDebt ? formatINR(debtSuggestion!.amountPaise) : "";
     const creditorName = debtSuggestion?.creditorName ?? "";
 
-    const promptText =
-      canKeep && canPayDebt
-        ? t(L.stabilityGoodKeepAndDebtPrompt)
-            .replace("{extra}", extraStr)
-            .replace("{keep}", keepStr)
-            .replace("{repay}", repayStr)
-            .replace("{name}", creditorName)
-        : canKeep
-          ? t(L.stabilityGoodPrompt)
-              .replace("{extra}", extraStr)
-              .replace("{keep}", keepStr)
-          : t(L.stabilityGoodDebtOnlyPrompt)
-              .replace("{extra}", extraStr)
-              .replace("{repay}", repayStr)
-              .replace("{name}", creditorName);
-
-    return (
-      <div
-        data-testid="stability-card"
-        data-state="good"
-        className="rounded-[22px] bg-brand-50 border-[1.5px] border-brand-200 px-4 py-3.5 space-y-3"
-      >
-        <p className="text-[14px] font-semibold text-ink leading-snug">{promptText}</p>
-        {errorMsg ? <p className="text-[12px] text-terra-700">{errorMsg}</p> : null}
-
-        {confirmDebt && canPayDebt ? (
-          <div className="rounded-xl bg-surface border border-brand-200 p-3 space-y-2.5">
-            <p className="text-[13px] font-medium text-ink leading-snug">
-              {t(L.stabilityConfirmDebtTitle)
-                .replace("{amount}", repayStr)
-                .replace("{name}", creditorName)}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleRecordDebt}
-                className="flex-1 min-h-[44px] rounded-xl bg-brand-700 px-4 py-2 text-[14px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
-              >
-                {t(L.stabilityRecordBtn)}
-              </button>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => setConfirmDebt(false)}
-                className="min-h-[44px] rounded-xl border border-line bg-surface px-4 py-2 text-[14px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
-              >
-                {t(L.stabilityCancelBtn)}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            {canKeep ? (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={handleKeep}
-                className="flex-1 min-w-[120px] min-h-[44px] rounded-xl bg-brand-700 px-3.5 py-2 text-[13.5px] font-bold text-white active:scale-[0.98] disabled:opacity-60"
-              >
-                {t(L.stabilityKeepBtn).replace("{amount}", keepStr)}
-              </button>
-            ) : null}
-            {canPayDebt ? (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => setConfirmDebt(true)}
-                className="flex-1 min-w-[140px] min-h-[44px] rounded-xl bg-haldi-500 px-3.5 py-2 text-[13.5px] font-bold text-[#3B2A06] active:scale-[0.98] disabled:opacity-60"
-              >
-                {t(L.stabilityPaidDebtBtn)
-                  .replace("{amount}", repayStr)
-                  .replace("{name}", creditorName)}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => dismiss(goodKey)}
-              className="min-h-[44px] rounded-xl border border-line bg-surface px-3.5 py-2 text-[13.5px] font-semibold text-ink-muted active:scale-[0.98] disabled:opacity-60"
-            >
-              {t(L.stabilityNotNow)}
+    if (confirmDebt && canPayDebt) {
+      return slide(
+        "good",
+        <>
+          <p className="text-[14px] font-semibold text-ink leading-snug line-clamp-3">
+            {t(L.stabilityConfirmDebtTitle).replace("{amount}", repayStr).replace("{name}", creditorName)}
+          </p>
+          {errorMsg ? <p className="text-[12px] text-terra-700 truncate">{errorMsg}</p> : null}
+          <div className="flex gap-2">
+            <button type="button" disabled={saving} onClick={handleRecordDebt} className={btnPrimary}>
+              {t(L.stabilityRecordBtn)}
+            </button>
+            <button type="button" disabled={saving} onClick={() => setConfirmDebt(false)} className={btnQuiet}>
+              {t(L.stabilityCancelBtn)}
             </button>
           </div>
-        )}
-      </div>
+        </>
+      );
+    }
+
+    return slide(
+      "good",
+      <>
+        <div>
+          <p className="font-display text-[20px] font-bold leading-tight text-ink">{t(L.stabilityGoodShort)}</p>
+          <p className="text-[13.5px] text-ink-muted leading-snug truncate">
+            {t(L.stabilityGoodExtra).replace("{extra}", formatINR(pattern.extraEarnedPaise))}
+          </p>
+        </div>
+        {errorMsg ? <p className="text-[12px] text-terra-700 truncate">{errorMsg}</p> : null}
+        <div className="flex gap-2">
+          {canKeep ? (
+            <button type="button" disabled={saving} onClick={handleKeep} className={btnPrimary}>
+              {t(L.stabilityKeepBtn).replace("{amount}", keepStr)}
+            </button>
+          ) : null}
+          {canPayDebt ? (
+            <button type="button" disabled={saving} onClick={() => setConfirmDebt(true)} className={btnHaldi}>
+              <span className="line-clamp-2">
+                {t(L.stabilityPaidShort).replace("{amount}", repayStr).replace("{name}", creditorName)}
+              </span>
+            </button>
+          ) : null}
+        </div>
+      </>,
+      () => dismiss(goodKey)
     );
   }
 
   if (pattern.status === "learning") {
-    return (
-      <div
-        data-testid="stability-card"
-        data-state="learning"
-        className="rounded-[22px] bg-surface border border-line/70 px-4 py-3 text-[13px] text-ink-muted"
-      >
-        {t(L.stabilityLearning)}
-      </div>
+    return slide(
+      "learning",
+      <p className="text-[14.5px] text-ink-muted leading-snug my-auto">{t(L.stabilityLearning)}</p>
     );
   }
 
-  if (potBalancePaise > 0 || debtProgress.owedNowPaise > 0) {
-    const amtStr = formatINR(potBalancePaise);
-    const pct =
-      pattern.targetPaise > 0
-        ? Math.min(100, Math.round((potBalancePaise / pattern.targetPaise) * 100))
-        : Math.min(100, Math.round((pattern.coverDays / 7) * 100));
+  // Goal in days of costs: 7 while learning, 7–21 once the real swing is learned (Phase 4).
+  const dailyCostPaise = Math.round(pattern.weeklyEssentialsPaise / 7);
+  const goalDays =
+    dailyCostPaise > 0 && pattern.targetPaise > 0 ? Math.ceil(pattern.targetPaise / dailyCostPaise) : 7;
+  const pct =
+    pattern.targetPaise > 0 ? Math.min(100, Math.round((potBalancePaise / pattern.targetPaise) * 100)) : 0;
+  const swingLine =
+    pattern.swing.status === "ready" && pattern.swing.swingLevel !== "steady"
+      ? t(L.stabilitySwing)
+          .replace("{normal}", formatINR(pattern.swing.normalWeekPaise))
+          .replace("{slow}", formatINR(pattern.swing.slowWeekPaise))
+      : null;
 
-    // Goal in days of costs: 7 while learning, 7–21 once the real swing is learned (Phase 4).
-    const dailyCostPaise = Math.round(pattern.weeklyEssentialsPaise / 7);
-    const goalDays =
-      dailyCostPaise > 0 && pattern.targetPaise > 0 ? Math.ceil(pattern.targetPaise / dailyCostPaise) : 7;
-    const swingLine =
-      pattern.swing.status === "ready" && pattern.swing.swingLevel !== "steady"
-        ? t(L.stabilitySwing)
-            .replace("{normal}", formatINR(pattern.swing.normalWeekPaise))
-            .replace("{slow}", formatINR(pattern.swing.slowWeekPaise))
-        : null;
+  let debtLine: string | null = null;
+  if (debtProgress.netChangePaise > 0) {
+    debtLine = t(L.stabilityDebtDown).replace("{amount}", formatINR(debtProgress.netChangePaise));
+  } else if (debtProgress.netChangePaise < 0) {
+    debtLine = t(L.stabilityDebtUp)
+      .replace("{net}", formatINR(Math.abs(debtProgress.netChangePaise)))
+      .replace("{borrowed}", formatINR(debtProgress.borrowedPaise))
+      .replace("{repaid}", formatINR(debtProgress.repaidPaise));
+  } else if (debtProgress.owedNowPaise === 0 && potBalancePaise > 0) {
+    debtLine = t(L.stabilityOweNobody);
+  } else if (debtProgress.owedNowPaise > 0 && debtProgress.borrowedPaise === 0) {
+    debtLine = t(L.stabilityNoNewBorrowing);
+  }
 
-    let debtLine: string | null = null;
-    if (debtProgress.netChangePaise > 0) {
-      debtLine = t(L.stabilityDebtDown).replace(
-        "{amount}",
-        formatINR(debtProgress.netChangePaise)
-      );
-    } else if (debtProgress.netChangePaise < 0) {
-      debtLine = t(L.stabilityDebtUp)
-        .replace("{net}", formatINR(Math.abs(debtProgress.netChangePaise)))
-        .replace("{borrowed}", formatINR(debtProgress.borrowedPaise))
-        .replace("{repaid}", formatINR(debtProgress.repaidPaise));
-    }
-
-    const extraDebtBadge =
-      debtProgress.owedNowPaise === 0
-        ? t(L.stabilityOweNobody)
-        : debtProgress.borrowedPaise === 0
-          ? t(L.stabilityNoNewBorrowing)
-          : null;
-
-    return (
-      <div
-        data-testid="stability-card"
-        data-state="progress"
-        className="rounded-[22px] bg-surface border border-line/70 px-4 py-3 space-y-2"
-      >
-        {potBalancePaise > 0 ? (
-          <>
-            <div className="text-[13.5px] font-semibold text-ink">
-              {t(L.stabilityProgress)
-                .replace("{amount}", amtStr)
+  return slide(
+    "progress",
+    <>
+      <div>
+        <div className="font-display tabular-nums text-[34px] font-extrabold leading-[1.1] text-ink">
+          {formatINR(potBalancePaise)}
+        </div>
+        <div className="mt-1.5 h-2 w-full rounded-full bg-brand-100 overflow-hidden">
+          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-1 text-[13px] text-ink-muted truncate">
+          {potBalancePaise > 0
+            ? t(L.stabilityCoverLine)
                 .replace("{goalDays}", String(goalDays))
-                .replace("{days}", String(Math.min(goalDays, pattern.coverDays)))}
-            </div>
-            <div className="h-2 w-full rounded-full bg-brand-100 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-brand-600 transition-all"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </>
-        ) : null}
-        {swingLine ? (
-          <div data-testid="stability-swing" className="text-[12.5px] text-ink-muted">{swingLine}</div>
-        ) : null}
-        {debtLine ? (
-          <div className="text-[13px] font-semibold text-ink-muted">{debtLine}</div>
-        ) : null}
-        {extraDebtBadge ? (
-          <div className="text-[12.5px] font-medium text-brand-700">{extraDebtBadge}</div>
-        ) : null}
+                .replace("{days}", String(Math.min(goalDays, pattern.coverDays)))
+            : t(L.stabilityEmpty)}
+        </p>
       </div>
-    );
-  }
-
-  return null;
+      <div className="space-y-0.5">
+        {swingLine ? (
+          <p data-testid="stability-swing" className="text-[12.5px] text-ink-muted truncate">{swingLine}</p>
+        ) : null}
+        {debtLine ? <p className="text-[12.5px] font-semibold text-brand-700 truncate">{debtLine}</p> : null}
+      </div>
+    </>
+  );
 }

@@ -1125,7 +1125,11 @@ export function VoiceScreen() {
       if (found.actions.some((a) => a.kind === "saving")) {
         // Savings go into the wish already running; with none, the person is asked what it is for.
         const goals = await listWishGoals().catch(() => []);
-        const active = goals.find((g) => g.status === "active") ?? null;
+        // Plain savings go to the wish, not the slow-week pot (that has its own "keep for slow week").
+        const active =
+          goals.find((g) => g.status === "active" && g.category !== "lean_week") ??
+          goals.find((g) => g.status === "active") ??
+          null;
         for (const a of found.actions) {
           if (a.kind === "saving" && active) {
             a.goalId = active.id;

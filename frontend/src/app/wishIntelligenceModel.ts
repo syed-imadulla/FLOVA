@@ -161,7 +161,12 @@ export function buildWishIntelligenceModel(params: {
     dailySafeToSpendPaise,
   });
 
+  // Slow-week money is a safety pot, not the headline wish: prefer any other active goal.
+  const slowWeekIds = new Set(
+    goals.filter((g) => (g as { category?: string | null }).category === "lean_week").map((g) => g.id)
+  );
   const primaryGoal =
+    report.goals.find((g) => g.isActive && !slowWeekIds.has(g.id)) ??
     report.goals.find((g) => g.isActive) ??
     report.goals[0] ??
     null;

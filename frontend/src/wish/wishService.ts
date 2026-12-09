@@ -27,10 +27,11 @@ export async function getActiveWish(userId: string): Promise<Wish | null> {
       .select("*, contributions:wish_contributions(*)")
       .eq("status", "active")
       .order("created_at", { ascending: false })
-      .limit(1);
+      .limit(10);
 
     if (!error && dbGoals && dbGoals.length > 0) {
-      const g = dbGoals[0];
+      // Slow-week money is a safety pot, not "the wish": prefer any other active goal.
+      const g = dbGoals.find((x: { category?: string | null }) => x.category !== "lean_week") ?? dbGoals[0];
       const wish: Wish = {
         id: g.id,
         userId: g.user_id,

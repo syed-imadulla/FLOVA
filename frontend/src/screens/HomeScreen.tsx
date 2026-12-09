@@ -93,9 +93,13 @@ export function HomeScreen() {
   const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
 
   const showSlide3 = model.confirmedCashPaise !== null;
-  const slideLabels = showSlide3
-    ? ["You can spend today", "Today", "Money in hand"]
-    : ["You can spend today", "Today"];
+  const showStabilitySlide = Boolean(user?.id && intel && !loading);
+  const slideLabels = [
+    "You can spend today",
+    ...(showStabilitySlide ? ["Slow-week money"] : []),
+    "Today",
+    ...(showSlide3 ? ["Money in hand"] : []),
+  ];
 
   const handleCarouselScroll = () => {
     const el = carouselRef.current;
@@ -310,6 +314,25 @@ export function HomeScreen() {
                   ) : null}
                 </div>
 
+                {/* Slide 2: Slow-week money (good week / lean week / progress) */}
+                {user?.id && intel && !loading ? (
+                  <StabilityCard
+                    userId={user.id}
+                    lang={resolveReminderLang(userLang) === "hi" ? "hi" : "en"}
+                    todayISO={today}
+                    pattern={weekPattern}
+                    leanWeekGoal={leanWeekGoal}
+                    potBalancePaise={slowWeekPotBalancePaise}
+                    debtSuggestion={debtSuggestion}
+                    targetDebt={targetDebt}
+                    debtProgress={debtProgress}
+                    onUpdated={async () => {
+                      bump();
+                      await reloadIntel();
+                      void refreshReminders();
+                    }}
+                  />
+                ) : null}
                 {/* Slide 2: Today */}
                 <div className="snap-start w-[86%] shrink-0 bg-white rounded-[26px] shadow-pill p-4 h-[188px] box-border flex flex-col">
                   <span className="text-[15px] font-semibold text-brand-700">{L.today.en}</span>
@@ -425,24 +448,6 @@ export function HomeScreen() {
             </span>
             <IconChevronRight size={20} className="text-ink-muted shrink-0" />
           </Link>
-        ) : null}
-        {user?.id && intel && !loading ? (
-          <StabilityCard
-            userId={user.id}
-            lang={resolveReminderLang(userLang) === "hi" ? "hi" : "en"}
-            todayISO={today}
-            pattern={weekPattern}
-            leanWeekGoal={leanWeekGoal}
-            potBalancePaise={slowWeekPotBalancePaise}
-            debtSuggestion={debtSuggestion}
-            targetDebt={targetDebt}
-            debtProgress={debtProgress}
-            onUpdated={async () => {
-              bump();
-              await reloadIntel();
-              void refreshReminders();
-            }}
-          />
         ) : null}
         {/* Useful for you */}
         <div>

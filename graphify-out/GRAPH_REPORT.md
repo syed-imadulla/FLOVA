@@ -1,7 +1,7 @@
 # Graph Report - FLOVA  (2026-12-10)
 
 ## Corpus Check
-- 624 files · ~809,692 words
+- 624 files · ~809,868 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .xml 26, (none) 7, .woff2 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e1ce43ff`
+- Built from commit: `8cf450a9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
