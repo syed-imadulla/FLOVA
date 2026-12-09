@@ -5,6 +5,7 @@ import { isoTimestampToLocalDate } from "../data/dates";
 import { toPaise } from "../lib/money";
 import { isEarnedIncome } from "../app/weekChartModel";
 import type { ISODate, Paise, Transaction, WishGoal } from "../types/contracts";
+import { learnIncomeSwing, medianPaise, weeksSinceFirstEarning, type IncomeSwingResult } from "./incomeSwing";
 
 const COMPLETED_WEEK_COUNT = 8;
 const MIN_COMPLETED_WEEKS = 3;
@@ -31,6 +32,8 @@ export interface WeekPatternInput {
   slowWeekPotBalancePaise: Paise;
   /** Contributions to the slow-week pot in the current Mon–Sun week (paise). */
   keptThisWeekPaise?: Paise;
+  /** Days of costs the work profile alone protects (engine deriveProtectionHorizon). Default 7. */
+  profileProtectionDays?: number;
 }
 
 export interface WeekPatternReasons {
@@ -67,8 +70,10 @@ export interface WeekPatternResult {
   suggestedUsePaise: Paise;
   /** floor(pot balance / daily essential cost); 0 if daily cost <= 0. */
   coverDays: number;
-  /** Target for the slow-week pot = 1 week of essentials. */
+  /** Target for the slow-week pot: learned from real swings (Phase 4); 1 week of costs while learning. */
   targetPaise: Paise;
+  /** Phase 4: how much income really swings, and the protection days learned from it. */
+  swing: IncomeSwingResult;
   /** Plain-language English reasons for each number. */
   reasons: WeekPatternReasons;
 }
@@ -96,13 +101,6 @@ export function mondayOfWeek(iso: ISODate): ISODate {
   return shiftISODateUTC(iso, -offsetFromMonday);
 }
 
-function medianPaise(values: Paise[]): Paise {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid];
-  return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
-}
 
 function txDateISO(tx: StabilityTx): ISODate {
   const raw = tx.transaction_date || tx.date || "";
@@ -117,14 +115,18 @@ function txAmountPaise(tx: StabilityTx): Paise {
   return toPaise(tx.amount);
 }
 
-export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
-  const todayISO = input.todayISO.slice(0, 10);
-  const thisWeekStart = mondayOfWeek(todayISO);
-  const dailyCost = Math.max(0, Math.round(input.dailyEssentialCostPaise));
-  const safeToSpend = Math.max(0, Math.round(input.safeToSpendThisWeekPaise));
-  const shortfall = Math.max(0, Math.round(input.shortfallBeforeNextIncomePaise));
-  const potBalance = Math.max(0, Math.round(input.slowWeekPotBalancePaise));
+export interface EarnedIncomeBuckets {
+  /** Earned totals for the last 8 completed Mon–Sun weeks, oldest first. */
+  completedWeekTotalsPaise: Paise[];
+  thisWeekEarnedPaise: Paise;
+  /** Distinct IST dates with earned income in the window (up to today). */
+  earningDatesISO: ISODate[];
+}
 
+/** Own earned income (no customer money, check-ins or expected payouts) bucketed by IST week. */
+export function bucketEarnedIncome(transactions: StabilityTx[], todayInput: ISODate): EarnedIncomeBuckets {
+  const todayISO = todayInput.slice(0, 10);
+  const thisWeekStart = mondayOfWeek(todayISO);
   const completedWeekTotalsPaise = new Array<Paise>(COMPLETED_WEEK_COUNT).fill(0);
   const weekStarts: ISODate[] = [];
   for (let i = 0; i < COMPLETED_WEEK_COUNT; i += 1) {
@@ -133,8 +135,9 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
   const earliestStart = weekStarts[0];
 
   let thisWeekEarnedPaise = 0;
+  const earningDates = new Set<ISODate>();
 
-  for (const tx of input.transactions) {
+  for (const tx of transactions) {
     if (tx.ownership === "not_mine") continue;
     if (tx.kind === "checkin" || tx.kind === "expected_payout") continue;
     const inflowCategory = tx.inflowCategory ?? tx.inflow_category;
@@ -147,6 +150,7 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
 
     const amt = txAmountPaise(tx);
     if (amt <= 0) continue;
+    earningDates.add(d);
 
     if (d >= thisWeekStart) {
       thisWeekEarnedPaise += amt;
@@ -161,13 +165,53 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     }
   }
 
+  return { completedWeekTotalsPaise, thisWeekEarnedPaise, earningDatesISO: [...earningDates] };
+}
+
+/** Phase 4: learn the income swing straight from transactions (no safe-to-spend needed). */
+export function learnSwingFromTransactions(params: {
+  transactions: StabilityTx[];
+  todayISO: ISODate;
+  dailyEssentialCostPaise: Paise;
+  profileProtectionDays: number;
+}): IncomeSwingResult {
+  const buckets = bucketEarnedIncome(params.transactions, params.todayISO);
+  return learnIncomeSwing({
+    completedWeekTotalsPaise: buckets.completedWeekTotalsPaise,
+    earningDatesISO: buckets.earningDatesISO,
+    dailyEssentialCostPaise: params.dailyEssentialCostPaise,
+    profileProtectionDays: params.profileProtectionDays,
+  });
+}
+
+export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
+  const todayISO = input.todayISO.slice(0, 10);
+  const thisWeekStart = mondayOfWeek(todayISO);
+  const dailyCost = Math.max(0, Math.round(input.dailyEssentialCostPaise));
+  const safeToSpend = Math.max(0, Math.round(input.safeToSpendThisWeekPaise));
+  const shortfall = Math.max(0, Math.round(input.shortfallBeforeNextIncomePaise));
+  const potBalance = Math.max(0, Math.round(input.slowWeekPotBalancePaise));
+
+  const { completedWeekTotalsPaise, thisWeekEarnedPaise, earningDatesISO } = bucketEarnedIncome(
+    input.transactions,
+    todayISO
+  );
+  const earningDates = new Set<ISODate>(earningDatesISO);
+
   const weeksWithData = completedWeekTotalsPaise.filter((w) => w > 0);
   const status: "learning" | "ready" =
     weeksWithData.length < MIN_COMPLETED_WEEKS ? "learning" : "ready";
 
-  const normalWeekPaise = medianPaise(weeksWithData);
+  // Quiet weeks after the first week with earnings are real slow weeks, so they count.
+  const normalWeekPaise = medianPaise(weeksSinceFirstEarning(completedWeekTotalsPaise));
   const weeklyEssentialsPaise = dailyCost * 7;
-  const targetPaise = weeklyEssentialsPaise;
+  const swing = learnIncomeSwing({
+    completedWeekTotalsPaise,
+    earningDatesISO: [...earningDates],
+    dailyEssentialCostPaise: dailyCost,
+    profileProtectionDays: input.profileProtectionDays ?? 7,
+  });
+  const targetPaise = status === "ready" ? swing.slowWeekTargetPaise : weeklyEssentialsPaise;
 
   const extraEarnedPaise =
     status === "ready" ? Math.max(0, thisWeekEarnedPaise - normalWeekPaise) : 0;
@@ -203,7 +247,7 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
         : `Normal week computed from ${weeksWithData.length} completed weeks.`,
     normalWeek:
       weeksWithData.length > 0
-        ? `Median of ${weeksWithData.length} completed weeks with earnings.`
+        ? `Median of ${swing.weeksCounted} completed weeks since your first earnings (quiet weeks count).`
         : "No completed weeks with earnings yet.",
     thisWeek: `Earned ${thisWeekEarnedPaise} paise from Monday ${thisWeekStart} through ${todayISO}.`,
     goodWeek: goodWeek
@@ -238,6 +282,7 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     suggestedUsePaise,
     coverDays,
     targetPaise,
+    swing,
     reasons,
   };
 }

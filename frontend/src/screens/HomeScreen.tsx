@@ -12,11 +12,10 @@ import { useActivity } from "../app/useActivity";
 import { buildWeekChart, isEarnedIncome, shiftISODate } from "../app/weekChartModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useDataVersion } from "../data/DataVersionProvider";
-import { listTransactions } from "../services/data";
-import { listDebtSettlements, listPeerDebts } from "../services/peerDebts";
+import { useStabilityData } from "../stability/useStabilityData";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
 import { monthDebtProgress, suggestGoodWeekDebtPayment } from "../stability/debtProgress";
 import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../stability/weekPattern";
-import type { DebtSettlement, PeerDebt, Transaction } from "../types/contracts";
 import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
@@ -29,42 +28,14 @@ import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsi
 export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
-  const { version, bump } = useDataVersion();
+  const { bump } = useDataVersion();
   const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
-  const [stabilityTxs, setStabilityTxs] = useState<Transaction[]>([]);
-  const [peerDebts, setPeerDebts] = useState<PeerDebt[]>([]);
-  const [debtSettlements, setDebtSettlements] = useState<DebtSettlement[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    if (!user?.id) {
-      setStabilityTxs([]);
-      setPeerDebts([]);
-      setDebtSettlements([]);
-      return;
-    }
-    Promise.all([
-      listTransactions({ from: shiftISODate(today, -63), to: today, limit: 1000 }),
-      listPeerDebts().catch(() => [] as PeerDebt[]),
-      listDebtSettlements().catch(() => [] as DebtSettlement[]),
-    ])
-      .then(([txs, debts, settlements]) => {
-        if (!active) return;
-        setStabilityTxs(txs);
-        setPeerDebts(debts);
-        setDebtSettlements(settlements);
-      })
-      .catch(() => {
-        if (!active) return;
-        setStabilityTxs([]);
-        setPeerDebts([]);
-        setDebtSettlements([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [user?.id, today, version]);
+  const {
+    transactions: stabilityTxs,
+    peerDebts,
+    debtSettlements,
+  } = useStabilityData(user?.id, today);
   const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
   const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
   const weekBars = useMemo(() => buildWeekChart(weekActivity.items ?? [], today, "week").bars, [weekActivity.items, today]);
@@ -156,6 +127,10 @@ export function HomeScreen() {
   const dailyEssentialCostPaise =
     toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
 
+  const profileProtectionDays = deriveProtectionHorizon({
+    workProfile: profile?.work_profile ?? undefined,
+    incomeVariability: profile?.income_variability ?? undefined,
+  });
   const weekPattern = useMemo(
     () =>
       analyzeWeekPattern({
@@ -166,8 +141,10 @@ export function HomeScreen() {
         shortfallBeforeNextIncomePaise: intel?.safeToSpend?.shortfallPaise ?? 0,
         slowWeekPotBalancePaise,
         keptThisWeekPaise,
+        profileProtectionDays,
       }),
     [
+      profileProtectionDays,
       stabilityTxs,
       today,
       dailyEssentialCostPaise,

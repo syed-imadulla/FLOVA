@@ -5,7 +5,7 @@
 // =====================================================================
 
 import type { FinancialIntelligenceSnapshot } from "../../app/financialIntelligence";
-import type { ISODate, Paise, RunwayInput, Transaction } from "../../types/contracts";
+import type { DebtSettlement, ISODate, Paise, PeerDebt, RunwayInput, Transaction, WishGoal } from "../../types/contracts";
 
 export type AgentId = "money_flow" | "future" | "savings" | "debt_people" | "capture";
 
@@ -38,6 +38,15 @@ export interface AgentContext {
   /** Recent own transactions (about 30 days). Null when not loaded. */
   transactions: Transaction[] | null;
   todayISO: ISODate;
+  /** Good-week / lean-week inputs (9 weeks of earnings, slow-week pot, udhaar). Optional. */
+  stability?: AgentStabilityContext | null;
+}
+
+export interface AgentStabilityContext {
+  transactions: Transaction[];
+  wishGoals: WishGoal[];
+  peerDebts: PeerDebt[];
+  debtSettlements: DebtSettlement[];
 }
 
 export interface AgentReport {

@@ -20,10 +20,15 @@ import {
   type WishStatusToolData,
 } from "../ai/financialTools";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
+import { parseSlowWeekCommand } from "../stability/slowWeekCommand";
 import type { MoneyAllocationResult } from "../app/moneyAllocation";
 import type {
   ExtractedQueryData,
+  DebtSettlement,
   FinancialExtractionDTO,
+  PeerDebt,
+  Transaction,
+  WishGoal,
   RunwayInput,
   VoiceTransactionCandidate,
 } from "../types/contracts";
@@ -128,6 +133,16 @@ export async function blobToBase64(blob: Blob): Promise<string> {
  * Processes spoken audio or typed text via the secure 'process-voice' Edge Function.
  * If unconfigured or offline, gracefully falls back to local extraction pattern matching.
  */
+function slowWeekExtraction(text: string): FinancialExtractionDTO | null {
+  const cmd = parseSlowWeekCommand(text);
+  if (!cmd) return null;
+  return {
+    entry_intent: cmd.action === "keep" ? "slow_week_keep" : "slow_week_use",
+    action_intent: "create",
+    slow_week_action: { action: cmd.action, amount: cmd.amountRupees },
+  } as unknown as FinancialExtractionDTO;
+}
+
 export async function processVoice(input: VoiceProcessInput): Promise<VoiceProcessResult> {
   const candidateId = input.candidateId || (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `cand-${Date.now()}`);
 
@@ -165,8 +180,24 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
         typeof data.extraction.entry_intent === "string";
 
       if (validGateway) {
+        const transcript: string = data.transcript || input.text || "";
+        // "Keep 1000 for slow week" / "use 500 from slow week money": the amount is taken from the
+        // user's own words, and the result is only an offer that the user must confirm.
+        const slowWeekLocal =
+          data.extraction.entry_intent === "slow_week_keep" || data.extraction.entry_intent === "slow_week_use"
+            ? null
+            : slowWeekExtraction(transcript);
+        if (slowWeekLocal) {
+          return {
+            transcript,
+            extraction: slowWeekLocal,
+            candidate: null,
+            stt_provider: data.stt_provider,
+            source: "edge_function",
+          };
+        }
         return {
-          transcript: data.transcript || input.text || "",
+          transcript,
           extraction: data.extraction,
           candidate: data.candidate || (data.candidates && data.candidates[0]) || null,
           candidates: data.candidates || (data.candidate ? [data.candidate] : undefined),
@@ -190,47 +221,16 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
   // 2. Graceful Local Fallback (ensures demo reliability under unstable network)
   const fallbackText = input.text?.trim() || "";
 
-  // Check slow-week voice actions / status locally first when offline
-  const keepMatch = fallbackText.match(
-    /(?:keep|save|put|rakh\s*do|daal\s*do)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:slow\s*week|buffer|धीमे)/i
-  ) || fallbackText.match(
-    /(?:slow\s*week|buffer|धीमे)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:keep|rakh|daal)/i
-  );
-  if (keepMatch) {
-    const amt = Number(keepMatch[1]);
-    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
-      return {
-        transcript: fallbackText,
-        extraction: {
-          entry_intent: "slow_week_keep",
-          action_intent: "create",
-          slow_week_action: { action: "keep", amount: amt },
-        } as unknown as FinancialExtractionDTO,
-        candidate: null,
-        source: "local_fallback",
-        offlineReason,
-      };
-    }
-  }
-
-  const useMatch = fallbackText.match(
-    /(?:use|withdraw|nikal|istemal)[^\d]{0,30}(\d+(?:\.\d{1,2})?)[^\d]{0,30}(?:slow\s*week|buffer|धीमे)/i
-  );
-  if (useMatch) {
-    const amt = Number(useMatch[1]);
-    if (Number.isFinite(amt) && amt > 0 && amt <= 1000000) {
-      return {
-        transcript: fallbackText,
-        extraction: {
-          entry_intent: "slow_week_use",
-          action_intent: "create",
-          slow_week_action: { action: "use", amount: amt },
-        } as unknown as FinancialExtractionDTO,
-        candidate: null,
-        source: "local_fallback",
-        offlineReason,
-      };
-    }
+  // Slow-week keep / use commands are parsed deterministically (also when offline).
+  const slowWeekLocal = slowWeekExtraction(fallbackText);
+  if (slowWeekLocal) {
+    return {
+      transcript: fallbackText,
+      extraction: slowWeekLocal,
+      candidate: null,
+      source: "local_fallback",
+      offlineReason,
+    };
   }
 
   if (/\b(slow\s*week|buffer)\b|agla\s*hafta|kam\s*kamai|धीमे\s*हफ्ते/i.test(fallbackText)) {
@@ -334,15 +334,33 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
  * database inputs and the M3 deterministic runway engine.
  * The LLM only classifies the intent; balance calculations and shortfall checks are 100% deterministic.
  */
+/** Optional data for answers that need more than the snapshot (slow-week status). */
+export interface ResolveFinancialQueryExtra {
+  transactions?: Transaction[];
+  wishGoals?: WishGoal[];
+  peerDebts?: PeerDebt[];
+  debtSettlements?: DebtSettlement[];
+  lang?: string;
+}
+
 export function resolveFinancialQuery(
   query: ExtractedQueryData,
   runwayInput: RunwayInput | null,
   processedRunway: ProcessedRunway | null,
   snapshot: FinancialIntelligenceSnapshot | null = null,
-  userId: string | null = "local-session"
+  userId: string | null = "local-session",
+  extra: ResolveFinancialQueryExtra = {}
 ): QueryResolutionResult {
   const queryType = query.query_type || "general";
-  const toolCtx = { userId, snapshot, runwayInput };
+  const toolCtx = {
+    userId,
+    snapshot,
+    runwayInput,
+    ...(extra.transactions ? { transactions: extra.transactions } : {}),
+    ...(extra.wishGoals ? { wishGoals: extra.wishGoals } : {}),
+    ...(extra.peerDebts ? { peerDebts: extra.peerDebts } : {}),
+    ...(extra.debtSettlements ? { debtSettlements: extra.debtSettlements } : {}),
+  };
 
   if (queryType === "safe_to_spend") {
     const res = executeFinancialTool("get_safe_to_spend", {}, toolCtx);
@@ -416,7 +434,7 @@ export function resolveFinancialQuery(
     return {
       queryType,
       status: "CONFIRMED",
-      answer: formatSlowWeekAnswer(d, "en"),
+      answer: formatSlowWeekAnswer(d, extra.lang === "hi" ? "hi" : "en"),
       details: [
         `Normal week: ${formatINR(d.normalWeekPaise)} · This week: ${formatINR(d.thisWeekEarnedPaise)}`,
       ],

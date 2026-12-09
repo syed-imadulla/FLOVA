@@ -309,6 +309,17 @@ export function StabilityCard({
         ? Math.min(100, Math.round((potBalancePaise / pattern.targetPaise) * 100))
         : Math.min(100, Math.round((pattern.coverDays / 7) * 100));
 
+    // Goal in days of costs: 7 while learning, 7–21 once the real swing is learned (Phase 4).
+    const dailyCostPaise = Math.round(pattern.weeklyEssentialsPaise / 7);
+    const goalDays =
+      dailyCostPaise > 0 && pattern.targetPaise > 0 ? Math.ceil(pattern.targetPaise / dailyCostPaise) : 7;
+    const swingLine =
+      pattern.swing.status === "ready" && pattern.swing.swingLevel !== "steady"
+        ? t(L.stabilitySwing)
+            .replace("{normal}", formatINR(pattern.swing.normalWeekPaise))
+            .replace("{slow}", formatINR(pattern.swing.slowWeekPaise))
+        : null;
+
     let debtLine: string | null = null;
     if (debtProgress.netChangePaise > 0) {
       debtLine = t(L.stabilityDebtDown).replace(
@@ -340,7 +351,8 @@ export function StabilityCard({
             <div className="text-[13.5px] font-semibold text-ink">
               {t(L.stabilityProgress)
                 .replace("{amount}", amtStr)
-                .replace("{days}", String(Math.min(7, pattern.coverDays)))}
+                .replace("{goalDays}", String(goalDays))
+                .replace("{days}", String(Math.min(goalDays, pattern.coverDays)))}
             </div>
             <div className="h-2 w-full rounded-full bg-brand-100 overflow-hidden">
               <div
@@ -349,6 +361,9 @@ export function StabilityCard({
               />
             </div>
           </>
+        ) : null}
+        {swingLine ? (
+          <div data-testid="stability-swing" className="text-[12.5px] text-ink-muted">{swingLine}</div>
         ) : null}
         {debtLine ? (
           <div className="text-[13px] font-semibold text-ink-muted">{debtLine}</div>

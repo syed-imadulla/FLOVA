@@ -54,7 +54,20 @@ function compact(facts: Array<Fact | null>): Fact[] {
 }
 
 function toolCtx(ctx: AgentContext) {
-  return { userId: "agent", snapshot: ctx.snapshot, runwayInput: ctx.runwayInput, todayISO: ctx.todayISO };
+  return {
+    userId: "agent",
+    snapshot: ctx.snapshot,
+    runwayInput: ctx.runwayInput,
+    todayISO: ctx.todayISO,
+    ...(ctx.stability
+      ? {
+          transactions: ctx.stability.transactions,
+          wishGoals: ctx.stability.wishGoals,
+          peerDebts: ctx.stability.peerDebts,
+          debtSettlements: ctx.stability.debtSettlements,
+        }
+      : {}),
+  };
 }
 
 function daysBetween(fromISO: string, toISO: string): number {

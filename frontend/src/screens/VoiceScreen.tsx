@@ -24,6 +24,8 @@ import { paiseToInput, rupeeStringToInput } from "../app/moneyText";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { refreshReminders } from "../notifications/reminderScheduler";
 import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
+import { useStabilityData } from "../stability/useStabilityData";
+import { parseSlowWeekCommand } from "../stability/slowWeekCommand";
 import { findSlowWeekPot } from "../stability/weekPattern";
 import {
   confirmDebtRepayment,
@@ -227,6 +229,7 @@ export function VoiceScreen() {
   const speech = useSpeechToText();
   const recorder = useAudioRecorder();
   const { data: intel, rawInput, transactions: recentTx, wishGoals, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
+  const stability = useStabilityData(userId, todayLocalISO());
   const [slowWeekOffer, setSlowWeekOffer] = useState<{
     action: "keep" | "use";
     amountPaise: number;
@@ -695,6 +698,14 @@ export function VoiceScreen() {
         runwayInput: rawInput,
         transactions: recentTx,
         todayISO: intel?.todayISO ?? todayLocalISO(),
+        stability: stability.loaded
+          ? {
+              transactions: stability.transactions,
+              wishGoals,
+              peerDebts: stability.peerDebts,
+              debtSettlements: stability.debtSettlements,
+            }
+          : null,
       },
       history: recentExchanges(getAssistantSession(userId, lang).turns, Date.now()),
       replyLanguage: replyOverride !== undefined ? replyOverride : replyLang,
@@ -891,13 +902,15 @@ export function VoiceScreen() {
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
         const isRecordNotQuestion = isRecordStatement(trimmedText);
-        if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
+        if (!isRecordNotQuestion && !parseSlowWeekCommand(trimmedText) && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
           const resTool = executeFinancialTool("get_slow_week_status", {}, {
             userId,
             snapshot: intel,
             runwayInput: rawInput,
-            transactions: recentTx ?? undefined,
+            transactions: stability.transactions,
             wishGoals,
+            peerDebts: stability.peerDebts,
+            debtSettlements: stability.debtSettlements,
           });
           const ans =
             resTool.ok && resTool.status !== "unavailable"
@@ -1423,8 +1436,10 @@ export function VoiceScreen() {
           userId,
           snapshot: intel,
           runwayInput: rawInput,
-          transactions: recentTx ?? undefined,
+          transactions: stability.transactions,
           wishGoals,
+          peerDebts: stability.peerDebts,
+          debtSettlements: stability.debtSettlements,
         });
         const ans =
           resTool.ok && resTool.status !== "unavailable"
@@ -1455,7 +1470,13 @@ export function VoiceScreen() {
             scenarioParams: fq.scenario_params,
           })
         : null;
-      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId);
+      const deterministic = unified ? null : resolveFinancialQuery(fq, rawInput, runway, intel, userId, {
+            transactions: stability.transactions,
+            wishGoals,
+            peerDebts: stability.peerDebts,
+            debtSettlements: stability.debtSettlements,
+            lang,
+          });
       const fixed = unified ?? deterministic;
       // Phase B: every money question goes to the agents, except allocation and advisor follow-ups.
       if (said && (!fixed || prefersAgentAnswer(fixed.queryType))) {

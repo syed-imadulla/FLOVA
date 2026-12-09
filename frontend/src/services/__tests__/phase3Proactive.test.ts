@@ -246,3 +246,74 @@ test("Phase 3: process-voice schema validates slow_week_keep and slow_week_use",
   );
   assert.equal(hugeKeep.extraction.entry_intent, "unknown");
 });
+
+test("Phase 3 fix: Sunday reminder stays in its own Mon–Sun week (never carries old amounts)", () => {
+  const weekTxs = (date: string) => [
+    ...threeCompletedWeeks,
+    { type: "income" as const, amount: "5800.00" as const, ownership: "mine" as const, inflow_category: "earned" as const, transaction_date: date },
+  ];
+  const input = (date: string): ReminderPlanInput => ({
+    language: "en",
+    runwayInput: baseRunwayInput,
+    commitments: [],
+    payouts: [],
+    peerDebts: [],
+    hasActivityToday: true,
+    stabilityContext: { transactions: weekTxs(date), wishGoals: [], debtSettlements: [] },
+  });
+
+  // Sunday 18:00 -> today at 19:00
+  const sun18 = planSundayStabilityReminder(input("2026-12-08"), new Date(2026, 11, 13, 18, 0, 0));
+  assert.ok(sun18);
+  assert.equal(sun18.fireAt.getDate(), 13);
+  assert.equal(sun18.fireAt.getHours(), 19);
+
+  // Sunday 19:30 -> this week's reminder time has passed; do NOT roll to next Sunday
+  assert.equal(planSundayStabilityReminder(input("2026-12-08"), new Date(2026, 11, 13, 19, 30, 0)), null);
+
+  // Monday -> the coming Sunday, 6 days ahead
+  const mon = planSundayStabilityReminder(input("2026-12-07"), new Date(2026, 11, 7, 10, 0, 0));
+  assert.ok(mon);
+  assert.equal(mon.fireAt.getDate(), 13);
+  assert.equal(mon.fireAt.getDay(), 0);
+});
+
+test("Phase 3 fix: slow-week answer uses 8 weeks of history and this month's udhaar repayments", () => {
+  // 8 completed weeks of ₹3,000 (Mondays 12 Oct .. 30 Nov) — matches Home's 63-day window.
+  const mondays = ["2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"];
+  const txs = mondays.map((d, i) => ({
+    id: `t${i}`,
+    type: "income" as const,
+    amount: (i % 2 === 0 ? "2000.00" : "4000.00") as "2000.00",
+    ownership: "mine" as const,
+    inflow_category: "earned" as const,
+    transaction_date: d,
+  }));
+  const debt = {
+    id: "d1", user_id: "u1", person_id: "p1", direction: "you_owe" as const,
+    total_amount_paise: 300000, remaining_amount_paise: 150000, reason: null,
+    status: "partially_settled" as const, due_date: null,
+    created_at: "2026-11-02T10:00:00Z", updated_at: "2026-12-05T10:00:00Z",
+  };
+  const settlement = {
+    id: "s1", user_id: "u1", debt_id: "d1", direction: "repayment_out" as const,
+    amount_paise: 150000, payment_mode: null, reference_id: null,
+    settled_at: "2026-12-05T12:00:00Z", notes: null, created_at: "2026-12-05T12:00:00Z",
+  };
+  const res = executeFinancialTool("get_slow_week_status", {}, {
+    snapshot: null,
+    runwayInput: baseRunwayInput,
+    todayISO: "2026-12-09",
+    transactions: txs as never,
+    wishGoals: [],
+    peerDebts: [debt as never],
+    debtSettlements: [settlement as never],
+  });
+  assert.ok(res.ok);
+  const d = res.data as SlowWeekStatusToolData;
+  assert.equal(d.status, "ready");
+  assert.equal(d.normalWeekPaise, 300000); // median of 4×₹2,000 and 4×₹4,000 over all 8 weeks
+  assert.equal(d.debtNetChangePaise, 150000);
+  assert.match(formatSlowWeekAnswer(d, "en"), /Debt this month: down ₹1,500/);
+  assert.match(formatSlowWeekAnswer(d, "hi"), /कम हुआ/);
+});

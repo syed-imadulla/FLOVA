@@ -7,12 +7,14 @@
 import { addDays, calculateDailyRunway } from "../engine/runway";
 import { calculateSafeToSpend } from "../engine/safeToSpend";
 import { buildDebtRepaymentPlan } from "../engine/debtRepaymentPlanner";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
 import { formatINR, toPaise } from "../lib/money";
 import { suggestGoodWeekDebtPayment } from "../stability/debtProgress";
 import {
   analyzeWeekPattern,
   computeLeanWeekReservedPaise,
   findSlowWeekPot,
+  learnSwingFromTransactions,
   sumKeptThisWeekPaise,
   type StabilityTx,
 } from "../stability/weekPattern";
@@ -516,10 +518,23 @@ export function planSundayStabilityReminder(
   const copy = REMINDER_COPY[lang];
 
   const reservedPaise = computeLeanWeekReservedPaise(ctx.wishGoals);
+  const profileProtectionDays = deriveProtectionHorizon({
+    workProfile: input.runwayInput.profile.workProfile,
+    incomeVariability: input.runwayInput.profile.incomeVariability,
+  });
+  const swing = learnSwingFromTransactions({
+    transactions: ctx.transactions,
+    todayISO,
+    dailyEssentialCostPaise:
+      (input.runwayInput.profile.dailyLivingEstimate ?? 0) + (input.runwayInput.profile.dailyWorkEstimate ?? 0),
+    profileProtectionDays,
+  });
+  // Same safe-to-spend as Home: lean-week pot reserved, learned protection days (Phase 4).
   const safeToSpend = calculateSafeToSpend({
     runwayInput: input.runwayInput,
     todayISO,
     explicitReservedGoalsPaise: reservedPaise,
+    ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),
   });
 
   const leanGoal = findSlowWeekPot(ctx.wishGoals);
@@ -538,6 +553,7 @@ export function planSundayStabilityReminder(
     shortfallBeforeNextIncomePaise: safeToSpend.shortfallPaise,
     slowWeekPotBalancePaise: potBalancePaise,
     keptThisWeekPaise,
+    profileProtectionDays,
   });
 
   if (pattern.leanWeek) return null;
@@ -582,15 +598,14 @@ export function planSundayStabilityReminder(
         ? copy.stabilityKeepOnly(keepStr)
         : copy.stabilityDebtOnly(repayStr, creditorName);
 
-  // Next Sunday 19:00 local time (if today is Sunday before 19:00, use today; else next Sunday)
+  // The Sunday that ends THIS Mon–Sun week, at 19:00 local time. The amounts above belong to
+  // this week, so never roll over to next Sunday: once it has passed, the next refresh in the
+  // new week plans a fresh reminder with that week's numbers.
   const day = now.getDay(); // 0 = Sunday
   const daysToSunday = day === 0 ? 0 : 7 - day;
-  let fireDateISO = addDays(todayISO, daysToSunday);
-  let fireAt = makeLocalDateTime(fireDateISO, 19, 0);
-  if (fireAt.getTime() <= now.getTime()) {
-    fireDateISO = addDays(fireDateISO, 7);
-    fireAt = makeLocalDateTime(fireDateISO, 19, 0);
-  }
+  const fireDateISO = addDays(todayISO, daysToSunday);
+  const fireAt = makeLocalDateTime(fireDateISO, 19, 0);
+  if (fireAt.getTime() <= now.getTime()) return null;
   const horizonEnd = addDays(todayISO, PLAN_HORIZON_DAYS);
   if (fireDateISO > horizonEnd) return null;
 

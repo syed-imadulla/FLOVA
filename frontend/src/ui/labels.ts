@@ -52,8 +52,12 @@ export const L = {
   },
   stabilityKeepBtn: { en: "Keep {amount}", hi: "{amount} रखें" },
   stabilityProgress: {
-    en: "Slow-week money {amount} · covers {days} of 7 days",
-    hi: "धीमे हफ्ते का पैसा {amount} · 7 में से {days} दिन चलता है",
+    en: "Slow-week money {amount} · covers {days} of {goalDays} days",
+    hi: "धीमे हफ्ते का पैसा {amount} · {goalDays} में से {days} दिन चलता है",
+  },
+  stabilitySwing: {
+    en: "Normal week {normal} · slow week about {slow}",
+    hi: "आम हफ्ता {normal} · धीमा हफ्ता करीब {slow}",
   },
   stabilityKeptDone: {
     en: "Kept {amount} in Slow-week money.",

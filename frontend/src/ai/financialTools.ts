@@ -7,6 +7,7 @@
 
 import type { AdvisorBriefing } from "../app/financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
+import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
 import { composeFinancialIntelligence } from "../app/financialIntelligence";
 import type { UpcomingExpenseAssessment } from "../app/upcomingExpenseIntelligence";
 import {
@@ -217,6 +218,11 @@ export interface SlowWeekStatusToolData {
   leanWeek: boolean;
   debtNetChangePaise: number;
   debtOwedNowPaise: Paise;
+  /** Phase 4: a typical slow week's earnings (0 while learning). */
+  slowWeekEarnedPaise?: Paise;
+  swingLevel?: "steady" | "swings" | "swings_a_lot";
+  /** Days of costs protected when no payout date is known. */
+  protectionDays?: number;
 }
 
 export function formatSlowWeekAnswer(
@@ -238,7 +244,11 @@ export function formatSlowWeekAnswer(
           : d.debtOwedNowPaise === 0
             ? " आप पर किसी का उधार नहीं।"
             : "";
-    return `आपके पास धीमे हफ्ते का ${formatINR(d.savedPaise)} पैसा है — यह आपके खर्च के ${d.coverDays} दिन चलाता है (एक हफ्ते का ${d.percentReached}%)।${debtPart}`;
+    const swingPart =
+      d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
+        ? ` आम हफ्ता ${formatINR(d.normalWeekPaise)}, धीमा हफ्ता करीब ${formatINR(d.slowWeekEarnedPaise)} — लक्ष्य ${formatINR(d.targetPaise)}।`
+        : "";
+    return `आपके पास धीमे हफ्ते का ${formatINR(d.savedPaise)} पैसा है — यह आपके खर्च के ${d.coverDays} दिन चलाता है (लक्ष्य का ${d.percentReached}%)।${swingPart}${debtPart}`;
   }
 
   const debtPart =
@@ -249,7 +259,11 @@ export function formatSlowWeekAnswer(
         : d.debtOwedNowPaise === 0
           ? " You owe nobody."
           : "";
-  return `You have ${formatINR(d.savedPaise)} slow-week money — covers ${d.coverDays} days of your costs (${d.percentReached}% of one week).${debtPart}`;
+  const swingPart =
+    d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
+      ? ` A normal week earns ${formatINR(d.normalWeekPaise)}, a slow week about ${formatINR(d.slowWeekEarnedPaise)}, so your goal is ${formatINR(d.targetPaise)}.`
+      : "";
+  return `You have ${formatINR(d.savedPaise)} slow-week money — covers ${d.coverDays} days of your costs (${d.percentReached}% of your goal).${swingPart}${debtPart}`;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -747,6 +761,10 @@ export function executeFinancialTool(
         shortfallBeforeNextIncomePaise: s?.safeToSpend?.shortfallPaise ?? 0,
         slowWeekPotBalancePaise: savedPaise,
         keptThisWeekPaise: sumKeptThisWeekPaise(wishGoals, today),
+        profileProtectionDays: deriveProtectionHorizon({
+          workProfile: rInput?.profile.workProfile,
+          incomeVariability: rInput?.profile.incomeVariability,
+        }),
       });
 
       const peerDebts = ctx.peerDebts ?? [];
@@ -781,6 +799,13 @@ export function executeFinancialTool(
         leanWeek: pattern.leanWeek,
         debtNetChangePaise: debtProgress.netChangePaise,
         debtOwedNowPaise: debtProgress.owedNowPaise,
+        ...(pattern.swing.status === "ready"
+          ? {
+              slowWeekEarnedPaise: pattern.swing.slowWeekPaise,
+              swingLevel: pattern.swing.swingLevel,
+              protectionDays: pattern.swing.learnedProtectionDays,
+            }
+          : {}),
       };
 
       return {
