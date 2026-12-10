@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-10
+
 ### Changed
 - **One Udhaar & loans screen.** Udhaar and Lend & borrow were two screens over the same records; now there is one (More → Udhaar & loans), with two tabs that always say which way the money goes: **I have to give** and **I will get**. Adding, paying back, getting back, editing and deleting all start from there; tap a name for the history, or "Everyone" to add or edit a person. Old links to Lend & borrow open the new screen.
 - **Same "still to give" everywhere.** Home's tile shows **Give ₹X · Get ₹Y** (never netted), and the slow-week card and Ask FLOVA say **This month: took ₹X · gave back ₹Y** and **Still to give ₹Z**, now including your open group shares. "Debt this month" and the Hindi "इस महीने उधार" (which also meant money owed to you elsewhere) are gone.

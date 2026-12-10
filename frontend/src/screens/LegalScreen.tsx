@@ -58,7 +58,7 @@ export function PrivacyScreen() {
       <H>What we collect</H>
       <ul>
         <li><b>Account:</b> your email address and name, or the details Google shares when you sign in with Google.</li>
-        <li><b>What you tell FLOVA:</b> the income, spending, bills, cash counts, udhaar and wishes you confirm, and your work profile.</li>
+        <li><b>What you tell FLOVA:</b> the income, spending, bills, cash counts, udhaar, loans and EMIs (with the loan details you choose to add) and wishes you confirm, and your work profile.</li>
         <li><b>Voice and photos:</b> when you speak or add a bill photo, it is sent to be turned into text. Voice recordings are not kept after that. Bill photos are kept only if you attach them to a record.</li>
         <li><b>Technical:</b> basic logs needed to keep the service safe (for example, limits that stop misuse).</li>
       </ul>

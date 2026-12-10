@@ -37,7 +37,7 @@ export const FlovaFooter: React.FC = () => {
               <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
                 <span className="text-xl font-black text-white tracking-tight block leading-none">FLOVA</span>
-                <span className="text-[11px] font-mono text-brand-300/80">v2.6.0 · Every rupee has a story</span>
+                <span className="text-[11px] font-mono text-brand-300/80">v2.7.0 · Every rupee has a story</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">
