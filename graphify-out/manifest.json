@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1796866467.326418,
-    "seen": 1796866579.3294373,
-    "ast_hash": "9fe542706a3c8161e5d14dcbef5fa283",
+    "mtime": 1796867387.0807822,
+    "seen": 1796867534.337881,
+    "ast_hash": "57f2a73efe13404da944ac6a5288ef47",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796866836.6973448,
-    "seen": 1796866949.639518,
+    "mtime": 1796867437.452533,
+    "seen": 1796867534.3318713,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796866836.6973448,
-    "seen": 1796866949.6399,
+    "mtime": 1796867437.452533,
+    "seen": 1796867534.3322725,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2268,8 +2268,8 @@
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1796866836.7797544,
-    "seen": 1796866949.6399753,
+    "mtime": 1796867437.5642776,
+    "seen": 1796867534.3323474,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
     "semantic_hash": ""
   },
@@ -3012,9 +3012,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796866494.358126,
-    "seen": 1796866579.3375273,
-    "ast_hash": "e8f0345964e9e32c6206476a4aadfaa8",
+    "mtime": 1796867524.876336,
+    "seen": 1796867534.3464608,
+    "ast_hash": "cfa163c033c877a8217b68dad5847afa",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3756,15 +3756,15 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceActionSave.ts": {
-    "mtime": 1796749185.7956734,
-    "seen": 1796780454.8422832,
-    "ast_hash": "2d65c357d280c1972bab5cb5e5382a93",
+    "mtime": 1796867169.5837734,
+    "seen": 1796867534.3423638,
+    "ast_hash": "65d2930cfaa6cc5b86af0bec0b80f4e9",
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceActions.ts": {
-    "mtime": 1796782764.956236,
-    "seen": 1796818349.1344573,
-    "ast_hash": "e3bd80edbb9dcede1036b756b76a57ca",
+    "mtime": 1796867387.081711,
+    "seen": 1796867534.3423674,
+    "ast_hash": "c15aa1fecb92081739015f95051e855a",
     "semantic_hash": ""
   },
   "frontend/src/onboarding/voiceOnboarding.ts": {
@@ -3792,9 +3792,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceActionText.ts": {
-    "mtime": 1796782764.955236,
-    "seen": 1796818349.134455,
-    "ast_hash": "f90f155a2420cefc28407eacdfe5b0b8",
+    "mtime": 1796867169.5827878,
+    "seen": 1796867534.3423657,
+    "ast_hash": "7c7891d342f78942f4800d49be8163cf",
     "semantic_hash": ""
   },
   "frontend/src/app/statusBar.ts": {
@@ -4227,6 +4227,12 @@
     "mtime": 1796866414.15092,
     "seen": 1796866579.3333025,
     "ast_hash": "cf079242df69038b98b74af52178fd48",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/loanVoiceQuestions.test.ts": {
+    "mtime": 1796867387.081995,
+    "seen": 1796867534.3386133,
+    "ast_hash": "371b95ba31e013acd8c90f161d01776d",
     "semantic_hash": ""
   }
 }

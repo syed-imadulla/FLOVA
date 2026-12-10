@@ -63,7 +63,7 @@ import { normalizeDigits } from "../ai/agents/numberGuard";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
-import { detectLoanTaking, isLoanTaking } from "../voice/loanSetup";
+import { isLoanTaking } from "../voice/loanSetup";
 import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
@@ -1120,14 +1120,6 @@ export function VoiceScreen() {
       }
     }
 
-    // "I took a bike on EMI, 80,000 at 12% for 2 years": open Add loan with what was heard. Nothing is saved
-    // until the person checks it and taps "Yes, save" there. Paying a kisht ("kisht di") never matches.
-    const loanPrefill = said ? detectLoanTaking(said) : null;
-    if (loanPrefill && seq === requestSeqRef.current) {
-      navigate("/people", { state: { loanPrefill } });
-      return;
-    }
-
     // Slow-week keep/use and voice udhaar repayment have their own confirm cards; handle them before
     // the generic action detector, which cannot match names like "Anil ko 700 wapas diye".
     if ((intent as string) === "slow_week_keep" || (intent as string) === "slow_week_use") {
@@ -1243,6 +1235,12 @@ export function VoiceScreen() {
         }
       }
       actions.push(...found.actions);
+      // "I took a bike on EMI, 80,000 at 12%…" is one loan: FLOVA asks what is missing (who, how many
+      // kisht, the kisht, next date) one question at a time, then "yes" saves. It is never also spending.
+      if (found.actions.some((a) => a.kind === "loan")) {
+        candidates = [];
+        txList = [];
+      }
       if (found.usedAmounts.length > 0) {
         const used = [...found.usedAmounts];
         const keepIdx: number[] = [];
@@ -2274,7 +2272,7 @@ export function VoiceScreen() {
                                 d.tone === "in" ? "bg-brand-50 text-brand-800" : d.tone === "out" ? "bg-terra-50 text-terra-800" : "bg-indigo-50 text-indigo-700"
                               )}
                             >
-                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
+                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" || a.kind === "loan" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
                             </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-[16px] font-semibold text-ink truncate">{d.title}</p>

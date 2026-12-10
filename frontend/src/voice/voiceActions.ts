@@ -14,6 +14,9 @@ import { extractAmount, splitClauses } from "./extractTransaction";
 import { classifyMoneyMovementClause, isQuestionUtterance } from "./moneyMovement";
 import { looksLikeDate, normalizeDateWords, wordsToDigits } from "./spokenNumbers";
 import { localActionQuestion } from "./voiceActionText";
+import { detectLoanTaking } from "./loanSetup";
+import { normalizeDigits } from "../ai/agents/numberGuard";
+import { estimateKisht } from "../owed/loanMath";
 
 /** Optional questions the person answered with "no date" / "only once": never asked again. */
 type Skips = { skipped?: ActionField[] };
@@ -26,6 +29,21 @@ export type VoiceAction = (
   | { kind: "bill"; id: string; title: string; amountPaise: number | null; dueDate: string | null; repeat: RepeatRule | null; billKind: CommitmentKind; heard: string }
   | { kind: "payout"; id: string; amountPaise: number | null; source: string; expectedDate: string | null; payoutKind?: PayoutKind; heard: string }
   | { kind: "cash"; id: string; cashPaise: number | null; bankPaise: number | null; notMinePaise: number; heard: string }
+  | {
+      kind: "loan";
+      id: string;
+      title: string;
+      lenderName: string | null;
+      /** The kisht the person said. When null, it is estimated from amount + rate + count. */
+      kishtPaise: number | null;
+      principalPaise: number | null;
+      rateBp: number | null;
+      rateType: "flat" | "reducing" | null;
+      /** Kisht left (for a new loan, all of them). */
+      kishtCount: number | null;
+      nextDue: string | null;
+      heard: string;
+    }
 ) & Skips;
 
 export type ActionField =
@@ -40,10 +58,25 @@ export type ActionField =
   | "repeat"
   | "payBackDate"
   | "source"
-  | "expectedDate";
+  | "expectedDate"
+  | "lender"
+  | "kisht"
+  | "kishtCount"
+  | "nextKisht"
+  | "rateType";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
-const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate"];
+const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType"];
+
+/** The kisht to save: what the person said, or the estimate from amount + rate + count (null if neither). */
+export function loanKishtPaise(a: Extract<VoiceAction, { kind: "loan" }>): number | null {
+  if (a.kishtPaise) return a.kishtPaise;
+  if (a.principalPaise && a.rateBp !== null && a.rateType && a.kishtCount) {
+    const k = estimateKisht({ principalPaise: a.principalPaise, rateBp: a.rateBp, rateType: a.rateType, totalKisht: a.kishtCount, every: "month" });
+    return k > 0 ? k : null;
+  }
+  return null;
+}
 
 export interface ActionAsk {
   index: number;
@@ -159,6 +192,27 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
   if (!trimmed || isQuestionUtterance(trimmed)) return { actions: [], usedAmounts: [] };
   const actions: VoiceAction[] = [];
   const usedAmounts: number[] = [];
+
+  // "I took a bike on EMI, 80,000 at 12% for 2 years": a loan. The whole sentence is the loan, so it is
+  // never also read as udhaar ("Bajaj se li") or spending (the ₹80,000).
+  const loan = detectLoanTaking(trimmed);
+  if (loan) {
+    actions.push({
+      kind: "loan",
+      id: newId(),
+      title: loan.title || "Loan",
+      lenderName: loan.lenderName ?? null,
+      kishtPaise: loan.kishtPaise ?? null,
+      principalPaise: loan.principalPaise ?? null,
+      rateBp: loan.rateBp ?? null,
+      rateType: loan.rateType ?? null,
+      kishtCount: loan.totalKisht ?? null,
+      nextDue: null,
+      heard: trimmed,
+    });
+    for (const v of [loan.kishtPaise, loan.principalPaise]) if (v) usedAmounts.push(v);
+    return { actions, usedAmounts };
+  }
 
   // A bill said on its own ("rent 3000 due on the 5th every month").
   const bill = detectBillSetup(trimmed, todayISO);
@@ -303,6 +357,14 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
       case "cash":
         if (a.cashPaise === null && a.bankPaise === null) return { index: i, field: "amount" };
         break;
+      case "loan":
+        if (!a.lenderName) return { index: i, field: "lender" };
+        if (!a.kishtCount) return { index: i, field: "kishtCount" };
+        // Flat or reducing matters only when the kisht has to be worked out from the rate.
+        if (!a.kishtPaise && a.principalPaise && a.rateBp !== null && !a.rateType) return { index: i, field: "rateType" };
+        if (!loanKishtPaise(a)) return { index: i, field: "kisht" };
+        if (!a.nextDue) return { index: i, field: "nextKisht" };
+        break;
     }
   }
   return null;
@@ -367,12 +429,22 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       return `Who will pay you${amt ? ` ${amt}` : ""}?`;
     case "expectedDate":
       return `When will the money come?`;
+    case "lender":
+      return `Who gave you the ${a.kind === "loan" && a.title !== "Loan" ? `${low(a.title)} loan` : "loan"}? (Bajaj, SBI, a loan app…)`;
+    case "kishtCount":
+      return "How many kisht are left?";
+    case "kisht":
+      return "How much is each kisht?";
+    case "nextKisht":
+      return "When is the next kisht?";
+    case "rateType":
+      return "Is the rate flat or reducing? Dealers usually say flat, banks reducing.";
   }
 }
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat";
+  return field !== "direction" && field !== "repeat" && field !== "rateType";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
@@ -384,6 +456,10 @@ export function actionQuickAnswers(field: ActionField): Array<{ label: string; v
   if (field === "payBackDate") return [{ label: "In 1 week", value: "in 1 week" }, { label: "In 1 month", value: "in 1 month" }, { label: "No date", value: "no date" }];
   if (field === "repeat") return [{ label: "Every month", value: "every month" }, { label: "Only once", value: "only once" }];
   if (field === "source") return [{ label: "Don't know", value: "skip" }];
+  if (field === "rateType") return [{ label: "Flat", value: "flat" }, { label: "Reducing", value: "reducing" }];
+  if (field === "nextKisht")
+    return [{ label: "In 1 week", value: "in 1 week" }, { label: "In 1 month", value: "in 1 month" }];
+  if (field === "kishtCount") return [{ label: "12", value: "12" }, { label: "24", value: "24" }, { label: "36", value: "36" }];
   return [];
 }
 
@@ -525,6 +601,41 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
       if (/\b(every week|weekly|har hafte)\b/i.test(text)) return { ...a, repeat: { unit: "week", every: 1 } };
       return null;
     }
+    case "lender": {
+      if (a.kind !== "loan" || isSkipReply(text)) return null;
+      const t = text
+        .replace(/^(from|it is|it's|by|the)\s+/i, "")
+        .replace(/\s+(se|से|ne|ने)\s*(li|liya|lia|लिया|ली)?\s*$/i, "")
+        .replace(/[.!?]+$/, "")
+        .trim()
+        .slice(0, 80);
+      if (!t || /^\d+$/.test(t)) return null;
+      return { ...a, lenderName: /^[a-z]/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t };
+    }
+    case "kishtCount": {
+      if (a.kind !== "loan") return null;
+      const v = normalizeDigits(wordsToDigits(text));
+      const yrs = /(\d+(?:\.\d+)?)\s*(years?|yrs?|saal|sal|varsh|साल|वर्ष)/i.exec(v);
+      const n = yrs ? Math.round(Number(yrs[1]) * 12) : Number(/(\d{1,3})/.exec(v)?.[1] ?? NaN);
+      return Number.isInteger(n) && n >= 1 && n <= 120 ? { ...a, kishtCount: n } : null;
+    }
+    case "kisht": {
+      if (a.kind !== "loan") return null;
+      if (looksLikeDate(text) && !/₹|\brs\b|rupee|रुपय|रुपए/i.test(text)) return null;
+      const p = paiseOf(extractAmount(wordsToDigits(text)));
+      return p && p <= 100_000_000 ? { ...a, kishtPaise: p } : null;
+    }
+    case "nextKisht": {
+      if (a.kind !== "loan") return null;
+      const date = readDateReply(text, todayISO);
+      return date ? { ...a, nextDue: date } : null;
+    }
+    case "rateType": {
+      if (a.kind !== "loan") return null;
+      if (/\bflat\b|फ्लैट|ಫ್ಲಾಟ್|பிளாட்|ఫ్లాట్/i.test(text)) return { ...a, rateType: "flat" };
+      if (/\b(reducing|diminishing|bank)\b|रिड्यूसिंग|घटता|ಬ್ಯಾಂಕ್|வங்கி|బ్యాంక్/i.test(text)) return { ...a, rateType: "reducing" };
+      return null;
+    }
     case "source": {
       if (a.kind !== "payout" || isSkipReply(text)) return null;
       const t = text.replace(/^(from|it is|it's|by)\s+/i, "").replace(/[.!?]+$/, "").trim().slice(0, 40);
@@ -571,6 +682,19 @@ export function describeAction(a: VoiceAction): { title: string; detail: string;
     }
     case "payout":
       return { title: a.source || "Coming money", detail: a.expectedDate ? `Coming money · ${shortDate(a.expectedDate)}` : "Coming money", amountPaise: a.amountPaise, tone: "in" };
+    case "loan": {
+      const k = loanKishtPaise(a);
+      const about = !a.kishtPaise && k ? "about " : "";
+      const parts = [
+        a.lenderName ? `Loan · ${a.lenderName}` : "Loan",
+        a.kishtCount && k ? `${a.kishtCount} kisht of ${about}${fmt(k)}` : a.kishtCount ? `${a.kishtCount} kisht` : "",
+        a.nextDue ? `from ${shortDate(a.nextDue)}` : "",
+        a.principalPaise && k && a.kishtCount && k * a.kishtCount > a.principalPaise
+          ? `${fmt(k * a.kishtCount - a.principalPaise)} interest`
+          : "",
+      ].filter(Boolean);
+      return { title: a.title, detail: parts.join(" · "), amountPaise: k && a.kishtCount ? k * a.kishtCount : null, tone: "out" };
+    }
     case "cash":
       return {
         title: "Cash count",
