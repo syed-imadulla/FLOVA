@@ -90,7 +90,8 @@ export function loanInterest(input: {
     r === 0
       ? p - input.kishtPaise * paid
       : p * Math.pow(1 + r, paid) - (input.kishtPaise * (Math.pow(1 + r, paid) - 1)) / r;
-  const interestLeft = Math.round(input.kishtPaise * input.kishtLeft - Math.max(0, owed));
+  // An estimate (the lender's own split can differ slightly), so whole rupees.
+  const interestLeft = roundRupee(input.kishtPaise * input.kishtLeft - Math.max(0, owed));
   return {
     totalInterestPaise,
     interestLeftPaise: Math.min(totalInterestPaise, Math.max(0, interestLeft)),

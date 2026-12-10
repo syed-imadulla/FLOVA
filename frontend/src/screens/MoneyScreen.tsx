@@ -55,6 +55,9 @@ export function MoneyScreen() {
   const [groupSplits, setGroupSplits] = useState<GroupExpenseSplit[]>([]);
   const [loans, setLoans] = useState<LoanWithKisht[]>([]);
   const [emiBills, setEmiBills] = useState<Commitment[]>([]);
+  // After the first load the loans section stays mounted during refreshes, so an open sheet
+  // (loan details, I paid this kisht) is not closed by the reload that follows a save.
+  const [loansLoaded, setLoansLoaded] = useState(false);
   const [tab, setTab] = useState<MoneyTab>("repay");
   // From voice ("I took a bike on EMI ..."): open Add loan once, then drop it from history so Back
   // or a reload does not open it again.
@@ -112,6 +115,7 @@ export function MoneyScreen() {
       setGroupSplits(gs);
       setLoans(ln);
       setEmiBills(bills.filter((b) => b.kind === "debt" && !b.loan_id));
+      setLoansLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load money records.");
     } finally {
@@ -640,7 +644,7 @@ export function MoneyScreen() {
         </Link>
       ) : null}
 
-      {tab === "repay" && !loading ? (
+      {tab === "repay" && loansLoaded ? (
         <LoansSection loans={loans} unlinkedEmiBills={emiBills} onChanged={bump} prefill={loanPrefill} />
       ) : null}
 

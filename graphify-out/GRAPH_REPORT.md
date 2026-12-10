@@ -1,17 +1,17 @@
 # Graph Report - FLOVA  (2026-12-10)
 
 ## Corpus Check
-- 642 files · ~845,957 words
+- 642 files · ~846,009 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .xml 26, (none) 7, .woff2 6)
 
 ## Summary
-- 4898 nodes · 12868 edges · 284 communities (247 shown, 37 thin omitted)
+- 4898 nodes · 12869 edges · 284 communities (247 shown, 37 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 753 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `847613c7`
+- Built from commit: `6c31adf3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -870,7 +870,7 @@ Cohesion: 0.33
 Nodes (5): 1. Classification & Security Rules, 2. Frontend Environment (`frontend/.env.local`), 3. Supabase Edge Functions Secrets, 4. IndicConformer Python Service (`ai-engine/.env`), FLOVA: Environment Variables & Secrets Reference
 
 ### Community 166 - "loanMath.ts"
-Cohesion: 0.50
+Cohesion: 0.54
 Nodes (6): estimateKisht(), impliedPeriodRate(), loanInterest, periodsPerYear(), presentValue(), roundRupee()
 
 ### Community 167 - "convert_audio_to_16k_mono_wav"

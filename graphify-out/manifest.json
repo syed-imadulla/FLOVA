@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796865412.9429018,
-    "seen": 1796866579.3237262,
+    "mtime": 1796866836.6973448,
+    "seen": 1796866949.639518,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796865412.9429018,
-    "seen": 1796866579.3241134,
+    "mtime": 1796866836.6973448,
+    "seen": 1796866949.6399,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2268,8 +2268,8 @@
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1796865413.1848993,
-    "seen": 1796866579.3241985,
+    "mtime": 1796866836.7797544,
+    "seen": 1796866949.6399753,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
     "semantic_hash": ""
   },
@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/MoneyScreen.tsx": {
-    "mtime": 1796866435.4239826,
-    "seen": 1796866579.3292263,
-    "ast_hash": "c40d4f75d802eab06c49c3d7a370bf93",
+    "mtime": 1796866800.2617729,
+    "seen": 1796866949.645429,
+    "ast_hash": "b60e871114d8e7c5627687ce2e4db1dd",
     "semantic_hash": ""
   },
   "frontend/src/screens/PeopleScreen.tsx": {
@@ -4206,9 +4206,9 @@
     "semantic_hash": ""
   },
   "frontend/src/owed/loanMath.ts": {
-    "mtime": 1796866055.6745782,
-    "seen": 1796866579.3285394,
-    "ast_hash": "3bda117396d35161c053ce7290f478f2",
+    "mtime": 1796866717.6946619,
+    "seen": 1796866949.6446831,
+    "ast_hash": "77b7c38d95cb210777a0a923d59fa243",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/loanMath.test.ts": {
