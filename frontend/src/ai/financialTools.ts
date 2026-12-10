@@ -39,6 +39,7 @@ import {
 import type {
   Commitment,
   DebtSettlement,
+  GroupExpenseSplit,
   ISODate,
   Paise,
   PeerDebt,
@@ -70,6 +71,7 @@ export interface FinancialToolContext {
   wishGoals?: WishGoal[];
   peerDebts?: PeerDebt[];
   debtSettlements?: DebtSettlement[];
+  groupSplits?: GroupExpenseSplit[];
   todayISO?: ISODate;
 }
 
@@ -217,12 +219,31 @@ export interface SlowWeekStatusToolData {
   goodWeek: boolean;
   leanWeek: boolean;
   debtNetChangePaise: number;
+  /** Still to give: udhaar you took plus your open group shares (same total as Home and the hub). */
   debtOwedNowPaise: Paise;
+  /** Taken and given back this calendar month (Asia/Kolkata). */
+  debtBorrowedPaise?: Paise;
+  debtRepaidPaise?: Paise;
   /** Phase 4: a typical slow week's earnings (0 while learning). */
   slowWeekEarnedPaise?: Paise;
   swingLevel?: "steady" | "swings" | "swings_a_lot";
   /** Days of costs protected when no payout date is known. */
   protectionDays?: number;
+}
+
+/** " This month you took ₹X and gave back ₹Y. Still to give: ₹Z." — same words as the slow-week card. */
+function slowWeekDebtSentence(d: SlowWeekStatusToolData, lang: "en" | "hi"): string {
+  const took = d.debtBorrowedPaise ?? 0;
+  const gave = d.debtRepaidPaise ?? 0;
+  const owed = d.debtOwedNowPaise;
+  if (lang === "hi") {
+    const month = took > 0 || gave > 0 ? ` इस महीने ${formatINR(took)} लिया, ${formatINR(gave)} लौटाया।` : "";
+    const left = owed > 0 ? ` देना है: ${formatINR(owed)}।` : took > 0 || gave > 0 ? " किसी को कुछ लौटाना नहीं।" : "";
+    return month + left;
+  }
+  const month = took > 0 || gave > 0 ? ` This month you took ${formatINR(took)} and gave back ${formatINR(gave)}.` : "";
+  const left = owed > 0 ? ` Still to give: ${formatINR(owed)}.` : took > 0 || gave > 0 ? " Nothing left to give back." : "";
+  return month + left;
 }
 
 export function formatSlowWeekAnswer(
@@ -236,14 +257,7 @@ export function formatSlowWeekAnswer(
   }
 
   if (lang === "hi") {
-    const debtPart =
-      d.debtNetChangePaise > 0
-        ? ` इस महीने उधार: ${formatINR(d.debtNetChangePaise)} कम हुआ।`
-        : d.debtNetChangePaise < 0
-          ? ` इस महीने उधार: ${formatINR(Math.abs(d.debtNetChangePaise))} बढ़ा।`
-          : d.debtOwedNowPaise === 0
-            ? " आप पर किसी का उधार नहीं।"
-            : "";
+    const debtPart = slowWeekDebtSentence(d, "hi");
     const swingPart =
       d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
         ? ` आम हफ्ता ${formatINR(d.normalWeekPaise)}, धीमा हफ्ता करीब ${formatINR(d.slowWeekEarnedPaise)} — लक्ष्य ${formatINR(d.targetPaise)}।`
@@ -251,14 +265,7 @@ export function formatSlowWeekAnswer(
     return `आपके पास धीमे हफ्ते का ${formatINR(d.savedPaise)} पैसा है — यह आपके खर्च के ${d.coverDays} दिन चलाता है (लक्ष्य का ${d.percentReached}%)।${swingPart}${debtPart}`;
   }
 
-  const debtPart =
-    d.debtNetChangePaise > 0
-      ? ` Debt this month: down ${formatINR(d.debtNetChangePaise)}.`
-      : d.debtNetChangePaise < 0
-        ? ` Debt this month: up ${formatINR(Math.abs(d.debtNetChangePaise))}.`
-        : d.debtOwedNowPaise === 0
-          ? " You owe nobody."
-          : "";
+  const debtPart = slowWeekDebtSentence(d, "en");
   const swingPart =
     d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
       ? ` A normal week earns ${formatINR(d.normalWeekPaise)}, a slow week about ${formatINR(d.slowWeekEarnedPaise)}, so your goal is ${formatINR(d.targetPaise)}.`
@@ -774,6 +781,7 @@ export function executeFinancialTool(
               peerDebts,
               settlements: ctx.debtSettlements ?? [],
               todayISO: today,
+              groupSplits: ctx.groupSplits ?? [],
             })
           : {
               borrowedPaise: 0,
@@ -799,6 +807,8 @@ export function executeFinancialTool(
         leanWeek: pattern.leanWeek,
         debtNetChangePaise: debtProgress.netChangePaise,
         debtOwedNowPaise: debtProgress.owedNowPaise,
+        debtBorrowedPaise: debtProgress.borrowedPaise,
+        debtRepaidPaise: debtProgress.repaidPaise,
         ...(pattern.swing.status === "ready"
           ? {
               slowWeekEarnedPaise: pattern.swing.slowWeekPaise,

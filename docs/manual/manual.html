@@ -228,7 +228,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
           <li><b>Bills</b>: the next bill and how many days are left.</li>
           <li><b>My wish</b>: progress towards something you're saving for.</li>
           <li><b>Coming money</b>: payouts you're expecting.</li>
-          <li><b>Udhaar</b>: who owes you, and whom you owe.</li>
+          <li><b>Udhaar &amp; loans</b>: what you have to give (<b>Give ₹X</b>) and what you will get (<b>Get ₹Y</b>).</li>
         </ul>
         <h3>The bottom bar</h3>
         <p><b>Home</b>, <b>Activity</b> (every entry, editable), the big <b>mic</b> in the middle, <b>Insights</b> (your money week by week) and <b>More</b> (every tool).</p>
@@ -312,10 +312,10 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       </div>
       <div><img class="shot" src="img/app-commitments.jpg" alt=""><div class="shot-cap">Bills (demo data)</div></div>
     </div>
-    <h2>Udhaar and lend &amp; borrow</h2>
+    <h2>Udhaar &amp; loans</h2>
     <div class="grid2">
-      <div class="card"><h3>Udhaar</h3><p>People you deal with and what each one owes you or you owe them. Add a due date and FLOVA reminds you on that day.</p></div>
-      <div class="card"><h3>Lend &amp; borrow</h3><p>A clear view of who owes whom. Money others owe you is kept apart and never counted as spendable until it is paid.</p></div>
+      <div class="card"><h3>I have to give</h3><p>Udhaar you took (tap <b>I took</b>) and your group shares. Add “Give back by” and FLOVA reminds you 2 days before and on the day. Tap <b>I paid back</b> when you return part or all of it.</p></div>
+      <div class="card"><h3>I will get</h3><p>Udhaar you gave (tap <b>I gave</b>). It is kept apart and never counted as spendable until you tap <b>Got back</b>. Tap a name to see the full history.</p></div>
     </div>
     <div class="note green"><b>Tip.</b> Say <span class="say">Ramesh will pay 500 on Friday</span> and confirm. On Friday FLOVA reminds you, and when Ramesh pays, record it so your numbers stay right.</div>
   </div>
@@ -333,7 +333,8 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <tr><td>🧾 Bills</td><td>2 days before the due date and on the due date, at 9 am. Stops once marked paid.</td></tr>
       <tr><td>🌙 Evening check-in</td><td>Once a day at the time you choose (default 8 pm). Skipped on days you already logged something.</td></tr>
       <tr><td>⚠️ Low money</td><td>When your money may run short before your next payout, or within 3 days if none is expected. At most once in 3 days, at 9 am or 6 pm.</td></tr>
-      <tr><td>🤝 Udhaar &amp; coming money</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+      <tr><td>🤝 Money I'll get</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+      <tr><td>↩️ Money I have to give</td><td>2 days before and on the “give back by” date of udhaar you took.</td></tr>
       <tr><td>🛟 Slow-week check</td><td>Sunday 7 pm, only after a good week with money still to keep or udhaar to pay back (new in 2.6.0).</td></tr>
     </table>
     <h2>Turn them on</h2>
@@ -366,7 +367,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <h3>Lean week</h3>
         <p>Short this week? FLOVA offers your slow-week money <b>first</b>, before you think of borrowing.</p>
         <h3>Your goal</h3>
-        <p>The card shows how many days your slow-week money covers and your goal, sized from your real slow weeks (1 to 3 weeks of costs), plus <b>Debt this month: down ₹X</b>.</p>
+        <p>The card shows how many days your slow-week money covers and your goal, sized from your real slow weeks (1 to 3 weeks of costs), plus <b>This month: took ₹X · gave back ₹Y</b> and <b>Still to give ₹Z</b>, the same total as Home.</p>
       </div>
       <div><img class="shot" src="img/app-slowweek.jpg" alt=""><div class="shot-cap">Good week card (demo data)</div></div>
     </div>

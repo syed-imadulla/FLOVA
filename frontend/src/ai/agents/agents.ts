@@ -65,6 +65,7 @@ function toolCtx(ctx: AgentContext) {
           wishGoals: ctx.stability.wishGoals,
           peerDebts: ctx.stability.peerDebts,
           debtSettlements: ctx.stability.debtSettlements,
+          groupSplits: ctx.stability.groupSplits ?? [],
         }
       : {}),
   };

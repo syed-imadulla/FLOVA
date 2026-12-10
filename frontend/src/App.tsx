@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useSearchParams } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthed } from "./auth/RedirectIfAuthed";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -8,6 +8,7 @@ import { LoginPage } from "./pages/auth/LoginPage";
 import { ProfileProvider } from "./profile/ProfileProvider";
 import { RequireOnboarded } from "./profile/RequireOnboarded";
 import { AppLayout } from "./app/AppLayout";
+import { hubPathFromLegacyMoney } from "./owed/udhaarPaths";
 import { HomeScreen } from "./screens/HomeScreen";
 import { AdaptiveStatusBar } from "./app/statusBar";
 import { AndroidBackButton } from "./native/AndroidBackButton";
@@ -82,6 +83,18 @@ const PeopleScreen = lazy(() =>
 const MoneyScreen = lazy(() =>
   import("./screens/MoneyScreen").then((m) => ({ default: m.MoneyScreen }))
 );
+
+/** Udhaar & loans: /people is the one hub (I have to give / I will get); /people?view=all lists everyone. */
+function UdhaarHubRoute() {
+  const [params] = useSearchParams();
+  return params.get("view") === "all" ? <PeopleScreen /> : <MoneyScreen />;
+}
+
+/** The old /money ("Lend & borrow") path forwards to the hub, keeping ?mode=, ?personId= and ?settle=. */
+function LegacyMoneyRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={hubPathFromLegacyMoney(search)} replace />;
+}
 const GroupsScreen = lazy(() =>
   import("./screens/GroupsScreen").then((m) => ({ default: m.GroupsScreen }))
 );
@@ -180,9 +193,9 @@ export default function App() {
                   <Route path="/app" element={<HomeScreen />} />
                   <Route path="/activity" element={<ActivityScreen />} />
                   <Route path="/voice" element={<VoiceScreen />} />
-                  <Route path="/people" element={<PeopleScreen />} />
+                  <Route path="/people" element={<UdhaarHubRoute />} />
                   <Route path="/people/:personId" element={<PeopleScreen />} />
-                  <Route path="/money" element={<MoneyScreen />} />
+                  <Route path="/money" element={<LegacyMoneyRedirect />} />
                   <Route path="/groups" element={<GroupsScreen />} />
                   <Route path="/groups/:groupId" element={<GroupsScreen />} />
                   <Route path="/insights" element={<InsightsScreen />} />

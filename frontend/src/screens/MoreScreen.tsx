@@ -37,7 +37,6 @@ const SECTIONS: Array<{ title: BiText; items: TileDef[] }> = [
       { to: "/people", tone: "indigo", label: L.udhaar, icon: <IconUser size={26} /> },
       { to: "/payouts", tone: "green", label: L.comingMoney, icon: <IconArrowDown size={26} /> },
       { to: "/wish", tone: "haldi", label: L.gullak, icon: <IconWish size={26} /> },
-      { to: "/money", tone: "indigo", label: L.lendBorrow, icon: <IconWallet size={26} /> },
     ],
   },
   {

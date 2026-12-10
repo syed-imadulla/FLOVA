@@ -188,7 +188,7 @@ test("Phase 3: get_slow_week_status tool, routing, and en/hi answers (including 
     const enAns = formatSlowWeekAnswer(d, "en");
     const hiAns = formatSlowWeekAnswer(d, "hi");
     assert.ok(enAns.includes("₹2,450"));
-    assert.ok(enAns.includes("down ₹1,500"));
+    assert.ok(enAns.includes("gave back ₹1,500"));
     assert.ok(hiAns.includes("₹2,450"));
   }
 
@@ -314,6 +314,7 @@ test("Phase 3 fix: slow-week answer uses 8 weeks of history and this month's udh
   assert.equal(d.status, "ready");
   assert.equal(d.normalWeekPaise, 300000); // median of 4×₹2,000 and 4×₹4,000 over all 8 weeks
   assert.equal(d.debtNetChangePaise, 150000);
-  assert.match(formatSlowWeekAnswer(d, "en"), /Debt this month: down ₹1,500/);
-  assert.match(formatSlowWeekAnswer(d, "hi"), /कम हुआ/);
+  assert.match(formatSlowWeekAnswer(d, "en"), /gave back ₹1,500/);
+  assert.doesNotMatch(formatSlowWeekAnswer(d, "en"), /Debt this month/);
+  assert.match(formatSlowWeekAnswer(d, "hi"), /लौटाया/);
 });

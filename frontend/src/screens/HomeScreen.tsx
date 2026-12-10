@@ -14,6 +14,7 @@ import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { useStabilityData } from "../stability/useStabilityData";
 import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
+import { owedTotals } from "../owed/owedTotals";
 import { monthDebtProgress, suggestGoodWeekDebtPayment } from "../stability/debtProgress";
 import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../stability/weekPattern";
 import { StabilityCard } from "../components/StabilityCard";
@@ -35,6 +36,7 @@ export function HomeScreen() {
     transactions: stabilityTxs,
     peerDebts,
     debtSettlements,
+    groupSplits,
   } = useStabilityData(user?.id, today);
   const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
   const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
@@ -184,9 +186,12 @@ export function HomeScreen() {
     [debtSuggestion, peerDebts]
   );
 
+  // Same totals as the Udhaar & loans hub: what you have to give and what you will get, never netted.
+  const owed = useMemo(() => owedTotals(peerDebts, groupSplits), [peerDebts, groupSplits]);
+
   const debtProgress = useMemo(
-    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today }),
-    [peerDebts, debtSettlements, today]
+    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today, groupSplits }),
+    [peerDebts, debtSettlements, today, groupSplits]
   );
 
   // Next bill for 2x2 tile
@@ -478,9 +483,19 @@ export function HomeScreen() {
               icon={<IconInsights size={24} />}
               title={L.udhaar.en}
               sub={
-                model.receivablesPaise > 0
-                  ? <>People owe you <b className="font-display text-brand-800">{formatINR(model.receivablesPaise)}</b></>
-                  : "Nobody owes you"
+                owed.givePaise > 0 || owed.getPaise > 0 ? (
+                  <>
+                    {owed.givePaise > 0 ? (
+                      <>Give <b className="font-display text-terra-700">{formatINR(owed.givePaise)}</b></>
+                    ) : null}
+                    {owed.givePaise > 0 && owed.getPaise > 0 ? " · " : null}
+                    {owed.getPaise > 0 ? (
+                      <>Get <b className="font-display text-brand-800">{formatINR(owed.getPaise)}</b></>
+                    ) : null}
+                  </>
+                ) : (
+                  "All clear"
+                )
               }
             />
 

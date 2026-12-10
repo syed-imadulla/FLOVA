@@ -25,6 +25,7 @@ import type { MoneyAllocationResult } from "../app/moneyAllocation";
 import type {
   ExtractedQueryData,
   DebtSettlement,
+  GroupExpenseSplit,
   FinancialExtractionDTO,
   PeerDebt,
   Transaction,
@@ -340,6 +341,7 @@ export interface ResolveFinancialQueryExtra {
   wishGoals?: WishGoal[];
   peerDebts?: PeerDebt[];
   debtSettlements?: DebtSettlement[];
+  groupSplits?: GroupExpenseSplit[];
   lang?: string;
 }
 
@@ -360,6 +362,7 @@ export function resolveFinancialQuery(
     ...(extra.wishGoals ? { wishGoals: extra.wishGoals } : {}),
     ...(extra.peerDebts ? { peerDebts: extra.peerDebts } : {}),
     ...(extra.debtSettlements ? { debtSettlements: extra.debtSettlements } : {}),
+    ...(extra.groupSplits ? { groupSplits: extra.groupSplits } : {}),
   };
 
   if (queryType === "safe_to_spend") {

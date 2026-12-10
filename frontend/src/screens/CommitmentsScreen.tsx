@@ -380,7 +380,7 @@ function CommitmentForm({
       <Segmented value={kind} onChange={setKind} size="sm" options={[{ value: "bill", label: "Bill" }, { value: "debt", label: "Debt / EMI" }]} />
       {kind === "debt" ? (
         <p className="text-[11.5px] text-ink-muted">
-          Use this for institutional EMIs or bank loans. Record personal borrowing in Money so debt principal isn&apos;t duplicated.
+          Use this for bank or finance EMIs. Udhaar from people goes in Udhaar &amp; loans, so it isn&apos;t counted twice.
         </p>
       ) : null}
       <Field label="Name" error={errs.title}>

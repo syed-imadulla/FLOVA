@@ -10,6 +10,11 @@ import {
   type ReminderLang,
   type ReminderPlanInput,
 } from "../../notifications/reminderPlan";
+import {
+  loadReminderPrefs,
+  REMINDER_PREFS_KEY,
+  reminderTapRoute,
+} from "../../notifications/reminderScheduler";
 import type { Commitment, Payout, PeerDebt, RunwayInput } from "../../types/contracts";
 
 function makeRunwayInput(overrides?: Partial<RunwayInput>): RunwayInput {
@@ -366,7 +371,7 @@ describe("reminderPlan", () => {
           makePayout({ id: "p2", expected_date: "2026-12-15", status: "settled", received_amount: "2500.00" }),
         ],
       }),
-      { ...DEFAULT_REMINDER_PREFS, bill: false, checkin: false, lowMoney: false },
+      { ...DEFAULT_REMINDER_PREFS, bill: false, checkin: false, lowMoney: false, owe: false },
       NOW
     );
     assert.equal(plan.length, 2);
@@ -399,7 +404,7 @@ describe("reminderPlan", () => {
         payouts: [makePayout()],
         peerDebts: [makePeerDebt()],
       }),
-      { bill: false, checkin: false, lowMoney: false, udhaar: false, stability: false, checkinTime: "20:00" },
+      { bill: false, checkin: false, lowMoney: false, udhaar: false, owe: false, stability: false, checkinTime: "20:00" },
       NOW
     );
     assert.equal(plan.length, 0);
@@ -421,6 +426,10 @@ describe("reminderPlan", () => {
       assert.ok(c.udhaarBody(c.someone, "₹500").trim().length > 0);
       assert.ok(c.payoutTitle.trim().length > 0);
       assert.ok(c.payoutBody("Swiggy", "₹2,500").trim().length > 0);
+      assert.ok(c.oweTitle.trim().length > 0);
+      assert.ok(c.oweBodyBy("Ramesh", "₹2,000", "20 Dec").includes("Ramesh"));
+      assert.ok(c.oweBodyBy("Ramesh", "₹2,000", "20 Dec").includes("20 Dec"));
+      assert.ok(c.oweBodyToday("Ramesh", "₹2,000").includes("₹2,000"));
     }
 
     const hiFallback = REMINDER_COPY.hi.udhaarBody(REMINDER_COPY.hi.someone, "₹500");
@@ -442,5 +451,129 @@ describe("reminderPlan", () => {
       assert.equal(native.channelId, "flova-reminders");
       assert.equal(native.extra.route, r.route);
     }
+  });
+
+  describe("money to give back (owe)", () => {
+    const owePrefs = { ...DEFAULT_REMINDER_PREFS, bill: false, checkin: false, lowMoney: false, udhaar: false };
+    const oweDebt = (o: Partial<PeerDebt & { personName?: string }> = {}) =>
+      makePeerDebt({
+        id: "owe-1",
+        person_id: "p-ramesh",
+        direction: "you_owe",
+        total_amount_paise: 200000,
+        remaining_amount_paise: 200000,
+        due_date: "2026-12-20",
+        ...o,
+      });
+
+    it("plans a reminder 2 days before and on the due date at 09:00, named, opening the person page", () => {
+      const plan = buildReminderPlan(baseInput({ peerDebts: [oweDebt()] }), owePrefs, NOW);
+      assert.equal(plan.length, 2);
+      assert.ok(plan.every((r) => r.type === "owe"));
+      assert.equal(plan[0].fireAt.getDate(), 18);
+      assert.equal(plan[0].fireAt.getHours(), 9);
+      assert.equal(plan[0].fireAt.getMinutes(), 0);
+      assert.equal(plan[1].fireAt.getDate(), 20);
+      assert.equal(plan[1].fireAt.getHours(), 9);
+      assert.equal(plan[0].title, "Money to give back");
+      assert.match(plan[0].body, /^Ramesh: ₹2,000 to give back by 20 Dec$/);
+      assert.match(plan[1].body, /^Ramesh: ₹2,000 to give back today$/);
+      for (const r of plan) {
+        assert.equal(r.route, "/people/p-ramesh");
+        assert.doesNotMatch(`${r.title} ${r.body}`, /overdue/i);
+      }
+      assert.notEqual(plan[0].id, plan[1].id);
+    });
+
+    it("uses the remaining amount after part-repayment and Hindi copy", () => {
+      const plan = buildReminderPlan(
+        baseInput({ language: "hi", peerDebts: [oweDebt({ remaining_amount_paise: 50000, status: "partially_settled" })] }),
+        owePrefs,
+        NOW
+      );
+      assert.equal(plan.length, 2);
+      assert.equal(plan[0].title, "उधार लौटाना है");
+      assert.match(plan[0].body, /^Ramesh: ₹500, .+ तक लौटाना है$/);
+    });
+
+    it("plans nothing when repaid, settled, forgiven, without a date, or for money owed to the user", () => {
+      const plan = buildReminderPlan(
+        baseInput({
+          peerDebts: [
+            oweDebt({ id: "a", remaining_amount_paise: 0 }),
+            oweDebt({ id: "b", status: "settled" }),
+            oweDebt({ id: "c", status: "forgiven" }),
+            oweDebt({ id: "d", due_date: null }),
+            oweDebt({ id: "e", direction: "they_owe" }),
+          ],
+        }),
+        owePrefs,
+        NOW
+      );
+      assert.equal(plan.length, 0);
+    });
+
+    it("skips dates in the past: only the due-day reminder when 2-days-before has passed, none after the date", () => {
+      const tomorrow = buildReminderPlan(baseInput({ peerDebts: [oweDebt({ due_date: "2026-12-10" })] }), owePrefs, NOW);
+      assert.equal(tomorrow.length, 1);
+      assert.equal(tomorrow[0].fireAt.getDate(), 10);
+      assert.match(tomorrow[0].body, /today/);
+
+      const past = buildReminderPlan(baseInput({ peerDebts: [oweDebt({ due_date: "2026-12-05" })] }), owePrefs, NOW);
+      assert.equal(past.length, 0);
+
+      // Due today but 09:00 has already gone (NOW is 10:00): nothing.
+      const today = buildReminderPlan(baseInput({ peerDebts: [oweDebt({ due_date: "2026-12-09" })] }), owePrefs, NOW);
+      assert.equal(today.length, 0);
+    });
+
+    it("keeps owe reminders out of quiet hours (22:00 to 07:00)", () => {
+      const plan = buildReminderPlan(baseInput({ peerDebts: [oweDebt()] }), owePrefs, NOW);
+      for (const r of plan) {
+        const h = r.fireAt.getHours();
+        assert.ok(h >= 7 && h < 22, `fires at ${h}:00`);
+        assert.equal(applyQuietHours(r.fireAt).getTime(), r.fireAt.getTime());
+      }
+    });
+
+    it("plans nothing when the owe switch is off", () => {
+      const plan = buildReminderPlan(baseInput({ peerDebts: [oweDebt()] }), { ...owePrefs, owe: false }, NOW);
+      assert.equal(plan.length, 0);
+    });
+
+    it("defaults the owe switch on, including for stored prefs saved before the key existed", () => {
+      assert.equal(DEFAULT_REMINDER_PREFS.owe, true);
+      const store = new Map<string, string>();
+      const g = globalThis as { localStorage?: unknown };
+      const prev = g.localStorage;
+      g.localStorage = {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+        removeItem: (k: string) => void store.delete(k),
+      };
+      try {
+        assert.equal(loadReminderPrefs().owe, true);
+        store.set(
+          REMINDER_PREFS_KEY,
+          JSON.stringify({ bill: true, checkin: false, lowMoney: true, udhaar: false, stability: true, checkinTime: "20:00" })
+        );
+        const loaded = loadReminderPrefs();
+        assert.equal(loaded.owe, true);
+        assert.equal(loaded.udhaar, false);
+        store.set(REMINDER_PREFS_KEY, JSON.stringify({ ...DEFAULT_REMINDER_PREFS, owe: false }));
+        assert.equal(loadReminderPrefs().owe, false);
+      } finally {
+        g.localStorage = prev;
+      }
+    });
+
+    it("opens the person page when an owe reminder is tapped", () => {
+      assert.equal(reminderTapRoute({ type: "owe", route: "/people/p-ramesh" }), "/people/p-ramesh");
+      assert.equal(reminderTapRoute({ type: "owe", route: "/app" }), "/people");
+      assert.equal(reminderTapRoute({ type: "owe" }), "/people");
+      assert.equal(reminderTapRoute({ type: "bill", route: "/commitments" }), "/commitments");
+      assert.equal(reminderTapRoute({ type: "bill", route: "https://evil" }), null);
+      assert.equal(reminderTapRoute(undefined), null);
+    });
   });
 });

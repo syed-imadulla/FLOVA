@@ -51,7 +51,7 @@ export function buildStructuredInsights(params: {
       whatHappened: `You owe ${formatINR(intel.debtPlan.totalOwedPaise)} (suggested set-aside ${formatINR(intel.debtPlan.recommendedDailySetAsidePaise)}/day).`,
       whyItMatters: "Clearing overdue and dated debts first protects your sustainable capital.",
       nextActionLabel: "Open Money planner",
-      nextActionTo: "/money",
+      nextActionTo: "/people",
     });
   }
 

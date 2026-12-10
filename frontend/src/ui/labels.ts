@@ -11,7 +11,7 @@ export const L = {
   moneyInHand: { en: "Money in hand", hi: "हाथ में पैसा" },
   usefulForYou: { en: "Useful for you", hi: "काम की चीज़ें" },
   bills: { en: "Bills", hi: "बिल" },
-  udhaar: { en: "Udhaar", hi: "उधार" },
+  udhaar: { en: "Udhaar & loans", hi: "उधार और लोन" },
   gullak: { en: "Wish", hi: "गुल्लक" },
   billPhoto: { en: "Bill photo", hi: "फोटो" },
   moreDetails: { en: "More details", hi: "पूरी जानकारी" },
@@ -27,11 +27,10 @@ export const L = {
   comingMoney: { en: "Coming money", hi: "आने वाला" },
   notMyMoney: { en: "Not my money", hi: "COD" },
   bankSms: { en: "Bank statement", hi: "स्टेटमेंट" },
-  group: { en: "Group", hi: "टीम" },
+  group: { en: "Group", hi: "ग्रुप" },
   makeInvoice: { en: "Make invoice", hi: "बिल बनाएं" },
   language: { en: "Language", hi: "भाषा" },
   cashCheck: { en: "Cash count", hi: "गिनती" },
-  lendBorrow: { en: "Lend & borrow", hi: "लेना-देना" },
   addByHand: { en: "Write entry", hi: "लिखें" },
   askFlova: { en: "Ask FLOVA", hi: "मदद" },
   tagline: { en: "FLOVA", hi: "हर रुपये की कहानी" },
@@ -98,20 +97,16 @@ export const L = {
     en: "Recorded {amount} paid to {name}.",
     hi: "{name} को {amount} दिए गए दर्ज हो गए।",
   },
-  stabilityDebtDown: {
-    en: "Debt this month: down {amount}",
-    hi: "इस महीने उधार: {amount} कम हुआ",
+  stabilityMonthLine: {
+    en: "This month: took {took} · gave back {gave}",
+    hi: "इस महीने: {took} लिया · {gave} लौटाया",
   },
-  stabilityDebtUp: {
-    en: "Debt this month: up {net} (borrowed {borrowed}, paid back {repaid})",
-    hi: "इस महीने उधार: {net} बढ़ा ({borrowed} लिया, {repaid} वापस किया)",
+  stabilityStillToGive: {
+    en: "Still to give: {amount}",
+    hi: "देना है: {amount}",
   },
-  stabilityNoNewBorrowing: {
-    en: "No new borrowing this month 👍",
-    hi: "इस महीने कोई नया उधार नहीं 👍",
-  },
-  stabilityOweNobody: {
-    en: "You owe nobody 🎉",
-    hi: "आप पर किसी का उधार नहीं 🎉",
+  stabilityNothingToGive: {
+    en: "Nothing left to give back 🎉",
+    hi: "किसी को कुछ लौटाना नहीं 🎉",
   },
 } as const satisfies Record<string, BiText>;

@@ -127,12 +127,12 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | 💬 **Ask FLOVA** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
 | 🧾 **Customer money kept apart** | A customer's advance, parts money, cash on delivery or anything you hold for others (`not_mine`) never inflates your balance. |
 | 🪙 **Cash count** | Count cash and bank separately, by voice or by hand; FLOVA reconciles without rewriting history. |
-| 📅 **Bills, payouts & udhaar** | Repeating bills and EMIs, expected payouts (not counted until received), lending and borrowing, group splits, invoices. |
+| 📅 **Bills, payouts & udhaar** | Repeating bills and EMIs, expected payouts (not counted until received), one **Udhaar & loans** screen ("I have to give" / "I will get", never netted), group splits, invoices. |
 | 📷 **Smart capture** | Receipt line items with arithmetic checks, UPI status and UTR extraction, CSV bank statement import. |
 | 🎯 **WISH savings** | Goals like school fees or a festival, with a daily set-aside amount. |
 | 🛟 **Slow-week money** *(v2.6.0)* | In a good week FLOVA suggests keeping part of the extra; in a short week it offers that money first, instead of borrowing, and in a good week suggests paying back part of what you owe, with a monthly 'debt down' tracker, a Sunday evening reminder, "ask if you're ready for a slow week", and voice "keep 1000 for slow week" or "paid back 700 to Anil". The target is learned from how much your income really swings (1–3 weeks of costs). |
 | 🧑‍🔧 **Any work** | Describe your work in your own words; FLOVA picks the closest type and adapts its questions. |
-| 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money and udhaar; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
+| 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money, money you will get and money you have to give back; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
 New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.6.0.pdf)**.

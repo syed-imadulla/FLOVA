@@ -4,6 +4,17 @@ All notable changes to the FLOVA platform are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **One Udhaar & loans screen.** Udhaar and Lend & borrow were two screens over the same records; now there is one (More → Udhaar & loans), with two tabs that always say which way the money goes: **I have to give** and **I will get**. Adding, paying back, getting back, editing and deleting all start from there; tap a name for the history, or "Everyone" to add or edit a person. Old links to Lend & borrow open the new screen.
+- **Same "still to give" everywhere.** Home's tile shows **Give ₹X · Get ₹Y** (never netted), and the slow-week card and Ask FLOVA say **This month: took ₹X · gave back ₹Y** and **Still to give ₹Z**, now including your open group shares. "Debt this month" and the Hindi "इस महीने उधार" (which also meant money owed to you elsewhere) are gone.
+- "When was it?" on new udhaar uses the real date, so old udhaar typed in today is not counted as taken this month.
+- Words: Group is "ग्रुप" in Hindi (was "टीम"); help text in Bills and Month points to Udhaar & loans.
+
+### Added
+- **Reminders for money you have to give back**: 2 days before and on the "give back by" date at 9:00, named and gentle, in 5 languages (Profile → Reminders → "Money I have to give"; the old udhaar switch is now "Money I'll get").
+
 ## [2.6.0] - 2026-12-10
 
 ### Added
