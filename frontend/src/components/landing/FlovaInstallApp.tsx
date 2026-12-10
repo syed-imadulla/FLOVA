@@ -5,7 +5,7 @@ import { PhoneAppPreview } from "./PhoneAppPreview";
 /** Every published APK, newest first (GitHub releases). */
 export const RELEASES_URL = "https://github.com/syed-imadulla/FLOVA/releases";
 /** Published PDF user manual on GitHub releases. */
-export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/download/v2.6.0/FLOVA-User-Manual-v2.6.0.pdf";
+export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/download/v2.7.0/FLOVA-User-Manual-v2.7.0.pdf";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
@@ -78,12 +78,12 @@ export const FlovaInstallApp: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#5E554A] font-medium">
                   <span className="inline-flex items-center gap-1 bg-[#F5EEE0] px-2.5 py-0.5 rounded-md text-[#1F1A14] font-semibold font-mono tabular-nums">
-                    v2.6.0 (Build 12)
+                    v2.7.0 (Build 13)
                   </span>
                   <span>APK Size: ~6 MB</span>
                   <span>Android 7.0+</span>
                   <a
-                    href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.6.0"
+                    href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.7.0"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"

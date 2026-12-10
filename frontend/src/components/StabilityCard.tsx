@@ -281,19 +281,21 @@ export function StabilityCard({
           .replace("{slow}", formatINR(pattern.swing.slowWeekPaise))
       : null;
 
+  // Same "still to give" total as Home and the Udhaar & loans hub (udhaar you took + your group shares).
+  const movedThisMonth = debtProgress.borrowedPaise > 0 || debtProgress.repaidPaise > 0;
+  const monthLine = movedThisMonth
+    ? t(L.stabilityMonthLine)
+        .replace("{took}", formatINR(debtProgress.borrowedPaise))
+        .replace("{gave}", formatINR(debtProgress.repaidPaise))
+    : null;
   let debtLine: string | null = null;
-  if (debtProgress.netChangePaise > 0) {
-    debtLine = t(L.stabilityDebtDown).replace("{amount}", formatINR(debtProgress.netChangePaise));
-  } else if (debtProgress.netChangePaise < 0) {
-    debtLine = t(L.stabilityDebtUp)
-      .replace("{net}", formatINR(Math.abs(debtProgress.netChangePaise)))
-      .replace("{borrowed}", formatINR(debtProgress.borrowedPaise))
-      .replace("{repaid}", formatINR(debtProgress.repaidPaise));
-  } else if (debtProgress.owedNowPaise === 0 && potBalancePaise > 0) {
-    debtLine = t(L.stabilityOweNobody);
-  } else if (debtProgress.owedNowPaise > 0 && debtProgress.borrowedPaise === 0) {
-    debtLine = t(L.stabilityNoNewBorrowing);
+  if (debtProgress.owedNowPaise > 0) {
+    debtLine = t(L.stabilityStillToGive).replace("{amount}", formatINR(debtProgress.owedNowPaise));
+  } else if (movedThisMonth || potBalancePaise > 0) {
+    debtLine = t(L.stabilityNothingToGive);
   }
+  // The card has room for two small lines: debt lines win over the swing line.
+  const showSwing = Boolean(swingLine) && !(monthLine && debtLine);
 
   return slide(
     "progress",
@@ -314,9 +316,10 @@ export function StabilityCard({
         </p>
       </div>
       <div className="space-y-0.5">
-        {swingLine ? (
+        {showSwing ? (
           <p data-testid="stability-swing" className="text-[12.5px] text-ink-muted truncate">{swingLine}</p>
         ) : null}
+        {monthLine ? <p className="text-[12.5px] text-ink-muted truncate">{monthLine}</p> : null}
         {debtLine ? <p className="text-[12.5px] font-semibold text-brand-700 truncate">{debtLine}</p> : null}
       </div>
     </>

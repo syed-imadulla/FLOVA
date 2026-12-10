@@ -442,8 +442,8 @@ export function computePeopleSummaries(
     const payableRemainingPaise = personalPayablePaise + groupPayablePaise;
     const netBalancePaise = receivableRemainingPaise - payableRemainingPaise;
     let statusLabel = "No pending balance";
-    if (netBalancePaise > 0) statusLabel = `Owes you ${formatINR(netBalancePaise)}`;
-    else if (netBalancePaise < 0) statusLabel = `You owe ${formatINR(Math.abs(netBalancePaise))}`;
+    if (netBalancePaise > 0) statusLabel = `Will give you ${formatINR(netBalancePaise)}`;
+    else if (netBalancePaise < 0) statusLabel = `You have to give ${formatINR(Math.abs(netBalancePaise))}`;
     else if (pDebts.length > 0 || totalLentPaise > 0 || totalBorrowedPaise > 0) statusLabel = "All settled";
 
     return {

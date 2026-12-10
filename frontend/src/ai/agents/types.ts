@@ -5,7 +5,7 @@
 // =====================================================================
 
 import type { FinancialIntelligenceSnapshot } from "../../app/financialIntelligence";
-import type { DebtSettlement, ISODate, Paise, PeerDebt, RunwayInput, Transaction, WishGoal } from "../../types/contracts";
+import type { DebtSettlement, GroupExpenseSplit, LoanWithKisht, ISODate, Paise, PeerDebt, RunwayInput, Transaction, WishGoal } from "../../types/contracts";
 
 export type AgentId = "money_flow" | "future" | "savings" | "debt_people" | "capture";
 
@@ -47,6 +47,8 @@ export interface AgentStabilityContext {
   wishGoals: WishGoal[];
   peerDebts: PeerDebt[];
   debtSettlements: DebtSettlement[];
+  groupSplits?: GroupExpenseSplit[];
+  loans?: LoanWithKisht[];
 }
 
 export interface AgentReport {

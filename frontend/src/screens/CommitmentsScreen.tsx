@@ -61,9 +61,32 @@ export function CommitmentsScreen() {
   const [actionErr, setActionErr] = useState<string | null>(null);
   const [askReminderPrompt, setAskReminderPrompt] = useState(false);
   const today = todayLocalISO();
+  // A loan stores every remaining kisht as a bill. In "Upcoming", show only each loan's next kisht,
+  // with how much is left on that loan, so Bills does not fill up with 12 rows per loan.
+  const loanLeft = useMemo(() => {
+    const m = new Map<string, { leftPaise: number; count: number }>();
+    for (const c of items) {
+      if (!c.loan_id || c.status !== "upcoming") continue;
+      const e = m.get(c.loan_id) ?? { leftPaise: 0, count: 0 };
+      e.leftPaise += toPaise(c.amount);
+      e.count += 1;
+      m.set(c.loan_id, e);
+    }
+    return m;
+  }, [items]);
+  const shownItems = useMemo(() => {
+    if (filter !== "upcoming") return items;
+    const seen = new Set<string>();
+    return items.filter((c) => {
+      if (!c.loan_id) return true;
+      if (seen.has(c.loan_id)) return false;
+      seen.add(c.loan_id);
+      return true;
+    });
+  }, [items, filter]);
   const model = useMemo(
-    () => buildCommitmentsIntelligenceModel({ items, filter, intel, todayISO: today }),
-    [items, filter, intel, today]
+    () => buildCommitmentsIntelligenceModel({ items: shownItems, filter, intel, todayISO: today }),
+    [shownItems, filter, intel, today]
   );
   const total = model.displayedTotalPaise;
 
@@ -240,13 +263,14 @@ export function CommitmentsScreen() {
             <Skeleton className="h-10" />
             <Skeleton className="h-10" />
           </div>
-        ) : items.length === 0 ? (
+        ) : shownItems.length === 0 ? (
           <EmptyState icon={<IconCalendar size={22} />} title={filter === "upcoming" ? "No bills coming up" : "No records here"}>
             {filter === "upcoming" ? "Add rent, EMI, school fees or money you owe." : "Paid or cancelled bills and debts will appear here."}
           </EmptyState>
         ) : (
           <div className="divide-y divide-line">
-            {items.map((c) => {
+            {shownItems.map((c) => {
+              const loan = c.loan_id ? loanLeft.get(c.loan_id) : undefined;
               const d = daysFromToday(c.due_date, today);
               const statusText =
                 c.status === "paid"
@@ -268,7 +292,11 @@ export function CommitmentsScreen() {
                   icon={<IconCalendar size={18} />}
                   iconTone={c.status === "paid" ? "income" : c.status === "cancelled" ? "neutral" : d < 0 ? "expense" : d <= 3 ? "warn" : "neutral"}
                   title={c.title}
-                  subtitle={`${c.kind === "debt" ? "Debt" : "Bill"}${repeatRuleOf(c) ? ` · Repeats ${repeatLabel(repeatRuleOf(c))}` : ""} · ${statusText}`}
+                  subtitle={
+                    loan && filter === "upcoming"
+                      ? `Loan kisht · ${formatINR(loan.leftPaise)} left${loan.count > 1 ? ` · +${loan.count - 1} more kisht` : ""} · ${statusText}`
+                      : `${c.kind === "debt" ? "Debt" : "Bill"}${repeatRuleOf(c) ? ` · Repeats ${repeatLabel(repeatRuleOf(c))}` : ""} · ${statusText}`
+                  }
                   value={formatINR(toPaise(c.amount))}
                 />
               );
@@ -284,6 +312,11 @@ export function CommitmentsScreen() {
               {formatINR(toPaise(selected.amount))} · due {formatDay(selected.due_date)} · {selected.status}
               {repeatRuleOf(selected) ? ` · repeats ${repeatLabel(repeatRuleOf(selected))}` : ""}
             </p>
+            {selected.loan_id ? (
+              <Link to="/people" className="block text-[13px] font-semibold text-brand-700">
+                Kisht of a loan{loanLeft.get(selected.loan_id) ? ` · ${formatINR(loanLeft.get(selected.loan_id)!.leftPaise)} left` : ""} · see it in Udhaar &amp; loans →
+              </Link>
+            ) : null}
             {actionErr ? <Notice tone="danger">{actionErr}</Notice> : null}
             <Button
               variant="secondary"
@@ -380,7 +413,8 @@ function CommitmentForm({
       <Segmented value={kind} onChange={setKind} size="sm" options={[{ value: "bill", label: "Bill" }, { value: "debt", label: "Debt / EMI" }]} />
       {kind === "debt" ? (
         <p className="text-[11.5px] text-ink-muted">
-          Use this for institutional EMIs or bank loans. Record personal borrowing in Money so debt principal isn&apos;t duplicated.
+          Use this for bank or finance EMIs. To see how much is left, add it as a loan in{" "}
+          <Link to="/people" className="font-semibold text-brand-700">Udhaar &amp; loans</Link>. Udhaar from people goes there too, so it isn&apos;t counted twice.
         </p>
       ) : null}
       <Field label="Name" error={errs.title}>

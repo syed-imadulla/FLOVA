@@ -94,7 +94,7 @@ export function MonthView() {
               <span>Personal spend: {formatINR(summary.living)}</span>
             </div>
             <p className="text-[11px] text-ink-muted">
-              Gifts and family support are kept separate from earned income; borrowing is tracked in Money.
+              Gifts and family support are kept separate from earned income; udhaar is tracked in Udhaar &amp; loans.
             </p>
           </Card>
 

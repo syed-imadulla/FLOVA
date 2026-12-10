@@ -5,6 +5,7 @@
 // for missing data.
 // =====================================================================
 
+import { summarizeLoan } from "../owed/loanSummary";
 import type { AdvisorBriefing } from "../app/financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
 import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
@@ -39,6 +40,8 @@ import {
 import type {
   Commitment,
   DebtSettlement,
+  GroupExpenseSplit,
+  LoanWithKisht,
   ISODate,
   Paise,
   PeerDebt,
@@ -70,6 +73,8 @@ export interface FinancialToolContext {
   wishGoals?: WishGoal[];
   peerDebts?: PeerDebt[];
   debtSettlements?: DebtSettlement[];
+  groupSplits?: GroupExpenseSplit[];
+  loans?: LoanWithKisht[];
   todayISO?: ISODate;
 }
 
@@ -163,6 +168,13 @@ export interface DebtOverviewToolData {
   overdueDebtPaise: Paise;
   debtPressureLevel: "none" | "low" | "moderate" | "high";
   recommendedDailySetAsidePaise: Paise;
+  /** Kisht still to pay on active loans (included in youOweTotalPaise). */
+  loansLeftPaise: Paise;
+  activeLoanCount: number;
+  nextKishtPaise: Paise;
+  nextKishtDue: ISODate | null;
+  /** Interest still inside the kisht left, for loans whose amount borrowed is known (else 0). */
+  loansInterestLeftPaise: Paise;
 }
 
 export interface WishStatusToolData {
@@ -217,12 +229,31 @@ export interface SlowWeekStatusToolData {
   goodWeek: boolean;
   leanWeek: boolean;
   debtNetChangePaise: number;
+  /** Still to give: udhaar you took plus your open group shares (same total as Home and the hub). */
   debtOwedNowPaise: Paise;
+  /** Taken and given back this calendar month (Asia/Kolkata). */
+  debtBorrowedPaise?: Paise;
+  debtRepaidPaise?: Paise;
   /** Phase 4: a typical slow week's earnings (0 while learning). */
   slowWeekEarnedPaise?: Paise;
   swingLevel?: "steady" | "swings" | "swings_a_lot";
   /** Days of costs protected when no payout date is known. */
   protectionDays?: number;
+}
+
+/** " This month you took ₹X and gave back ₹Y. Still to give: ₹Z." — same words as the slow-week card. */
+function slowWeekDebtSentence(d: SlowWeekStatusToolData, lang: "en" | "hi"): string {
+  const took = d.debtBorrowedPaise ?? 0;
+  const gave = d.debtRepaidPaise ?? 0;
+  const owed = d.debtOwedNowPaise;
+  if (lang === "hi") {
+    const month = took > 0 || gave > 0 ? ` इस महीने ${formatINR(took)} लिया, ${formatINR(gave)} लौटाया।` : "";
+    const left = owed > 0 ? ` देना है: ${formatINR(owed)}।` : took > 0 || gave > 0 ? " किसी को कुछ लौटाना नहीं।" : "";
+    return month + left;
+  }
+  const month = took > 0 || gave > 0 ? ` This month you took ${formatINR(took)} and gave back ${formatINR(gave)}.` : "";
+  const left = owed > 0 ? ` Still to give: ${formatINR(owed)}.` : took > 0 || gave > 0 ? " Nothing left to give back." : "";
+  return month + left;
 }
 
 export function formatSlowWeekAnswer(
@@ -236,14 +267,7 @@ export function formatSlowWeekAnswer(
   }
 
   if (lang === "hi") {
-    const debtPart =
-      d.debtNetChangePaise > 0
-        ? ` इस महीने उधार: ${formatINR(d.debtNetChangePaise)} कम हुआ।`
-        : d.debtNetChangePaise < 0
-          ? ` इस महीने उधार: ${formatINR(Math.abs(d.debtNetChangePaise))} बढ़ा।`
-          : d.debtOwedNowPaise === 0
-            ? " आप पर किसी का उधार नहीं।"
-            : "";
+    const debtPart = slowWeekDebtSentence(d, "hi");
     const swingPart =
       d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
         ? ` आम हफ्ता ${formatINR(d.normalWeekPaise)}, धीमा हफ्ता करीब ${formatINR(d.slowWeekEarnedPaise)} — लक्ष्य ${formatINR(d.targetPaise)}।`
@@ -251,14 +275,7 @@ export function formatSlowWeekAnswer(
     return `आपके पास धीमे हफ्ते का ${formatINR(d.savedPaise)} पैसा है — यह आपके खर्च के ${d.coverDays} दिन चलाता है (लक्ष्य का ${d.percentReached}%)।${swingPart}${debtPart}`;
   }
 
-  const debtPart =
-    d.debtNetChangePaise > 0
-      ? ` Debt this month: down ${formatINR(d.debtNetChangePaise)}.`
-      : d.debtNetChangePaise < 0
-        ? ` Debt this month: up ${formatINR(Math.abs(d.debtNetChangePaise))}.`
-        : d.debtOwedNowPaise === 0
-          ? " You owe nobody."
-          : "";
+  const debtPart = slowWeekDebtSentence(d, "en");
   const swingPart =
     d.slowWeekEarnedPaise !== undefined && d.normalWeekPaise > 0
       ? ` A normal week earns ${formatINR(d.normalWeekPaise)}, a slow week about ${formatINR(d.slowWeekEarnedPaise)}, so your goal is ${formatINR(d.targetPaise)}.`
@@ -573,6 +590,11 @@ export function executeFinancialTool(
             overdueDebtPaise: 0,
             debtPressureLevel: "none",
             recommendedDailySetAsidePaise: 0,
+            loansLeftPaise: 0,
+            activeLoanCount: 0,
+            nextKishtPaise: 0,
+            nextKishtDue: null,
+            loansInterestLeftPaise: 0,
           } satisfies DebtOverviewToolData,
           summary: "Debt overview is unavailable without loaded financial inputs.",
         };
@@ -580,7 +602,13 @@ export function executeFinancialTool(
 
       const peerDebtLiabilityPaise = s.obligations.peerDebtLiabilityPaise;
       const groupLiabilityPaise = s.obligations.groupLiabilityPaise;
-      const youOweTotalPaise = peerDebtLiabilityPaise + groupLiabilityPaise;
+      const loanSummaries = (ctx.loans ?? [])
+        .filter((l) => l.status === "active")
+        .map((l) => summarizeLoan(l, today))
+        .filter((l) => l.kishtLeft > 0);
+      const loansLeftPaise = loanSummaries.reduce((t, l) => t + l.leftPaise, 0);
+      const nextLoan = [...loanSummaries].sort((a, b) => (a.nextDue ?? "").localeCompare(b.nextDue ?? ""))[0];
+      const youOweTotalPaise = peerDebtLiabilityPaise + groupLiabilityPaise + loansLeftPaise;
       const totalReceivablesPaise = s.receivablesPaise;
 
       let receivableBreakdownAvailable = false;
@@ -624,8 +652,17 @@ export function executeFinancialTool(
           overdueDebtPaise: s.debtPlan?.overdueTotalPaise ?? 0,
           debtPressureLevel: s.obligations.debtPressureLevel,
           recommendedDailySetAsidePaise: s.debtPlan?.recommendedDailySetAsidePaise ?? 0,
+          loansLeftPaise,
+          activeLoanCount: loanSummaries.length,
+          nextKishtPaise: nextLoan?.nextKishtPaise ?? 0,
+          nextKishtDue: nextLoan?.nextDue ?? null,
+          loansInterestLeftPaise: loanSummaries.reduce((t, l) => t + (l.interest?.interestLeftPaise ?? 0), 0),
         } satisfies DebtOverviewToolData,
-        summary: `You owe ${youOweTotalPaise} paise; ${totalReceivablesPaise} paise is owed to you (receivables are not cash).`,
+        summary:
+          `You owe ${youOweTotalPaise} paise; ${totalReceivablesPaise} paise is owed to you (receivables are not cash).` +
+          (loansLeftPaise > 0
+            ? ` Loans: ${loansLeftPaise} paise left on ${loanSummaries.length} loan(s), next kisht ${nextLoan?.nextKishtPaise ?? 0} paise on ${nextLoan?.nextDue ?? "?"} (only kisht due soon are held back from safe to spend).`
+            : ""),
       };
     }
 
@@ -769,11 +806,13 @@ export function executeFinancialTool(
 
       const peerDebts = ctx.peerDebts ?? [];
       const debtProgress =
-        peerDebts.length > 0 || (ctx.debtSettlements?.length ?? 0) > 0
+        peerDebts.length > 0 || (ctx.debtSettlements?.length ?? 0) > 0 || (ctx.groupSplits?.length ?? 0) > 0 || (ctx.loans?.length ?? 0) > 0
           ? monthDebtProgress({
               peerDebts,
               settlements: ctx.debtSettlements ?? [],
               todayISO: today,
+              groupSplits: ctx.groupSplits ?? [],
+              loans: ctx.loans ?? [],
             })
           : {
               borrowedPaise: 0,
@@ -799,6 +838,8 @@ export function executeFinancialTool(
         leanWeek: pattern.leanWeek,
         debtNetChangePaise: debtProgress.netChangePaise,
         debtOwedNowPaise: debtProgress.owedNowPaise,
+        debtBorrowedPaise: debtProgress.borrowedPaise,
+        debtRepaidPaise: debtProgress.repaidPaise,
         ...(pattern.swing.status === "ready"
           ? {
               slowWeekEarnedPaise: pattern.swing.slowWeekPaise,

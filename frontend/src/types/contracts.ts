@@ -245,11 +245,48 @@ export interface DebtSettlement {
   created_at: ISOTimestamp;
 }
 
+/** Who gave a loan. Udhaar from people stays in peer_debts; loans are banks, finance companies, apps. */
+export type LoanLenderKind = "bank" | "finance" | "app" | "moneylender" | "other";
+
+/** A loan paid in kisht (EMIs). Each remaining kisht is an ordinary bill row linked by loan_id. */
+export interface Loan {
+  id: string;
+  user_id: string;
+  lender_name: string;
+  lender_kind: LoanLenderKind;
+  title: string;
+  kisht_every: "week" | "month";
+  taken_on: ISODate | null;
+  status: "active" | "closed";
+  /** Optional details, only to show the interest. The kisht stay the truth for planning. */
+  principal_paise?: Paise | null;
+  total_kisht?: number | null;
+  /** The yearly rate as the lender quoted it, in basis points (1200 = 12%). */
+  interest_rate_bp?: number | null;
+  rate_type?: "flat" | "reducing" | null;
+  created_at: ISOTimestamp;
+  updated_at: ISOTimestamp;
+}
+
+/** One kisht of a loan (a commitments row with loan_id). */
+export interface LoanKisht {
+  id: string;
+  loanId: string;
+  amountPaise: Paise;
+  dueDate: ISODate;
+  status: CommitmentStatus;
+  paidOn: ISODate | null;
+}
+
+export interface LoanWithKisht extends Loan {
+  kisht: LoanKisht[];
+}
+
 export interface FinancialAuditLogEntry {
   id: string;
   user_id: string;
   acting_user_id: string | null;
-  entity_type: "transaction" | "peer_debt" | "debt_settlement" | "commitment" | "person";
+  entity_type: "transaction" | "peer_debt" | "debt_settlement" | "commitment" | "person" | "loan";
   entity_id: string;
   action: "INSERT" | "UPDATE" | "DELETE";
   state_before: Record<string, unknown> | null;
@@ -273,6 +310,10 @@ export interface Commitment {
   repeat_every?: number | null;
   series_id?: string | null;
   series_start?: ISODate | null;
+  /** Loans: set on each kisht row of a loan (see Loan). */
+  loan_id?: string | null;
+  /** India date the bill was marked paid (kept by the database). */
+  paid_on?: ISODate | null;
   created_at: ISOTimestamp;
   updated_at: ISOTimestamp;
 }

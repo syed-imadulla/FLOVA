@@ -1,7 +1,9 @@
-// Lend & borrow — who owes you, whom you owe, and confirmation-gated lending, borrowing and repayments.
-// Receivables and payables stay separate; nothing here moves money on its own.
+// Udhaar & loans — one place for money between you and people: what you have to give, what you will get,
+// and confirmation-gated lending, borrowing and repayments. The two sides are never netted, and nothing
+// here moves money on its own.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import type { LoanPrefill } from "../voice/loanSetup";
 import { buildDebtPlannerModel } from "../app/debtPlannerModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { todayLocalISO } from "../data/dates";
@@ -19,7 +21,11 @@ import {
   type MoneyOverview,
 } from "../services/peerDebts";
 import { listGroupSplits } from "../services/groupExpenses";
-import type { DebtSettlement, GroupExpenseSplit, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
+import { listLoans } from "../services/loans";
+import { listCommitments } from "../services/data";
+import { LoansSection } from "../components/LoansSection";
+import { owedTotals } from "../owed/owedTotals";
+import type { Commitment, DebtSettlement, GroupExpenseSplit, LoanWithKisht, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
 import { Button, Card, Field, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Skeleton, TextInput, cx, formatDay } from "../ui/kit";
 import { IconArrowDown, IconArrowUp, IconCheckCircle, IconMic, IconPlus, IconUser } from "../ui/icons";
 
@@ -47,7 +53,24 @@ export function MoneyScreen() {
   const [debts, setDebts] = useState<PeerDebt[]>([]);
   const [, setSettlements] = useState<DebtSettlement[]>([]);
   const [groupSplits, setGroupSplits] = useState<GroupExpenseSplit[]>([]);
-  const [tab, setTab] = useState<MoneyTab>("receive");
+  const [loans, setLoans] = useState<LoanWithKisht[]>([]);
+  const [emiBills, setEmiBills] = useState<Commitment[]>([]);
+  // After the first load the loans section stays mounted during refreshes, so an open sheet
+  // (loan details, I paid this kisht) is not closed by the reload that follows a save.
+  const [loansLoaded, setLoansLoaded] = useState(false);
+  const [tab, setTab] = useState<MoneyTab>("repay");
+  // From voice ("I took a bike on EMI ..."): open Add loan once, then drop it from history so Back
+  // or a reload does not open it again.
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const [loanPrefill] = useState<LoanPrefill | null>(
+    () => (location.state as { loanPrefill?: LoanPrefill } | null)?.loanPrefill ?? null
+  );
+  useEffect(() => {
+    if ((location.state as { loanPrefill?: LoanPrefill } | null)?.loanPrefill) {
+      routerNavigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location, routerNavigate]);
 
   // Read-only repayment budget simulator state
 
@@ -78,16 +101,21 @@ export function MoneyScreen() {
     setLoading(true);
     setError(null);
     try {
-      const [p, d, s, gs] = await Promise.all([
+      const [p, d, s, gs, ln, bills] = await Promise.all([
         listPeople(),
         listPeerDebts(),
         listDebtSettlements(),
         listGroupSplits().catch(() => [] as GroupExpenseSplit[]),
+        listLoans().catch(() => [] as LoanWithKisht[]),
+        listCommitments("upcoming").catch(() => [] as Commitment[]),
       ]);
       setPeople(p);
       setDebts(d);
       setSettlements(s);
       setGroupSplits(gs);
+      setLoans(ln);
+      setEmiBills(bills.filter((b) => b.kind === "debt" && !b.loan_id));
+      setLoansLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load money records.");
     } finally {
@@ -129,6 +157,8 @@ export function MoneyScreen() {
     [people, debts, groupSplits]
   );
   const items = tab === "receive" ? overview.receivables : overview.payables;
+  // The "I have to give" total also counts kisht left on loans (same total as Home and the slow-week card).
+  const totals = useMemo(() => owedTotals(debts, groupSplits, loans, todayLocalISO()), [debts, groupSplits, loans]);
   const activeReceiveCount = useMemo(
     () => overview.receivables.filter((d) => d.status === "active" || d.status === "partially_settled").length,
     [overview.receivables]
@@ -288,29 +318,11 @@ export function MoneyScreen() {
   const previewPaise = parseRupees(amountInput) ?? 0;
 
   return (
-    <Screen title="Lend & borrow" subtitle="Who owes whom" back="/more">
+    <Screen title="Udhaar & loans" subtitle="Udhaar from people, group shares and loans" back="/more">
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       {/* Two totals that double as the list switch */}
       <div className="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          aria-pressed={tab === "receive"}
-          onClick={() => setTab("receive")}
-          className={cx(
-            "rounded-[22px] p-3.5 text-left border-[2px] transition-colors",
-            tab === "receive" ? "bg-brand-50 border-brand-700" : "bg-white border-line"
-          )}
-        >
-          <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand-800">
-            <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-700 text-white shrink-0"><IconArrowDown size={14} /></span>
-            You get back
-          </span>
-          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeReceiveCount} {activeReceiveCount === 1 ? "person" : "people"}</span>
-          <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-brand-800 mt-1 whitespace-nowrap">
-            {formatINR(overview.totalToReceivePaise)}
-          </span>
-        </button>
         <button
           type="button"
           aria-pressed={tab === "repay"}
@@ -322,18 +334,36 @@ export function MoneyScreen() {
         >
           <span className="flex items-center gap-1.5 text-[14px] font-semibold text-terra-800">
             <span className="grid place-items-center w-6 h-6 rounded-full bg-terra-600 text-white shrink-0"><IconArrowUp size={14} /></span>
-            You give back
+            I have to give
           </span>
-          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeRepayCount} {activeRepayCount === 1 ? "person" : "people"}</span>
+          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeRepayCount} {activeRepayCount === 1 ? "person" : "people"}{overview.groupToRepayPaise > 0 ? " + group" : ""}{totals.activeLoanCount > 0 ? ` + ${totals.activeLoanCount} ${totals.activeLoanCount === 1 ? "loan" : "loans"}` : ""}</span>
           <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-terra-800 mt-1 whitespace-nowrap">
-            {formatINR(overview.totalToRepayPaise)}
+            {formatINR(totals.givePaise)}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={tab === "receive"}
+          onClick={() => setTab("receive")}
+          className={cx(
+            "rounded-[22px] p-3.5 text-left border-[2px] transition-colors",
+            tab === "receive" ? "bg-brand-50 border-brand-700" : "bg-white border-line"
+          )}
+        >
+          <span className="flex items-center gap-1.5 text-[14px] font-semibold text-brand-800">
+            <span className="grid place-items-center w-6 h-6 rounded-full bg-brand-700 text-white shrink-0"><IconArrowDown size={14} /></span>
+            I will get
+          </span>
+          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeReceiveCount} {activeReceiveCount === 1 ? "person" : "people"}{overview.groupToReceivePaise > 0 ? " + group" : ""}</span>
+          <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-brand-800 mt-1 whitespace-nowrap">
+            {formatINR(overview.totalToReceivePaise)}
           </span>
         </button>
       </div>
 
       {planner.overdueTotalPaise > 0 ? (
         <div className="rounded-[16px] bg-terra-50 px-3.5 py-3 text-[15px] font-semibold text-terra-800">
-          {formatINR(planner.overdueTotalPaise)} is late
+          {formatINR(planner.overdueTotalPaise)} is past its date
         </div>
       ) : null}
 
@@ -345,16 +375,16 @@ export function MoneyScreen() {
             onClick={() => openNewRecord("they_owe")}
             className="min-h-[64px] rounded-[18px] bg-brand-700 text-white flex flex-col items-center justify-center active:scale-[0.98]"
           >
-            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I gave money</span>
-            <span className="text-[12.5px] text-white/80">They owe me</span>
+            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I gave</span>
+            <span className="text-[12.5px] text-white/80">I will get it back</span>
           </button>
           <button
             type="button"
             onClick={() => openNewRecord("you_owe")}
             className="min-h-[64px] rounded-[18px] bg-white border-[1.5px] border-line text-ink flex flex-col items-center justify-center active:scale-[0.98]"
           >
-            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I took money</span>
-            <span className="text-[12.5px] text-ink-muted">I owe them</span>
+            <span className="flex items-center gap-1.5 text-[16px] font-bold"><IconPlus size={18} /> I took</span>
+            <span className="text-[12.5px] text-ink-muted">I have to give it back</span>
           </button>
         </div>
       ) : null}
@@ -362,7 +392,7 @@ export function MoneyScreen() {
       {/* Record Borrowing / Lending Flow with Mandatory Confirmation Preview */}
       {showRecord ? (
         <Card className="p-4 space-y-3">
-          <SectionTitle>{confirmPreview ? "Is this right?" : recordDir === "they_owe" && entryKind === "loan" ? "I gave money" : entryKind === "loan" ? "I took money" : "Gift"}</SectionTitle>
+          <SectionTitle>{confirmPreview ? "Is this right?" : recordDir === "they_owe" && entryKind === "loan" ? "I gave" : entryKind === "loan" ? "I took" : "Gift"}</SectionTitle>
           {recordErr ? <Notice tone="danger">{recordErr}</Notice> : null}
 
           {confirmPreview ? (
@@ -374,8 +404,8 @@ export function MoneyScreen() {
                       ? "Gift received (non-repayable, not earned income)"
                       : "Gift given (expense, not a receivable)"
                     : recordDir === "they_owe"
-                      ? "Lending (Money to receive)"
-                      : "Borrowing (Money to repay)"}
+                      ? "I will get this back"
+                      : "I have to give this back"}
                 </p>
                 <p className="text-[22px] font-extrabold tabular-nums text-ink">{formatINR(previewPaise)}</p>
                 <p className="text-[13px] text-ink">
@@ -384,11 +414,11 @@ export function MoneyScreen() {
                       ? `Gift received${previewPersonName ? ` from ${previewPersonName}` : ""}`
                       : `Gift given${previewPersonName ? ` to ${previewPersonName}` : ""}`
                     : recordDir === "they_owe"
-                      ? `You lent ${formatINR(previewPaise)} to ${previewPersonName}`
-                      : `You borrowed ${formatINR(previewPaise)} from ${previewPersonName}`}
+                      ? `You gave ${formatINR(previewPaise)} to ${previewPersonName}`
+                      : `You took ${formatINR(previewPaise)} from ${previewPersonName}`}
                 </p>
                 <p className="text-xs text-ink-muted">
-                  Date: {formatDay(dateInput)}
+                  Taken on: {formatDay(dateInput)}
                   {entryKind === "loan" && dueDateInput ? ` · Due: ${formatDay(dueDateInput)}` : ""}
                   {noteInput ? ` · ${noteInput}` : ""}
                 </p>
@@ -407,7 +437,7 @@ export function MoneyScreen() {
                 onChange={setEntryKind}
                 size="sm"
                 options={[
-                  { value: "loan", label: "Loan" },
+                  { value: "loan", label: "Udhaar" },
                   { value: "gift", label: "Gift" },
                 ]}
               />
@@ -417,8 +447,8 @@ export function MoneyScreen() {
                   value={recordDir}
                   onChange={setRecordDir}
                   options={[
-                    { value: "they_owe", label: "I lent money" },
-                    { value: "you_owe", label: "I borrowed" },
+                    { value: "they_owe", label: "I gave" },
+                    { value: "you_owe", label: "I took" },
                   ]}
                 />
               ) : (
@@ -465,10 +495,10 @@ export function MoneyScreen() {
               </Field>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <Field label="Date">
-                  {(id) => <TextInput id={id} type="date" value={dateInput} onChange={(e) => setDateInput(e.target.value)} />}
+                <Field label={entryKind === "gift" ? "Date" : "When was it?"}>
+                  {(id) => <TextInput id={id} type="date" max={todayLocalISO()} value={dateInput} onChange={(e) => setDateInput(e.target.value)} />}
                 </Field>
-                <Field label="Due date (optional)">
+                <Field label="Give back by (optional)">
                   {(id) => <TextInput id={id} type="date" value={dueDateInput} onChange={(e) => setDueDateInput(e.target.value)} />}
                 </Field>
               </div>
@@ -492,7 +522,7 @@ export function MoneyScreen() {
           <SectionTitle>
             {settlingDebt.direction === "they_owe"
               ? `Received from ${settlingDebt.personName}`
-              : `Repay ${settlingDebt.personName}`}
+              : `Paid back to ${settlingDebt.personName}`}
           </SectionTitle>
           <p className="text-xs text-ink-soft">
             Original: {formatINR(settlingDebt.total_amount_paise)} · Remaining:{" "}
@@ -518,7 +548,7 @@ export function MoneyScreen() {
       ) : null}
 
       <div className="flex items-baseline gap-2 px-1">
-        <h2 className="font-display text-[18px] font-bold text-ink">{tab === "receive" ? "People who owe you" : "People you owe"}</h2>
+        <h2 className="font-display text-[18px] font-bold text-ink">{tab === "receive" ? "I will get" : "Udhaar from people"}</h2>
       </div>
 
       {loading ? (
@@ -532,7 +562,7 @@ export function MoneyScreen() {
             <IconUser size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[16px] font-semibold text-ink">{tab === "receive" ? "Nobody owes you" : "You owe nobody"}</div>
+            <div className="text-[16px] font-semibold text-ink">{tab === "receive" ? "Nobody has to give you anything" : "No udhaar to give back"}</div>
             <div className="text-[13px] text-ink-muted">Tap the mic and just say it</div>
           </div>
           <Link to="/voice" aria-label="Speak" className="w-12 h-12 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] flex items-center justify-center">
@@ -587,7 +617,7 @@ export function MoneyScreen() {
                     className="mt-3 w-full min-h-[46px] rounded-[14px] bg-[#F6EFE2] text-[15px] font-semibold text-ink flex items-center justify-center gap-1.5 active:scale-[0.99]"
                   >
                     <IconCheckCircle size={18} className={tab === "receive" ? "text-brand-700" : "text-terra-600"} />
-                    {tab === "receive" ? "Got money back" : "I paid back"}
+                    {tab === "receive" ? "Got back" : "I paid back"}
                   </button>
                 ) : null}
               </div>
@@ -595,6 +625,35 @@ export function MoneyScreen() {
           })}
         </div>
       )}
+
+      {!loading && (tab === "receive" ? overview.groupToReceivePaise : overview.groupToRepayPaise) > 0 ? (
+        <Link
+          to="/groups"
+          className="bg-white border-[1.5px] border-line rounded-[22px] p-3.5 flex items-center gap-3"
+        >
+          <span className="w-11 h-11 shrink-0 rounded-full bg-haldi-50 text-haldi-800 flex items-center justify-center">
+            <IconUser size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-semibold text-ink">Group share</div>
+            <div className="text-[13px] text-ink-muted">Settle it in Groups</div>
+          </div>
+          <span className={cx("font-display tabular-nums text-[22px] font-extrabold shrink-0", tab === "receive" ? "text-brand-800" : "text-terra-700")}>
+            {formatINR(tab === "receive" ? overview.groupToReceivePaise : overview.groupToRepayPaise)}
+          </span>
+        </Link>
+      ) : null}
+
+      {tab === "repay" && loansLoaded ? (
+        <LoansSection loans={loans} unlinkedEmiBills={emiBills} onChanged={bump} prefill={loanPrefill} />
+      ) : null}
+
+      <Link
+        to="/people?view=all"
+        className="block text-center text-[14px] font-semibold text-brand-700 py-2"
+      >
+        Everyone ({people.length}) · add or edit a person →
+      </Link>
     </Screen>
   );
 }

@@ -5,7 +5,8 @@ import { addCheckin, addCommitment, addPayout } from "../services/data";
 import { createPeerDebt, createPerson, listPeerDebts, listPeople, recordDebtSettlement } from "../services/peerDebts";
 import { addWishContribution, createWishGoal } from "../services/wish";
 import type { PeerDebt, Person } from "../types/contracts";
-import type { VoiceAction } from "./voiceActions";
+import { createLoan } from "../services/loans";
+import { loanKishtPaise, type VoiceAction } from "./voiceActions";
 
 /** Same person when the name matches, or one name is the first word of the other ("Ravi" / "Ravi Kumar"). */
 export function findPerson(people: Person[], name: string): Person | null {
@@ -83,6 +84,29 @@ export async function saveVoiceAction(a: VoiceAction, cache: { people: Person[] 
       if (!a.amountPaise) throw new Error("Coming money needs an amount.");
       await addPayout({ expected: a.amountPaise, source: a.source || undefined, expectedDate: a.expectedDate, kind: a.payoutKind });
       return "Coming money added";
+    }
+    case "loan": {
+      const kisht = loanKishtPaise(a);
+      if (!a.lenderName || !a.kishtCount || !kisht || !a.nextDue) throw new Error("A loan needs who gave it, the kisht, how many are left and the next date.");
+      const kind = /\b(bank|sbi|hdfc|icici|axis|kotak|idfc|canara|pnb|union|baroda)\b/i.test(a.lenderName)
+        ? "bank"
+        : /\b(kreditbee|moneyview|navi|app)\b/i.test(a.lenderName)
+          ? "app"
+          : "finance";
+      await createLoan({
+        lenderName: a.lenderName,
+        lenderKind: kind,
+        title: a.title,
+        kishtPaise: kisht,
+        kishtLeft: a.kishtCount,
+        nextDue: a.nextDue,
+        kishtEvery: "month",
+        principalPaise: a.principalPaise,
+        totalKisht: a.principalPaise ? a.kishtCount : null,
+        rateBp: a.rateType ? a.rateBp : null,
+        rateType: a.rateType,
+      });
+      return "Loan added";
     }
     case "cash": {
       if (a.cashPaise === null && a.bankPaise === null) throw new Error("Cash count needs an amount.");

@@ -43,6 +43,8 @@ export function loadReminderPrefs(): ReminderPrefs {
       checkin: typeof parsed.checkin === "boolean" ? parsed.checkin : DEFAULT_REMINDER_PREFS.checkin,
       lowMoney: typeof parsed.lowMoney === "boolean" ? parsed.lowMoney : DEFAULT_REMINDER_PREFS.lowMoney,
       udhaar: typeof parsed.udhaar === "boolean" ? parsed.udhaar : DEFAULT_REMINDER_PREFS.udhaar,
+      // Added later: stored prefs without the key read as on.
+      owe: typeof parsed.owe === "boolean" ? parsed.owe : DEFAULT_REMINDER_PREFS.owe,
       stability: typeof parsed.stability === "boolean" ? parsed.stability : DEFAULT_REMINDER_PREFS.stability,
       checkinTime:
         typeof parsed.checkinTime === "string" && /^\d{1,2}:\d{2}$/.test(parsed.checkinTime)
@@ -115,7 +117,7 @@ async function ensureChannel(): Promise<void> {
     await LocalNotifications.createChannel({
       id: CHANNEL_ID,
       name: "FLOVA reminders",
-      description: "Bill due dates, evening check-in, low cash heads-up, and expected money",
+      description: "Bill due dates, evening check-in, low cash heads-up, expected money and money to give back",
       importance: 3, // Default importance: no heads-up spam
       visibility: 0, // VISIBILITY_PRIVATE: hide amounts on lock screen
     });
@@ -202,7 +204,7 @@ async function runRefreshReminders(): Promise<void> {
     await ensureChannel();
     const prefs = loadReminderPrefs();
 
-    if (!prefs.bill && !prefs.checkin && !prefs.lowMoney && !prefs.udhaar && !prefs.stability) {
+    if (!prefs.bill && !prefs.checkin && !prefs.lowMoney && !prefs.udhaar && !prefs.owe && !prefs.stability) {
       await cancelAllReminders();
       return;
     }
@@ -314,6 +316,19 @@ export function refreshReminders(): Promise<void> {
 }
 
 /**
+ * Where tapping a reminder goes. An `owe` reminder opens the person page
+ * (`/people/:personId`), falling back to the people list if no person is known.
+ */
+export function reminderTapRoute(extra: unknown): string | null {
+  const e = (extra ?? {}) as { route?: unknown; type?: unknown };
+  const route = typeof e.route === "string" && e.route.startsWith("/") ? e.route : null;
+  if (e.type === "owe") {
+    return route && route.startsWith("/people/") ? route : "/people";
+  }
+  return route;
+}
+
+/**
  * Registers native listeners for app start, foreground resume, and notification taps.
  * Returns a cleanup function. Does nothing on the web.
  */
@@ -329,10 +344,8 @@ export function registerReminderListeners(onNavigate: (route: string) => void): 
   });
 
   const tapHandle = LocalNotifications.addListener("localNotificationActionPerformed", (action) => {
-    const route = (action.notification.extra as { route?: string } | undefined)?.route;
-    if (route && route.startsWith("/")) {
-      onNavigate(route);
-    }
+    const route = reminderTapRoute(action.notification.extra);
+    if (route) onNavigate(route);
   });
 
   return () => {

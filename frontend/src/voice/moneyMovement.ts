@@ -27,7 +27,7 @@ export interface DetectedMoneyMovement {
 }
 
 // Paying an EMI / instalment stays a normal (bill) expense in the current data model.
-const EMI_RE = /\b(emi|instal+ments?)\b|किस्त|ಕಂತು|వాయిదా|தவணை|ഗഡു|قسط/i;
+const EMI_RE = /\b(emi|instal+ments?|kisht|kist|qist|kishth)\b|किस्त|ಕಂತು|వాయిదా|தவணை|ഗഡു|قسط/i;
 
 const QUESTION_RE =
   /\?|^\s*(how|what|who|when|why|did|do|does|show|tell|list|can|should)\b|\bhow (much|many)\b|कितना|कितने|ಎಷ್ಟು|ఎంత|எவ்வளவு|എത്ര|کتنا|کتنے/i;

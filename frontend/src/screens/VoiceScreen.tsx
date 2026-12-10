@@ -63,6 +63,7 @@ import { normalizeDigits } from "../ai/agents/numberGuard";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
+import { isLoanTaking } from "../voice/loanSetup";
 import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
@@ -704,6 +705,8 @@ export function VoiceScreen() {
               wishGoals,
               peerDebts: stability.peerDebts,
               debtSettlements: stability.debtSettlements,
+              groupSplits: stability.groupSplits,
+              loans: stability.loans,
             }
           : null,
       },
@@ -902,7 +905,8 @@ export function VoiceScreen() {
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
         // "Keep 1000 for slow week" / "use 500 from slow week money" are actions, not questions.
-        const isRecordNotQuestion = isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null;
+        const isRecordNotQuestion =
+          isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null || isLoanTaking(trimmedText);
         if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
           const resTool = executeFinancialTool("get_slow_week_status", {}, {
             userId,
@@ -912,6 +916,8 @@ export function VoiceScreen() {
             wishGoals,
             peerDebts: stability.peerDebts,
             debtSettlements: stability.debtSettlements,
+            groupSplits: stability.groupSplits,
+            loans: stability.loans,
           });
           const ans =
             resTool.ok && resTool.status !== "unavailable"
@@ -1229,6 +1235,12 @@ export function VoiceScreen() {
         }
       }
       actions.push(...found.actions);
+      // "I took a bike on EMI, 80,000 at 12%…" is one loan: FLOVA asks what is missing (who, how many
+      // kisht, the kisht, next date) one question at a time, then "yes" saves. It is never also spending.
+      if (found.actions.some((a) => a.kind === "loan")) {
+        candidates = [];
+        txList = [];
+      }
       if (found.usedAmounts.length > 0) {
         const used = [...found.usedAmounts];
         const keepIdx: number[] = [];
@@ -1447,6 +1459,8 @@ export function VoiceScreen() {
           wishGoals,
           peerDebts: stability.peerDebts,
           debtSettlements: stability.debtSettlements,
+          groupSplits: stability.groupSplits,
+          loans: stability.loans,
         });
         const ans =
           resTool.ok && resTool.status !== "unavailable"
@@ -1482,6 +1496,8 @@ export function VoiceScreen() {
             wishGoals,
             peerDebts: stability.peerDebts,
             debtSettlements: stability.debtSettlements,
+            groupSplits: stability.groupSplits,
+            loans: stability.loans,
             lang,
           });
       const fixed = unified ?? deterministic;
@@ -2256,7 +2272,7 @@ export function VoiceScreen() {
                                 d.tone === "in" ? "bg-brand-50 text-brand-800" : d.tone === "out" ? "bg-terra-50 text-terra-800" : "bg-indigo-50 text-indigo-700"
                               )}
                             >
-                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
+                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" || a.kind === "loan" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
                             </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-[16px] font-semibold text-ink truncate">{d.title}</p>

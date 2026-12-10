@@ -98,7 +98,7 @@ check("migrations define the tables the app writes to", () => {
   for (const t of [
     "profiles", "transactions", "payouts", "balance_checkins", "commitments",
     "invoices", "invoice_items", "invoice_settlements", "wish_goals", "wish_contributions",
-    "people", "peer_debts", "debt_settlements",
+    "people", "peer_debts", "debt_settlements", "loans",
     "expense_groups", "expense_group_members", "group_expenses", "group_expense_splits", "group_settlements",
   ]) {
     if (!schema.has(t)) throw new Error(`table ${t} not found in migrations`);

@@ -20,6 +20,7 @@ function nameOf(a: VoiceAction): string {
   if (a.kind === "wish") return a.title ?? "";
   if (a.kind === "saving") return a.goalTitle ?? "";
   if (a.kind === "udhaar" || a.kind === "repay") return a.person ?? "";
+  if (a.kind === "loan") return a.title;
   return "";
 }
 
@@ -52,6 +53,11 @@ const TEXT: Record<L, Table> = {
     payBack_you: (_x, n) => `Aap ${n || "unko"} kab wapas doge?`,
     source: () => "Ye paise kaun dega?",
     expectedDate: () => "Paise kab aayenge?",
+    lender: (_x, n) => `${n && n !== "Loan" ? n + " ka loan" : "Loan"} kisne diya? (Bajaj, SBI, koi app…)`,
+    kishtCount: () => "Kitni kisht baaki hain?",
+    kisht: () => "Har kisht kitne ki hai?",
+    nextKisht: () => "Agli kisht kab hai?",
+    rateType: () => "Rate flat hai ya reducing? Dealer aksar flat bolte hain, bank reducing.",
   },
   hi: {
     direction: (x) => `${x}: आपने दिए या लिए?`,
@@ -78,6 +84,11 @@ const TEXT: Record<L, Table> = {
     payBack_you: (_x, n) => `आप ${n || "उन"} को कब वापस देंगे?`,
     source: () => "ये पैसे कौन देगा?",
     expectedDate: () => "पैसे कब आएंगे?",
+    lender: (_x, n) => `${n && n !== "Loan" ? n + " का लोन" : "लोन"} किसने दिया? (बजाज, SBI, कोई ऐप…)`,
+    kishtCount: () => "कितनी किस्त बाकी हैं?",
+    kisht: () => "हर किस्त कितने की है?",
+    nextKisht: () => "अगली किस्त कब है?",
+    rateType: () => "रेट फ्लैट है या रिड्यूसिंग? डीलर अक्सर फ्लैट कहते हैं, बैंक रिड्यूसिंग।",
   },
   kn: {
     direction: (x) => `${x}: ನೀವು ಕೊಟ್ಟಿದ್ದಾ, ತಗೊಂಡಿದ್ದಾ?`,
@@ -104,6 +115,11 @@ const TEXT: Record<L, Table> = {
     payBack_you: (_x, n) => `${n || "ಅವರಿ"}ಗೆ ಯಾವಾಗ ವಾಪಸ್ ಕೊಡ್ತೀರಿ?`,
     source: () => "ಈ ಹಣ ಯಾರು ಕೊಡ್ತಾರೆ?",
     expectedDate: () => "ಹಣ ಯಾವಾಗ ಬರುತ್ತೆ?",
+    lender: () => "ಸಾಲ ಯಾರು ಕೊಟ್ಟರು? (ಬಜಾಜ್, SBI, ಆ್ಯಪ್…)",
+    kishtCount: () => "ಇನ್ನೂ ಎಷ್ಟು ಕಂತುಗಳು ಬಾಕಿ ಇವೆ?",
+    kisht: () => "ಪ್ರತಿ ಕಂತು ಎಷ್ಟು?",
+    nextKisht: () => "ಮುಂದಿನ ಕಂತು ಯಾವಾಗ?",
+    rateType: () => "ಬಡ್ಡಿ ಫ್ಲಾಟ್ ಅಥವಾ ರಿಡ್ಯೂಸಿಂಗ್? ಡೀಲರ್ ಸಾಮಾನ್ಯವಾಗಿ ಫ್ಲಾಟ್, ಬ್ಯಾಂಕ್ ರಿಡ್ಯೂಸಿಂಗ್.",
   },
   ta: {
     direction: (x) => `${x}: நீங்கள் கொடுத்தீர்களா, வாங்கினீர்களா?`,
@@ -130,6 +146,11 @@ const TEXT: Record<L, Table> = {
     payBack_you: (_x, n) => `${n || "அவருக்கு"} எப்போது திருப்பி தருவீர்கள்?`,
     source: () => "இந்த பணத்தை யார் தருவார்?",
     expectedDate: () => "பணம் எப்போது வரும்?",
+    lender: () => "கடன் யார் கொடுத்தார்கள்? (பஜாஜ், SBI, ஆப்…)",
+    kishtCount: () => "இன்னும் எத்தனை தவணைகள் உள்ளன?",
+    kisht: () => "ஒவ்வொரு தவணையும் எவ்வளவு?",
+    nextKisht: () => "அடுத்த தவணை எப்போது?",
+    rateType: () => "வட்டி பிளாட்டா ரிடியூசிங்கா? டீலர்கள் பொதுவாக பிளாட், வங்கி ரிடியூசிங்.",
   },
   te: {
     direction: (x) => `${x}: మీరు ఇచ్చారా, తీసుకున్నారా?`,
@@ -156,6 +177,11 @@ const TEXT: Record<L, Table> = {
     payBack_you: (_x, n) => `${n || "వారి"}కి ఎప్పుడు తిరిగి ఇస్తారు?`,
     source: () => "ఈ డబ్బు ఎవరు ఇస్తారు?",
     expectedDate: () => "డబ్బు ఎప్పుడు వస్తుంది?",
+    lender: () => "లోన్ ఎవరు ఇచ్చారు? (బజాజ్, SBI, యాప్…)",
+    kishtCount: () => "ఇంకా ఎన్ని వాయిదాలు మిగిలి ఉన్నాయి?",
+    kisht: () => "ప్రతి వాయిదా ఎంత?",
+    nextKisht: () => "తదుపరి వాయిదా ఎప్పుడు?",
+    rateType: () => "వడ్డీ ఫ్లాట్ ఆ రెడ్యూసింగ్ ఆ? డీలర్లు సాధారణంగా ఫ్లాట్, బ్యాంక్ రెడ్యూసింగ్.",
   },
 };
 

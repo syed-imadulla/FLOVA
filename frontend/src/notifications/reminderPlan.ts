@@ -29,7 +29,7 @@ import type {
   WishGoal,
 } from "../types/contracts";
 
-export type ReminderType = "bill" | "checkin" | "low_money" | "udhaar" | "stability";
+export type ReminderType = "bill" | "checkin" | "low_money" | "udhaar" | "owe" | "stability";
 export type ReminderLang = "en" | "hi" | "kn" | "ta" | "te";
 
 export interface ReminderPrefs {
@@ -37,6 +37,8 @@ export interface ReminderPrefs {
   checkin: boolean;
   lowMoney: boolean;
   udhaar: boolean;
+  /** Money the user has to give back (peer debts with direction `you_owe`). */
+  owe: boolean;
   stability: boolean;
   /** 24-hour "HH:MM" local time for the daily check-in nudge (default "20:00"). */
   checkinTime: string;
@@ -47,6 +49,7 @@ export const DEFAULT_REMINDER_PREFS: ReminderPrefs = {
   checkin: true,
   lowMoney: true,
   udhaar: true,
+  owe: true,
   stability: true,
   checkinTime: "20:00",
 };
@@ -194,6 +197,9 @@ interface ReminderCopy {
   udhaarBody: (name: string, amount: string) => string;
   payoutTitle: string;
   payoutBody: (source: string, amount: string) => string;
+  oweTitle: string;
+  oweBodyBy: (name: string, amount: string, date: string) => string;
+  oweBodyToday: (name: string, amount: string) => string;
   someone: string;
   expectedPayout: string;
   stabilityTitle: string;
@@ -218,6 +224,9 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     udhaarBody: (name, amount) => `${name} said they would pay ${amount} today.`,
     payoutTitle: "Expected payout",
     payoutBody: (source, amount) => `${source} ${amount} is expected today.`,
+    oweTitle: "Money to give back",
+    oweBodyBy: (name, amount, date) => `${name}: ${amount} to give back by ${date}`,
+    oweBodyToday: (name, amount) => `${name}: ${amount} to give back today`,
     someone: "Someone",
     expectedPayout: "Expected payout",
     stabilityTitle: "Slow-week check",
@@ -241,6 +250,9 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     udhaarBody: (name, amount) => `${name} ने आज ${amount} देने को कहा था।`,
     payoutTitle: "आने वाली कमाई",
     payoutBody: (source, amount) => `आज ${source} से ${amount} आने की उम्मीद है।`,
+    oweTitle: "उधार लौटाना है",
+    oweBodyBy: (name, amount, date) => `${name}: ${amount}, ${date} तक लौटाना है`,
+    oweBodyToday: (name, amount) => `${name}: ${amount}, आज लौटाना है`,
     someone: "एक व्यक्ति",
     expectedPayout: "अपेक्षित भुगतान",
     stabilityTitle: "धीमे हफ्ते की जांच",
@@ -264,6 +276,9 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     udhaarBody: (name, amount) => `${name} ಇಂದು ${amount} ಕೊಡುವುದಾಗಿ ಹೇಳಿದ್ದರು.`,
     payoutTitle: "ನಿರೀಕ್ಷಿತ ಪಾವತಿ",
     payoutBody: (source, amount) => `ಇಂದು ${source} ನಿಂದ ${amount} ಬರುವ ನಿರೀಕ್ಷೆಯಿದೆ.`,
+    oweTitle: "ಹಿಂತಿರುಗಿಸಬೇಕಾದ ಹಣ",
+    oweBodyBy: (name, amount, date) => `${name}: ${amount}, ${date} ಒಳಗೆ ಹಿಂತಿರುಗಿಸಬೇಕು`,
+    oweBodyToday: (name, amount) => `${name}: ${amount}, ಇಂದು ಹಿಂತಿರುಗಿಸಬೇಕು`,
     someone: "ಒಬ್ಬರು",
     expectedPayout: "ನಿರೀಕ್ಷಿತ ಪಾವತಿ",
     stabilityTitle: "ನಿಧಾನ ವಾರದ ಪರಿಶೀಲನೆ",
@@ -287,6 +302,9 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     udhaarBody: (name, amount) => `${name} இன்று ${amount} தருவதாகச் சொல்லியிருந்தார்.`,
     payoutTitle: "எதிர்பார்க்கும் பணம்",
     payoutBody: (source, amount) => `இன்று ${source} ${amount} வர எதிர்பார்க்கப்படுகிறது.`,
+    oweTitle: "திருப்பித் தர வேண்டிய பணம்",
+    oweBodyBy: (name, amount, date) => `${name}: ${amount}, ${date}-க்குள் திருப்பித் தர வேண்டும்`,
+    oweBodyToday: (name, amount) => `${name}: ${amount}, இன்று திருப்பித் தர வேண்டும்`,
     someone: "ஒருவர்",
     expectedPayout: "எதிர்பார்க்கும் பணம்",
     stabilityTitle: "மெதுவான வார சரிபார்ப்பு",
@@ -310,6 +328,9 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     udhaarBody: (name, amount) => `${name} ఈ రోజు ${amount} ఇస్తానని చెప్పారు.`,
     payoutTitle: "రాబోయే చెల్లింపు",
     payoutBody: (source, amount) => `ఈ రోజు ${source} ${amount} రావచ్చని అంచనా.`,
+    oweTitle: "తిరిగి ఇవ్వాల్సిన డబ్బు",
+    oweBodyBy: (name, amount, date) => `${name}: ${amount}, ${date} లోపు తిరిగి ఇవ్వాలి`,
+    oweBodyToday: (name, amount) => `${name}: ${amount}, ఈ రోజు తిరిగి ఇవ్వాలి`,
     someone: "ఒకరు",
     expectedPayout: "రాబోయే చెల్లింపు",
     stabilityTitle: "నెమ్మది వారం తనిఖీ",
@@ -493,7 +514,38 @@ export function buildReminderPlan(
     }
   }
 
-  // 5. Sunday 19:00 good-week stability nudge
+  // 5. Money the user has to give back: 2 days before and on the due date at 09:00 (same as bills).
+  //    Gentle and named; never "overdue". Past dates are dropped by pushIfValid.
+  if (prefs.owe) {
+    for (const d of input.peerDebts) {
+      if (d.direction !== "you_owe") continue;
+      if (d.status === "settled" || d.status === "forgiven") continue;
+      if (!d.due_date || d.remaining_amount_paise <= 0) continue;
+      const amt = formatINR(d.remaining_amount_paise as Paise);
+      const name = d.personName?.trim() || copy.someone;
+      const route = d.person_id ? `/people/${d.person_id}` : "/people";
+
+      pushIfValid(
+        "owe",
+        `debt:${d.id}:pre2`,
+        makeLocalDateTime(addDays(d.due_date, -2), 9, 0),
+        copy.oweTitle,
+        copy.oweBodyBy(name, amt, formatShortDate(d.due_date, lang)),
+        route
+      );
+
+      pushIfValid(
+        "owe",
+        `debt:${d.id}:due`,
+        makeLocalDateTime(d.due_date, 9, 0),
+        copy.oweTitle,
+        copy.oweBodyToday(name, amt),
+        route
+      );
+    }
+  }
+
+  // 6. Sunday 19:00 good-week stability nudge
   if (prefs.stability && input.stabilityContext) {
     const sunday = planSundayStabilityReminder(input, now);
     if (sunday) out.push(sunday);

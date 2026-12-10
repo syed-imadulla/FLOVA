@@ -331,6 +331,8 @@ function ChoicePills({
   );
 }
 
+type ReminderSwitchKey = "bill" | "checkin" | "lowMoney" | "udhaar" | "owe" | "stability";
+
 function RemindersCard() {
   const [prefs, setPrefs] = useState<ReminderPrefs>(() => loadReminderPrefs());
   const [permState, setPermState] = useState<"granted" | "denied" | "prompt">("prompt");
@@ -350,7 +352,7 @@ function RemindersCard() {
     }
   }
 
-  async function toggle(key: "bill" | "checkin" | "lowMoney" | "udhaar" | "stability", type: ReminderType) {
+  async function toggle(key: ReminderSwitchKey, type: ReminderType) {
     if (!hasPermission) {
       const res = await requestReminderPermission();
       setPermState(res);
@@ -382,11 +384,12 @@ function RemindersCard() {
     if (hasPermission) void refreshReminders();
   }
 
-  const rows: Array<{ key: "bill" | "checkin" | "lowMoney" | "udhaar" | "stability"; type: ReminderType; label: string; sub: string }> = [
+  const rows: Array<{ key: ReminderSwitchKey; type: ReminderType; label: string; sub: string }> = [
     { key: "bill", type: "bill", label: "Bills due", sub: "2 days before and on the due date" },
     { key: "checkin", type: "checkin", label: "Evening check-in", sub: "Daily nudge if nothing is logged" },
     { key: "lowMoney", type: "low_money", label: "Low money", sub: "When money may run short, at most once in 3 days" },
-    { key: "udhaar", type: "udhaar", label: "Udhaar & coming money", sub: "On the expected date" },
+    { key: "udhaar", type: "udhaar", label: "Money I'll get", sub: "On the expected date" },
+    { key: "owe", type: "owe", label: "Money I have to give", sub: "2 days before and on the date" },
     { key: "stability", type: "stability", label: "Slow-week Sunday check", sub: "Sunday 7 PM nudge in a good week" },
   ];
 

@@ -3,7 +3,9 @@
 
 import { isoTimestampToLocalDate } from "../data/dates";
 import type { DebtObligationItem } from "../engine/debtRepaymentPlanner";
-import type { DebtSettlement, ISODate, Paise, PeerDebt } from "../types/contracts";
+import { summarizeLoans } from "../owed/loanSummary";
+import { owedTotals } from "../owed/owedTotals";
+import type { DebtSettlement, GroupExpenseSplit, ISODate, LoanWithKisht, Paise, PeerDebt } from "../types/contracts";
 import { mondayOfWeek, type WeekPatternResult } from "./weekPattern";
 
 const ROUND_STEP_PAISE = 5000; // ₹50
@@ -32,6 +34,11 @@ export interface MonthDebtProgressInput {
   peerDebts: PeerDebt[];
   settlements: DebtSettlement[];
   todayISO: ISODate;
+  /** Open group shares; your share counts in "still to give", like on the Udhaar & loans hub. */
+  groupSplits?: GroupExpenseSplit[];
+  /** Loans with kisht: kisht left count in "still to give", kisht paid this month in "gave back",
+   *  loans taken this month (taken_on) in "took". */
+  loans?: LoanWithKisht[];
 }
 
 export interface MonthDebtProgressResult {
@@ -39,6 +46,7 @@ export interface MonthDebtProgressResult {
   repaidPaise: Paise;
   /** repaidPaise - borrowedPaise; positive means debt went down this month. */
   netChangePaise: number;
+  /** Still to give: udhaar you took plus your open group shares (same as the hub and Home). */
   owedNowPaise: Paise;
 }
 
@@ -127,13 +135,14 @@ export function monthDebtProgress(
   const monthPrefix = input.todayISO.slice(0, 7);
   let borrowedPaise = 0;
   let repaidPaise = 0;
-  let owedNowPaise = 0;
+  const owedNowPaise = owedTotals(input.peerDebts, input.groupSplits ?? [], input.loans ?? [], input.todayISO).givePaise;
+  const loanMonth = summarizeLoans(input.loans ?? [], input.todayISO);
+  borrowedPaise += loanMonth.takenThisMonthPaise;
+  repaidPaise += loanMonth.paidThisMonthPaise;
 
   for (const d of input.peerDebts) {
     if (d.direction !== "you_owe") continue;
-    if (d.remaining_amount_paise > 0) {
-      owedNowPaise += d.remaining_amount_paise;
-    }
+    // created_at carries the date the money was taken (the hub asks "When was it?").
     const createdMonth = toLocalISODate(d.created_at).slice(0, 7);
     if (createdMonth === monthPrefix) {
       borrowedPaise += d.total_amount_paise;

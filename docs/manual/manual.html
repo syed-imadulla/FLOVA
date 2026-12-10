@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>FLOVA User Manual · v2.6.0</title>
+<title>FLOVA User Manual · v2.7.0</title>
 <style>
 @font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-latin-700-normal.woff2) format("woff2"); }
 @font-face { font-family: "Baloo 2"; font-weight: 800; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2"); }
@@ -106,7 +106,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
     <h1>User Manual</h1>
     <div class="tag">Every rupee has a story. FLOVA remembers.</div>
     <p class="lede">The voice-first money companion for gig workers and everyone whose income changes every day: mechanics, plumbers, electricians, tailors, vendors, drivers, freelancers and every kind of work.</p>
-    <div><span class="pill">Android app · Version 2.6.0 (Build 12)</span></div>
+    <div><span class="pill">Android app · Version 2.7.0 (Build 13)</span></div>
   </div>
   <div class="phones">
     <img src="img/app-voice.jpg" alt="">
@@ -129,7 +129,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <li><span class="n">3</span><span class="t">The Home screen</span><span class="d">Safe to spend, how long money lasts</span><span class="p">5</span></li>
       <li><span class="n">4</span><span class="t">Talk to FLOVA</span><span class="d">Tell me your day, ask questions, languages</span><span class="p">6</span></li>
       <li><span class="n">5</span><span class="t">Cash count</span><span class="d">Keep the numbers true</span><span class="p">7</span></li>
-      <li><span class="n">6</span><span class="t">Bills, coming money and udhaar</span><span class="d">Plan for what is due and what is owed</span><span class="p">8</span></li>
+      <li><span class="n">6</span><span class="t">Bills, coming money, udhaar and loans</span><span class="d">New in 2.7.0 · loans with kisht and interest</span><span class="p">8</span></li>
       <li><span class="n">7</span><span class="t">Reminders</span><span class="d">New in 2.5.0</span><span class="p">9</span></li>
       <li><span class="n">8</span><span class="t">Slow-week money</span><span class="d">New in 2.6.0 · good weeks, lean weeks, less debt</span><span class="p">10</span></li>
       <li><span class="n">9</span><span class="t">More tools</span><span class="d">Bill photo, bank statement, wish, invoices, groups</span><span class="p">11</span></li>
@@ -228,7 +228,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
           <li><b>Bills</b>: the next bill and how many days are left.</li>
           <li><b>My wish</b>: progress towards something you're saving for.</li>
           <li><b>Coming money</b>: payouts you're expecting.</li>
-          <li><b>Udhaar</b>: who owes you, and whom you owe.</li>
+          <li><b>Udhaar &amp; loans</b>: what you have to give (<b>Give ₹X</b>) and what you will get (<b>Get ₹Y</b>).</li>
         </ul>
         <h3>The bottom bar</h3>
         <p><b>Home</b>, <b>Activity</b> (every entry, editable), the big <b>mic</b> in the middle, <b>Insights</b> (your money week by week) and <b>More</b> (every tool).</p>
@@ -301,8 +301,8 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 <!-- ============ 6. BILLS ============ -->
 <section class="page">
   <div class="inner">
-    <div class="kicker">Chapter 6</div>
-    <h1 class="title">Bills, coming money and udhaar</h1>
+    <div class="kicker">Chapter 6 · Loans new in 2.7.0</div>
+    <h1 class="title">Bills, coming money, udhaar and loans</h1>
     <div class="split">
       <div>
         <h2 style="margin-top:0">Bills</h2>
@@ -312,12 +312,13 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       </div>
       <div><img class="shot" src="img/app-commitments.jpg" alt=""><div class="shot-cap">Bills (demo data)</div></div>
     </div>
-    <h2>Udhaar and lend &amp; borrow</h2>
+    <h2>Udhaar &amp; loans</h2>
     <div class="grid2">
-      <div class="card"><h3>Udhaar</h3><p>People you deal with and what each one owes you or you owe them. Add a due date and FLOVA reminds you on that day.</p></div>
-      <div class="card"><h3>Lend &amp; borrow</h3><p>A clear view of who owes whom. Money others owe you is kept apart and never counted as spendable until it is paid.</p></div>
+      <div class="card"><h3>I have to give</h3><p>Udhaar you took (tap <b>I took</b>) and your group shares. Add “Give back by” and FLOVA reminds you 2 days before and on the day. Tap <b>I paid back</b> when you return part or all of it.</p></div>
+      <div class="card"><h3>I will get</h3><p>Udhaar you gave (tap <b>I gave</b>). It is kept apart and never counted as spendable until you tap <b>Got back</b>. Tap a name to see the full history.</p></div>
     </div>
-    <div class="note green"><b>Tip.</b> Say <span class="say">Ramesh will pay 500 on Friday</span> and confirm. On Friday FLOVA reminds you, and when Ramesh pays, record it so your numbers stay right.</div>
+    <div class="card" style="margin-top:10px"><h3>Loans &amp; EMI</h3><p>Under <b>I have to give</b>, tap <b>Add loan</b>: FLOVA shows <b>₹ left · kisht left</b>, and with the amount borrowed, the interest and real yearly rate (“10% flat” is about 18% a year). Only kisht due soon are kept out of safe to spend. Or say <span class="say">I took a bike on EMI, 80,000 at 12%</span> and answer its questions.</p></div>
+    <div class="note green"><b>Tip.</b> Say <span class="say">Ramesh will pay 500 on Friday</span>; FLOVA reminds you on Friday.</div>
   </div>
   <div class="folio"><span><b>FLOVA</b> User Manual</span><span>8</span></div>
 </section>
@@ -333,7 +334,8 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <tr><td>🧾 Bills</td><td>2 days before the due date and on the due date, at 9 am. Stops once marked paid.</td></tr>
       <tr><td>🌙 Evening check-in</td><td>Once a day at the time you choose (default 8 pm). Skipped on days you already logged something.</td></tr>
       <tr><td>⚠️ Low money</td><td>When your money may run short before your next payout, or within 3 days if none is expected. At most once in 3 days, at 9 am or 6 pm.</td></tr>
-      <tr><td>🤝 Udhaar &amp; coming money</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+      <tr><td>🤝 Money I'll get</td><td>On the day someone promised to pay you, or a payout is expected.</td></tr>
+      <tr><td>↩️ Money I have to give</td><td>2 days before and on the “give back by” date of udhaar you took.</td></tr>
       <tr><td>🛟 Slow-week check</td><td>Sunday 7 pm, only after a good week with money still to keep or udhaar to pay back (new in 2.6.0).</td></tr>
     </table>
     <h2>Turn them on</h2>
@@ -366,7 +368,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
         <h3>Lean week</h3>
         <p>Short this week? FLOVA offers your slow-week money <b>first</b>, before you think of borrowing.</p>
         <h3>Your goal</h3>
-        <p>The card shows how many days your slow-week money covers and your goal, sized from your real slow weeks (1 to 3 weeks of costs), plus <b>Debt this month: down ₹X</b>.</p>
+        <p>The card shows how many days your slow-week money covers and your goal, sized from your real slow weeks (1 to 3 weeks of costs), plus <b>This month: took ₹X · gave back ₹Y</b> and <b>Still to give ₹Z</b>, the same total as Home.</p>
       </div>
       <div><img class="shot" src="img/app-slowweek.jpg" alt=""><div class="shot-cap">Good week card (demo data)</div></div>
     </div>
@@ -461,7 +463,7 @@ td:first-child { font-weight: 600; white-space: nowrap; }
       <b>Need help or found a problem?</b> Open an issue at <b>github.com/syed-imadulla/FLOVA/issues</b>. Please don't post amounts, names or account details there.
     </div>
   </div>
-  <div class="folio"><span><b>FLOVA</b> User Manual · v2.6.0</span><span>13</span></div>
+  <div class="folio"><span><b>FLOVA</b> User Manual · v2.7.0</span><span>13</span></div>
 </section>
 
 </body>

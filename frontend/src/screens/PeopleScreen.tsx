@@ -333,16 +333,16 @@ export function PeopleScreen() {
 
         <div className="grid grid-cols-2 gap-2.5">
           <Link
-            to={`/money?mode=lend&personId=${person.id}`}
+            to={`/people?mode=lend&personId=${person.id}`}
             className="h-11 rounded-xl bg-brand-700 text-white text-[14px] font-semibold flex items-center justify-center"
           >
-            + I lent money
+            + I gave
           </Link>
           <Link
-            to={`/money?mode=borrow&personId=${person.id}`}
+            to={`/people?mode=borrow&personId=${person.id}`}
             className="h-11 rounded-xl bg-white border border-line text-ink text-[14px] font-semibold flex items-center justify-center"
           >
-            + I borrowed
+            + I took
           </Link>
         </div>
 
@@ -466,10 +466,10 @@ export function PeopleScreen() {
                   </div>
                   {d.remaining_amount_paise > 0 ? (
                     <Link
-                      to={`/money?settle=${d.id}`}
+                      to={`/people?settle=${d.id}`}
                       className="block text-center text-[13px] font-semibold text-brand-700 pt-1"
                     >
-                      Record repayment →
+                      Record paid back / got back →
                     </Link>
                   ) : null}
                 </Card>
@@ -493,9 +493,9 @@ export function PeopleScreen() {
   // Directory View (/people)
   return (
     <Screen
-      title="Udhaar"
-      subtitle="Money between you and people"
-      back="/more"
+      title="Everyone"
+      subtitle="People you give to or take from"
+      back="/people"
       right={
         <button
           type="button"
@@ -577,7 +577,7 @@ export function PeopleScreen() {
                     <p className="text-[15px] font-semibold text-ink truncate">{s.person.name}</p>
                     {hasOverdue ? (
                       <span className="px-1.5 py-0.5 rounded-full bg-terra-50 text-terra-700 text-[10px] font-semibold shrink-0">
-                        Overdue
+                        Date passed
                       </span>
                     ) : null}
                   </div>
