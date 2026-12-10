@@ -301,7 +301,7 @@ export function MoneyScreen() {
   const previewPaise = parseRupees(amountInput) ?? 0;
 
   return (
-    <Screen title="Udhaar & loans" subtitle="Money between you and people" back="/more">
+    <Screen title="Udhaar & loans" subtitle="Udhaar from people, group shares and loans" back="/more">
       {error ? <Notice tone="danger">{error}</Notice> : null}
 
       {/* Two totals that double as the list switch */}
