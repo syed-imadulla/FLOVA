@@ -37,6 +37,7 @@ export function HomeScreen() {
     peerDebts,
     debtSettlements,
     groupSplits,
+    loans,
   } = useStabilityData(user?.id, today);
   const todayActivity = useActivity({ from: today, to: today, includeExpectedPayouts: false });
   const weekActivity = useActivity({ from: shiftISODate(today, -6), to: today, includeExpectedPayouts: false });
@@ -187,11 +188,11 @@ export function HomeScreen() {
   );
 
   // Same totals as the Udhaar & loans hub: what you have to give and what you will get, never netted.
-  const owed = useMemo(() => owedTotals(peerDebts, groupSplits), [peerDebts, groupSplits]);
+  const owed = useMemo(() => owedTotals(peerDebts, groupSplits, loans, today), [peerDebts, groupSplits, loans, today]);
 
   const debtProgress = useMemo(
-    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today, groupSplits }),
-    [peerDebts, debtSettlements, today, groupSplits]
+    () => monthDebtProgress({ peerDebts, settlements: debtSettlements, todayISO: today, groupSplits, loans }),
+    [peerDebts, debtSettlements, today, groupSplits, loans]
   );
 
   // Next bill for 2x2 tile

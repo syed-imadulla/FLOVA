@@ -705,6 +705,7 @@ export function VoiceScreen() {
               peerDebts: stability.peerDebts,
               debtSettlements: stability.debtSettlements,
               groupSplits: stability.groupSplits,
+              loans: stability.loans,
             }
           : null,
       },
@@ -914,6 +915,7 @@ export function VoiceScreen() {
             peerDebts: stability.peerDebts,
             debtSettlements: stability.debtSettlements,
             groupSplits: stability.groupSplits,
+            loans: stability.loans,
           });
           const ans =
             resTool.ok && resTool.status !== "unavailable"
@@ -1450,6 +1452,7 @@ export function VoiceScreen() {
           peerDebts: stability.peerDebts,
           debtSettlements: stability.debtSettlements,
           groupSplits: stability.groupSplits,
+          loans: stability.loans,
         });
         const ans =
           resTool.ok && resTool.status !== "unavailable"
@@ -1486,6 +1489,7 @@ export function VoiceScreen() {
             peerDebts: stability.peerDebts,
             debtSettlements: stability.debtSettlements,
             groupSplits: stability.groupSplits,
+            loans: stability.loans,
             lang,
           });
       const fixed = unified ?? deterministic;

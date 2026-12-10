@@ -66,6 +66,7 @@ function toolCtx(ctx: AgentContext) {
           peerDebts: ctx.stability.peerDebts,
           debtSettlements: ctx.stability.debtSettlements,
           groupSplits: ctx.stability.groupSplits ?? [],
+          loans: ctx.stability.loans ?? [],
         }
       : {}),
   };

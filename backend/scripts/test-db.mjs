@@ -576,5 +576,72 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// =====================================================================
+// Loans with kisht (20261211000100)
+// =====================================================================
+{
+  const loan = (await as(A, `select * from public.create_loan('Bajaj Finance', 'finance', 'Bike', 320000, 12, '2027-01-31', 'month', '2026-12-05')`)).rows[0];
+  ok(loan && loan.status === "active" && loan.user_id === A, "loans: create_loan makes an active loan owned by A");
+  const rows = (await as(A, `select amount, due_date::text d, kind, status, repeat_unit, category from public.commitments where loan_id = '${loan.id}' order by due_date`)).rows;
+  ok(rows.length === 12, "loans: 12 kisht rows created");
+  ok(rows.every((r) => Number(r.amount) === 3200 && r.kind === "debt" && r.status === "upcoming" && r.repeat_unit === null && r.category === "emi"), "loans: kisht are ₹3,200, kind debt, upcoming, non-repeating, category emi");
+  ok(rows[0].d === "2027-01-31" && rows[1].d === "2027-02-28" && rows[2].d === "2027-03-31", "loans: monthly dates do not drift (31 Jan -> 28 Feb -> 31 Mar)");
+  const left = (await as(A, `select sum(amount)::numeric s, count(*)::int c from public.commitments where loan_id = '${loan.id}' and status = 'upcoming'`)).rows[0];
+  ok(Number(left.s) === 38400 && left.c === 12, "loans: ₹38,400 left, 12 kisht left (derived)");
+
+  const weekly = (await as(A, `select * from public.create_loan('KreditBee', 'app', 'App loan', 150000, 3, '2026-12-14', 'week')`)).rows[0];
+  const wd = (await as(A, `select due_date::text d from public.commitments where loan_id = '${weekly.id}' order by due_date`)).rows.map((r) => r.d);
+  ok(wd.join(",") === "2026-12-14,2026-12-21,2026-12-28", "loans: weekly kisht step by 7 days");
+
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 320000, 0, '2027-01-05')`, "loans: 0 kisht left refused");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 320000, 121, '2027-01-05')`, "loans: more than 120 kisht refused");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 100000001, 2, '2027-01-05')`, "loans: kisht above ₹10 lakh refused");
+  await asError(A, `select * from public.create_loan('X', 'shark', 'Y', 1000, 2, '2027-01-05')`, "loans: unknown lender kind refused");
+
+  // paid_on follows status
+  const first = (await as(A, `select id from public.commitments where loan_id = '${loan.id}' order by due_date limit 1`)).rows[0].id;
+  await as(A, `select public.close_commitment_occurrence('${first}', 'paid', false)`);
+  const paid = (await as(A, `select status, paid_on from public.commitments where id = '${first}'`)).rows[0];
+  ok(paid.status === "paid" && paid.paid_on !== null, "loans: paying a kisht sets paid_on");
+  const after = (await as(A, `select count(*)::int c from public.commitments where loan_id = '${loan.id}' and status = 'upcoming'`)).rows[0].c;
+  ok(after === 11, "loans: 11 kisht left after paying one (no extra row created)");
+  await as(A, `update public.commitments set status = 'upcoming' where id = '${first}'`);
+  const undone = (await as(A, `select paid_on from public.commitments where id = '${first}'`)).rows[0];
+  ok(undone.paid_on === null, "loans: moving a kisht back to upcoming clears paid_on");
+
+  // Isolation
+  ok((await as(B, `select * from public.loans`)).rows.length === 0, "loans: B cannot read A's loans");
+  ok((await as(B, `select * from public.commitments where loan_id = '${loan.id}'`)).rows.length === 0, "loans: B cannot read A's kisht");
+  ok((await as(B, `update public.loans set lender_name = 'hacked' where id = '${loan.id}' returning id`)).rows.length === 0, "loans: B cannot change A's loan");
+  await asError(B, `select * from public.close_loan('${loan.id}')`, "loans: B cannot close A's loan");
+  await asError(B, `insert into public.commitments (title, amount, due_date, kind, loan_id) values ('x', 10, '2027-01-01', 'debt', '${loan.id}')`, "loans: B cannot attach a kisht to A's loan");
+
+  // Convert an existing repeating Debt / EMI bill
+  const bill = (await as(A, `insert into public.commitments (title, amount, due_date, kind, repeat_unit, repeat_every, series_id, series_start) values ('Phone EMI', 1500, '2027-01-10', 'debt', 'month', 1, gen_random_uuid(), '2027-01-10') returning id`)).rows[0].id;
+  const conv = (await as(A, `select * from public.convert_commitment_to_loan('${bill}', 'Bajaj Finserv', 'finance', 4)`)).rows[0];
+  const cr = (await as(A, `select id, due_date::text d, repeat_unit, series_id from public.commitments where loan_id = '${conv.id}' order by due_date`)).rows;
+  ok(cr.length === 4 && cr[0].id === bill && cr[0].repeat_unit === null && cr[0].series_id === null, "loans: converted bill becomes kisht 1 with its repeat cleared");
+  ok(cr.map((r) => r.d).join(",") === "2027-01-10,2027-02-10,2027-03-10,2027-04-10", "loans: converted bill gets 3 more monthly kisht");
+  await asError(A, `select * from public.convert_commitment_to_loan('${bill}', 'Again', 'finance', 2)`, "loans: a bill already in a loan cannot be converted again");
+  const rent = (await as(A, `select id from public.commitments where title = 'Rent' limit 1`)).rows[0].id;
+  await asError(A, `select * from public.convert_commitment_to_loan('${rent}', 'Owner', 'other', 2)`, "loans: an ordinary bill (not Debt / EMI) cannot be converted");
+
+  // Close
+  const closed = (await as(A, `select * from public.close_loan('${weekly.id}')`)).rows[0];
+  const wleft = (await as(A, `select count(*)::int c from public.commitments where loan_id = '${weekly.id}' and status = 'upcoming'`)).rows[0].c;
+  ok(closed.status === "closed" && wleft === 0, "loans: close_loan cancels the remaining kisht");
+
+  // Audit + export
+  const audit = (await db.query(`select count(*)::int c from public.financial_audit_log where entity_type = 'loan' and entity_id = '${loan.id}'`)).rows[0].c;
+  ok(audit >= 1, "loans: loan changes are written to the audit log");
+  const exp = (await as(A, `select public.export_my_data() j`)).rows[0].j;
+  ok(Array.isArray(exp.loans) && exp.loans.length === 3, "loans: Download my data includes loans");
+  const hasPriv = (await db.query(`select has_function_privilege('authenticated', 'public.commitments_track_paid_on()', 'EXECUTE') p`)).rows[0].p;
+  ok(!hasPriv, "loans: users cannot call the paid_on trigger function");
+  const anonCreate = (await db.query(`select has_function_privilege('anon', 'public.create_loan(text, text, text, bigint, integer, date, text, date)', 'EXECUTE') p`)).rows[0].p;
+  ok(!anonCreate, "loans: anon cannot call create_loan");
+  await db.exec(`reset role;`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

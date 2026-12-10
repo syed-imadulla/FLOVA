@@ -20,7 +20,11 @@ import {
   type MoneyOverview,
 } from "../services/peerDebts";
 import { listGroupSplits } from "../services/groupExpenses";
-import type { DebtSettlement, GroupExpenseSplit, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
+import { listLoans } from "../services/loans";
+import { listCommitments } from "../services/data";
+import { LoansSection } from "../components/LoansSection";
+import { owedTotals } from "../owed/owedTotals";
+import type { Commitment, DebtSettlement, GroupExpenseSplit, LoanWithKisht, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
 import { Button, Card, Field, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Skeleton, TextInput, cx, formatDay } from "../ui/kit";
 import { IconArrowDown, IconArrowUp, IconCheckCircle, IconMic, IconPlus, IconUser } from "../ui/icons";
 
@@ -48,6 +52,8 @@ export function MoneyScreen() {
   const [debts, setDebts] = useState<PeerDebt[]>([]);
   const [, setSettlements] = useState<DebtSettlement[]>([]);
   const [groupSplits, setGroupSplits] = useState<GroupExpenseSplit[]>([]);
+  const [loans, setLoans] = useState<LoanWithKisht[]>([]);
+  const [emiBills, setEmiBills] = useState<Commitment[]>([]);
   const [tab, setTab] = useState<MoneyTab>("repay");
 
   // Read-only repayment budget simulator state
@@ -79,16 +85,20 @@ export function MoneyScreen() {
     setLoading(true);
     setError(null);
     try {
-      const [p, d, s, gs] = await Promise.all([
+      const [p, d, s, gs, ln, bills] = await Promise.all([
         listPeople(),
         listPeerDebts(),
         listDebtSettlements(),
         listGroupSplits().catch(() => [] as GroupExpenseSplit[]),
+        listLoans().catch(() => [] as LoanWithKisht[]),
+        listCommitments("upcoming").catch(() => [] as Commitment[]),
       ]);
       setPeople(p);
       setDebts(d);
       setSettlements(s);
       setGroupSplits(gs);
+      setLoans(ln);
+      setEmiBills(bills.filter((b) => b.kind === "debt" && !b.loan_id));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load money records.");
     } finally {
@@ -130,6 +140,8 @@ export function MoneyScreen() {
     [people, debts, groupSplits]
   );
   const items = tab === "receive" ? overview.receivables : overview.payables;
+  // The "I have to give" total also counts kisht left on loans (same total as Home and the slow-week card).
+  const totals = useMemo(() => owedTotals(debts, groupSplits, loans, todayLocalISO()), [debts, groupSplits, loans]);
   const activeReceiveCount = useMemo(
     () => overview.receivables.filter((d) => d.status === "active" || d.status === "partially_settled").length,
     [overview.receivables]
@@ -307,9 +319,9 @@ export function MoneyScreen() {
             <span className="grid place-items-center w-6 h-6 rounded-full bg-terra-600 text-white shrink-0"><IconArrowUp size={14} /></span>
             I have to give
           </span>
-          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeRepayCount} {activeRepayCount === 1 ? "person" : "people"}{overview.groupToRepayPaise > 0 ? " + group" : ""}</span>
+          <span className="block text-[12.5px] text-ink-muted mt-0.5">{activeRepayCount} {activeRepayCount === 1 ? "person" : "people"}{overview.groupToRepayPaise > 0 ? " + group" : ""}{totals.activeLoanCount > 0 ? ` + ${totals.activeLoanCount} ${totals.activeLoanCount === 1 ? "loan" : "loans"}` : ""}</span>
           <span className="block font-display tabular-nums text-[26px] font-extrabold leading-tight text-terra-800 mt-1 whitespace-nowrap">
-            {formatINR(overview.totalToRepayPaise)}
+            {formatINR(totals.givePaise)}
           </span>
         </button>
         <button
@@ -519,7 +531,7 @@ export function MoneyScreen() {
       ) : null}
 
       <div className="flex items-baseline gap-2 px-1">
-        <h2 className="font-display text-[18px] font-bold text-ink">{tab === "receive" ? "I will get" : "I have to give"}</h2>
+        <h2 className="font-display text-[18px] font-bold text-ink">{tab === "receive" ? "I will get" : "Udhaar from people"}</h2>
       </div>
 
       {loading ? (
@@ -533,7 +545,7 @@ export function MoneyScreen() {
             <IconUser size={24} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[16px] font-semibold text-ink">{tab === "receive" ? "Nobody has to give you anything" : "You have nothing to give back"}</div>
+            <div className="text-[16px] font-semibold text-ink">{tab === "receive" ? "Nobody has to give you anything" : "No udhaar to give back"}</div>
             <div className="text-[13px] text-ink-muted">Tap the mic and just say it</div>
           </div>
           <Link to="/voice" aria-label="Speak" className="w-12 h-12 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] flex items-center justify-center">
@@ -613,6 +625,10 @@ export function MoneyScreen() {
             {formatINR(tab === "receive" ? overview.groupToReceivePaise : overview.groupToRepayPaise)}
           </span>
         </Link>
+      ) : null}
+
+      {tab === "repay" && !loading ? (
+        <LoansSection loans={loans} unlinkedEmiBills={emiBills} onChanged={bump} />
       ) : null}
 
       <Link

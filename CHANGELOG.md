@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Words: Group is "ग्रुप" in Hindi (was "टीम"); help text in Bills and Month points to Udhaar & loans.
 
 ### Added
+- **Loans & EMI.** Bank, finance-company and app loans now live in Udhaar & loans under **I have to give**: "Bike · ₹38,400 left · 12 kisht left · next 5 Jan", with **I paid this kisht** (asks first, then offers to record the expense) and **Close this loan**. Each remaining kisht is an ordinary bill, so only the kisht due soon are kept out of safe to spend, never the whole loan. Existing "Debt / EMI" bills can be moved in with **Move my EMIs here**. Bills lists only each loan's next kisht with "₹ left". Loan kisht left count in **Still to give** on Home, the slow-week card and Ask FLOVA; kisht paid this month count as **gave back**.
+- Voice: "bike ki kisht di" (kisht / kist / qist) is treated as an EMI payment, never as udhaar.
+- Migration `20261211000100_loans.sql`: `loans` table (owner-only), `commitments.loan_id` and `paid_on`, `create_loan`, `convert_commitment_to_loan`, `close_loan`, audit log and Download my data include loans.
 - **Reminders for money you have to give back**: 2 days before and on the "give back by" date at 9:00, named and gentle, in 5 languages (Profile → Reminders → "Money I have to give"; the old udhaar switch is now "Money I'll get").
 
 ## [2.6.0] - 2026-12-10

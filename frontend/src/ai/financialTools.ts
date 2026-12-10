@@ -5,6 +5,7 @@
 // for missing data.
 // =====================================================================
 
+import { summarizeLoan } from "../owed/loanSummary";
 import type { AdvisorBriefing } from "../app/financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
 import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
@@ -40,6 +41,7 @@ import type {
   Commitment,
   DebtSettlement,
   GroupExpenseSplit,
+  LoanWithKisht,
   ISODate,
   Paise,
   PeerDebt,
@@ -72,6 +74,7 @@ export interface FinancialToolContext {
   peerDebts?: PeerDebt[];
   debtSettlements?: DebtSettlement[];
   groupSplits?: GroupExpenseSplit[];
+  loans?: LoanWithKisht[];
   todayISO?: ISODate;
 }
 
@@ -165,6 +168,11 @@ export interface DebtOverviewToolData {
   overdueDebtPaise: Paise;
   debtPressureLevel: "none" | "low" | "moderate" | "high";
   recommendedDailySetAsidePaise: Paise;
+  /** Kisht still to pay on active loans (included in youOweTotalPaise). */
+  loansLeftPaise: Paise;
+  activeLoanCount: number;
+  nextKishtPaise: Paise;
+  nextKishtDue: ISODate | null;
 }
 
 export interface WishStatusToolData {
@@ -580,6 +588,10 @@ export function executeFinancialTool(
             overdueDebtPaise: 0,
             debtPressureLevel: "none",
             recommendedDailySetAsidePaise: 0,
+            loansLeftPaise: 0,
+            activeLoanCount: 0,
+            nextKishtPaise: 0,
+            nextKishtDue: null,
           } satisfies DebtOverviewToolData,
           summary: "Debt overview is unavailable without loaded financial inputs.",
         };
@@ -587,7 +599,13 @@ export function executeFinancialTool(
 
       const peerDebtLiabilityPaise = s.obligations.peerDebtLiabilityPaise;
       const groupLiabilityPaise = s.obligations.groupLiabilityPaise;
-      const youOweTotalPaise = peerDebtLiabilityPaise + groupLiabilityPaise;
+      const loanSummaries = (ctx.loans ?? [])
+        .filter((l) => l.status === "active")
+        .map((l) => summarizeLoan(l, today))
+        .filter((l) => l.kishtLeft > 0);
+      const loansLeftPaise = loanSummaries.reduce((t, l) => t + l.leftPaise, 0);
+      const nextLoan = [...loanSummaries].sort((a, b) => (a.nextDue ?? "").localeCompare(b.nextDue ?? ""))[0];
+      const youOweTotalPaise = peerDebtLiabilityPaise + groupLiabilityPaise + loansLeftPaise;
       const totalReceivablesPaise = s.receivablesPaise;
 
       let receivableBreakdownAvailable = false;
@@ -631,8 +649,16 @@ export function executeFinancialTool(
           overdueDebtPaise: s.debtPlan?.overdueTotalPaise ?? 0,
           debtPressureLevel: s.obligations.debtPressureLevel,
           recommendedDailySetAsidePaise: s.debtPlan?.recommendedDailySetAsidePaise ?? 0,
+          loansLeftPaise,
+          activeLoanCount: loanSummaries.length,
+          nextKishtPaise: nextLoan?.nextKishtPaise ?? 0,
+          nextKishtDue: nextLoan?.nextDue ?? null,
         } satisfies DebtOverviewToolData,
-        summary: `You owe ${youOweTotalPaise} paise; ${totalReceivablesPaise} paise is owed to you (receivables are not cash).`,
+        summary:
+          `You owe ${youOweTotalPaise} paise; ${totalReceivablesPaise} paise is owed to you (receivables are not cash).` +
+          (loansLeftPaise > 0
+            ? ` Loans: ${loansLeftPaise} paise left on ${loanSummaries.length} loan(s), next kisht ${nextLoan?.nextKishtPaise ?? 0} paise on ${nextLoan?.nextDue ?? "?"} (only kisht due soon are held back from safe to spend).`
+            : ""),
       };
     }
 
@@ -776,12 +802,13 @@ export function executeFinancialTool(
 
       const peerDebts = ctx.peerDebts ?? [];
       const debtProgress =
-        peerDebts.length > 0 || (ctx.debtSettlements?.length ?? 0) > 0
+        peerDebts.length > 0 || (ctx.debtSettlements?.length ?? 0) > 0 || (ctx.groupSplits?.length ?? 0) > 0 || (ctx.loans?.length ?? 0) > 0
           ? monthDebtProgress({
               peerDebts,
               settlements: ctx.debtSettlements ?? [],
               todayISO: today,
               groupSplits: ctx.groupSplits ?? [],
+              loans: ctx.loans ?? [],
             })
           : {
               borrowedPaise: 0,

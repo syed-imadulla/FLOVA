@@ -26,6 +26,7 @@ import type {
   ExtractedQueryData,
   DebtSettlement,
   GroupExpenseSplit,
+  LoanWithKisht,
   FinancialExtractionDTO,
   PeerDebt,
   Transaction,
@@ -342,6 +343,7 @@ export interface ResolveFinancialQueryExtra {
   peerDebts?: PeerDebt[];
   debtSettlements?: DebtSettlement[];
   groupSplits?: GroupExpenseSplit[];
+  loans?: LoanWithKisht[];
   lang?: string;
 }
 
@@ -363,6 +365,7 @@ export function resolveFinancialQuery(
     ...(extra.peerDebts ? { peerDebts: extra.peerDebts } : {}),
     ...(extra.debtSettlements ? { debtSettlements: extra.debtSettlements } : {}),
     ...(extra.groupSplits ? { groupSplits: extra.groupSplits } : {}),
+    ...(extra.loans ? { loans: extra.loans } : {}),
   };
 
   if (queryType === "safe_to_spend") {
@@ -464,6 +467,9 @@ export function resolveFinancialQuery(
       answer: `You owe ${formatINR(d.youOweTotalPaise)}, and ${formatINR(d.totalReceivablesPaise)} is owed to you.`,
       details: [
         `Peer debt liability: ${formatINR(d.peerDebtLiabilityPaise)} · Group liability: ${formatINR(d.groupLiabilityPaise)}`,
+        ...(d.loansLeftPaise > 0
+          ? [`Loans: ${formatINR(d.loansLeftPaise)} left${d.nextKishtDue ? `, next kisht ${formatINR(d.nextKishtPaise)} on ${d.nextKishtDue}` : ""}`]
+          : []),
         `Debt pressure: ${d.debtPressureLevel}`,
         "Receivables are kept separate and never counted as available cash.",
       ],
