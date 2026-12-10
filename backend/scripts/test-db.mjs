@@ -638,8 +638,29 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   ok(Array.isArray(exp.loans) && exp.loans.length === 3, "loans: Download my data includes loans");
   const hasPriv = (await db.query(`select has_function_privilege('authenticated', 'public.commitments_track_paid_on()', 'EXECUTE') p`)).rows[0].p;
   ok(!hasPriv, "loans: users cannot call the paid_on trigger function");
-  const anonCreate = (await db.query(`select has_function_privilege('anon', 'public.create_loan(text, text, text, bigint, integer, date, text, date)', 'EXECUTE') p`)).rows[0].p;
+  const anonCreate = (await db.query(`select has_function_privilege('anon', 'public.create_loan(text, text, text, bigint, integer, date, text, date, bigint, integer, integer, text)', 'EXECUTE') p`)).rows[0].p;
   ok(!anonCreate, "loans: anon cannot call create_loan");
+
+  // Loan details (20261211000200): principal, total kisht, rate as quoted
+  const d = (await as(A, `select * from public.create_loan('Bajaj Finance', 'finance', 'Scooter', 400000, 24, '2027-01-05', 'month', null, 8000000, 24, 1000, 'flat')`)).rows[0];
+  ok(Number(d.principal_paise) === 8000000 && d.total_kisht === 24 && d.interest_rate_bp === 1000 && d.rate_type === "flat", "loan details: create_loan saves principal, total kisht and the quoted rate");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 300000, 24, '2027-01-05', 'month', null, 8000000, 24)`, "loan details: kisht adding up to less than the amount borrowed is refused");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 400000, 24, '2027-01-05', 'month', null, 8000000, 12)`, "loan details: total kisht below kisht left is refused");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 400000, 24, '2027-01-05', 'month', null, null, null, 1000, null)`, "loan details: a rate without flat / reducing is refused");
+  await asError(A, `select * from public.create_loan('X', 'bank', 'Y', 400000, 24, '2027-01-05', 'month', null, null, null, 10001, 'flat')`, "loan details: a rate above 100% is refused");
+  const zero = (await as(A, `select * from public.create_loan('Dealer', 'finance', 'Phone', 250000, 6, '2027-01-05', 'month', null, 1500000, 6, 0, 'flat')`)).rows[0];
+  ok(zero.interest_rate_bp === 0, "loan details: a 0% scheme where kisht equal the amount borrowed is allowed");
+
+  const plain = (await as(A, `select * from public.create_loan('SBI', 'bank', 'Bike 2', 376600, 24, '2027-01-05')`)).rows[0];
+  ok(plain.principal_paise === null && plain.rate_type === null, "loan details: details stay optional");
+  const set = (await as(A, `select * from public.set_loan_details('${plain.id}', 8000000, 24, 1200, 'reducing')`)).rows[0];
+  ok(Number(set.principal_paise) === 8000000 && set.rate_type === "reducing", "loan details: set_loan_details adds details to an existing loan");
+  await asError(A, `select * from public.set_loan_details('${plain.id}', 9500000, 24, null, null)`, "loan details: set_loan_details checks the kisht cover the amount borrowed");
+  await asError(B, `select * from public.set_loan_details('${plain.id}', 100, 24, null, null)`, "loan details: B cannot change A's loan details");
+  const cleared = (await as(A, `select * from public.set_loan_details('${plain.id}', null, null, null, null)`)).rows[0];
+  ok(cleared.principal_paise === null && cleared.interest_rate_bp === null, "loan details: details can be cleared");
+  const anonSet = (await db.query(`select has_function_privilege('anon', 'public.set_loan_details(uuid, bigint, integer, integer, text)', 'EXECUTE') p`)).rows[0].p;
+  ok(!anonSet, "loan details: anon cannot call set_loan_details");
   await db.exec(`reset role;`);
 }
 

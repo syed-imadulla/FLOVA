@@ -63,6 +63,7 @@ import { normalizeDigits } from "../ai/agents/numberGuard";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
+import { detectLoanTaking, isLoanTaking } from "../voice/loanSetup";
 import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
@@ -904,7 +905,8 @@ export function VoiceScreen() {
       // 2. Try deterministic Phase 6A financial tool / follow-up query resolution first for text queries
       if (trimmedText && !input.blob) {
         // "Keep 1000 for slow week" / "use 500 from slow week money" are actions, not questions.
-        const isRecordNotQuestion = isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null;
+        const isRecordNotQuestion =
+          isRecordStatement(trimmedText) || parseSlowWeekCommand(trimmedText) !== null || isLoanTaking(trimmedText);
         if (!isRecordNotQuestion && planFinancialQuery({ text: queryText })?.category === "slow_week_status") {
           const resTool = executeFinancialTool("get_slow_week_status", {}, {
             userId,
@@ -1116,6 +1118,14 @@ export function VoiceScreen() {
           return;
         }
       }
+    }
+
+    // "I took a bike on EMI, 80,000 at 12% for 2 years": open Add loan with what was heard. Nothing is saved
+    // until the person checks it and taps "Yes, save" there. Paying a kisht ("kisht di") never matches.
+    const loanPrefill = said ? detectLoanTaking(said) : null;
+    if (loanPrefill && seq === requestSeqRef.current) {
+      navigate("/people", { state: { loanPrefill } });
+      return;
     }
 
     // Slow-week keep/use and voice udhaar repayment have their own confirm cards; handle them before

@@ -1,13 +1,26 @@
-// Loans & EMI inside the Udhaar & loans hub ("I have to give" tab): one card per loan with ₹ left and kisht
-// left, "I paid this kisht", adding a loan, moving existing "Debt / EMI" bills in, and closing a loan.
-// Every money change asks first; nothing is paid to anyone by FLOVA.
-import { useMemo, useState } from "react";
+// Loans & EMI inside the Udhaar & loans hub ("I have to give" tab): one card per loan with ₹ left, kisht left
+// and (when the amount borrowed is known) the interest inside it; "I paid this kisht"; adding a loan by EMI or
+// by amount + rate; moving existing "Debt / EMI" bills in; loan details; closing a loan.
+// Every money change asks first; nothing is paid to anyone by FLOVA. Interest math is in owed/loanMath.ts.
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { paiseToInput } from "../app/moneyText";
 import { todayLocalISO } from "../data/dates";
 import { formatINR, toPaise, toPaiseStrict } from "../lib/money";
 import { summarizeLoan, type LoanSummary } from "../owed/loanSummary";
-import { closeLoan, convertBillToLoan, createLoan, payKisht, validateNewLoan, type NewLoanInput } from "../services/loans";
+import { estimateKisht, formatRate, loanInterest, type RateType } from "../owed/loanMath";
+import {
+  closeLoan,
+  convertBillToLoan,
+  createLoan,
+  parseRateBp,
+  payKisht,
+  setLoanDetails,
+  validateLoanDetails,
+  validateNewLoan,
+  type NewLoanInput,
+} from "../services/loans";
+import type { LoanPrefill } from "../voice/loanSetup";
 import { refreshReminders } from "../notifications/reminderScheduler";
 import type { Commitment, LoanLenderKind, LoanWithKisht } from "../types/contracts";
 import type { ReviewState } from "../screens/AddScreen";
@@ -22,6 +35,7 @@ const LENDER_KINDS: Array<{ value: LoanLenderKind; label: string }> = [
   { value: "other", label: "Other" },
 ];
 
+
 function parsePaise(raw: string): number | null {
   const cleaned = raw.replace(/,/g, "").trim();
   if (!cleaned) return null;
@@ -33,14 +47,31 @@ function parsePaise(raw: string): number | null {
   }
 }
 
+function parseCount(raw: string): number | null {
+  const t = raw.trim();
+  return t ? Number.parseInt(t, 10) : null;
+}
+
+/** Plain sentences about the interest, used on the confirm step and the loan detail. */
+function interestLines(i: { totalInterestPaise: number; effectiveRateBp: number }, quoted: { bp: number | null; type: RateType | null }): string[] {
+  if (i.totalInterestPaise <= 0) return ["No interest: the kisht add up to exactly what you borrowed."];
+  const lines = [`Interest: ${formatINR(i.totalInterestPaise)} in total, about ${formatRate(i.effectiveRateBp)} a year on what you still owe.`];
+  if (quoted.bp !== null && quoted.type === "flat" && i.effectiveRateBp > quoted.bp + 100) {
+    lines.push(`A ${formatRate(quoted.bp)} flat rate is charged on the full amount every year, so it costs about ${formatRate(i.effectiveRateBp)} a year.`);
+  }
+  return lines;
+}
+
 interface Props {
   loans: LoanWithKisht[];
   /** Upcoming "Debt / EMI" bills that are not part of a loan yet. */
   unlinkedEmiBills: Commitment[];
   onChanged: () => void;
+  /** From voice: opens Add loan with these filled in. */
+  prefill?: LoanPrefill | null;
 }
 
-export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
+export function LoansSection({ loans, unlinkedEmiBills, onChanged, prefill }: Props) {
   const navigate = useNavigate();
   const today = todayLocalISO();
   const active = useMemo(
@@ -53,7 +84,8 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
   );
 
   const [paying, setPaying] = useState<{ loan: LoanWithKisht; s: LoanSummary } | null>(null);
-  const [detail, setDetail] = useState<{ loan: LoanWithKisht; s: LoanSummary } | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = active.find((x) => x.loan.id === detailId) ?? null;
   const [confirmClose, setConfirmClose] = useState(false);
   const [adding, setAdding] = useState(false);
   const [moving, setMoving] = useState<Commitment | null>(null);
@@ -61,6 +93,7 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
   const [err, setErr] = useState<string | null>(null);
 
   // Add-loan form
+  const [mode, setMode] = useState<"emi" | "rate">("emi");
   const [lenderName, setLenderName] = useState("");
   const [lenderKind, setLenderKind] = useState<LoanLenderKind>("finance");
   const [title, setTitle] = useState("");
@@ -69,9 +102,16 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
   const [nextDue, setNextDue] = useState("");
   const [every, setEvery] = useState<"month" | "week">("month");
   const [takenOn, setTakenOn] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
+  const [principalInput, setPrincipalInput] = useState("");
+  const [totalInput, setTotalInput] = useState("");
+  const [rateInput, setRateInput] = useState("");
+  const [rateType, setRateType] = useState<RateType>("reducing");
+  const [heard, setHeard] = useState<string | null>(null);
   const [preview, setPreview] = useState<NewLoanInput | null>(null);
 
-  function openAdd() {
+  function resetForm() {
+    setMode("emi");
     setLenderName("");
     setLenderKind("finance");
     setTitle("");
@@ -80,27 +120,73 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
     setNextDue("");
     setEvery("month");
     setTakenOn("");
+    setShowDetails(false);
+    setPrincipalInput("");
+    setTotalInput("");
+    setRateInput("");
+    setRateType("reducing");
+    setHeard(null);
     setPreview(null);
     setErr(null);
+  }
+
+  function openAdd() {
+    resetForm();
     setAdding(true);
   }
 
+  // Voice prefill: open the form once with what was heard. Nothing is saved until "Yes, save".
+  useEffect(() => {
+    if (!prefill) return;
+    resetForm();
+    const knowsRate = prefill.principalPaise != null && prefill.rateBp != null && prefill.kishtPaise == null;
+    setMode(knowsRate ? "rate" : "emi");
+    if (prefill.title) setTitle(prefill.title);
+    if (prefill.lenderName) setLenderName(prefill.lenderName);
+    if (prefill.kishtPaise) setKishtInput(paiseToInput(prefill.kishtPaise));
+    if (prefill.totalKisht) {
+      setTotalInput(String(prefill.totalKisht));
+      setKishtLeftInput(String(prefill.totalKisht));
+    }
+    if (prefill.principalPaise) setPrincipalInput(paiseToInput(prefill.principalPaise));
+    if (prefill.rateBp != null) setRateInput(String(prefill.rateBp / 100));
+    if (prefill.rateType) setRateType(prefill.rateType);
+    if (!knowsRate && (prefill.principalPaise || prefill.rateBp != null)) setShowDetails(true);
+    setHeard(prefill.heard ?? null);
+    setAdding(true);
+  }, [prefill]);
+
+  const principalPaise = parsePaise(principalInput);
+  const totalKisht = parseCount(totalInput);
+  const rateBp = parseRateBp(rateInput);
+  const estimated =
+    mode === "rate" && principalPaise && totalKisht && totalKisht > 0 && rateBp !== null && Number.isFinite(rateBp)
+      ? estimateKisht({ principalPaise, rateBp, rateType, totalKisht, every })
+      : 0;
+
   function handleNext() {
+    const detailsOn = mode === "rate" || showDetails;
+    if (mode === "rate" && !principalPaise) return setErr("How much did you borrow?");
+    if (mode === "rate" && rateBp === null) return setErr("What is the interest rate?");
+    if (mode === "rate" && !totalKisht) return setErr("For how many kisht?");
+    const kishtPaise = parsePaise(kishtInput) ?? (mode === "rate" ? estimated : 0);
+    const kishtLeft = mode === "rate" ? totalKisht ?? Number.NaN : Number.parseInt(kishtLeftInput, 10);
     const input: NewLoanInput = {
       lenderName,
       lenderKind,
       title,
-      kishtPaise: parsePaise(kishtInput) ?? 0,
-      kishtLeft: Number.parseInt(kishtLeftInput, 10),
+      kishtPaise,
+      kishtLeft,
       nextDue,
       kishtEvery: every,
       takenOn: takenOn || null,
+      principalPaise: detailsOn ? principalPaise : null,
+      totalKisht: detailsOn ? totalKisht : null,
+      rateBp: detailsOn && rateBp !== null ? rateBp : null,
+      rateType: detailsOn && rateBp !== null ? rateType : null,
     };
     const problem = validateNewLoan(input);
-    if (problem) {
-      setErr(problem);
-      return;
-    }
+    if (problem) return setErr(problem);
     setErr(null);
     setPreview(input);
   }
@@ -150,6 +236,56 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
   const [moveKind, setMoveKind] = useState<LoanLenderKind>("finance");
   const [moveLeft, setMoveLeft] = useState("");
 
+  // Loan details editor (in the loan detail sheet)
+  const [editingDetails, setEditingDetails] = useState(false);
+  const [dPrincipal, setDPrincipal] = useState("");
+  const [dTotal, setDTotal] = useState("");
+  const [dRate, setDRate] = useState("");
+  const [dRateType, setDRateType] = useState<RateType>("reducing");
+
+  function openDetailsEditor(loan: LoanWithKisht) {
+    setDPrincipal(loan.principal_paise ? paiseToInput(Number(loan.principal_paise)) : "");
+    setDTotal(loan.total_kisht ? String(loan.total_kisht) : "");
+    setDRate(loan.interest_rate_bp != null ? String(loan.interest_rate_bp / 100) : "");
+    setDRateType(loan.rate_type ?? "reducing");
+    setErr(null);
+    setEditingDetails(true);
+  }
+
+  function saveDetails(loan: LoanWithKisht, s: LoanSummary) {
+    const r = parseRateBp(dRate);
+    const d = {
+      principalPaise: parsePaise(dPrincipal),
+      totalKisht: parseCount(dTotal),
+      rateBp: r,
+      rateType: r === null ? null : dRateType,
+    };
+    const problem = validateLoanDetails(s.nextKishtPaise, s.kishtLeft, d);
+    if (problem) return setErr(problem);
+    void run(() => setLoanDetails(loan.id, d), () => setEditingDetails(false));
+  }
+
+  const previewInterest = preview
+    ? loanInterest({
+        kishtPaise: preview.kishtPaise,
+        kishtLeft: preview.kishtLeft,
+        principalPaise: preview.principalPaise ?? null,
+        totalKisht: preview.totalKisht ?? null,
+        every: preview.kishtEvery,
+      })
+    : null;
+
+  const rateTypeOptions = [
+    { value: "reducing" as const, label: "Reducing (bank)" },
+    { value: "flat" as const, label: "Flat (dealer)" },
+  ];
+
+  const rateField = (value: string, set: (v: string) => void, label: string) => (
+    <Field label={label}>
+      {(id) => <TextInput id={id} inputMode="decimal" value={value} onChange={(e) => set(e.target.value.replace(/[^\d.]/g, ""))} placeholder="e.g. 12" />}
+    </Field>
+  );
+
   return (
     <section className="space-y-2.5" aria-label="Loans and EMI">
       <div className="flex items-baseline justify-between px-1">
@@ -167,7 +303,11 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
 
       {active.map(({ loan, s }) => (
         <div key={loan.id} className="bg-white border-[1.5px] border-line rounded-[22px] p-3.5">
-          <button type="button" onClick={() => { setDetail({ loan, s }); setConfirmClose(false); setErr(null); }} className="w-full text-left">
+          <button
+            type="button"
+            onClick={() => { setDetailId(loan.id); setConfirmClose(false); setEditingDetails(false); setErr(null); }}
+            className="w-full text-left"
+          >
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <div className="text-[16px] font-semibold text-ink truncate">{loan.title}</div>
@@ -180,6 +320,11 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
                 <div className="text-[12px] text-ink-muted">left</div>
               </div>
             </div>
+            {s.interest && s.interest.interestLeftPaise > 0 ? (
+              <div className="mt-1.5 text-[13px] text-ink-soft">
+                {formatINR(s.interest.interestLeftPaise)} of it is interest · about {formatRate(s.interest.effectiveRateBp)} a year
+              </div>
+            ) : null}
             <div className="mt-2.5 h-2 rounded-full bg-[#F6EFE2] overflow-hidden" role="img" aria-label={`${s.paidPercent} percent of kisht paid`}>
               <div className="h-full rounded-full bg-terra-400" style={{ width: `${s.paidPercent}%` }} />
             </div>
@@ -233,13 +378,56 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
       </Sheet>
 
       {/* Loan detail */}
-      <Sheet open={!!detail} onClose={() => setDetail(null)} title={detail ? `${detail.loan.title} · ${detail.loan.lender_name}` : ""}>
+      <Sheet open={!!detail} onClose={() => setDetailId(null)} title={detail ? `${detail.loan.title} · ${detail.loan.lender_name}` : ""}>
         {detail ? (
           <div className="space-y-3">
             <p className="text-[15px] text-ink">
               <b>{formatINR(detail.s.leftPaise)}</b> left · {detail.s.kishtLeft} kisht left · {detail.s.kishtPaid} paid
             </p>
-            <div className="max-h-[38vh] overflow-y-auto divide-y divide-line rounded-[14px] border border-line">
+
+            {editingDetails ? (
+              <div className="space-y-2.5 rounded-[16px] border border-line p-3">
+                <Field label="How much did you borrow?" hint="After any down payment">
+                  {(id) => <MoneyInput id={id} value={dPrincipal} onChange={setDPrincipal} />}
+                </Field>
+                <Field label="Total kisht in the whole loan (paid + left)">
+                  {(id) => <TextInput id={id} inputMode="numeric" value={dTotal} onChange={(e) => setDTotal(e.target.value.replace(/\D/g, ""))} placeholder={String(detail.s.kishtLeft)} />}
+                </Field>
+                {rateField(dRate, setDRate, "Interest rate a year, as the lender said (optional)")}
+                {dRate ? <Segmented value={dRateType} onChange={setDRateType} size="sm" options={rateTypeOptions} /> : null}
+                {err ? <Notice tone="danger">{err}</Notice> : null}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="secondary" disabled={busy} onClick={() => setEditingDetails(false)}>Cancel</Button>
+                  <Button loading={busy} onClick={() => saveDetails(detail.loan, detail.s)}>Save details</Button>
+                </div>
+              </div>
+            ) : detail.s.interest ? (
+              <div className="rounded-[16px] bg-[#F6EFE2] p-3 space-y-1 text-[13.5px] text-ink">
+                <p>
+                  Borrowed {formatINR(Number(detail.loan.principal_paise))} · paying back{" "}
+                  {formatINR(detail.s.nextKishtPaise * Math.max(detail.loan.total_kisht ?? detail.s.kishtLeft, detail.s.kishtLeft))}
+                </p>
+                {interestLines(detail.s.interest, { bp: detail.loan.interest_rate_bp ?? null, type: detail.loan.rate_type ?? null }).map((l) => (
+                  <p key={l}>{l}</p>
+                ))}
+                {detail.s.interest.interestLeftPaise > 0 ? (
+                  <p>Interest still in the kisht left: <b>{formatINR(detail.s.interest.interestLeftPaise)}</b></p>
+                ) : null}
+                <button type="button" className="text-[13px] font-semibold text-brand-700" onClick={() => openDetailsEditor(detail.loan)}>
+                  Change loan details
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="w-full rounded-[14px] border border-dashed border-line p-3 text-left text-[14px] text-ink"
+                onClick={() => openDetailsEditor(detail.loan)}
+              >
+                <b>See the interest:</b> add how much you borrowed →
+              </button>
+            )}
+
+            <div className="max-h-[30vh] overflow-y-auto divide-y divide-line rounded-[14px] border border-line">
               {[...detail.loan.kisht]
                 .filter((k) => k.status !== "cancelled")
                 .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -252,13 +440,13 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
                   </div>
                 ))}
             </div>
-            {err ? <Notice tone="danger">{err}</Notice> : null}
+            {!editingDetails && err ? <Notice tone="danger">{err}</Notice> : null}
             {confirmClose ? (
               <div className="space-y-2">
                 <p className="text-[13px] text-ink">
                   Close this loan? The {detail.s.kishtLeft} kisht still to come are removed from Bills. Paid kisht stay as history.
                 </p>
-                <Button variant="danger" loading={busy} onClick={() => run(() => closeLoan(detail.loan.id), () => setDetail(null))}>
+                <Button variant="danger" loading={busy} onClick={() => run(() => closeLoan(detail.loan.id), () => setDetailId(null))}>
                   Yes, close the loan
                 </Button>
                 <Button variant="secondary" disabled={busy} onClick={() => setConfirmClose(false)}>Keep it</Button>
@@ -290,6 +478,7 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
             <Field label="How many kisht are left (including this one)?">
               {(id) => <TextInput id={id} inputMode="numeric" value={moveLeft} onChange={(e) => setMoveLeft(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 12" />}
             </Field>
+            <p className="text-[12.5px] text-ink-muted">You can add the amount borrowed later to see the interest.</p>
             {err ? <Notice tone="danger">{err}</Notice> : null}
             <Button
               loading={busy}
@@ -316,7 +505,17 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
               <p className="text-[13px] text-ink">
                 {preview.title} · {preview.lenderName}: {preview.kishtLeft} kisht of {formatINR(preview.kishtPaise)}, every {preview.kishtEvery}, from {formatDay(preview.nextDue)}
               </p>
+              {previewInterest
+                ? interestLines(previewInterest, { bp: preview.rateBp ?? null, type: preview.rateType ?? null }).map((l) => (
+                    <p key={l} className="text-[13px] text-ink">{l}</p>
+                  ))
+                : null}
             </div>
+            {mode === "rate" && !parsePaise(kishtInput) ? (
+              <p className="text-[12.5px] text-ink">
+                The kisht is worked out from the rate. Lenders add fees and round, so check it against your loan papers.
+              </p>
+            ) : null}
             <p className="text-[12.5px] text-ink-muted">
               Only the kisht due soon are kept out of "You can spend today", not the whole loan.
             </p>
@@ -330,6 +529,16 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
           </div>
         ) : (
           <div className="space-y-3">
+            {heard ? <Notice tone="info">FLOVA heard: “{heard}”. Check the details. Nothing is saved yet.</Notice> : null}
+            <Segmented
+              value={mode}
+              onChange={(m) => { setMode(m); setErr(null); }}
+              size="sm"
+              options={[
+                { value: "emi", label: "I know my EMI" },
+                { value: "rate", label: "I know amount & rate" },
+              ]}
+            />
             <Field label="Who gave the loan?">
               {(id) => <TextInput id={id} value={lenderName} onChange={(e) => setLenderName(e.target.value)} placeholder="e.g. Bajaj Finance, SBI" />}
             </Field>
@@ -343,14 +552,59 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged }: Props) {
             <Field label="What is it for?">
               {(id) => <TextInput id={id} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Bike, Phone" />}
             </Field>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Field label="Kisht amount">
-                {(id) => <MoneyInput id={id} value={kishtInput} onChange={setKishtInput} />}
-              </Field>
-              <Field label="Kisht left">
-                {(id) => <TextInput id={id} inputMode="numeric" value={kishtLeftInput} onChange={(e) => setKishtLeftInput(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 12" />}
-              </Field>
-            </div>
+
+            {mode === "emi" ? (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Field label="Kisht amount">
+                    {(id) => <MoneyInput id={id} value={kishtInput} onChange={setKishtInput} />}
+                  </Field>
+                  <Field label="Kisht left">
+                    {(id) => <TextInput id={id} inputMode="numeric" value={kishtLeftInput} onChange={(e) => setKishtLeftInput(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 12" />}
+                  </Field>
+                </div>
+                {showDetails ? (
+                  <div className="space-y-2.5 rounded-[16px] border border-line p-3">
+                    <p className="text-[13px] font-semibold text-ink">Loan details (optional), to see the interest</p>
+                    <Field label="How much did you borrow?" hint="After any down payment">
+                      {(id) => <MoneyInput id={id} value={principalInput} onChange={setPrincipalInput} />}
+                    </Field>
+                    <Field label="Total kisht in the whole loan (paid + left)">
+                      {(id) => <TextInput id={id} inputMode="numeric" value={totalInput} onChange={(e) => setTotalInput(e.target.value.replace(/\D/g, ""))} placeholder={kishtLeftInput || "e.g. 24"} />}
+                    </Field>
+                    {rateField(rateInput, setRateInput, "Interest rate a year, as the lender said (optional)")}
+                    {rateInput ? <Segmented value={rateType} onChange={setRateType} size="sm" options={rateTypeOptions} /> : null}
+                  </div>
+                ) : (
+                  <button type="button" className="text-[14px] font-semibold text-brand-700" onClick={() => setShowDetails(true)}>
+                    + Add loan amount to see the interest
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <Field label="How much did you borrow?" hint="After any down payment">
+                  {(id) => <MoneyInput id={id} value={principalInput} onChange={setPrincipalInput} />}
+                </Field>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {rateField(rateInput, setRateInput, "Interest rate a year")}
+                  <Field label="How many kisht?">
+                    {(id) => <TextInput id={id} inputMode="numeric" value={totalInput} onChange={(e) => setTotalInput(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 24" />}
+                  </Field>
+                </div>
+                <Segmented value={rateType} onChange={setRateType} size="sm" options={rateTypeOptions} />
+                <p className="text-[12.5px] text-ink-muted">
+                  Not sure? Banks usually say reducing. Bike and phone dealers often say flat, which costs more.
+                </p>
+                <Field
+                  label="Kisht from your loan papers (if you have it)"
+                  hint={estimated > 0 ? `If empty, FLOVA uses about ${formatINR(estimated)}` : undefined}
+                >
+                  {(id) => <MoneyInput id={id} value={kishtInput} onChange={setKishtInput} />}
+                </Field>
+              </>
+            )}
+
             <Field label="Next kisht date">
               {(id) => <TextInput id={id} type="date" value={nextDue} onChange={(e) => setNextDue(e.target.value)} />}
             </Field>

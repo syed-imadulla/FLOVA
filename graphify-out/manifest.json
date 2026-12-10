@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1796864809.6934876,
-    "seen": 1796865287.0339088,
-    "ast_hash": "6e8c7d65b063f027e55b8a434da42326",
+    "mtime": 1796866019.1759195,
+    "seen": 1796866579.323172,
+    "ast_hash": "929eee7e1b00ae0ec70ef9cf78514796",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "frontend/src/types/contracts.ts": {
-    "mtime": 1796865005.3207703,
-    "seen": 1796865287.0436876,
-    "ast_hash": "500eaede5d9c5749ad92476c6b69cae8",
+    "mtime": 1796866102.696651,
+    "seen": 1796866579.332999,
+    "ast_hash": "6c00f36f23b19034015396641ab8e149",
     "semantic_hash": ""
   },
   "frontend/src/vite-env.d.ts": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796865194.4878147,
-    "seen": 1796865287.0483706,
-    "ast_hash": "8e07a85971500546236196ec58d17d42",
+    "mtime": 1796866494.3591223,
+    "seen": 1796866579.3376055,
+    "ast_hash": "06080cc8bb8ad526a8a204bb64a5a016",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/voice.ts": {
-    "mtime": 1796865103.4125302,
-    "seen": 1796865287.0434942,
-    "ast_hash": "18b73dc15d4a133a96ac5d63ca6285ee",
+    "mtime": 1796866494.3574865,
+    "seen": 1796866579.3327596,
+    "ast_hash": "91722d292a4e31d9104c16489e0475ed",
     "semantic_hash": ""
   },
   "frontend/src/voice/useAudioRecorder.ts": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1796864904.447049,
-    "seen": 1796865287.0402558,
-    "ast_hash": "50d1de67389f4022f159ca026de4e88b",
+    "mtime": 1796866467.326418,
+    "seen": 1796866579.3294373,
+    "ast_hash": "9fe542706a3c8161e5d14dcbef5fa283",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2214,8 +2214,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1796864134.122346,
-    "seen": 1796864361.5847147,
+    "mtime": 1796865412.9429018,
+    "seen": 1796866579.3237262,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2244,8 +2244,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1796864134.122346,
-    "seen": 1796864361.5851,
+    "mtime": 1796865412.9429018,
+    "seen": 1796866579.3241134,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2268,8 +2268,8 @@
     "semantic_hash": ""
   },
   "frontend/capacitor.config.ts": {
-    "mtime": 1796864134.212745,
-    "seen": 1796864361.585183,
+    "mtime": 1796865413.1848993,
+    "seen": 1796866579.3241985,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
     "semantic_hash": ""
   },
@@ -2766,9 +2766,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/MoneyScreen.tsx": {
-    "mtime": 1796865022.4764516,
-    "seen": 1796865287.0400198,
-    "ast_hash": "977a4ec322818b7764a15ddd4d355535",
+    "mtime": 1796866435.4239826,
+    "seen": 1796866579.3292263,
+    "ast_hash": "c40d4f75d802eab06c49c3d7a370bf93",
     "semantic_hash": ""
   },
   "frontend/src/screens/PeopleScreen.tsx": {
@@ -3012,9 +3012,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796865194.4880586,
-    "seen": 1796865287.0482922,
-    "ast_hash": "57dad3ec4bd44ffefa5b89e0ab7ef317",
+    "mtime": 1796866494.358126,
+    "seen": 1796866579.3375273,
+    "ast_hash": "e8f0345964e9e32c6206476a4aadfaa8",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3192,9 +3192,9 @@
     "semantic_hash": ""
   },
   "frontend/src/ai/financialTools.ts": {
-    "mtime": 1796865097.2585583,
-    "seen": 1796865287.0353272,
-    "ast_hash": "d3a03e5c891a4630982856d99d6107c9",
+    "mtime": 1796866494.357116,
+    "seen": 1796866579.3245254,
+    "ast_hash": "d2fcc1191c1419b13f046aaf684396ce",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase6aFinancialTools.test.ts": {
@@ -3918,9 +3918,9 @@
     "semantic_hash": ""
   },
   "docs/manual/manual.html": {
-    "mtime": 1796865194.4867578,
-    "seen": 1796865287.0492675,
-    "ast_hash": "c3531e8a3d3c2b15f893db8ed1c1e323",
+    "mtime": 1796866494.3588278,
+    "seen": 1796866579.3385017,
+    "ast_hash": "03b4be9d778237e2eddf81aa14ce43d0",
     "semantic_hash": ""
   },
   "docs/manual/img/app-icon.png": {
@@ -4182,15 +4182,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/LoansSection.tsx": {
-    "mtime": 1796864989.417423,
-    "seen": 1796865287.0362115,
-    "ast_hash": "56dbaea67a0f344f27cd9aa0c659c61f",
+    "mtime": 1796866396.3875606,
+    "seen": 1796866579.3254027,
+    "ast_hash": "035f8eca3b65d7b4ad9a90e28bbd34e5",
     "semantic_hash": ""
   },
   "frontend/src/owed/loanSummary.ts": {
-    "mtime": 1796864856.3194034,
-    "seen": 1796865287.0394146,
-    "ast_hash": "7e3e77133cf3678a438674d908228146",
+    "mtime": 1796866102.6968057,
+    "seen": 1796866579.3285418,
+    "ast_hash": "86fe130e7d7235fde29d4e7ef965f2f3",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/loans.test.ts": {
@@ -4200,9 +4200,33 @@
     "semantic_hash": ""
   },
   "frontend/src/services/loans.ts": {
-    "mtime": 1796864856.3244033,
-    "seen": 1796865287.0432816,
-    "ast_hash": "69ed0d2c77f06be48227dd67cd947be9",
+    "mtime": 1796866102.6969242,
+    "seen": 1796866579.3325498,
+    "ast_hash": "f6a45ca99ef0011c4631278cc66f825b",
+    "semantic_hash": ""
+  },
+  "frontend/src/owed/loanMath.ts": {
+    "mtime": 1796866055.6745782,
+    "seen": 1796866579.3285394,
+    "ast_hash": "3bda117396d35161c053ce7290f478f2",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/loanMath.test.ts": {
+    "mtime": 1796866072.9833915,
+    "seen": 1796866579.3299549,
+    "ast_hash": "9104238b04aa0ff46fe33896ba156e56",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/loanVoice.test.ts": {
+    "mtime": 1796866396.3959043,
+    "seen": 1796866579.329956,
+    "ast_hash": "39cdf05c95c9e8f1c0a1993113363166",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/loanSetup.ts": {
+    "mtime": 1796866414.15092,
+    "seen": 1796866579.3333025,
+    "ast_hash": "cf079242df69038b98b74af52178fd48",
     "semantic_hash": ""
   }
 }

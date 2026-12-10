@@ -468,7 +468,9 @@ export function resolveFinancialQuery(
       details: [
         `Peer debt liability: ${formatINR(d.peerDebtLiabilityPaise)} · Group liability: ${formatINR(d.groupLiabilityPaise)}`,
         ...(d.loansLeftPaise > 0
-          ? [`Loans: ${formatINR(d.loansLeftPaise)} left${d.nextKishtDue ? `, next kisht ${formatINR(d.nextKishtPaise)} on ${d.nextKishtDue}` : ""}`]
+          ? [
+              `Loans: ${formatINR(d.loansLeftPaise)} left${d.loansInterestLeftPaise > 0 ? ` (${formatINR(d.loansInterestLeftPaise)} of it interest)` : ""}${d.nextKishtDue ? `, next kisht ${formatINR(d.nextKishtPaise)} on ${d.nextKishtDue}` : ""}`,
+            ]
           : []),
         `Debt pressure: ${d.debtPressureLevel}`,
         "Receivables are kept separate and never counted as available cash.",

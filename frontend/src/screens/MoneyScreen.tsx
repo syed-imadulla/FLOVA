@@ -2,7 +2,8 @@
 // and confirmation-gated lending, borrowing and repayments. The two sides are never netted, and nothing
 // here moves money on its own.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import type { LoanPrefill } from "../voice/loanSetup";
 import { buildDebtPlannerModel } from "../app/debtPlannerModel";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
 import { todayLocalISO } from "../data/dates";
@@ -55,6 +56,18 @@ export function MoneyScreen() {
   const [loans, setLoans] = useState<LoanWithKisht[]>([]);
   const [emiBills, setEmiBills] = useState<Commitment[]>([]);
   const [tab, setTab] = useState<MoneyTab>("repay");
+  // From voice ("I took a bike on EMI ..."): open Add loan once, then drop it from history so Back
+  // or a reload does not open it again.
+  const location = useLocation();
+  const routerNavigate = useNavigate();
+  const [loanPrefill] = useState<LoanPrefill | null>(
+    () => (location.state as { loanPrefill?: LoanPrefill } | null)?.loanPrefill ?? null
+  );
+  useEffect(() => {
+    if ((location.state as { loanPrefill?: LoanPrefill } | null)?.loanPrefill) {
+      routerNavigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, [location, routerNavigate]);
 
   // Read-only repayment budget simulator state
 
@@ -628,7 +641,7 @@ export function MoneyScreen() {
       ) : null}
 
       {tab === "repay" && !loading ? (
-        <LoansSection loans={loans} unlinkedEmiBills={emiBills} onChanged={bump} />
+        <LoansSection loans={loans} unlinkedEmiBills={emiBills} onChanged={bump} prefill={loanPrefill} />
       ) : null}
 
       <Link

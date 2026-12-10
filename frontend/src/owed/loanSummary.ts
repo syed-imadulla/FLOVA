@@ -1,5 +1,6 @@
 // Loan numbers, derived from the loan's kisht rows (no stored counters): ₹ left, kisht left, next kisht,
 // and what was paid this month. Integer paise only.
+import { loanInterest, type LoanInterest } from "./loanMath";
 import type { ISODate, LoanWithKisht, Paise } from "../types/contracts";
 
 export interface LoanSummary {
@@ -15,6 +16,8 @@ export interface LoanSummary {
   paidThisMonthPaise: Paise;
   /** 0–100, share of kisht already paid (paid ÷ (paid + left)). */
   paidPercent: number;
+  /** Interest, when the amount borrowed is known; otherwise null. */
+  interest: LoanInterest | null;
 }
 
 export function summarizeLoan(loan: LoanWithKisht, todayISO: ISODate): LoanSummary {
@@ -38,6 +41,16 @@ export function summarizeLoan(loan: LoanWithKisht, todayISO: ISODate): LoanSumma
     nextKishtPaise: upcoming[0]?.amountPaise ?? 0,
     paidThisMonthPaise,
     paidPercent: total > 0 ? Math.floor((paid.length * 100) / total) : 0,
+    interest:
+      upcoming.length > 0
+        ? loanInterest({
+            kishtPaise: upcoming[0].amountPaise,
+            kishtLeft: upcoming.length,
+            principalPaise: loan.principal_paise == null ? null : Number(loan.principal_paise),
+            totalKisht: loan.total_kisht ?? null,
+            every: loan.kisht_every,
+          })
+        : null,
   };
 }
 

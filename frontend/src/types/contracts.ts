@@ -258,6 +258,12 @@ export interface Loan {
   kisht_every: "week" | "month";
   taken_on: ISODate | null;
   status: "active" | "closed";
+  /** Optional details, only to show the interest. The kisht stay the truth for planning. */
+  principal_paise?: Paise | null;
+  total_kisht?: number | null;
+  /** The yearly rate as the lender quoted it, in basis points (1200 = 12%). */
+  interest_rate_bp?: number | null;
+  rate_type?: "flat" | "reducing" | null;
   created_at: ISOTimestamp;
   updated_at: ISOTimestamp;
 }

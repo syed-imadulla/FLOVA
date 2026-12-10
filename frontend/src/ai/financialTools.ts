@@ -173,6 +173,8 @@ export interface DebtOverviewToolData {
   activeLoanCount: number;
   nextKishtPaise: Paise;
   nextKishtDue: ISODate | null;
+  /** Interest still inside the kisht left, for loans whose amount borrowed is known (else 0). */
+  loansInterestLeftPaise: Paise;
 }
 
 export interface WishStatusToolData {
@@ -592,6 +594,7 @@ export function executeFinancialTool(
             activeLoanCount: 0,
             nextKishtPaise: 0,
             nextKishtDue: null,
+            loansInterestLeftPaise: 0,
           } satisfies DebtOverviewToolData,
           summary: "Debt overview is unavailable without loaded financial inputs.",
         };
@@ -653,6 +656,7 @@ export function executeFinancialTool(
           activeLoanCount: loanSummaries.length,
           nextKishtPaise: nextLoan?.nextKishtPaise ?? 0,
           nextKishtDue: nextLoan?.nextDue ?? null,
+          loansInterestLeftPaise: loanSummaries.reduce((t, l) => t + (l.interest?.interestLeftPaise ?? 0), 0),
         } satisfies DebtOverviewToolData,
         summary:
           `You owe ${youOweTotalPaise} paise; ${totalReceivablesPaise} paise is owed to you (receivables are not cash).` +
