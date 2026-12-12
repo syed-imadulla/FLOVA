@@ -4,6 +4,7 @@
 // and data outputs. No Capacitor imports, no network calls.
 // =====================================================================
 
+import { usualDailyCostPaise } from "../app/dailyCost";
 import { buildSpendPlanInputs } from "../app/spendPlanInputs";
 import { addDays, calculateDailyRunway } from "../engine/runway";
 import { calculateSafeToSpend } from "../engine/safeToSpend";
@@ -584,9 +585,7 @@ export function planSundayStabilityReminder(
   const leanGoal = findSlowWeekPot(ctx.wishGoals);
   const potBalancePaise = leanGoal ? toPaise(leanGoal.saved_amount) : 0;
   const keptThisWeekPaise = sumKeptThisWeekPaise(ctx.wishGoals, todayISO);
-  const dailyCost =
-    (input.runwayInput.profile.dailyLivingEstimate ?? 0) +
-    (input.runwayInput.profile.dailyWorkEstimate ?? 0);
+  const dailyCost = usualDailyCostPaise(input.runwayInput.profile) ?? 0;
 
   const safeThisWeekPaise = safeToSpend.safeToSpendThisWeekPaise ?? 0;
   const pattern = analyzeWeekPattern({

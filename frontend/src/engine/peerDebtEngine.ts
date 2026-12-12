@@ -24,6 +24,8 @@ export interface SettlementApplicationResult {
 export interface PeerDebtSummary {
   /** Net cash impact of peer debt events created AFTER latest check-in (paise). */
   netCashDeltaSinceCheckinPaise: number;
+  /** The same impact split by where it moved: udhaar marked cash / bank, the rest not marked. */
+  cashDeltaByMethod?: { cashPaise: number; bankPaise: number; unmarkedPaise: number };
   /** Total unpaid borrowed principal owed by user (L_outstanding, paise). */
   totalOwedByUserPaise: Paise;
   /** Total unpaid lent principal owed to user (receivable asset, NEVER liquid cash, paise). */
@@ -139,6 +141,12 @@ export function calculatePeerDebtSummary(input: {
   checkedAt: ISOTimestamp;
 }): PeerDebtSummary {
   let netCashDelta = 0;
+  const byMethod = { cashPaise: 0, bankPaise: 0, unmarkedPaise: 0 };
+  const addByMethod = (m: "cash" | "bank" | null | undefined, delta: number) => {
+    if (m === "cash") byMethod.cashPaise = safeAdd(byMethod.cashPaise, delta);
+    else if (m === "bank") byMethod.bankPaise = safeAdd(byMethod.bankPaise, delta);
+    else byMethod.unmarkedPaise = safeAdd(byMethod.unmarkedPaise, delta);
+  };
   let totalOwedByUser: Paise = 0;
   let totalReceivable: Paise = 0;
   const dueDebtCommitments: Array<{ id: string; title: string; amount: Paise; dueDate: ISODate }> = [];
@@ -161,9 +169,11 @@ export function calculatePeerDebtSummary(input: {
         if (d.direction === "you_owe") {
           // Borrowed money increases cash on hand
           netCashDelta = safeAdd(netCashDelta, d.totalAmountPaise);
+          addByMethod(d.moneyMethod, d.totalAmountPaise);
         } else {
           // Lent money decreases cash on hand
           netCashDelta = safeSub(netCashDelta, d.totalAmountPaise);
+          addByMethod(d.moneyMethod, -d.totalAmountPaise);
         }
       }
 
@@ -199,8 +209,10 @@ export function calculatePeerDebtSummary(input: {
       if (isAfterTimestamp(s.createdAt, input.checkedAt)) {
         if (s.direction === "repayment_in") {
           netCashDelta = safeAdd(netCashDelta, s.amountPaise);
+          addByMethod(null, s.amountPaise);
         } else if (s.direction === "repayment_out") {
           netCashDelta = safeSub(netCashDelta, s.amountPaise);
+          addByMethod(null, -s.amountPaise);
         }
       }
     }
@@ -208,6 +220,7 @@ export function calculatePeerDebtSummary(input: {
 
   return {
     netCashDeltaSinceCheckinPaise: netCashDelta,
+    cashDeltaByMethod: byMethod,
     totalOwedByUserPaise: totalOwedByUser,
     totalReceivablePaise: totalReceivable,
     dueDebtCommitments,

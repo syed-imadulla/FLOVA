@@ -6,6 +6,7 @@
 // frozen engines through executeFinancialTool and the snapshot.
 // =====================================================================
 
+import { addDailyCostAsk, missingDailyCost, usualDailyCostPaise } from "../../app/dailyCost";
 import {
   executeFinancialTool,
   type CommitmentsStatusToolData,
@@ -181,7 +182,12 @@ export function futureAgent(ctx: AgentContext): AgentReport {
       num(A, "future.expected_in.count", "Number of expected payments not yet received", "count", d.expectedPayoutsCount)
     );
   } else {
-    missing.push("Daily needs or a balance check-in are missing, so FLOVA cannot see when money may run short.");
+    const costAsk = addDailyCostAsk(missingDailyCost(ctx.runwayInput?.profile));
+    missing.push(
+      costAsk
+        ? `FLOVA cannot see when money may run short yet. ${costAsk}`
+        : "A balance check-in is missing, so FLOVA cannot see when money may run short."
+    );
   }
 
   const topRisk = ctx.snapshot?.riskAssessment?.risks?.[0];
@@ -223,8 +229,9 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
 
   // Usual daily spending: learned from entries once ready, else the person's own answer.
   const prof = ctx.runwayInput?.profile;
-  if (prof && (prof.dailyLivingEstimate !== null || prof.dailyWorkEstimate !== null)) {
-    const usual = (prof.dailyLivingEstimate ?? 0) + (prof.dailyWorkEstimate ?? 0);
+  const usualKnown = usualDailyCostPaise(prof);
+  if (prof && usualKnown !== null) {
+    const usual = usualKnown;
     const learned = prof.essentialsFrom?.living === "learned" || prof.essentialsFrom?.work === "learned";
     facts.push(
       money(A, "save.usual_daily", learned ? "What you usually spend a day (learned from your entries)" : "What you said you spend a day", usual),

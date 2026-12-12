@@ -235,6 +235,8 @@ export interface PeerDebt {
   reason: string | null;
   status: PeerDebtStatus;
   due_date: ISODate | null;
+  /** Where the money moved when the udhaar was made; null = not said (older entries). */
+  money_method?: "cash" | "bank" | null;
   created_at: ISOTimestamp;
   updated_at: ISOTimestamp;
 }
@@ -381,6 +383,8 @@ export interface PeerDebtEngineItem {
   remainingAmountPaise: Paise;
   status: PeerDebtStatus;
   dueDate: ISODate | null;
+  /** Cash or bank the money moved through when made; null/undefined = not marked. */
+  moneyMethod?: "cash" | "bank" | null;
   createdAt: ISOTimestamp;
 }
 
@@ -653,6 +657,8 @@ export interface VoiceTransactionCandidate {
   /** An open bill this spending may pay (voice only); marked paid only after the person says yes. */
   billMatch?: { id: string; title: string; dueDate: ISODate; amountPaise: Paise } | null;
   billConfirmed?: boolean;
+  /** Spend bigger than FLOVA's count: the person said their money was more, it was split, or borrowed. */
+  fundsAnswer?: "had_more" | "split" | "borrowed";
   confidence?: number;
   stt_provider?: "indicconformer" | "whisper" | "manual_text";
   needsReview: boolean;

@@ -74,8 +74,8 @@ export const L = {
     hi: "अच्छे दिनों में थोड़ा रखें। हफ्ते समझने के बाद FLOVA बताएगा कितना।",
   },
   safetyNeedCosts: {
-    en: "Add a few days of spending and FLOVA will work out how much safety money you need.",
-    hi: "कुछ दिनों का खर्च जोड़ें, FLOVA बताएगा कितना सुरक्षा पैसा चाहिए।",
+    en: "Add your daily home and work costs in Profile (put 0 if nothing), or keep logging for 2 weeks. Then FLOVA works out your safety money.",
+    hi: "प्रोफ़ाइल में घर और काम का रोज़ का खर्च डालें (कुछ नहीं तो 0), या 2 हफ्ते लिखते रहें। फिर FLOVA सुरक्षा पैसा बताएगा।",
   },
   safetyStartBtn: { en: "Start safety money", hi: "सुरक्षा पैसा शुरू करें" },
   safetyKeptBtn: { en: "I kept {amount} aside", hi: "मैंने {amount} अलग रखे" },

@@ -60,6 +60,8 @@ const TEXT: Record<L, Table> = {
     rateType: () => "Rate flat hai ya reducing? Dealer aksar flat bolte hain, bank reducing.",
     saveIntent: (x) => `${x ? `${x}: ` : ""}pehle se alag rakh diye, ya aage bachana hai?`,
     transferDirection: (x) => `${x ? `${x}: ` : ""}bank se cash nikale (ATM), ya cash bank mein jama kiya?`,
+    method_you: (x, n) => `${n || "Unhone"} ${x || "paise"} cash mein diye, ya bank / UPI mein?`,
+    method_they: (x) => `${x || "Paise"} cash mein diye, ya bank / UPI se?`,
     amount_transfer: () => "Kitne paise move kiye?",
   },
   hi: {
@@ -94,6 +96,8 @@ const TEXT: Record<L, Table> = {
     rateType: () => "रेट फ्लैट है या रिड्यूसिंग? डीलर अक्सर फ्लैट कहते हैं, बैंक रिड्यूसिंग।",
     saveIntent: (x) => `${x ? `${x}: ` : ""}पहले से अलग रख दिए, या आगे बचाना है?`,
     transferDirection: (x) => `${x ? `${x}: ` : ""}बैंक से कैश निकाले (ATM), या कैश बैंक में जमा किया?`,
+    method_you: (x, n) => `${n || "उन्होंने"} ${x || "पैसे"} कैश में दिए, या बैंक / UPI में?`,
+    method_they: (x) => `${x || "पैसे"} कैश में दिए, या बैंक / UPI से?`,
     amount_transfer: () => "कितने पैसे निकाले या जमा किए?",
   },
   kn: {
@@ -128,6 +132,8 @@ const TEXT: Record<L, Table> = {
     rateType: () => "ಬಡ್ಡಿ ಫ್ಲಾಟ್ ಅಥವಾ ರಿಡ್ಯೂಸಿಂಗ್? ಡೀಲರ್ ಸಾಮಾನ್ಯವಾಗಿ ಫ್ಲಾಟ್, ಬ್ಯಾಂಕ್ ರಿಡ್ಯೂಸಿಂಗ್.",
     saveIntent: (x) => `${x ? `${x}: ` : ""}ಈಗಾಗಲೇ ಉಳಿಸಿದ್ದೀರಾ, ಅಥವಾ ಮುಂದೆ ಉಳಿಸಬೇಕಾ?`,
     transferDirection: (x) => `${x ? `${x}: ` : ""}ಬ್ಯಾಂಕಿನಿಂದ ಕ್ಯಾಶ್ ತೆಗೆದ್ರಾ (ATM), ಅಥವಾ ಕ್ಯಾಶ್ ಬ್ಯಾಂಕಿಗೆ ಜಮಾ ಮಾಡಿದ್ರಾ?`,
+    method_you: (x, n) => `${n || "ಅವರು"} ${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಗೆ?`,
+    method_they: (x) => `${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಇಂದ?`,
     amount_transfer: () => "ಎಷ್ಟು ಹಣ ತೆಗೆದ್ರಿ ಅಥವಾ ಜಮಾ ಮಾಡಿದ್ರಿ?",
   },
   ta: {
@@ -162,6 +168,8 @@ const TEXT: Record<L, Table> = {
     rateType: () => "வட்டி பிளாட்டா ரிடியூசிங்கா? டீலர்கள் பொதுவாக பிளாட், வங்கி ரிடியூசிங்.",
     saveIntent: (x) => `${x ? `${x}: ` : ""}ஏற்கனவே சேமித்துவிட்டீர்களா, அல்லது இனிமேல் சேமிக்க வேண்டுமா?`,
     transferDirection: (x) => `${x ? `${x}: ` : ""}வங்கியிலிருந்து கேஷ் எடுத்தீர்களா (ATM), அல்லது கேஷை வங்கியில் போட்டீர்களா?`,
+    method_you: (x, n) => `${n || "அவர்"} ${x || "பணம்"} கேஷாக தந்தாரா, அல்லது வங்கி / UPI-க்கா?`,
+    method_they: (x) => `${x || "பணம்"} கேஷாக தந்தீர்களா, அல்லது வங்கி / UPI-யிலிருந்தா?`,
     amount_transfer: () => "எவ்வளவு பணம் எடுத்தீர்கள் அல்லது போட்டீர்கள்?",
   },
   te: {
@@ -196,6 +204,8 @@ const TEXT: Record<L, Table> = {
     rateType: () => "వడ్డీ ఫ్లాట్ ఆ రెడ్యూసింగ్ ఆ? డీలర్లు సాధారణంగా ఫ్లాట్, బ్యాంక్ రెడ్యూసింగ్.",
     saveIntent: (x) => `${x ? `${x}: ` : ""}ఇప్పటికే దాచారా, లేక ఇకపై దాచాలా?`,
     transferDirection: (x) => `${x ? `${x}: ` : ""}బ్యాంక్ నుంచి క్యాష్ తీశారా (ATM), లేక క్యాష్ బ్యాంక్‌లో వేశారా?`,
+    method_you: (x, n) => `${n || "వారు"} ${x || "డబ్బు"} క్యాష్‌గా ఇచ్చారా, లేక బ్యాంక్ / UPI కి?`,
+    method_they: (x) => `${x || "డబ్బు"} క్యాష్‌గా ఇచ్చారా, లేక బ్యాంక్ / UPI నుంచి?`,
     amount_transfer: () => "ఎంత డబ్బు తీశారు లేదా వేశారు?",
   },
 };
@@ -213,6 +223,8 @@ function keyFor(a: VoiceAction, field: ActionField): string {
       return `amount_${a.kind}`;
     case "payBackDate":
       return a.kind === "udhaar" && a.direction === "you_owe" ? "payBack_you" : "payBack_they";
+    case "udhaarMethod":
+      return a.kind === "udhaar" && a.direction === "they_owe" ? "method_they" : "method_you";
     default:
       return field;
   }

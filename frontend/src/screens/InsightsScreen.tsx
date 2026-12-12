@@ -1,5 +1,6 @@
 // Insights — week/month money in and out, days money lasts, where money went, gullak.
 // Every number here is computed by the engine or summed in integer paise; nothing is AI-estimated.
+import { addDailyCostAsk, missingDailyCostFromInputs } from "../app/dailyCost";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { categoryLabel } from "../app/categories";
@@ -172,7 +173,9 @@ function InsightsOverview({ range }: { range: "week" | "month" }) {
         {runwayDays === null ? (
           <div className="mt-3 flex items-center justify-between gap-3">
             <span className="text-[14px] text-ink-muted">
-              {needsBalance ? "Say how much cash you have to see this" : "Tell FLOVA your daily spending to see this"}
+              {needsBalance
+                ? "Say how much cash you have to see this"
+                : addDailyCostAsk(missingDailyCostFromInputs(intel?.missingInputs)) ?? "Tell FLOVA your daily spending to see this"}
             </span>
             <Link
               to={needsBalance ? "/voice" : "/profile"}

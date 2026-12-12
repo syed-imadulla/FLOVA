@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-13
+
+### Added
+- **FLOVA asks before saving a spend bigger than your money.** After a cash count, a spend larger than what FLOVA counts is asked about before anything is saved (money coming in earlier in the same sentence counts first):
+  - Bank or cash alone is short, but you have enough in all: "FLOVA counts only ₹180 in bank / UPI. You also have ₹500 in cash. How did you pay ₹680?" → **My bank had more**, **Part cash, part bank** (two lines you check) or **Udhaar / loan**.
+  - Not enough anywhere: "FLOVA counts only ₹680 with you in all. Where did the other ₹507 come from? Did you take udhaar or a loan?" → **I had more money** or **Udhaar / loan**.
+  - **Udhaar / loan** adds an udhaar and asks who, how much, cash or bank, and when you pay it back. Asked in English, Hinglish, Hindi, Kannada, Tamil and Telugu.
+- **Udhaar keeps cash or bank.** Every udhaar asks "in cash, or to your bank / UPI?" ("not sure" is fine), so borrowed or lent money moves the right balance instead of showing as "not marked". Older udhaar stay as they were.
+
+### Fixed
+- **"Zero" and "don't know" are different.** A daily cost said as "zero", "nothing", "kuch nahi" is ₹0; skipped or "don't know" stays unknown and FLOVA learns it from your entries. Home, Ask FLOVA, reminders, safety money and Insights now all treat an unknown cost the same way, and ask for the missing one in one plain line ("Add your daily home cost… Put 0 if it is nothing").
+- **Cash or bank below zero is asked about at once.** Home's "Check in by voice" card now shows when cash or bank goes below zero, even if you counted earlier the same day. Your entries and balances are never changed.
+
+### Database
+- `20261213000100_peer_debt_money_method`: optional `peer_debts.money_method` (`cash` | `bank`); existing rows stay empty. Already applied to production.
+
 ## [2.8.0] - 2026-12-12
 
 ### Changed

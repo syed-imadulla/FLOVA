@@ -711,5 +711,22 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   ok(Number(still.learned_daily_living) === 92.5, "another user cannot change my learned values");
 }
 
+// ---------- udhaar keeps cash or bank ----------
+{
+  const P = "33333333-0000-0000-0000-000000000001";
+  await as(A, `insert into public.people (id, name) values ('${P}', 'Uday')`);
+  await as(A, `insert into public.peer_debts (id, person_id, direction, total_amount_paise, remaining_amount_paise, status, money_method)
+    values ('33333333-0000-0000-0000-000000000002', '${P}', 'you_owe', 50000, 50000, 'active', 'bank')`);
+  const row = (await as(A, `select money_method from public.peer_debts where id = '33333333-0000-0000-0000-000000000002'`)).rows[0];
+  ok(row.money_method === "bank", "udhaar: money_method saved as bank");
+  await as(A, `insert into public.peer_debts (id, person_id, direction, total_amount_paise, remaining_amount_paise, status)
+    values ('33333333-0000-0000-0000-000000000003', '${P}', 'they_owe', 20000, 20000, 'active')`);
+  const old = (await as(A, `select money_method from public.peer_debts where id = '33333333-0000-0000-0000-000000000003'`)).rows[0];
+  ok(old.money_method === null, "udhaar: not said stays null (not marked)");
+  await asError(A, `insert into public.peer_debts (id, person_id, direction, total_amount_paise, remaining_amount_paise, status, money_method)
+    values ('33333333-0000-0000-0000-000000000004', '${P}', 'you_owe', 100, 100, 'active', 'upi')`, "udhaar: money_method other than cash/bank rejected");
+  await db.exec(`reset role;`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

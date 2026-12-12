@@ -439,6 +439,7 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
           remainingAmountPaise: assertPaise(d.remaining_amount_paise),
           status: d.status,
           dueDate: d.due_date ?? null,
+          moneyMethod: d.money_method === "cash" || d.money_method === "bank" ? d.money_method : null,
           createdAt: d.created_at,
         }))
       : [];

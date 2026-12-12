@@ -1,6 +1,7 @@
 // Add by voice — speak or type in your language. Speech becomes text (browser recogniser, or
 // Groq Whisper via the process-voice Edge Function), then the AI layer *suggests* a transaction.
 // Every result opens a review screen; nothing is saved here.
+import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -56,6 +57,15 @@ import {
   readPaymentMethod,
   type BatchAsk,
 } from "../voice/batchFollowUp";
+import {
+  fundsChoices,
+  fundsQuestion,
+  fundsShortFor,
+  readFundsAnswer,
+  splitByFunds,
+  type FundsAnswer,
+  type KnownMoney,
+} from "../voice/fundsCheck";
 import {
   actionQuestion,
   actionQuickAnswers,
@@ -424,7 +434,11 @@ export function VoiceScreen() {
 
   /** Line to speak for the current batch: the open question, or the "confirm all" line. */
   function batchPromptLine(b: PendingBatch, l: string): string {
-    if (b.asking) {
+    if (b.asking?.field === "funds") {
+      const s = fundsShortFor(b.items, b.asking.index, knownMoney(), b.actions);
+      if (s) return fundsQuestion(s, l);
+    }
+    if (b.asking && b.asking.field !== "funds") {
       const c = b.items[b.asking.index];
       const label = b.asking.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c);
       return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, label, c.type === "income");
@@ -443,8 +457,44 @@ export function VoiceScreen() {
     return localConfirmLine(l, total, "") ?? `I heard ${total} things. Say "confirm" to save all of them, or "discard".`;
   }
 
+  /** Cash, bank and "not marked" as Home shows them; null before the first cash count. */
+  function knownMoney(): KnownMoney | null {
+    if (!intel || intel.cashBalancePaise === null || intel.bankBalancePaise === null) return null;
+    return { cashPaise: intel.cashBalancePaise, bankPaise: intel.bankBalancePaise, unmarkedPaise: intel.unallocatedDeltaPaise ?? 0 };
+  }
+
   function withAsks(b: Omit<PendingBatch, "asking" | "actionAsk">): PendingBatch {
-    return { ...b, asking: nextBatchAsk(b.items), actionAsk: nextActionAsk(b.actions) };
+    return { ...b, asking: nextBatchAsk(b.items, knownMoney(), b.actions), actionAsk: nextActionAsk(b.actions) };
+  }
+
+  /** "My bank had more" / "part cash, part bank" / "udhaar or loan" for a spend bigger than FLOVA's count. */
+  function answerFunds(answer: FundsAnswer, spoken: boolean, l: string) {
+    const cur = batchRef.current;
+    if (!cur || cur.asking?.field !== "funds") return;
+    const index = cur.asking.index;
+    const s = fundsShortFor(cur.items, index, knownMoney(), cur.actions);
+    const item = cur.items[index];
+    let items = cur.items;
+    let actions = cur.actions;
+    if (answer === "split" && s?.canSplit) {
+      items = [...items.slice(0, index), ...splitByFunds(item, s, crypto.randomUUID()), ...items.slice(index + 1)];
+    } else {
+      items = items.map((c, i) => (i === index ? { ...c, fundsAnswer: answer === "split" ? "had_more" : answer } : c));
+      if (answer === "borrowed") {
+        // Who gave it, how much and whether it came in cash or to the bank are asked next, never guessed.
+        actions = [
+          ...actions,
+          { kind: "udhaar", id: crypto.randomUUID(), direction: "you_owe", person: null, amountPaise: null, dueDate: null, heard: `borrowed for ${batchItemLabel(item)}` },
+        ];
+      }
+    }
+    const next = withAsks({ items, actions, review: cur.review });
+    setPendingBatch(next);
+    setError(null);
+    setUnclear(null);
+    const line = batchPromptLine(next, l);
+    setStatusNotice(line);
+    void speakAndListen(line, spoken, l);
   }
 
   /** Opens the sheet, or adds to the one already open (a second sentence never replaces the first). */
@@ -535,6 +585,18 @@ export function VoiceScreen() {
     if (isStrongStatement || (isNewStatement && !cur.asking)) return false; // added to the open sheet by the normal flow
     if (cur.asking) {
       const isYesOnly = isConfirmCommand(command) || isBareYes(command);
+      if (cur.asking.field === "funds") {
+        const s = fundsShortFor(cur.items, cur.asking.index, knownMoney(), cur.actions);
+        const ans = s ? readFundsAnswer(text, s) : "had_more";
+        if (ans) {
+          answerFunds(ans, spoken, l);
+          return true;
+        }
+        const again = batchPromptLine(cur, l);
+        setUnclear(again);
+        void speakAndListen(again, spoken, l);
+        return true;
+      }
       if (cur.asking.field === "expenseType") {
         const et = readExpenseType(text);
         if (et) {
@@ -1956,10 +2018,7 @@ export function VoiceScreen() {
                 try {
                   const pot = findSlowWeekPot(wishGoals);
                   if (slowWeekOffer.action === "keep") {
-                    const targetPaise =
-                      ((rawInput?.profile.dailyLivingEstimate ?? 0) +
-                        (rawInput?.profile.dailyWorkEstimate ?? 0)) *
-                      7;
+                    const targetPaise = (usualDailyCostPaise(rawInput?.profile) ?? 0) * 7;
                     await keepForSlowWeek({
                       amountPaise: slowWeekOffer.amountPaise,
                       leanWeekGoal: pot,
@@ -2222,6 +2281,29 @@ export function VoiceScreen() {
                     const ask = batch.asking;
                     const c = batch.items[ask.index];
                     const amt = c.amountPaise ?? c.amount_paise ?? 0;
+                    if (ask.field === "funds") {
+                      const s = fundsShortFor(batch.items, ask.index, knownMoney(), batch.actions);
+                      return (
+                        <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
+                          <p className="font-display text-[20px] font-bold leading-snug text-ink">
+                            {s ? fundsQuestion(s, "en") : `Where did ${formatINR(amt)} come from?`}
+                          </p>
+                          <div className="grid grid-cols-1 gap-2.5">
+                            {(s ? fundsChoices(s) : [{ value: "had_more" as const, label: "I had the money" }]).map((q) => (
+                              <button
+                                key={q.value}
+                                type="button"
+                                onClick={() => answerFunds(q.value, false, "en")}
+                                className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
+                              >
+                                {q.label}
+                              </button>
+                            ))}
+                          </div>
+                          <p className="text-[13px] text-ink-muted">Nothing is saved until you answer. Tap an answer or say it.</p>
+                        </div>
+                      );
+                    }
                     return (
                       <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
                         <p className="font-display text-[20px] font-bold leading-snug text-ink">

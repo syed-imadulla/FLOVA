@@ -17,12 +17,23 @@ import { localActionQuestion } from "./voiceActionText";
 import { detectLoanTaking } from "./loanSetup";
 import { normalizeDigits } from "../ai/agents/numberGuard";
 import { estimateKisht } from "../owed/loanMath";
+import { readPaymentMethod } from "./batchFollowUp";
 
 /** Optional questions the person answered with "no date" / "only once": never asked again. */
 type Skips = { skipped?: ActionField[] };
 
 export type VoiceAction = (
-  | { kind: "udhaar"; id: string; direction: "they_owe" | "you_owe" | null; person: string | null; amountPaise: number | null; dueDate: string | null; heard: string }
+  | {
+      kind: "udhaar";
+      id: string;
+      direction: "they_owe" | "you_owe" | null;
+      person: string | null;
+      amountPaise: number | null;
+      dueDate: string | null;
+      heard: string;
+      /** Where the money moved: borrowed into cash / bank, or lent from cash / bank. Asked, never guessed. */
+      method?: "cash" | "bank" | null;
+    }
   | { kind: "repay"; id: string; direction: "repayment_in" | "repayment_out"; person: string | null; amountPaise: number | null; heard: string }
   | {
       kind: "saving";
@@ -77,10 +88,17 @@ export type ActionField =
   | "nextKisht"
   | "rateType"
   | "saveIntent"
-  | "transferDirection";
+  | "transferDirection"
+  | "udhaarMethod";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
-const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType"];
+const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType", "udhaarMethod"];
+
+/** "cash" or "bank" (UPI counts as bank) when the words say exactly one; null otherwise. */
+export function readCashOrBank(text: string): "cash" | "bank" | null {
+  const m = readPaymentMethod(text);
+  return m === "cash" ? "cash" : m === "bank" || m === "upi" ? "bank" : null;
+}
 
 /** The kisht to save: what the person said, or the estimate from amount + rate + count (null if neither). */
 export function loanKishtPaise(a: Extract<VoiceAction, { kind: "loan" }>): number | null {
@@ -292,12 +310,12 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
       continue;
     }
     if (I_OWE_RE.test(clause)) {
-      actions.push({ kind: "udhaar", id: newId(), direction: "you_owe", person: readOweCounterparty(clause, true), amountPaise: amt, dueDate: null, heard: clause });
+      actions.push({ kind: "udhaar", id: newId(), direction: "you_owe", person: readOweCounterparty(clause, true), amountPaise: amt, dueDate: null, heard: clause, method: readCashOrBank(clause) });
       if (amt) usedAmounts.push(amt);
       continue;
     }
     if (OWES_ME_RE.test(clause)) {
-      actions.push({ kind: "udhaar", id: newId(), direction: "they_owe", person: readOweCounterparty(clause, false), amountPaise: amt, dueDate: null, heard: clause });
+      actions.push({ kind: "udhaar", id: newId(), direction: "they_owe", person: readOweCounterparty(clause, false), amountPaise: amt, dueDate: null, heard: clause, method: readCashOrBank(clause) });
       if (amt) usedAmounts.push(amt);
       continue;
     }
@@ -322,6 +340,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
           amountPaise: amt,
           dueDate: detectDueDate(clause, todayISO),
           heard: clause,
+          method: readCashOrBank(clause),
         });
       } else {
         actions.push({ kind: "repay", id: newId(), direction: mv.kind === "repaid_to_me" ? "repayment_in" : "repayment_out", person, amountPaise: amt, heard: clause });
@@ -388,6 +407,7 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
         if (!a.direction) return { index: i, field: "direction" };
         if (!a.person) return { index: i, field: "person" };
         if (!a.amountPaise) return { index: i, field: "amount" };
+        if (!a.method && open("udhaarMethod")) return { index: i, field: "udhaarMethod" };
         if (!a.dueDate && open("payBackDate")) return { index: i, field: "payBackDate" };
         break;
       case "repay":
@@ -461,6 +481,9 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
   switch (field) {
     case "direction":
       return `${amt ? `${amt}: ` : ""}did you give it, or take it?`;
+    case "udhaarMethod":
+      if (a.kind === "udhaar" && a.direction === "they_owe") return `Did you give ${amt || "it"} in cash, or from your bank / UPI?`;
+      return `Did ${a.kind === "udhaar" && a.person ? a.person : "they"} give you ${amt || "it"} in cash, or to your bank / UPI?`;
     case "person":
       if (a.kind === "udhaar") return a.direction === "they_owe" ? `Who did you give ${amt || "the money"} to?` : `Who gave you ${amt || "the money"}?`;
       if (a.kind === "repay") return a.direction === "repayment_in" ? `Who paid you back${amt ? ` ${amt}` : ""}?` : `Who did you pay back${amt ? ` ${amt}` : ""}?`;
@@ -514,13 +537,15 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection";
+  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection" && field !== "udhaarMethod";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
   if (field === "transferDirection") return [{ label: "Bank → cash", value: "from bank to cash" }, { label: "Cash → bank", value: "from cash to bank" }];
+  if (field === "udhaarMethod")
+    return [{ label: "Cash", value: "cash" }, { label: "Bank / UPI", value: "bank" }, { label: "Not sure", value: "skip" }];
   if (field === "saveIntent") return [{ label: "Already saved", value: "already saved" }, { label: "Want to save", value: "want to save" }];
   if (field === "dueDate" || field === "expectedDate")
     return [{ label: "Today", value: "today" }, { label: "Tomorrow", value: "tomorrow" }, { label: "Next week", value: "next week" }];
@@ -620,6 +645,11 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
       if (plan === saved) return null;
       if (saved) return { ...a, intentUnclear: false };
       return { kind: "wish", id: a.id, title: a.goalTitle, targetPaise: a.amountPaise, targetDate: detectDueDate(a.heard, todayISO), heard: a.heard };
+    }
+    case "udhaarMethod": {
+      if (a.kind !== "udhaar") return null;
+      const m = readCashOrBank(text);
+      return m ? { ...a, method: m } : null;
     }
     case "direction": {
       if (a.kind !== "udhaar") return null;
@@ -749,6 +779,7 @@ export function describeAction(a: VoiceAction): { title: string; detail: string;
         title: a.person ?? "Someone",
         detail:
           (a.direction === "they_owe" ? "Udhaar · they owe you" : a.direction === "you_owe" ? "Udhaar · you owe them" : "Udhaar · gave or took?") +
+          (a.method ? ` · ${a.method === "cash" ? "cash" : "bank"}` : "") +
           (a.dueDate ? ` · back by ${shortDate(a.dueDate)}` : ""),
         amountPaise: a.amountPaise,
         tone: a.direction === "they_owe" ? "in" : a.direction === "you_owe" ? "out" : "neutral",

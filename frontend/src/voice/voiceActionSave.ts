@@ -43,7 +43,7 @@ export async function saveVoiceAction(a: VoiceAction, cache: { people: Person[] 
     case "udhaar": {
       if (!a.direction || !a.person || !a.amountPaise) throw new Error("Udhaar needs who, how much, and give or take.");
       const person = await personFor(a.person, cache);
-      await createPeerDebt({ id: a.id, personId: person.id, direction: a.direction, totalAmountPaise: a.amountPaise, dueDate: a.dueDate, reason: a.heard.slice(0, 120) });
+      await createPeerDebt({ id: a.id, personId: person.id, direction: a.direction, totalAmountPaise: a.amountPaise, dueDate: a.dueDate, reason: a.heard.slice(0, 120), moneyMethod: a.method ?? null });
       return a.direction === "they_owe" ? `${person.name} owes you now` : `You owe ${person.name} now`;
     }
     case "repay": {
