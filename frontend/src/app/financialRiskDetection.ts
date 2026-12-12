@@ -419,7 +419,9 @@ export function detectFinancialRisks(
       description: bufferIndicator.explanation,
       evidence: [`Safety cushion: ${formatINR(0)}`],
       recommendedAction:
-        "Set a realistic safety cushion in Profile so FLOVA can warn you before emergencies eat into essentials.",
+        (snapshot.runway.dailyEssentialExpensePaise ?? 0) > 0
+          ? `Start safety money from Home: a first goal of ${formatINR((snapshot.runway.dailyEssentialExpensePaise ?? 0) * 7)} (one week of your usual spending). Keep a little from each good day.`
+          : "Start safety money from Home. Log a few days of spending so FLOVA can work out how much you need.",
       confidence: baseConfidence,
     });
   }

@@ -63,6 +63,23 @@ export const L = {
     en: "Nothing kept yet. After a good week, keep some here.",
     hi: "अभी कुछ नहीं रखा। अच्छे हफ्ते के बाद यहाँ रखें।",
   },
+  safetyGoal: { en: "Safety money goal: {amount}", hi: "सुरक्षा पैसा लक्ष्य: {amount}" },
+  safetyGoalDays: { en: "About {days} days of your usual spending.", hi: "आपके आम खर्च के करीब {days} दिन।" },
+  safetyKeepPerDay: {
+    en: "Keep {amount} each day you earn: ready in about {weeks} weeks.",
+    hi: "कमाई वाले हर दिन {amount} रखें: करीब {weeks} हफ्तों में तैयार।",
+  },
+  safetyKeepGoodDays: {
+    en: "Keep a little on good days. FLOVA will suggest how much once it knows your weeks.",
+    hi: "अच्छे दिनों में थोड़ा रखें। हफ्ते समझने के बाद FLOVA बताएगा कितना।",
+  },
+  safetyNeedCosts: {
+    en: "Add a few days of spending and FLOVA will work out how much safety money you need.",
+    hi: "कुछ दिनों का खर्च जोड़ें, FLOVA बताएगा कितना सुरक्षा पैसा चाहिए।",
+  },
+  safetyStartBtn: { en: "Start safety money", hi: "सुरक्षा पैसा शुरू करें" },
+  safetyKeptBtn: { en: "I kept {amount} aside", hi: "मैंने {amount} अलग रखे" },
+  safetyStarted: { en: "Safety money started. Goal {amount}.", hi: "सुरक्षा पैसा शुरू हुआ। लक्ष्य {amount}।" },
   stabilitySwing: {
     en: "Normal week {normal} · slow week about {slow}",
     hi: "आम हफ्ता {normal} · धीमा हफ्ता करीब {slow}",

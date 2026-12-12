@@ -74,6 +74,11 @@ export interface WeekPatternResult {
   targetPaise: Paise;
   /** Phase 4: how much income really swings, and the protection days learned from it. */
   swing: IncomeSwingResult;
+  /** Completed weeks with earnings so far (learning needs MIN_COMPLETED_WEEKS). */
+  weeksLearned: number;
+  weeksNeeded: number;
+  /** Average days with earnings per completed week (0 when none yet). */
+  earningDaysPerWeek: number;
   /** Plain-language English reasons for each number. */
   reasons: WeekPatternReasons;
 }
@@ -373,6 +378,12 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     coverDays,
     targetPaise,
     swing,
+    weeksLearned: weeksWithData.length,
+    weeksNeeded: MIN_COMPLETED_WEEKS,
+    earningDaysPerWeek:
+      swing.weeksCounted > 0
+        ? Math.round(([...earningDates].filter((d) => d < thisWeekStart).length / swing.weeksCounted) * 10) / 10
+        : 0,
     reasons,
   };
 }

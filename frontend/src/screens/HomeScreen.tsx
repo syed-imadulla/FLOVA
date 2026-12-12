@@ -25,6 +25,7 @@ import { BigTile, ListenButton } from "../ui/flova";
 import { L } from "../ui/labels";
 import { Notice, Sheet, Skeleton, cx, formatDay } from "../ui/kit";
 import { buildSpendExplanation } from "../app/spendExplanation";
+import { buildNextWeekOutlook, nextWeekLines } from "../stability/safetyPlan";
 import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsights, IconArrowDown, IconArrowUp, IconWish, IconShield, IconWallet } from "../ui/icons";
 
 
@@ -519,6 +520,15 @@ export function HomeScreen() {
             </span>
             <IconChevronRight size={20} className="text-ink-muted shrink-0" />
           </Link>
+        ) : null}
+        {/* Next week: what a usual and a slow week bring, and what to keep (only for people who earn). */}
+        {weekPattern.weeksLearned > 0 || weekPattern.thisWeekEarnedPaise > 0 ? (
+          <div data-testid="next-week" className="rounded-[22px] bg-white border-[1.5px] border-line px-4 py-3.5">
+            <h2 className="font-display text-[17px] font-bold text-ink">Next week</h2>
+            {nextWeekLines(buildNextWeekOutlook(weekPattern, slowWeekPotBalancePaise), formatINR).map((line) => (
+              <p key={line} className="text-[14.5px] text-ink leading-snug mt-1">{line}</p>
+            ))}
+          </div>
         ) : null}
         {/* Useful for you */}
         <div>
