@@ -1,7 +1,7 @@
 // FLOVA | Saves confirmed voice actions through the same services the screens use.
 // Called only after the person says or taps "yes". Each action keeps its client id, so a retry
 // returns the row already saved instead of a duplicate where the service supports ids.
-import { addCheckin, addCommitment, addPayout } from "../services/data";
+import { addCheckin, addCommitment, addMoneyTransfer, addPayout } from "../services/data";
 import { createPeerDebt, createPerson, listPeerDebts, listPeople, recordDebtSettlement } from "../services/peerDebts";
 import { addWishContribution, createWishGoal } from "../services/wish";
 import type { PeerDebt, Person } from "../types/contracts";
@@ -107,6 +107,11 @@ export async function saveVoiceAction(a: VoiceAction, cache: { people: Person[] 
         rateType: a.rateType,
       });
       return "Loan added";
+    }
+    case "transfer": {
+      if (!a.amountPaise || !a.from || !a.to) throw new Error("A move needs an amount and which way it went.");
+      await addMoneyTransfer({ id: a.id, from: a.from, to: a.to, amountPaise: a.amountPaise, source: "voice", note: a.heard.slice(0, 200) });
+      return a.to === "cash" ? "Cash taken out saved" : "Cash put in bank saved";
     }
     case "cash": {
       if (a.cashPaise === null && a.bankPaise === null) throw new Error("Cash count needs an amount.");

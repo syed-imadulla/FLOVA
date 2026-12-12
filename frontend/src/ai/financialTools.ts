@@ -5,6 +5,7 @@
 // for missing data.
 // =====================================================================
 
+import { buildNextWeekOutlook, buildSafetyMoneyPlan } from "../stability/safetyPlan";
 import { summarizeLoan } from "../owed/loanSummary";
 import type { AdvisorBriefing } from "../app/financialAdvisor";
 import type { FinancialIntelligenceSnapshot } from "../app/financialIntelligence";
@@ -220,6 +221,20 @@ export type MoneyAllocationToolData = MoneyAllocationResult;
 
 export interface SlowWeekStatusToolData {
   status: "learning" | "ready";
+  /** Safety money goal rounded to ₹50 (null when daily costs are unknown). */
+  safetyGoalPaise?: Paise | null;
+  /** Safety goal in days of usual spending. */
+  safetyGoalDays?: number | null;
+  /** Suggested amount to keep on each day with earnings, and weeks to reach the goal. */
+  keepPerEarningDayPaise?: Paise | null;
+  weeksToSafetyGoal?: number | null;
+  /** Completed weeks learned so far, of those needed for "next week". */
+  weeksLearned?: number;
+  weeksNeeded?: number;
+  /** Still to keep from this week to cover a slow week's gap (ready only). */
+  keepForSlowWeekPaise?: Paise | null;
+  /** A week of usual costs (null when unknown). */
+  weeklyCostsPaise?: Paise | null;
   savedPaise: Paise;
   coverDays: number;
   targetPaise: Paise;
@@ -821,6 +836,8 @@ export function executeFinancialTool(
               owedNowPaise: s?.obligations.peerDebtLiabilityPaise ?? 0,
             };
 
+      const safety = buildSafetyMoneyPlan(pattern, savedPaise);
+      const outlook = buildNextWeekOutlook(pattern, savedPaise);
       const percentReached =
         pattern.targetPaise > 0
           ? Math.min(100, Math.round((savedPaise / pattern.targetPaise) * 100))
@@ -840,6 +857,14 @@ export function executeFinancialTool(
         debtOwedNowPaise: debtProgress.owedNowPaise,
         debtBorrowedPaise: debtProgress.borrowedPaise,
         debtRepaidPaise: debtProgress.repaidPaise,
+        safetyGoalPaise: safety.status === "plan" ? safety.targetPaise : null,
+        safetyGoalDays: safety.status === "plan" ? safety.goalDays : null,
+        keepPerEarningDayPaise: safety.status === "plan" ? safety.keepPerEarningDayPaise : null,
+        weeksToSafetyGoal: safety.status === "plan" ? safety.weeksToGoal : null,
+        weeksLearned: pattern.weeksLearned,
+        weeksNeeded: pattern.weeksNeeded,
+        keepForSlowWeekPaise: outlook.status === "ready" ? outlook.keepForSlowWeekPaise : null,
+        weeklyCostsPaise: pattern.weeklyEssentialsPaise > 0 ? pattern.weeklyEssentialsPaise : null,
         ...(pattern.swing.status === "ready"
           ? {
               slowWeekEarnedPaise: pattern.swing.slowWeekPaise,

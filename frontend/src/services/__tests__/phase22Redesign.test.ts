@@ -264,10 +264,12 @@ describe("Phase 22d: voice follow-up questions before saving", () => {
   });
 
   it("asks one entry at a time: purpose first, then home or work", () => {
+    // Source and cash/UPI are said here, so only purpose and home/work are left to ask
+    // (those two later questions are covered in voicePaymentSource.test.ts).
     const items: FollowUpCandidate[] = [
-      { type: "income", amountPaise: 50000, category: "earnings" },
-      { type: "expense", amountPaise: 15000, category: "other", description: "spent" },
-      { type: "expense", amountPaise: 30000, category: "fuel" },
+      { type: "income", amountPaise: 50000, category: "earnings", inflowCategory: "earned", paymentMethod: "upi" },
+      { type: "expense", amountPaise: 15000, category: "other", description: "spent", paymentMethod: "cash" },
+      { type: "expense", amountPaise: 30000, category: "fuel", paymentMethod: "upi" },
     ];
     assert.deepEqual(nextBatchAsk(items), { index: 1, field: "category" });
     items[1] = { ...items[1], category: "food", description: "Food" };

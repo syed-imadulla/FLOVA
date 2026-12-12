@@ -157,6 +157,13 @@ export interface Profile {
   preferred_language: AppLanguage;
   daily_living_estimate: RupeeString | null; // null = not provided -> uncertainty, never 0
   daily_work_estimate: RupeeString | null;
+  /** Learned from the person's own entries (last 30 completed days); null until enough history. */
+  learned_daily_living?: RupeeString | null;
+  learned_daily_work?: RupeeString | null;
+  learned_days?: number | null;
+  learned_at?: ISOTimestamp | null;
+  /** "auto": learned once ready, else the onboarding answer. "mine": the onboarding answer when given. */
+  essentials_source?: "auto" | "mine";
   onboarding_completed: boolean;
   created_at: ISOTimestamp;
   updated_at: ISOTimestamp;
@@ -326,7 +333,7 @@ export interface RepeatRule {
 
 // ---------- inputs (what the app sends; user_id is filled by the DB from the session) ----------
 export type ProfileUpdate = Partial<Pick<Profile,
-  "display_name" | "work_profile" | "work_description" | "payout_pattern" | "income_variability" | "handles_cod" | "preferred_language" | "onboarding_completed">> & {
+  "display_name" | "work_profile" | "work_description" | "payout_pattern" | "income_variability" | "handles_cod" | "preferred_language" | "onboarding_completed" | "essentials_source">> & {
   daily_living_estimate?: Paise | null;
   daily_work_estimate?: Paise | null;
   safe_runway_buffer?: Paise | null;
@@ -485,6 +492,14 @@ export interface RunwayInput {
     payoutPattern: PayoutPattern;
     dailyLivingEstimate: Paise | null;
     dailyWorkEstimate: Paise | null;
+    /** The onboarding answers as given (dailyLiving/WorkEstimate above are the effective values). */
+    statedDailyLivingEstimate?: Paise | null;
+    statedDailyWorkEstimate?: Paise | null;
+    /** Learned from entries; null until enough history. */
+    learnedDailyLivingEstimate?: Paise | null;
+    learnedDailyWorkEstimate?: Paise | null;
+    learnedDays?: number | null;
+    essentialsFrom?: { living: "learned" | "stated" | null; work: "learned" | "stated" | null };
     safeRunwayBuffer?: Paise | null;
     incomeVariability?: IncomeVariability;
     handlesCod?: boolean;
@@ -509,6 +524,33 @@ export interface RunwayInput {
   debtSettlements?: DebtSettlementEngineItem[];
   groupSplits?: GroupSplitEngineItem[];
   groupSettlements?: GroupSettlementEngineItem[];
+  /** Money moved between own cash and bank / UPI since the check-in: changes the split, never the total. */
+  moneyTransfers?: MoneyTransferEngineItem[];
+}
+
+/** Own accounts in the balance engine; "bank" includes UPI (same money). */
+export type MoneyAccount = "cash" | "bank";
+
+/** A stored move between the person's own cash and bank (public.money_transfers). */
+export interface MoneyTransfer {
+  id: string;
+  user_id: string;
+  from_account: MoneyAccount;
+  to_account: MoneyAccount;
+  amount: RupeeString;
+  transfer_date: ISODate;
+  note: string | null;
+  source: "manual" | "voice";
+  created_at: ISOTimestamp;
+}
+
+export interface MoneyTransferEngineItem {
+  id: string;
+  from: MoneyAccount;
+  to: MoneyAccount;
+  amount: Paise;
+  date: ISODate;
+  createdAt: ISOTimestamp;
 }
 
 // ---------- Candidate DTOs (Receipt & Voice Extraction) ----------
@@ -602,6 +644,15 @@ export interface VoiceTransactionCandidate {
   contextual_date?: ISODate | null;
   description?: string | null;
   ownership: MoneyOwnership;
+  /** Cash, UPI or bank, only when the person said it or answered the follow-up; never guessed. */
+  paymentMethod?: PaymentMethod | null;
+  payment_method?: PaymentMethod | null;
+  /** Earned, or given by family / as a gift; only when said or answered. Unknown stays unknown. */
+  inflowCategory?: InflowCategory | null;
+  inflow_category?: InflowCategory | null;
+  /** An open bill this spending may pay (voice only); marked paid only after the person says yes. */
+  billMatch?: { id: string; title: string; dueDate: ISODate; amountPaise: Paise } | null;
+  billConfirmed?: boolean;
   confidence?: number;
   stt_provider?: "indicconformer" | "whisper" | "manual_text";
   needsReview: boolean;

@@ -664,5 +664,52 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// Money moved between own cash and bank (20261212000100): not income, not spending.
+{
+  const T1 = "aaaaaaaa-0000-4000-8000-000000000001";
+  const txBefore = (await as(A, `select count(*)::int c from public.transactions`)).rows[0].c;
+  await as(A, `insert into public.money_transfers (id, from_account, to_account, amount, source) values ('${T1}', 'bank', 'cash', 500, 'voice')`);
+  const mine = (await as(A, `select user_id, transfer_date from public.money_transfers`)).rows;
+  ok(mine.length === 1 && mine[0].user_id === A, "transfers: user_id comes from auth.uid()");
+  ok(mine[0].transfer_date !== null, "transfers: date defaults to today in India");
+  ok((await as(B, `select count(*)::int c from public.money_transfers`)).rows[0].c === 0, "transfers: B cannot see A's transfers");
+  await asError(A, `insert into public.money_transfers (id, from_account, to_account, amount) values ('${T1}', 'bank', 'cash', 500)`, "transfers: the same id twice is refused (23505, idempotent retry returns the first)");
+  await asError(A, `insert into public.money_transfers (from_account, to_account, amount) values ('cash', 'cash', 100)`, "transfers: from and to must differ");
+  await asError(A, `insert into public.money_transfers (from_account, to_account, amount) values ('wallet', 'cash', 100)`, "transfers: only cash and bank");
+  await asError(A, `insert into public.money_transfers (from_account, to_account, amount) values ('bank', 'cash', 0)`, "transfers: amount must be above zero");
+  await asError(A, `insert into public.money_transfers (from_account, to_account, amount) values ('bank', 'cash', 1000000.01)`, "transfers: at most Rs 10 lakh");
+  await asError(B, `insert into public.money_transfers (user_id, from_account, to_account, amount) values ('${A}', 'bank', 'cash', 100)`, "transfers: B cannot write a transfer for A");
+  await asError(A, `update public.money_transfers set amount = 900 where id = '${T1}'`, "transfers: a transfer is never edited");
+  ok((await as(A, `select count(*)::int c from public.transactions`)).rows[0].c === txBefore, "transfers: a transfer creates no income or spending");
+  const audit = (await db.query(`select count(*)::int c from public.financial_audit_log where entity_type = 'money_transfer'`)).rows[0].c;
+  ok(audit === 1, "transfers: each transfer is written to the audit log");
+  const exp = (await as(A, `select public.export_my_data() d`)).rows[0].d;
+  ok(Array.isArray(exp.money_transfers) && exp.money_transfers.length === 1, "transfers: included in download my data");
+  await as(A, `delete from public.money_transfers where id = '${T1}'`);
+  ok((await as(A, `select count(*)::int c from public.money_transfers`)).rows[0].c === 0, "transfers: A can delete their own transfer");
+  await db.exec(`reset role;`);
+}
+
+// ---------- learned daily essentials ----------
+{
+  const before = (await as(A, `select daily_living_estimate, daily_work_estimate from public.profiles where id = '${A}'`)).rows[0];
+  const src = (await as(A, `select essentials_source from public.profiles where id = '${A}'`)).rows[0].essentials_source;
+  ok(src === "auto", "essentials_source defaults to auto");
+  await as(A, `update public.profiles set learned_daily_living = 92.50, learned_daily_work = 0, learned_days = 20, learned_at = now() where id = '${A}'`);
+  const after = (await as(A, `select daily_living_estimate, daily_work_estimate, learned_daily_living from public.profiles where id = '${A}'`)).rows[0];
+  ok(Number(after.learned_daily_living) === 92.5, "learned daily living is stored");
+  ok(String(after.daily_living_estimate) === String(before.daily_living_estimate) && String(after.daily_work_estimate) === String(before.daily_work_estimate),
+    "storing learned values leaves the onboarding answers unchanged");
+  let bad = false;
+  try { await as(A, `update public.profiles set learned_daily_living = -1 where id = '${A}'`); } catch { bad = true; }
+  ok(bad, "negative learned value rejected");
+  bad = false;
+  try { await as(A, `update public.profiles set essentials_source = 'guess' where id = '${A}'`); } catch { bad = true; }
+  ok(bad, "unknown essentials_source rejected");
+  await as(B, `update public.profiles set learned_daily_living = 1 where id = '${A}'`);
+  const still = (await as(A, `select learned_daily_living from public.profiles where id = '${A}'`)).rows[0];
+  ok(Number(still.learned_daily_living) === 92.5, "another user cannot change my learned values");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -58,6 +58,9 @@ const TEXT: Record<L, Table> = {
     kisht: () => "Har kisht kitne ki hai?",
     nextKisht: () => "Agli kisht kab hai?",
     rateType: () => "Rate flat hai ya reducing? Dealer aksar flat bolte hain, bank reducing.",
+    saveIntent: (x) => `${x ? `${x}: ` : ""}pehle se alag rakh diye, ya aage bachana hai?`,
+    transferDirection: (x) => `${x ? `${x}: ` : ""}bank se cash nikale (ATM), ya cash bank mein jama kiya?`,
+    amount_transfer: () => "Kitne paise move kiye?",
   },
   hi: {
     direction: (x) => `${x}: आपने दिए या लिए?`,
@@ -89,6 +92,9 @@ const TEXT: Record<L, Table> = {
     kisht: () => "हर किस्त कितने की है?",
     nextKisht: () => "अगली किस्त कब है?",
     rateType: () => "रेट फ्लैट है या रिड्यूसिंग? डीलर अक्सर फ्लैट कहते हैं, बैंक रिड्यूसिंग।",
+    saveIntent: (x) => `${x ? `${x}: ` : ""}पहले से अलग रख दिए, या आगे बचाना है?`,
+    transferDirection: (x) => `${x ? `${x}: ` : ""}बैंक से कैश निकाले (ATM), या कैश बैंक में जमा किया?`,
+    amount_transfer: () => "कितने पैसे निकाले या जमा किए?",
   },
   kn: {
     direction: (x) => `${x}: ನೀವು ಕೊಟ್ಟಿದ್ದಾ, ತಗೊಂಡಿದ್ದಾ?`,
@@ -120,6 +126,9 @@ const TEXT: Record<L, Table> = {
     kisht: () => "ಪ್ರತಿ ಕಂತು ಎಷ್ಟು?",
     nextKisht: () => "ಮುಂದಿನ ಕಂತು ಯಾವಾಗ?",
     rateType: () => "ಬಡ್ಡಿ ಫ್ಲಾಟ್ ಅಥವಾ ರಿಡ್ಯೂಸಿಂಗ್? ಡೀಲರ್ ಸಾಮಾನ್ಯವಾಗಿ ಫ್ಲಾಟ್, ಬ್ಯಾಂಕ್ ರಿಡ್ಯೂಸಿಂಗ್.",
+    saveIntent: (x) => `${x ? `${x}: ` : ""}ಈಗಾಗಲೇ ಉಳಿಸಿದ್ದೀರಾ, ಅಥವಾ ಮುಂದೆ ಉಳಿಸಬೇಕಾ?`,
+    transferDirection: (x) => `${x ? `${x}: ` : ""}ಬ್ಯಾಂಕಿನಿಂದ ಕ್ಯಾಶ್ ತೆಗೆದ್ರಾ (ATM), ಅಥವಾ ಕ್ಯಾಶ್ ಬ್ಯಾಂಕಿಗೆ ಜಮಾ ಮಾಡಿದ್ರಾ?`,
+    amount_transfer: () => "ಎಷ್ಟು ಹಣ ತೆಗೆದ್ರಿ ಅಥವಾ ಜಮಾ ಮಾಡಿದ್ರಿ?",
   },
   ta: {
     direction: (x) => `${x}: நீங்கள் கொடுத்தீர்களா, வாங்கினீர்களா?`,
@@ -151,6 +160,9 @@ const TEXT: Record<L, Table> = {
     kisht: () => "ஒவ்வொரு தவணையும் எவ்வளவு?",
     nextKisht: () => "அடுத்த தவணை எப்போது?",
     rateType: () => "வட்டி பிளாட்டா ரிடியூசிங்கா? டீலர்கள் பொதுவாக பிளாட், வங்கி ரிடியூசிங்.",
+    saveIntent: (x) => `${x ? `${x}: ` : ""}ஏற்கனவே சேமித்துவிட்டீர்களா, அல்லது இனிமேல் சேமிக்க வேண்டுமா?`,
+    transferDirection: (x) => `${x ? `${x}: ` : ""}வங்கியிலிருந்து கேஷ் எடுத்தீர்களா (ATM), அல்லது கேஷை வங்கியில் போட்டீர்களா?`,
+    amount_transfer: () => "எவ்வளவு பணம் எடுத்தீர்கள் அல்லது போட்டீர்கள்?",
   },
   te: {
     direction: (x) => `${x}: మీరు ఇచ్చారా, తీసుకున్నారా?`,
@@ -182,6 +194,9 @@ const TEXT: Record<L, Table> = {
     kisht: () => "ప్రతి వాయిదా ఎంత?",
     nextKisht: () => "తదుపరి వాయిదా ఎప్పుడు?",
     rateType: () => "వడ్డీ ఫ్లాట్ ఆ రెడ్యూసింగ్ ఆ? డీలర్లు సాధారణంగా ఫ్లాట్, బ్యాంక్ రెడ్యూసింగ్.",
+    saveIntent: (x) => `${x ? `${x}: ` : ""}ఇప్పటికే దాచారా, లేక ఇకపై దాచాలా?`,
+    transferDirection: (x) => `${x ? `${x}: ` : ""}బ్యాంక్ నుంచి క్యాష్ తీశారా (ATM), లేక క్యాష్ బ్యాంక్‌లో వేశారా?`,
+    amount_transfer: () => "ఎంత డబ్బు తీశారు లేదా వేశారు?",
   },
 };
 

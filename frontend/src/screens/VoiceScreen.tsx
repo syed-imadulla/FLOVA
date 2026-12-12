@@ -16,7 +16,8 @@ import {
   type AssistantSessionState,
 } from "../ai/sessionContext";
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
-import { confirmCandidateTransaction } from "../services/data";
+import { closeCommitmentOccurrence, confirmCandidateTransaction } from "../services/data";
+import { findOpenBillForPayment, readBillAnswer } from "../voice/billPayment";
 import { executeFinancialTool, formatSlowWeekAnswer, planFinancialQuery, type SlowWeekStatusToolData } from "../ai/financialTools";
 import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
@@ -45,7 +46,16 @@ import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
 import { detectMoneyMovements, extractTransaction, isMoneyRecordStatement } from "../voice/extractTransaction";
-import { isVagueNote, needsCategory, nextBatchAsk, readExpenseType, type BatchAsk } from "../voice/batchFollowUp";
+import {
+  countMissingPaymentMethod,
+  fillStatedDetails,
+  isVagueNote,
+  nextBatchAsk,
+  readExpenseType,
+  readInflowReply,
+  readPaymentMethod,
+  type BatchAsk,
+} from "../voice/batchFollowUp";
 import {
   actionQuestion,
   actionQuickAnswers,
@@ -64,7 +74,7 @@ import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
 import { isLoanTaking } from "../voice/loanSetup";
-import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
+import { isQuestionUtterance, readTransferDirection, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import {
@@ -372,6 +382,14 @@ export function VoiceScreen() {
           missingFields: [],
         });
         saved += 1;
+        if (c.billConfirmed && c.billMatch) {
+          try {
+            // Safe to call twice; a repeating bill gets its next one in the same step.
+            await closeCommitmentOccurrence(c.billMatch.id, "paid");
+          } catch {
+            problems.push(`Saved the spending, but could not mark ${c.billMatch.title} paid. Mark it in Bills.`);
+          }
+        }
       } catch (err) {
         leftItems.push(c);
         problems.push(err instanceof Error ? err.message : "Could not save an entry.");
@@ -408,7 +426,8 @@ export function VoiceScreen() {
   function batchPromptLine(b: PendingBatch, l: string): string {
     if (b.asking) {
       const c = b.items[b.asking.index];
-      return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, batchItemLabel(c));
+      const label = b.asking.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c);
+      return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, label, c.type === "income");
     }
     if (b.actionAsk) return actionQuestion(b.actions[b.actionAsk.index], b.actionAsk.field, l);
     if (b.actions.length === 0) {
@@ -429,7 +448,12 @@ export function VoiceScreen() {
   }
 
   /** Opens the sheet, or adds to the one already open (a second sentence never replaces the first). */
-  function openOrMergeBatch(items: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
+  function openOrMergeBatch(rawItems: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
+    // An expense that looks like an open bill ("paid rent 3000") is asked about before it is saved.
+    const today = todayLocalISO();
+    const items = rawItems.map((c) =>
+      c.billMatch === undefined ? { ...c, billMatch: findOpenBillForPayment(c, said, rawInput?.commitments, today) } : c
+    );
     const cur = batchRef.current;
     const next = cur
       ? withAsks({ items: [...cur.items, ...items], actions: [...cur.actions, ...actions], review: cur.review })
@@ -460,10 +484,16 @@ export function VoiceScreen() {
   }
 
   /** Fill one entry's missing detail (tap or voice), then move to the next question or the confirm line. */
-  function answerBatch(patch: Partial<BatchCandidate>, spoken: boolean, l: string) {
+  function answerBatch(patch: Partial<BatchCandidate>, spoken: boolean, l: string, toAllWithoutMethod = false) {
     const cur = batchRef.current;
     if (!cur || !cur.asking) return;
-    const items = cur.items.map((c, i) => (i === cur.asking!.index ? { ...c, ...patch } : c));
+    // "All by cash": the same method for every entry still waiting for one (and only those).
+    const items = cur.items.map((c, i) =>
+      i === cur.asking!.index ||
+      (toAllWithoutMethod && (!c.ownership || c.ownership === "mine") && !c.paymentMethod && !c.payment_method)
+        ? { ...c, ...patch }
+        : c
+    );
     const next: PendingBatch = withAsks({ items, actions: cur.actions, review: cur.review });
     setPendingBatch(next);
     setError(null);
@@ -509,6 +539,25 @@ export function VoiceScreen() {
         const et = readExpenseType(text);
         if (et) {
           answerBatch({ expenseType: et, expense_type: et }, spoken, l);
+          return true;
+        }
+      } else if (cur.asking.field === "bill") {
+        const yes = isYesOnly ? true : readBillAnswer(text);
+        if (yes !== null) {
+          answerBatch({ billConfirmed: yes }, spoken, l);
+          return true;
+        }
+      } else if (cur.asking.field === "paymentMethod") {
+        const pm = readPaymentMethod(text);
+        if (pm) {
+          const all = /\b(all|every|everything|both|sab|sabhi|saare|sare)\b|सब|सभी|ಎಲ್ಲಾ|எல்லா|అన్నీ/iu.test(text);
+          answerBatch({ paymentMethod: pm, payment_method: pm }, spoken, l, all);
+          return true;
+        }
+      } else if (cur.asking.field === "inflowCategory") {
+        const src = readInflowReply(text);
+        if (src) {
+          answerBatch({ inflowCategory: src, inflow_category: src }, spoken, l);
           return true;
         }
       } else if (!isYesOnly) {
@@ -1215,7 +1264,6 @@ export function VoiceScreen() {
     // they become their own reviewable actions. Own-account transfers are explained and not saved.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
     let txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
-    let movementNote = "";
     const actions: VoiceAction[] = [];
     if (said) {
       const found = detectVoiceActions(said, todayLocalISO(), { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null });
@@ -1271,16 +1319,22 @@ export function VoiceScreen() {
         candidates = candidates.filter((_, i) => keep.includes(i));
         txList = txList.filter((_, i) => keep.includes(i));
       }
+      // "ATM se 500 nikale": own money moved between cash and bank. Never income or spending; it is
+      // confirmed in the sheet and saved as a move, so cash and bank stay right without a recount.
       const transfers = detectMoneyMovements(said).filter((m) => m.kind === "transfer");
       if (transfers.length > 0) {
         const kept = stripMovementSuggestions(candidates, txList, transfers);
         candidates = kept.candidates;
         txList = kept.transactions;
-        movementNote = describeMoneyMovements(transfers);
-        setMovementNotice({ text: movementNote, people: false });
-        if (candidates.length === 0 && actions.length === 0) {
-          speakAuto(movementNote, spoken);
-          return;
+        for (const m of transfers) {
+          let amountPaise: number | null = null;
+          try {
+            amountPaise = m.amount ? toPaise(m.amount) : null;
+          } catch {
+            amountPaise = null;
+          }
+          const dir = readTransferDirection(m.clause);
+          actions.push({ kind: "transfer", id: crypto.randomUUID(), from: dir?.from ?? null, to: dir?.to ?? null, amountPaise, heard: m.clause });
         }
       }
     }
@@ -1308,7 +1362,10 @@ export function VoiceScreen() {
 
     // Any action, or a sheet already open: everything goes into one sheet together.
     if (actions.length > 0 || (batchRef.current && candidates.length > 0)) {
-      const items = candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() }));
+      const items = fillStatedDetails(
+        candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() })),
+        said
+      );
       const review: ReviewState = {
         origin: "voice",
         candidateId: items[0]?.id,
@@ -1360,7 +1417,7 @@ export function VoiceScreen() {
           origin: "voice",
           candidateId: first.id || first.candidate_id,
           transcript: said,
-          aiNote: `${movementNote ? `${movementNote} ` : ""}FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
+          aiNote: `FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
           batchCandidates: candidates,
           remainingCandidates,
           queueIndex: 1,
@@ -1375,12 +1432,20 @@ export function VoiceScreen() {
             note: firstTx?.description || first.description || "",
           },
         };
-        const items = candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() }));
+        const items = fillStatedDetails(
+          candidates.map((c) => ({ ...c, id: c.id || c.candidate_id || crypto.randomUUID() })),
+          said
+        );
         openOrMergeBatch(items, [], state, said, spoken);
         return;
       }
 
-      const paidBill = said ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
+      // When the bill is already in Bills, the sheet asks "Is this your rent bill?" and marks it paid;
+      // the "set up the next one" offer is only for a bill FLOVA does not know yet.
+      const knownBill = candidates[0]
+        ? findOpenBillForPayment({ ...candidates[0], type: candidates[0].type ?? txList[0]?.type }, said, rawInput?.commitments, todayLocalISO())
+        : null;
+      const paidBill = said && !knownBill ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
       if (paidBill) {
         setBillOffer({
           aiNote: `FLOVA heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
@@ -1398,9 +1463,13 @@ export function VoiceScreen() {
       const tx = txList[0] ?? null;
       const type = c?.type ?? tx?.type ?? "expense";
 
-      // "Spent 500" with no purpose: ask what it was for, then home or work, before the sheet asks "Is this right?".
-      if (c && !paidBill && (c.amountPaise ?? c.amount_paise) && needsCategory({ ...c, type, description: c.description || tx?.description })) {
-        const item = { ...c, type, id: c.id || c.candidate_id || crypto.randomUUID() };
+      // One spoken entry uses the same sheet as a list: it asks what is missing (what it was for, home or
+      // work, earned or given, cash or UPI), one question at a time, before "Is this right?".
+      if (c && !paidBill && (c.amountPaise ?? c.amount_paise)) {
+        const [item] = fillStatedDetails(
+          [{ ...c, type, description: c.description || tx?.description, id: c.id || c.candidate_id || crypto.randomUUID() }],
+          said
+        );
         const singleReview: ReviewState = {
             origin: "voice",
             candidateId: item.id,
@@ -1439,12 +1508,12 @@ export function VoiceScreen() {
       if (staged.confirmation_status === "clarifying") {
         const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
         setUnclear(prompt);
-        void speakAndListen(`${movementNote} ${prompt}`.trim(), spoken);
+        void speakAndListen(prompt, spoken);
       } else {
         const { kind, amount } = draftSummary(draft);
         const l = messageLang(said);
         setStatusNotice(aiNote);
-        void speakAndListen(`${movementNote} ${confirmOrDiscardLine(l, kind, amount)}`.trim(), spoken, l);
+        void speakAndListen(confirmOrDiscardLine(l, kind, amount), spoken, l);
       }
       return;
     }
@@ -2158,9 +2227,83 @@ export function VoiceScreen() {
                         <p className="font-display text-[20px] font-bold leading-snug text-ink">
                           {ask.field === "category"
                             ? `What did you spend ${formatINR(amt)} on?`
-                            : `${formatINR(amt)} on ${batchItemLabel(c)}: home or work?`}
+                            : ask.field === "paymentMethod" || ask.field === "inflowCategory" || ask.field === "bill"
+                              ? batchAskLine(
+                                  "en",
+                                  ask.field,
+                                  amt,
+                                  ask.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c),
+                                  c.type === "income"
+                                )
+                              : `${formatINR(amt)} on ${batchItemLabel(c)}: home or work?`}
                         </p>
-                        {ask.field === "expenseType" ? (
+                        {ask.field === "bill" ? (
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ billConfirmed: true }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
+                            >
+                              Yes, mark it paid
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ billConfirmed: false }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-line text-ink font-display text-[17px] font-bold active:scale-[0.98]"
+                            >
+                              No, something else
+                            </button>
+                          </div>
+                        ) : ask.field === "paymentMethod" ? (
+                          <div className="space-y-2.5">
+                            <div className="grid grid-cols-3 gap-2.5">
+                              {(["cash", "upi", "bank"] as const).map((m) => (
+                                <button
+                                  key={m}
+                                  type="button"
+                                  onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, "en")}
+                                  className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
+                                >
+                                  {m === "cash" ? "Cash" : m === "upi" ? "UPI" : "Bank"}
+                                </button>
+                              ))}
+                            </div>
+                            {countMissingPaymentMethod(batch.items) > 1 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {(["cash", "upi"] as const).map((m) => (
+                                  <button
+                                    key={m}
+                                    type="button"
+                                    onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, "en", true)}
+                                    className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
+                                  >
+                                    {m === "cash" ? "All by cash" : "All by UPI"}
+                                  </button>
+                                ))}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : ask.field === "inflowCategory" ? (
+                          <div className="flex flex-wrap gap-2">
+                            {(
+                              [
+                                ["earned", "I earned it"],
+                                ["family_support", "Family gave it"],
+                                ["pocket_money", "Pocket money"],
+                                ["gift", "Gift"],
+                              ] as const
+                            ).map(([v, label]) => (
+                              <button
+                                key={v}
+                                type="button"
+                                onClick={() => answerBatch({ inflowCategory: v, inflow_category: v }, false, "en")}
+                                className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : ask.field === "expenseType" ? (
                           <div className="grid grid-cols-2 gap-2.5">
                             <button
                               type="button"

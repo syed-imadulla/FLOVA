@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { categoryLabel } from "../app/categories";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
+import { UpcomingExpensesCard } from "../components/UpcomingExpensesCard";
 import { useActivity } from "../app/useActivity";
 import { todayLocalISO } from "../data/dates";
 import { formatINR } from "../lib/money";
@@ -216,6 +217,11 @@ function InsightsOverview({ range }: { range: "week" | "month" }) {
           </>
         )}
       </div>
+
+      {/* Upcoming payments and whether confirmed cash covers them */}
+      {intel?.upcomingExpenses && intel.upcomingExpenses.items.length > 0 ? (
+        <UpcomingExpensesCard assessment={intel.upcomingExpenses} />
+      ) : null}
 
       {/* Where money went */}
       <div className="bg-white border-[1.5px] border-line rounded-[22px] p-4">

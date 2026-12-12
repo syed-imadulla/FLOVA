@@ -11,7 +11,7 @@ import { toPaise } from "../lib/money";
 import type { CommitmentKind, PayoutKind, RepeatRule } from "../types/contracts";
 import { detectBillSetup, detectDueDate } from "./billSetup";
 import { extractAmount, splitClauses } from "./extractTransaction";
-import { classifyMoneyMovementClause, isQuestionUtterance } from "./moneyMovement";
+import { classifyMoneyMovementClause, isQuestionUtterance, readTransferDirection } from "./moneyMovement";
 import { looksLikeDate, normalizeDateWords, wordsToDigits } from "./spokenNumbers";
 import { localActionQuestion } from "./voiceActionText";
 import { detectLoanTaking } from "./loanSetup";
@@ -24,10 +24,22 @@ type Skips = { skipped?: ActionField[] };
 export type VoiceAction = (
   | { kind: "udhaar"; id: string; direction: "they_owe" | "you_owe" | null; person: string | null; amountPaise: number | null; dueDate: string | null; heard: string }
   | { kind: "repay"; id: string; direction: "repayment_in" | "repayment_out"; person: string | null; amountPaise: number | null; heard: string }
-  | { kind: "saving"; id: string; amountPaise: number | null; goalId: string | null; goalTitle: string | null; newGoalTargetPaise: number | null; heard: string }
+  | {
+      kind: "saving";
+      id: string;
+      amountPaise: number | null;
+      goalId: string | null;
+      goalTitle: string | null;
+      newGoalTargetPaise: number | null;
+      heard: string;
+      /** "save 400" with no tense: ask whether it is already put aside or a plan, never guess. */
+      intentUnclear?: boolean;
+    }
   | { kind: "wish"; id: string; title: string | null; targetPaise: number | null; targetDate: string | null; heard: string }
   | { kind: "bill"; id: string; title: string; amountPaise: number | null; dueDate: string | null; repeat: RepeatRule | null; billKind: CommitmentKind; heard: string }
   | { kind: "payout"; id: string; amountPaise: number | null; source: string; expectedDate: string | null; payoutKind?: PayoutKind; heard: string }
+  /** Own money moved between cash and bank / UPI (ATM, deposit): not income, not spending. */
+  | { kind: "transfer"; id: string; from: "cash" | "bank" | null; to: "cash" | "bank" | null; amountPaise: number | null; heard: string }
   | { kind: "cash"; id: string; cashPaise: number | null; bankPaise: number | null; notMinePaise: number; heard: string }
   | {
       kind: "loan";
@@ -63,7 +75,9 @@ export type ActionField =
   | "kisht"
   | "kishtCount"
   | "nextKisht"
-  | "rateType";
+  | "rateType"
+  | "saveIntent"
+  | "transferDirection";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
 const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType"];
@@ -114,6 +128,15 @@ const NAME_STOP = new Set([
   "yes", "no", "ok", "okay", "haan", "han", "nahi", "nahin", "confirm", "save", "cancel", "discard", "sure",
 ]);
 
+/** Hinglish "Uday se 500 liya" / "Ravi ko 500 diya": the name before se / ko. */
+function hinglishPerson(clause: string): string | null {
+  const m = /\b([A-Za-z][A-Za-z'-]{1,30})\s+(?:se|say|ko)\b/i.exec(clause);
+  if (!m) return null;
+  const w = m[1].toLowerCase();
+  if (NAME_STOP.has(w) || /^(bank|account|atm|upi|khate|khaate|ghar|dost|friend|bhai|didi)$/.test(w)) return null;
+  return titleCase(m[1]);
+}
+
 function titleCase(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
@@ -152,6 +175,21 @@ const TOOK_RE = /\b(took|take|borrowed|got|received|liya|liye|li)\b|लिया
 const SAVING_RE =
   /\b(saved|save|saving|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?))\b|\bbacha(?:ya|ye|yi|e)\b|\bgullak\b|बचाए|बचाया|बचत|गुल्लक/i;
 const WISH_NEW_RE = /\b(want\s+to\s+(?:buy|save\s+for|get)|saving\s+for|save\s+for|need\s+to\s+buy|new\s+wish|my\s+wish\s+is)\b|खरीदना\s+है/i;
+/** A plan to save (a new goal), not money already put aside. */
+const SAVE_PLAN_RE =
+  /\b(want(?:s)?\s+to\s+save|wanna\s+save|need\s+to\s+save|have\s+to\s+save|has\s+to\s+save|plan(?:ning)?\s+to\s+save|going\s+to\s+save|gonna\s+save|will\s+save|should\s+save|try(?:ing)?\s+to\s+save|would\s+like\s+to\s+save|like\s+to\s+save|my\s+goal|savings?\s+goal|target\s+(?:is|of)|bachana\s+(?:hai|chahta|chahti|chahiye)|bachane\s+(?:hai|hain|ka|ki))\b|बचाना\s+(है|चाहता|चाहती|चाहिए)|बचाने\s+(हैं|है|का|की)|ಉಳಿಸಬೇಕು|ಉಳಿಸ್ಬೇಕು|சேமிக்கணும்|சேமிக்க\s+வேண்டும்|దాచాలి|దాచుకోవాలి/iu;
+/** Money already put aside: a deposit into savings. */
+const SAVE_DONE_RE =
+  /\b(saved|have\s+saved|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?)|bacha(?:ya|ye|yi)|daal(?:a|e|i|diya|diye))\b|बचाए|बचाया|बचाई|डाले|डाला|ಉಳಿಸಿದೆ|சேமித்தேன்|దాచాను/iu;
+/** A date ahead ("by month end", "before Diwali", "in 2 months", "tak") marks a plan. */
+/** Words that say when money is to be paid back or paid ("pay within 3 days", "wapas dena hai"). */
+const WHEN_TO_PAY_RE =
+  /\b(pay|paying|return|returning|repay|give\s+(?:it\s+)?back|pay\s+(?:it\s+)?back|due|by|within|before|till|until|wapas|vapas|lautana|lautani|chukana|chukani|dena|deni|dene|tak)\b|वापस|लौटाना|चुकाना|देना|तक/i;
+
+/** A number that is part of a time span ("3 days", "2 hafte", "3 दिन"), so not an amount. */
+const TIME_SPAN_NUM_RE = /\b\d{1,2}\s*(?:days?|weeks?|months?|din|dino|dinon|hafte|hafta|hafton|mahine|mahina|mahino)\b|\d{1,2}\s*(?:दिन|हफ्ते|हफ़्ते|महीने)/giu;
+
+const BY_WHEN_RE = /\b(by|before|till|until|within|tak)\b|तक/i;
 
 const PAYOUT_RE =
   /\b(will pay me|will give me|will send me|will get|will receive|going to get|to receive|payout|pending payment|payment (is )?(coming|due)|money (is )?coming|is coming|expected|aane wale|aane wala|milega|milenge)\b|आने वाले|आने वाला|मिलेगा|मिलेंगे|ಬರಬೇಕು|ಬರುತ್ತೆ|ಸಿಗುತ್ತೆ|வர வேண்டும்|வரும்|கிடைக்கும்|రావాలి|వస్తుంది|వస్తాయి/i;
@@ -233,6 +271,18 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
 
   for (const clause of splitClauses(trimmed)) {
     const amt = paiseOf(extractAmount(clause));
+    // "…and I need to pay within 3 days" / "3 din mein wapas dena hai": a clause with no amount that
+    // only says when to pay gives its date to the udhaar or bill just before it in this sentence.
+    // ("3 days" is a time, not ₹3.)
+    const amtOutsideSpan = paiseOf(extractAmount(clause.replace(TIME_SPAN_NUM_RE, " ")));
+    if (amtOutsideSpan === null && WHEN_TO_PAY_RE.test(clause) && !detectBillSetup(clause, todayISO)) {
+      const when = detectDueDate(clause, todayISO);
+      const prev = actions[actions.length - 1];
+      if (when && prev && (prev.kind === "udhaar" || prev.kind === "bill") && !prev.dueDate) {
+        prev.dueDate = when;
+        continue;
+      }
+    }
     // A bill inside a longer sentence ("earned 1200, petrol 200, rent 3000 is due on the 5th").
     const clauseBill = detectBillSetup(clause, todayISO);
     if (clauseBill) {
@@ -261,7 +311,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
             ? readPersonName(mv.counterparty.replace(/^your\s+/, ""))
             : subject && !NAME_STOP.has(subject.toLowerCase())
               ? titleCase(subject)
-              : null;
+              : hinglishPerson(clause);
       if (mv.kind === "lent" || mv.kind === "borrowed" || mv.kind === "debt_unclear") {
         const unclearDir = mv.kind === "debt_unclear" ? (GAVE_RE.test(clause) && !TOOK_RE.test(clause) ? "they_owe" : TOOK_RE.test(clause) && !GAVE_RE.test(clause) ? "you_owe" : null) : null;
         actions.push({
@@ -297,6 +347,15 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
       for (const v of [cash.cash, cash.bank]) if (v) usedAmounts.push(v);
       continue;
     }
+    // A plan to save ("I want to save 400 by month end", "save 400 for shoes by month end") is a new
+    // goal; it is never recorded as money already saved.
+    const done = SAVE_DONE_RE.test(clause);
+    const datedPlan = SAVING_RE.test(clause) && !done && BY_WHEN_RE.test(clause) && detectDueDate(clause, todayISO) !== null;
+    if (!done && (SAVE_PLAN_RE.test(clause) || datedPlan)) {
+      actions.push({ kind: "wish", id: newId(), title: readWishTitle(clause), targetPaise: amt, targetDate: detectDueDate(clause, todayISO), heard: clause });
+      if (amt) usedAmounts.push(amt);
+      continue;
+    }
     if (WISH_NEW_RE.test(clause) && !/\b(saved|bachaya|bachaye)\b/i.test(clause)) {
       actions.push({ kind: "wish", id: newId(), title: readWishTitle(clause), targetPaise: amt, targetDate: detectDueDate(clause, todayISO), heard: clause });
       if (amt) usedAmounts.push(amt);
@@ -311,6 +370,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
         goalTitle: ctx.activeGoalTitle,
         newGoalTargetPaise: null,
         heard: clause,
+        ...(done ? {} : { intentUnclear: true }),
       });
       if (amt) usedAmounts.push(amt);
     }
@@ -335,6 +395,7 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
         if (!a.amountPaise) return { index: i, field: "amount" };
         break;
       case "saving":
+        if (a.intentUnclear) return { index: i, field: "saveIntent" };
         if (!a.amountPaise) return { index: i, field: "amount" };
         if (!a.goalId && !a.goalTitle) return { index: i, field: "goalTitle" };
         if (!a.goalId && !a.newGoalTargetPaise) return { index: i, field: "goalTarget" };
@@ -356,6 +417,10 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
         break;
       case "cash":
         if (a.cashPaise === null && a.bankPaise === null) return { index: i, field: "amount" };
+        break;
+      case "transfer":
+        if (!a.amountPaise) return { index: i, field: "amount" };
+        if (!a.from || !a.to) return { index: i, field: "transferDirection" };
         break;
       case "loan":
         if (!a.lenderName) return { index: i, field: "lender" };
@@ -408,6 +473,7 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       if (a.kind === "udhaar") return a.direction === "they_owe" ? `How much did you give ${a.person ?? "them"}?` : `How much did ${a.person ?? "they"} give you?`;
       if (a.kind === "repay") return a.direction === "repayment_in" ? `How much did ${a.person ?? "they"} pay you back?` : `How much did you pay ${a.person ?? "them"} back?`;
       if (a.kind === "payout") return "How much money is coming?";
+      if (a.kind === "transfer") return "How much did you move?";
       return "How much money?";
     case "goalTitle":
       return `What are you saving ${amt || "it"} for?`;
@@ -439,17 +505,23 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       return "When is the next kisht?";
     case "rateType":
       return "Is the rate flat or reducing? Dealers usually say flat, banks reducing.";
+    case "saveIntent":
+      return `${amt ? `${amt}: ` : ""}did you already put it aside, or do you want to save it?`;
+    case "transferDirection":
+      return `${amt ? `${amt}: ` : ""}did it go from bank to cash (like an ATM), or from cash into the bank?`;
   }
 }
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat" && field !== "rateType";
+  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
+  if (field === "transferDirection") return [{ label: "Bank → cash", value: "from bank to cash" }, { label: "Cash → bank", value: "from cash to bank" }];
+  if (field === "saveIntent") return [{ label: "Already saved", value: "already saved" }, { label: "Want to save", value: "want to save" }];
   if (field === "dueDate" || field === "expectedDate")
     return [{ label: "Today", value: "today" }, { label: "Tomorrow", value: "tomorrow" }, { label: "Next week", value: "next week" }];
   if (field === "wishDate") return [{ label: "In 1 month", value: "in 1 month" }, { label: "In 3 months", value: "in 3 months" }, { label: "No date", value: "no date" }];
@@ -533,6 +605,22 @@ export function applyActionAnswer(a: VoiceAction, field: ActionField, reply: str
 
 function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: string): VoiceAction | null {
   switch (field) {
+    case "transferDirection": {
+      if (a.kind !== "transfer") return null;
+      const dir = readTransferDirection(text);
+      return dir ? { ...a, from: dir.from, to: dir.to } : null;
+    }
+    case "saveIntent": {
+      if (a.kind !== "saving") return null;
+      const plan =
+        SAVE_PLAN_RE.test(text) ||
+        /\b(want|plan|goal|later|not yet|future|aage|baad mein)\b|chahta|chahti|बाद में|आगे|चाहता|चाहती|ಮುಂದೆ|இனிமேல்|ఇకపై/iu.test(text);
+      const saved =
+        /\b(already|saved|done|kept|put|pehle se|rakh diye)\b|bachaya|बचाया|बचाए|रख दिए|पहले से|ಈಗಾಗಲೇ|ಉಳಿಸಿದ್ದೇನೆ|ஏற்கனவே|சேமித்தேன்|ఇప్పటికే|దాచాను/iu.test(text);
+      if (plan === saved) return null;
+      if (saved) return { ...a, intentUnclear: false };
+      return { kind: "wish", id: a.id, title: a.goalTitle, targetPaise: a.amountPaise, targetDate: detectDueDate(a.heard, todayISO), heard: a.heard };
+    }
     case "direction": {
       if (a.kind !== "udhaar") return null;
       const gave = GAVE_RE.test(text);
@@ -695,6 +783,13 @@ export function describeAction(a: VoiceAction): { title: string; detail: string;
       ].filter(Boolean);
       return { title: a.title, detail: parts.join(" · "), amountPaise: k && a.kishtCount ? k * a.kishtCount : null, tone: "out" };
     }
+    case "transfer":
+      return {
+        title: a.from === "cash" ? "Cash put in bank" : a.from === "bank" ? "Cash taken out" : "Money moved",
+        detail: `${a.from && a.to ? `${a.from === "cash" ? "Cash" : "Bank / UPI"} → ${a.to === "cash" ? "cash" : "bank / UPI"}` : "Between your cash and bank"} · not income or spending`,
+        amountPaise: a.amountPaise,
+        tone: "neutral",
+      };
     case "cash":
       return {
         title: "Cash count",

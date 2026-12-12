@@ -13,6 +13,7 @@ import type {
   DebtSettlementEngineItem,
   ISODate,
   PeerDebtEngineItem,
+  Paise,
 } from "../types/contracts";
 import type { FinancialIntelligenceSnapshot } from "./financialIntelligence";
 
@@ -62,6 +63,8 @@ export interface AdvisorBriefing {
   dataConfidence: AdvisorConfidence;
   repeatedBorrowing: RepeatedBorrowingSignal;
   stabilityTrend: StabilityTrendSignal;
+  /** First safety-money goal (one week of usual spending) when there is none yet; null when costs are unknown. */
+  safetyGoalPaise?: Paise | null;
 }
 
 export interface AdvisorContextOptions {
@@ -399,6 +402,31 @@ export function buildAdvisorBriefing(
     debtPlan.recommendedDailySetAsidePaise > 0 &&
     debtPlan.recommendedDailySetAsidePaise <= safeToSpend;
 
+  // Udhaar already kept in full inside today's spend number: say so, instead of asking to set
+  // aside a separate daily amount the spend number does not know about.
+  const keptDebt = snapshot.safeToSpend?.breakdown?.debtKeptPaise ?? 0;
+  if (hasUrgentDebt && debtPlan && keptDebt >= debtPlan.totalOwedPaise) {
+    const first = debtPlan.obligations[0];
+    const who = first?.creditorName ?? "the person you owe";
+    // Home shows only the first sentence, so the date goes inside it.
+    const when = first?.dueDate
+      ? ` (due ${new Date(`${first.dueDate}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })})`
+      : "";
+    return {
+      morningSummary: `You have ${formatINR(confirmedCash)} available and ${formatINR(debtPlan.totalOwedPaise)} in outstanding debt.`,
+      overallStatus: debtPlan.overdueTotalPaise > 0 ? "attention" : "watch",
+      nextBestAction: `${formatINR(debtPlan.totalOwedPaise)} for ${who}${when} is already kept aside, so today's amount does not use it.`,
+      priorityCategory: "affordable_debt",
+      priorityReason: "Borrowed money is not yours to spend, so FLOVA keeps it until you pay it back.",
+      consequenceIfIgnored: "Spending it could leave you without the money when it is due.",
+      supportingFacts,
+      riskLevel: debtPlan.overdueTotalPaise > 0 ? "high" : "moderate",
+      dataConfidence,
+      repeatedBorrowing,
+      stabilityTrend,
+    };
+  }
+
   if (hasUrgentDebt && canAffordDebt && debtPlan) {
     const setAside = Math.min(
       debtPlan.recommendedDailySetAsidePaise,
@@ -440,8 +468,11 @@ export function buildAdvisorBriefing(
       morningSummary: `You have ${formatINR(confirmedCash)} available (${formatINR(safeToSpend)} Safe-to-Spend).`,
       overallStatus: "watch",
       nextBestAction: noCushionYet
-        ? "Set a small safety cushion in your profile so FLOVA can protect your low-income days."
+        ? dailyEssentials > 0
+          ? `Start safety money: a first goal of ${formatINR(dailyEssentials * 7)} (one week of your usual spending). Keep a little from each good day on Home.`
+          : "Start safety money: log a few days of spending so FLOVA can work out how much you need."
         : "Keep a small reserve from today's Safe-to-Spend to protect against a slower earning week.",
+      safetyGoalPaise: noCushionYet && dailyEssentials > 0 ? dailyEssentials * 7 : null,
       priorityCategory: "low_income_protection",
       priorityReason: bufferDip
         ? `Your projected balance dips into your safety cushion around ${snapshot.runway.firstBufferShortfallDate}.`
@@ -524,8 +555,11 @@ export function buildVoiceAdvisorGreeting(briefing: AdvisorBriefing | null): str
     }
     if (briefing.priorityCategory === "low_income_protection") {
       // This category also covers a weak week or falling earnings; say "no safety money" only when that is the reason.
-      if (briefing.nextBestAction.startsWith("Set a small safety cushion")) {
-        return "Your bills are fine, but you have no safety money for slow days yet. Would you like me to explain how to build some?";
+      if (briefing.nextBestAction.startsWith("Start safety money")) {
+        const goal = briefing.safetyGoalPaise;
+        return goal && goal > 0
+          ? `Your bills are fine, but you have no safety money for slow days yet. A good first goal is ${formatINR(goal)}, one week of your usual spending. Would you like me to explain how to build it?`
+          : "Your bills are fine, but you have no safety money for slow days yet. Would you like me to explain how to build some?";
       }
       return "Your bills are fine, but a slower week could make money tight. Would you like me to explain how to keep a small reserve?";
     }

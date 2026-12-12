@@ -4,19 +4,19 @@
 // InsightsScreen, MoneyScreen, and WishScreen.
 // =====================================================================
 
+import { buildSpendPlanInputs, type SpendPlanInputs } from "./spendPlanInputs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "../auth/useSession";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
 import { addDays } from "../engine";
 import { monthRange } from "../engine/monthSummary";
-import { listTransactions, loadRunwayInput } from "../services/data";
+import { listIncomeSince, listTransactions, loadRunwayInput } from "../services/data";
+import { SLOW_LOOKBACK_DAYS } from "../stability/slowPeriods";
 import { listGroupExpenses } from "../services/groupExpenses";
 import { listWishGoals } from "../services/wish";
-import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
-import type { IncomeSwingResult } from "../stability/incomeSwing";
 import { STABILITY_HISTORY_DAYS } from "../stability/useStabilityData";
-import { computeLeanWeekReservedPaise, learnSwingFromTransactions } from "../stability/weekPattern";
+import { computeLeanWeekReservedPaise } from "../stability/weekPattern";
 import type {
   GroupExpense,
   ISODate,
@@ -62,6 +62,8 @@ interface LoadedIntelligenceState {
   historyTransactions: Transaction[];
   /** Last 63 days of own transactions (Phase 4 income-swing learning). */
   stabilityTransactions: Transaction[];
+  /** Money coming in over ~13 months (light rows), for slow days, weeks of the month and months. */
+  incomeHistory: Transaction[];
   isPartialHistory: boolean;
   wishGoals: WishGoal[];
   localWish: Wish | null;
@@ -158,12 +160,13 @@ export function useFinancialIntelligence(
     const fetchTo = todayISO > monthTo ? todayISO : monthTo;
 
     try {
-      const [runwayInput, fetchedTransactions, wishGoals, groupExpenses] =
+      const [runwayInput, fetchedTransactions, wishGoals, groupExpenses, incomeHistory] =
         await Promise.all([
           loadRunwayInput(),
           listTransactions({ from: fetchFrom, to: fetchTo, limit: HISTORY_TX_LIMIT }),
           listWishGoals().catch(() => [] as WishGoal[]),
           listGroupExpenses().catch(() => [] as GroupExpense[]),
+          listIncomeSince(addDays(todayISO, -SLOW_LOOKBACK_DAYS)).catch(() => [] as Transaction[]),
         ]);
 
       const monthTransactions = fetchedTransactions.filter(
@@ -190,6 +193,7 @@ export function useFinancialIntelligence(
         monthTransactions,
         historyTransactions,
         stabilityTransactions,
+        incomeHistory,
         isPartialHistory,
         wishGoals,
         localWish,
@@ -217,26 +221,21 @@ export function useFinancialIntelligence(
     void load();
   }, [load, version]);
 
-  // Phase 4: protection days learned from real gaps between earning days. Only ever adds days
-  // to the work-profile default (engine deriveProtectionHorizon), capped at 18.
-  const incomeSwing = useMemo<IncomeSwingResult | null>(() => {
+  // Rhythm, goals, debt-due-soon and learned protection days: the same inputs everywhere.
+  const plan = useMemo<SpendPlanInputs | null>(() => {
     if (!loaded) return null;
-    const p = loaded.runwayInput.profile;
-    return learnSwingFromTransactions({
+    return buildSpendPlanInputs({
+      runwayInput: loaded.runwayInput,
       transactions: loaded.stabilityTransactions,
+      incomeHistory: loaded.incomeHistory.length > 0 ? loaded.incomeHistory : undefined,
+      wishGoals: loaded.wishGoals,
       todayISO: loaded.todayISO,
-      dailyEssentialCostPaise: (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0),
-      profileProtectionDays: deriveProtectionHorizon({
-        workProfile: p.workProfile,
-        incomeVariability: p.incomeVariability,
-      }),
     });
   }, [loaded]);
 
   const data = useMemo<FinancialIntelligenceSnapshot | null>(() => {
     if (!loaded || error) return null;
-    const effectiveReservedGoalsPaise =
-      options.explicitReservedGoalsPaise ?? computeLeanWeekReservedPaise(loaded.wishGoals);
+    const effectiveReservedGoalsPaise = options.explicitReservedGoalsPaise ?? plan?.explicitReservedGoalsPaise;
     return composeFinancialIntelligence({
       runwayInput: loaded.runwayInput,
       monthTransactions: loaded.monthTransactions,
@@ -250,12 +249,16 @@ export function useFinancialIntelligence(
       creditorNamesById: loaded.creditorNamesById,
       todayISO: loaded.todayISO,
       horizonDays: options.horizonDays,
-      conservativeFallbackDays:
-        options.conservativeFallbackDays ??
-        (incomeSwing?.status === "ready" ? incomeSwing.learnedProtectionDays : undefined),
+      conservativeFallbackDays: options.conservativeFallbackDays ?? plan?.conservativeFallbackDays,
+      expectedNextInflow: plan?.expectedNextInflow,
+      debtReserve: plan?.debtReserve,
+      billDailyShare: plan?.billDailyShare,
+      goalDailyPaise: options.explicitReservedGoalsPaise === undefined ? plan?.goalDailyPaise : undefined,
+      goalRemainingPaise: plan?.goalRemainingPaise,
+      slowDayGaps: plan?.slowDayGaps,
     });
   }, [
-    incomeSwing,
+    plan,
     loaded,
     error,
     options.explicitReservedGoalsPaise,

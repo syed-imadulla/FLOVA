@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { paiseToInput } from "../app/moneyText";
 import { PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS } from "../app/profileLabels";
 import { useDataVersion } from "../data/DataVersionProvider";
-import { toPaiseOrNull } from "../lib/money";
+import { formatINR, toPaiseOrNull } from "../lib/money";
 import { parseOptionalRupees } from "../profile/parseRupees";
 import { useProfile } from "../profile/useProfile";
 import { IS_NATIVE_APP } from "../native/platform";
@@ -39,6 +39,7 @@ export function ProfileScreen() {
   const [living, setLiving] = useState("");
   const [workCost, setWorkCost] = useState("");
   const [cushion, setCushion] = useState("");
+  const [essentialsSource, setEssentialsSource] = useState<"auto" | "mine">("auto");
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
@@ -54,7 +55,14 @@ export function ProfileScreen() {
     setLiving(paiseToInput(toPaiseOrNull(profile.daily_living_estimate)));
     setWorkCost(paiseToInput(toPaiseOrNull(profile.daily_work_estimate)));
     setCushion(paiseToInput(toPaiseOrNull(profile.safe_runway_buffer)));
+    setEssentialsSource(profile.essentials_source === "mine" ? "mine" : "auto");
   }, [profile]);
+
+  // Learned from the person's own entries; only present once the learning columns exist.
+  const canLearn = !!profile && "essentials_source" in profile;
+  const learnedLiving = toPaiseOrNull(profile?.learned_daily_living ?? null);
+  const learnedWork = toPaiseOrNull(profile?.learned_daily_work ?? null);
+  const learnedReady = learnedLiving !== null || learnedWork !== null;
 
   /** After the person describes their work, pick the nearest work type (they can still change it). */
   async function readWorkWords() {
@@ -93,6 +101,7 @@ export function ProfileScreen() {
         daily_living_estimate: l.paise,
         daily_work_estimate: w.paise,
         safe_runway_buffer: c.paise,
+        ...(canLearn ? { essentials_source: essentialsSource } : {}),
       });
       bump();
       setMsg({ tone: "success", text: "Saved" });
@@ -215,7 +224,7 @@ export function ProfileScreen() {
       <Card className="p-4 space-y-5">
         <AmountQuestion
           question="How much do you spend at home each day?"
-          hint="Food, rent, family. Leave empty if unsure."
+          hint="Food, rent, family. Leave empty if unsure: FLOVA learns it from your entries."
           value={living}
           onChange={setLiving}
           error={errs.living}
@@ -227,6 +236,30 @@ export function ProfileScreen() {
           onChange={setWorkCost}
           error={errs.work}
         />
+        {canLearn ? (
+          learnedReady ? (
+            <div className="rounded-[16px] bg-brand-50 px-3.5 py-3 space-y-2.5">
+              <p className="text-[14px] text-ink">
+                From your entries{profile?.learned_days ? ` (last ${profile.learned_days} days)` : ""}: about{" "}
+                <b className="font-display tabular-nums">{formatINR(learnedLiving ?? 0)}</b> a day at home and{" "}
+                <b className="font-display tabular-nums">{formatINR(learnedWork ?? 0)}</b> on work.
+              </p>
+              <p className="text-[13px] text-ink-muted">Which should FLOVA use for your plans?</p>
+              <ChoicePills
+                options={[
+                  { value: "auto", label: "What FLOVA learned" },
+                  { value: "mine", label: "My numbers above" },
+                ]}
+                value={essentialsSource}
+                onChange={(v) => setEssentialsSource(v === "mine" ? "mine" : "auto")}
+              />
+            </div>
+          ) : (
+            <p className="text-[13px] text-ink-muted">
+              FLOVA is learning from your entries. After 2 weeks it will show what you really spend each day.
+            </p>
+          )
+        ) : null}
         <AmountQuestion
           question="How much do you want to always keep safe?"
           hint="For emergencies. FLOVA warns you before you touch it."

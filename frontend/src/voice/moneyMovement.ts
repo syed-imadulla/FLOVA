@@ -57,12 +57,12 @@ const RULES: Rule[] = [
   },
   {
     kind: "borrowed",
-    re: /\bborrow(ed)?\b|\b(took|taken|got)\s+(a\s+)?loan\b|\bloan\s+from\b|\b(udhaar|udhar|karz|karza|loan)\s+(liya|liye|li)\b/i,
+    re: /\bborrow(ed)?\b|\b(took|taken|got)\s+(out\s+)?(a\s+)?loan\b|\bloan\s+from\b|\b(udhaar|udhar|karz|karza|loan)\s+(liya|liye|li)\b/i,
     words: ["उधार लिया", "उधार लिए", "उधार ली", "कर्ज लिया", "कर्ज़ लिया", "क़र्ज़ लिया", "लोन लिया", "ಸಾಲ ತಗೊಂಡೆ", "ಸಾಲ ತೆಗೆದುಕೊಂಡೆ", "ಸಾಲ ಪಡೆದೆ", "ಸಾಲ ತಗೊಂಡ", "అప్పు తీసుకున్నాను", "అప్పు చేశాను", "கடன் வாங்கினேன்", "കടം വാങ്ങി", "ادھار لیا", "قرض لیا"],
   },
   {
     kind: "transfer",
-    re: /\batm\b|\bcash\s+withdrawal\b|\bwithdr(ew|awn|aw)\b.*\b(cash|atm|bank|account)\b|\bdeposit(ed)?\b.*\b(bank|account)\b|\bfrom\s+(my\s+)?(bank|account|cash|wallet|upi)\b.*\bto\s+(my\s+)?(bank|account|cash|wallet|upi|pocket)\b|\bmoved\b.*\b(bank|cash|wallet|account)\b|\btransferred\b.*\bto\s+my\s+(own\s+)?(bank|account|wallet|cash)\b/i,
+    re: /\batm\b|\bcash\s+withdrawal\b|\bwithdr(ew|awn|aw)\b.*\b(cash|atm|bank|account)\b|\bdeposit(ed)?\b.*\b(bank|account)\b|\bfrom\s+(my\s+)?(bank|account|cash|wallet|upi)\b.*\bto\s+(my\s+)?(bank|account|cash|wallet|upi|pocket)\b|\bmoved\b.*\b(bank|cash|wallet|account)\b|\btransferred\b.*\bto\s+my\s+(own\s+)?(bank|account|wallet|cash)\b|\b(took|take|taken)\s+out\b(?!.*\bloan\b).*\b(bank|account|atm|upi)\b|\bcash(ed)?\s+out\b(?!.*\bloan\b).*\b(bank|account|upi|wallet)\b|\b(bank|account|khate|khaate|upi)\s+(se|say)\b.*\bnikal\w*|\bnikal\w*\b.*\b(bank|account|khate|khaate|upi)\s+(se|say)\b|\b(bank|account|khate|khaate)\s+(me|mein|main|mai|mei)\b.*\bjama\b|\bjama\b.*\b(bank|account|khate|khaate)\s+(me|mein|main|mai|mei)\b/i,
     words: ["एटीएम", "बैंक से निकाले", "बैंक से निकाला", "बैंक में जमा", "ಎಟಿಎಂ", "ಬ್ಯಾಂಕಿನಿಂದ ತೆಗೆದೆ", "ಡ್ರಾ ಮಾಡಿದೆ", "ఏటీఎం", "డ్రా చేశాను", "ஏடிஎம்", "എടിഎം", "اے ٹی ایم"],
   },
   {
@@ -80,7 +80,8 @@ const COUNTERPARTY_STOP = new Set([
 
 function readCounterparty(clause: string, kind: MoneyMovementKind): string | null {
   if (kind === "transfer") return null;
-  const prep = kind === "borrowed" || kind === "repaid_to_me" ? "from" : "to";
+  // Direction unknown ("took udhaar from Uday" / "gave udhaar to Ravi"): either word names the person.
+  const prep = kind === "borrowed" || kind === "repaid_to_me" ? "from" : kind === "debt_unclear" ? "(?:from|to)" : "to";
   const re = new RegExp(`\\b${prep}\\s+(my\\s+)?([a-z][a-z'-]{1,30})`, "i");
   const m = re.exec(clause);
   if (!m) return null;
@@ -181,4 +182,28 @@ export function describeMoneyMovements(movements: DetectedMoneyMovement[]): stri
 
 export function movementsNeedPeople(movements: DetectedMoneyMovement[]): boolean {
   return movements.some((m) => m.kind !== "transfer");
+}
+
+/**
+ * Which way money moved between the person's own cash and bank / UPI, only when the words say it:
+ * ATM / withdrew / nikale → bank to cash; deposit / jama → cash to bank; "from X to Y" as said.
+ * Null when it is not clear (the person is asked).
+ */
+export function readTransferDirection(clause: string): { from: "cash" | "bank"; to: "cash" | "bank" } | null {
+  const t = clause.toLowerCase();
+  const acct = (w: string): "cash" | "bank" | null =>
+    /^(cash|pocket|hand|wallet)$/.test(w) ? "cash" : /^(bank|account|upi|gpay|phonepe|paytm)$/.test(w) ? "bank" : null;
+  const ft = /\bfrom\s+(?:my\s+)?(\w+)\b.*?\b(?:to|into|in)\s+(?:my\s+)?(\w+)\b/.exec(t);
+  if (ft) {
+    const from = acct(ft[1]);
+    const to = acct(ft[2]);
+    if (from && to && from !== to) return { from, to };
+  }
+  const toBank = /\bdeposit(ed)?\b|\bjama\b|जमा|\b(put|moved|transferred|added)\b.*\b(in|into|to)\s+(my\s+)?(bank|account|upi)\b|ಜಮಾ|டெபாசிட்|డిపాజిట్/u.test(t);
+  const toCash =
+    /\batm\b|\bwithdr(ew|awn|aw|awal)\b|\bnikal(e|a|i|wa|waye)?\b|\btook out\b|\bcash out\b|एटीएम|निकाले|निकाला|निकाली|ಎಟಿಎಂ|ತೆಗೆದೆ|ಡ್ರಾ|ఏటీఎం|డ్రా|ஏடிஎம்|எடுத்தேன்|എടിഎം|اے ٹی ایم/u.test(t) ||
+    /\b(moved|transferred|took)\b.*\b(to|into|in)\s+(my\s+)?(cash|pocket|hand|wallet)\b/.test(t);
+  if (toCash && !toBank) return { from: "bank", to: "cash" };
+  if (toBank && !toCash) return { from: "cash", to: "bank" };
+  return null;
 }
