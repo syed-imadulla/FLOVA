@@ -192,10 +192,28 @@ export function detectDueDate(text: string, todayISO: string): string | null {
   }
 
   // 5. "end of the month", "in 3 days"
-  if (/\bend of (the )?month\b|\bmonth end\b/i.test(text)) return formatYMD(ty, tm, daysInMonth(ty, tm));
-  const mIn = /\bin (\d{1,2}) days?\b/i.exec(text);
+  if (
+    /\bend of (the |this )?month\b|\bmonth ?end\b|\bthis month\b|\bmahine ke (end|aakhir|ant)\b|\bmahina khatam\b/i.test(text) ||
+    /महीने के (अंत|आखिर|आख़िर|एंड)|महीने के खत्म|ತಿಂಗಳ ಕೊನೆ|மாத இறுதி|నెలాఖరు|నెల చివర/u.test(text)
+  ) {
+    return formatYMD(ty, tm, daysInMonth(ty, tm));
+  }
+  if (/\bnext month\b|अगले महीने/i.test(text)) {
+    const ny = tm === 12 ? ty + 1 : ty;
+    const nm = tm === 12 ? 1 : tm + 1;
+    return formatYMD(ny, nm, Math.min(td, daysInMonth(ny, nm)));
+  }
+  const mIn = /\bin (\d{1,2}) (days?|weeks?|months?)\b/i.exec(text);
   if (mIn) {
-    const dt = new Date(ty, tm - 1, td + Number(mIn[1]));
+    const n = Number(mIn[1]);
+    const unit = mIn[2].toLowerCase();
+    if (unit.startsWith("month")) {
+      const total = tm - 1 + n;
+      const ny = ty + Math.floor(total / 12);
+      const nm = (total % 12) + 1;
+      return formatYMD(ny, nm, Math.min(td, daysInMonth(ny, nm)));
+    }
+    const dt = new Date(ty, tm - 1, td + (unit.startsWith("week") ? n * 7 : n));
     return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
   }
 

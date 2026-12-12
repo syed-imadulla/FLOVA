@@ -29,6 +29,18 @@ export async function keepForSlowWeek(params: {
   return { goalId, amountPaise };
 }
 
+/** Creates the slow-week pot with its goal and nothing in it yet (money is only added when the person says they kept it). */
+export async function startSlowWeekPot(targetPaise: Paise): Promise<{ goalId: string }> {
+  if (!Number.isSafeInteger(targetPaise) || targetPaise <= 0) throw new Error("Goal must be greater than zero.");
+  const created = await createWishGoal({
+    title: L.slowWeekPotTitle.en,
+    targetAmountPaise: Math.max(targetPaise, 10000),
+    category: "lean_week",
+    targetDate: null,
+  });
+  return { goalId: created.id };
+}
+
 export async function useFromSlowWeek(params: {
   amountPaise: Paise;
   leanWeekGoal: WishGoal;

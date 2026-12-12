@@ -427,6 +427,9 @@ Follow these strict rules:
      - Leave these events out of "transactions". Keep any other real income or expense from the same utterance (e.g. in "Earned 900 and lent 300 to Ravi", return only the ₹900 income).
      - If nothing else remains, set entry_intent="unknown", transactions=[], transaction=null, clarification_required=true, and add the question "Is this a loan you took, a loan you gave, or money moved between your own accounts?".
      - EMI or instalment payments (e.g. "paid 2000 bike EMI") remain normal expenses.
+   - PAYMENT METHOD AND SOURCE OF MONEY (NEVER GUESS):
+     - "payment_method" is "cash", "upi" or "bank" ONLY when the user names it for that entry ("200 cash me diye", "paid by GPay", "PhonePe se", "300 UPI", "from my bank", "card se" = "bank"). Otherwise null. Do not infer it from the amount, the shop or the habit. In "spent 200 cash on food and 300 UPI on travel", the food entry is "cash" and the travel entry is "upi".
+     - "inflow_category" is only for income: "earned" when the user says they earned or were paid for work (salary, payout, delivery, client, tips, sold), "family_support" when family gave it ("papa ne diye", "from my father", "ghar se"), "pocket_money" for pocket money, "gift" for a gift or shagun. Otherwise null. Borrowed money is never income (see above).
    - If intent is "financial_query", DO NOT attempt to answer or calculate balances in the LLM. Set entry_intent="financial_query", populate financial_query.query_type ("runway_check", "balance_check", "payout_check", "commitment_check", "safe_to_spend", "wish_status", "slow_week_status", "debt_overview", "what_if", or "general"), and leave transaction=null. Use "slow_week_status" for questions like "am I ready for a slow week", "how is my buffer", "slow week money", or "agla hafta kam kamai hua toh". For "what_if" (e.g. "what if I have a 1000 emergency expense" or "what if payout is delayed 5 days"), populate financial_query.scenario_params with numeric values or null.
    - If the user wants to keep money for a slow week (e.g. "Keep 1000 for slow week", "slow week ke liye 500 rakh do", "buffer mein 1000 daal do"), set entry_intent="slow_week_keep", populate slow_week_action={ "action": "keep", "amount": <number in rupees> }, and leave transaction=null.
    - If the user wants to use money from their slow-week pot (e.g. "Use 500 from slow week money"), set entry_intent="slow_week_use", populate slow_week_action={ "action": "use", "amount": <number in rupees> }, and leave transaction=null.
@@ -445,6 +448,8 @@ Follow these strict rules:
       "category": string | null,
       "expense_type": "living" | "work" | null,
       "ownership": "mine" | "not_mine" | null,
+      "payment_method": "cash" | "upi" | "bank" | null,
+      "inflow_category": "earned" | "family_support" | "pocket_money" | "gift" | null,
       "date": "YYYY-MM-DD" | null,
       "description": string | null
     }
@@ -623,6 +628,17 @@ Follow these strict rules:
           expenseType: tx.type === "expense" && (tx.expense_type === "living" || tx.expense_type === "work") ? tx.expense_type : null,
           date: tx.date || todayIndiaISO(),
           ownership: tx.ownership === "not_mine" ? "not_mine" : "mine",
+          // Only the values the user said; anything else stays null and the app asks.
+          paymentMethod:
+            tx.payment_method === "cash" || tx.payment_method === "upi" || tx.payment_method === "bank" ? tx.payment_method : null,
+          inflowCategory:
+            tx.type === "income" &&
+            (tx.inflow_category === "earned" ||
+              tx.inflow_category === "family_support" ||
+              tx.inflow_category === "pocket_money" ||
+              tx.inflow_category === "gift")
+              ? tx.inflow_category
+              : null,
           confidence: typeof extraction.metadata.certainty === "number" ? extraction.metadata.certainty : 0.8,
           needsReview,
           missingFields,

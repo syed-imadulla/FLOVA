@@ -20,17 +20,27 @@ import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../st
 import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
-import { needsCheckinToday } from "../checkin/voiceCheckin";
+import { checkinReason, needsCheckinToday, type CheckinReason } from "../checkin/voiceCheckin";
 import { BigTile, ListenButton } from "../ui/flova";
 import { L } from "../ui/labels";
-import { Notice, Skeleton, cx, formatDay } from "../ui/kit";
+import { Notice, Sheet, Skeleton, cx, formatDay } from "../ui/kit";
+import { buildSpendExplanation } from "../app/spendExplanation";
+import { buildNextWeekOutlook, nextWeekLines } from "../stability/safetyPlan";
 import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsights, IconArrowDown, IconArrowUp, IconWish, IconShield, IconWallet } from "../ui/icons";
+
+
+const CHECKIN_WHY_TEXT: Record<CheckinReason, string> = {
+  first: "Tell FLOVA how much money you have now.",
+  stale: "It has been over 2 weeks. Count your cash and bank once.",
+  unmarked: "Some money is not marked cash or bank. Count once to fix it.",
+  negative: "Cash or bank looks below zero. Count once to fix it.",
+};
 
 export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
   const { bump } = useDataVersion();
-  const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
+  const { data: intel, rawInput, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
   const {
     transactions: stabilityTxs,
@@ -45,7 +55,6 @@ export function HomeScreen() {
   const weekMax = weekBars.reduce((m, b) => Math.max(m, b.inPaise), 0);
   const { wish } = useWish();
   const { checkin, loading: checkinLoading } = useLatestCheckin();
-  const showCheckinCard = !checkinLoading && needsCheckinToday(checkin?.checked_at, today);
 
   useEffect(() => {
     if (checkinLoading || todayActivity.loading) return;
@@ -57,9 +66,34 @@ export function HomeScreen() {
   }, [checkinLoading, checkin?.checked_at, todayActivity.loading, todayActivity.items, today]);
 
   const [activeSlide, setActiveSlide] = useState(0);
+  const [showWhy, setShowWhy] = useState(false);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const model = useMemo(() => buildHomeDashboardModel(intel), [intel]);
+  const spendWhy = useMemo(() => {
+    if (!model.spendBreakdown) return null;
+    const p = rawInput?.profile;
+    const usual = p && (p.dailyLivingEstimate !== null || p.dailyWorkEstimate !== null)
+      ? (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0)
+      : null;
+    const from = p?.essentialsFrom;
+    return buildSpendExplanation({
+      breakdown: model.spendBreakdown,
+      dailyAllowancePaise: model.dailyAllowancePaise,
+      usualDailyPaise: usual,
+      usualFrom: from && (from.living === "learned" || from.work === "learned") ? "learned" : usual !== null ? "stated" : null,
+    });
+  }, [model, rawInput]);
+  // Ask for a cash count only when the figures may have drifted, not every day.
+  const checkinWhy: CheckinReason | null = checkinLoading
+    ? null
+    : checkinReason({
+        checkedAt: checkin?.checked_at,
+        todayISO: today,
+        unallocatedDeltaPaise: model.unallocatedDeltaPaise,
+        cashPaise: model.cashBalancePaise,
+        bankPaise: model.bankBalancePaise,
+      });
 
   const runway = intel?.runway ?? null;
   const displayName = profile?.display_name?.trim() || "";
@@ -90,7 +124,7 @@ export function HomeScreen() {
     model.dailyAllowancePaise !== null ? L.spendToday : L.spendWeek;
   const heroListenText =
     heroAmountPaise !== null
-      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}`
+      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}${spendWhy?.slowDaysLine ? ` ${spendWhy.slowDaysLine}` : ""}`
       : "";
 
   const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
@@ -131,8 +165,10 @@ export function HomeScreen() {
     () => sumKeptThisWeekPaise(wishGoals, today),
     [wishGoals, today]
   );
-  const dailyEssentialCostPaise =
-    toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
+  // Effective daily costs (learned from entries once ready, else the onboarding answer).
+  const dailyEssentialCostPaise = rawInput
+    ? (rawInput.profile.dailyLivingEstimate ?? 0) + (rawInput.profile.dailyWorkEstimate ?? 0)
+    : toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
 
   const profileProtectionDays = deriveProtectionHorizon({
     workProfile: profile?.work_profile ?? undefined,
@@ -315,6 +351,15 @@ export function HomeScreen() {
                           Money lasts {runwayDays} {runwayDays === 1 ? "day" : "days"}
                         </span>
                       ) : null}
+                      {spendWhy ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowWhy(true)}
+                          className="text-[14px] font-semibold text-brand-700 underline underline-offset-2 min-h-[40px] px-1"
+                        >
+                          Why this amount?
+                        </button>
+                      ) : null}
                       <ListenButton text={heroListenText} lang={userLang} label="Listen" className="ml-auto" />
                     </div>
                   ) : null}
@@ -437,10 +482,32 @@ export function HomeScreen() {
         )}
       </div>
 
+      <Sheet open={showWhy && !!spendWhy} onClose={() => setShowWhy(false)} title="How is this worked out?">
+        {spendWhy ? (
+          <div className="space-y-3">
+            <div className="rounded-[18px] border-[1.5px] border-line divide-y divide-line">
+              {spendWhy.rows.map((r) => (
+                <div key={r.label} className={cx("flex items-center justify-between gap-3 px-3.5 py-2.5 text-[15px]", r.kind === "total" && "font-bold")}>
+                  <span className="text-ink">{r.label}</span>
+                  <span className="font-display tabular-nums text-ink shrink-0">
+                    {r.kind === "minus" ? "− " : ""}
+                    {formatINR(r.amountPaise)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="text-[15px] text-ink">{spendWhy.daysLine}</p>
+            {spendWhy.slowDaysLine ? <p className="text-[15px] text-ink">{spendWhy.slowDaysLine}</p> : null}
+            {spendWhy.usualLine ? <p className="text-[15px] text-ink">{spendWhy.usualLine}</p> : null}
+            {spendWhy.debtLaterLine ? <p className="text-[14px] text-ink-muted">{spendWhy.debtLaterLine}</p> : null}
+          </div>
+        ) : null}
+      </Sheet>
+
       {/* Main body below band */}
       <div className="relative px-[18px] pt-6 pb-6 space-y-4">
-        {/* Daily check-in by voice: opens a short spoken cash count. */}
-        {showCheckinCard && heroAmountPaise !== null ? (
+        {/* Cash count by voice, offered only when cash/bank may have drifted. */}
+        {checkinWhy && heroAmountPaise !== null ? (
           <Link
             to="/checkin/voice"
             className="flex items-center gap-3.5 rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 active:scale-[0.99]"
@@ -450,10 +517,19 @@ export function HomeScreen() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[17px] font-bold text-ink">Check in by voice</span>
-              <span className="block text-[14px] text-ink-muted">{checkin ? "Count today's money. It takes 20 seconds." : "Tell FLOVA how much money you have now."}</span>
+              <span className="block text-[14px] text-ink-muted">{CHECKIN_WHY_TEXT[checkinWhy]}</span>
             </span>
             <IconChevronRight size={20} className="text-ink-muted shrink-0" />
           </Link>
+        ) : null}
+        {/* Next week: what a usual and a slow week bring, and what to keep (only for people who earn). */}
+        {weekPattern.weeksLearned > 0 || weekPattern.thisWeekEarnedPaise > 0 ? (
+          <div data-testid="next-week" className="rounded-[22px] bg-white border-[1.5px] border-line px-4 py-3.5">
+            <h2 className="font-display text-[17px] font-bold text-ink">Next week</h2>
+            {nextWeekLines(buildNextWeekOutlook(weekPattern, slowWeekPotBalancePaise), formatINR).map((line) => (
+              <p key={line} className="text-[14.5px] text-ink leading-snug mt-1">{line}</p>
+            ))}
+          </div>
         ) : null}
         {/* Useful for you */}
         <div>

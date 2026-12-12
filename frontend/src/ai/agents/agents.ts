@@ -210,8 +210,26 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       money(A, "save.bills_before_pay", "Bills due before your next expected pay", d.upcomingCommitmentsUntilIncomePaise),
       date(A, "save.next_pay_date", "Date of your next expected pay", d.nextExpectedIncomeDate)
     );
+    const slow = ctx.snapshot?.safeToSpend?.breakdown;
+    if (slow && slow.slowDaysPaise > 0) {
+      facts.push(
+        money(A, "save.slow_days_kept", "Kept aside today for slow days coming up", slow.slowDaysPaise),
+        text(A, "save.slow_days_why", "Which coming days are usually slow for you", slow.slowDayReasons.join(", ") || "some days ahead")
+      );
+    }
   } else {
-    missing.push("A balance check-in is needed to know how much money you can use.");
+    missing.push("A balance check-in is needed only for how much you can spend today; saving advice below works without it.");
+  }
+
+  // Usual daily spending: learned from entries once ready, else the person's own answer.
+  const prof = ctx.runwayInput?.profile;
+  if (prof && (prof.dailyLivingEstimate !== null || prof.dailyWorkEstimate !== null)) {
+    const usual = (prof.dailyLivingEstimate ?? 0) + (prof.dailyWorkEstimate ?? 0);
+    const learned = prof.essentialsFrom?.living === "learned" || prof.essentialsFrom?.work === "learned";
+    facts.push(
+      money(A, "save.usual_daily", learned ? "What you usually spend a day (learned from your entries)" : "What you said you spend a day", usual),
+      money(A, "save.usual_week", "What a week of your usual spending costs", usual * 7)
+    );
   }
 
   const w = executeFinancialTool("get_wish_status", {}, toolCtx(ctx));
@@ -259,9 +277,17 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
   if (sw.ok && sw.status !== "unavailable") {
     const d = sw.data as SlowWeekStatusToolData;
     facts.push(
-      money(A, "save.slow_week.saved", "Slow-week money saved", d.savedPaise),
+      money(A, "save.slow_week.saved", "Safety money (slow-week money) saved", d.savedPaise),
       num(A, "save.slow_week.cover_days", "Days slow-week money covers", "days", d.coverDays),
-      money(A, "save.slow_week.target", "One week of essential costs", d.targetPaise),
+      d.safetyGoalPaise ? money(A, "save.slow_week.target", "Safety money goal for slow weeks", d.safetyGoalPaise) : null,
+      d.safetyGoalDays ? num(A, "save.slow_week.goal_days", "Safety money goal in days of usual spending", "days", d.safetyGoalDays) : null,
+      d.keepPerEarningDayPaise ? money(A, "save.slow_week.keep_per_day", "Keep this aside on each day you earn to build safety money", d.keepPerEarningDayPaise) : null,
+      d.weeksToSafetyGoal ? num(A, "save.slow_week.weeks_to_goal", "Weeks to reach the safety money goal at that pace", "count", d.weeksToSafetyGoal) : null,
+      d.keepForSlowWeekPaise ? money(A, "save.slow_week.keep_this_week", "Keep this from this week to cover a slow week", d.keepForSlowWeekPaise) : null,
+      d.slowWeekEarnedPaise !== undefined ? money(A, "save.slow_week.slow_week", "A slow week usually brings", d.slowWeekEarnedPaise) : null,
+      d.status === "learning" && d.weeksLearned !== undefined
+        ? text(A, "save.slow_week.learning", "Learning your weeks", `${d.weeksLearned} of ${d.weeksNeeded ?? 3} weeks learned`)
+        : null,
       num(A, "save.slow_week.percent", "Percent of one week saved", "percent", d.percentReached),
       money(A, "save.slow_week.normal_week", "Normal weekly earnings", d.normalWeekPaise),
       money(A, "save.slow_week.this_week", "Earned this week so far", d.thisWeekEarnedPaise)

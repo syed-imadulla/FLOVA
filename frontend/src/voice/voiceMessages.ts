@@ -196,8 +196,62 @@ export function batchSavedLine(lang: string, count: number): string {
 }
 
 /** Follow-up for one entry of a spoken list: what it was for, or home vs work. Never guessed for the user. */
-export function batchAskLine(lang: string, field: "category" | "expenseType", amountPaise: Paise, label: string): string {
+export function batchAskLine(
+  lang: string,
+  field: "category" | "expenseType" | "bill" | "inflowCategory" | "paymentMethod",
+  amountPaise: Paise,
+  label: string,
+  isIncome = false
+): string {
   const x = fmtAmount(amountPaise);
+  if (field === "bill") {
+    switch (lang) {
+      case "hinglish":
+        return `${x}: kya ye aapka ${label} bill hai? Haan bolo to bill paid ho jayega.`;
+      case "hi":
+        return `${x}: क्या यह आपका ${label} बिल है? हाँ बोलें तो बिल चुका हुआ माना जाएगा।`;
+      case "kn":
+        return `${x}: ಇದು ನಿಮ್ಮ ${label} ಬಿಲ್ಲಾ? ಹೌದು ಎಂದರೆ ಬಿಲ್ ಕಟ್ಟಿದೆ ಎಂದು ಗುರುತಿಸುತ್ತೇನೆ.`;
+      case "ta":
+        return `${x}: இது உங்கள் ${label} பில்லா? ஆமாம் என்றால் பில் கட்டியதாக குறிப்பேன்.`;
+      case "te":
+        return `${x}: ఇది మీ ${label} బిల్లా? అవును అంటే బిల్ కట్టినట్టు గుర్తిస్తాను.`;
+      default:
+        return `${x}: is this your ${label} bill? Say yes and I'll mark it paid.`;
+    }
+  }
+  if (field === "paymentMethod") {
+    switch (lang) {
+      case "hinglish":
+        return isIncome ? `${x} cash mein mile ya UPI / bank mein?` : `${x} cash se diye ya UPI / bank se?`;
+      case "hi":
+        return isIncome ? `${x} कैश में मिले या UPI / बैंक में?` : `${x} कैश से दिए या UPI / बैंक से?`;
+      case "kn":
+        return isIncome ? `${x} ಕ್ಯಾಶ್ ಆಗಿ ಸಿಕ್ತಾ, UPI / ಬ್ಯಾಂಕ್‌ಗೆ ಬಂತಾ?` : `${x} ಕ್ಯಾಶ್ ಕೊಟ್ರಾ, UPI / ಬ್ಯಾಂಕ್‌ನಿಂದಾ?`;
+      case "ta":
+        return isIncome ? `${x} கேஷாக கிடைத்ததா, UPI / வங்கியிலா?` : `${x} கேஷாக கொடுத்தீர்களா, UPI / வங்கியிலிருந்தா?`;
+      case "te":
+        return isIncome ? `${x} క్యాష్‌గా వచ్చిందా, UPI / బ్యాంక్‌లోనా?` : `${x} క్యాష్‌గా ఇచ్చారా, UPI / బ్యాంక్ నుంచా?`;
+      default:
+        return isIncome ? `Did the ${x} come as cash, or into UPI / bank?` : `Did you pay the ${x} in cash, or by UPI / bank?`;
+    }
+  }
+  if (field === "inflowCategory") {
+    switch (lang) {
+      case "hinglish":
+        return `${x}: aapne kamaye, ya kisi ne diye (jaise ghar se)?`;
+      case "hi":
+        return `${x}: आपने कमाए, या किसी ने दिए (जैसे घर से)?`;
+      case "kn":
+        return `${x}: ನೀವು ಸಂಪಾದಿಸಿದ್ದಾ, ಅಥವಾ ಯಾರಾದರೂ ಕೊಟ್ಟಿದ್ದಾ (ಮನೆಯಿಂದ)?`;
+      case "ta":
+        return `${x}: நீங்கள் சம்பாதித்ததா, அல்லது யாராவது கொடுத்ததா (வீட்டிலிருந்து)?`;
+      case "te":
+        return `${x}: మీరు సంపాదించారా, లేక ఎవరైనా ఇచ్చారా (ఇంటి నుంచి)?`;
+      default:
+        return `${x}: did you earn it, or did someone give it to you (like family)?`;
+    }
+  }
   if (field === "category") {
     switch (lang) {
       case "hinglish":

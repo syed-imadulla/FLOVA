@@ -106,10 +106,9 @@ export function TransactionForm({
   onCancel?: () => void;
   cancelLabel?: string;
 }) {
-  const [d, setD] = useState<TxDraft>(() => ({
-    ...initial,
-    paymentMethod: initial.paymentMethod || (!aiNote ? readLastPaymentMethod() : ""),
-  }));
+  // Never pre-pick a method: the last one used is only shown as a hint, the person taps to choose.
+  const [d, setD] = useState<TxDraft>(() => ({ ...initial, paymentMethod: initial.paymentMethod || "" }));
+  const [lastMethod] = useState<PaymentMethod | "">(() => (aiNote ? "" : readLastPaymentMethod()));
   const [showMoreDetails, setShowMoreDetails] = useState<boolean>(
     () => initial.ownership === "not_mine" || initial.date !== todayLocalISO() || Boolean(initial.note.trim())
   );
@@ -258,7 +257,10 @@ export function TransactionForm({
         ) : null}
 
         <div className="space-y-1.5">
-          <p className="text-[13px] font-semibold text-ink-soft">Payment method (optional)</p>
+          <p className="text-[13px] font-semibold text-ink-soft">
+            {d.type === "income" ? "Came as cash, or into UPI / bank?" : "Paid by cash, or UPI / bank?"}
+            <span className="font-normal text-ink-muted"> Keeps your cash and bank right.</span>
+          </p>
           <div className="grid grid-cols-3 gap-2">
             {PAYMENT_METHOD_OPTIONS.map((m) => {
               const active = d.paymentMethod === m.value;
@@ -279,6 +281,11 @@ export function TransactionForm({
               );
             })}
           </div>
+          {!d.paymentMethod && lastMethod ? (
+            <p className="text-[12px] text-ink-muted">
+              Last time: {PAYMENT_METHOD_OPTIONS.find((o) => o.value === lastMethod)?.label ?? lastMethod}
+            </p>
+          ) : null}
         </div>
 
         <div className="pt-1 border-t border-line space-y-3">

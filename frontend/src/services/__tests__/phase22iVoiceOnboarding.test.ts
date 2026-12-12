@@ -83,4 +83,29 @@ describe("Phase 22i: skip said anywhere in the reply", () => {
     assert.ok(isSkip("not sure"));
     assert.ok(!isSkip("about 500"));
   });
+
+  it("reads 'everyday' as one word, hyphenated, and Hinglish daily words", () => {
+    for (const said of ["everyday", "Everyday.", "every-day", "I get paid everyday", "har din", "roz ka paisa", "daily basis", "Every day."]) {
+      assert.equal(readPayout(said), "daily", said);
+    }
+  });
+
+  it("keeps per-job, weekly and monthly answers as they were", () => {
+    assert.equal(readPayout("after each order"), "per_job");
+    assert.equal(readPayout("per trip"), "per_job");
+    assert.equal(readPayout("after every job, every day"), "per_job");
+    assert.equal(readPayout("weekly"), "weekly");
+    assert.equal(readPayout("every week"), "weekly");
+    assert.equal(readPayout("monthly salary"), "milestone");
+  });
+
+  it("a daily word beats a loose 'trip' or 'after work'", () => {
+    assert.equal(readPayout("Every day after my trips"), "daily");
+    assert.equal(readPayout("I get paid every day after work"), "daily");
+  });
+
+  it("reads variability next to 'everyday'", () => {
+    assert.equal(readVariability("it changes everyday"), "variable");
+    assert.equal(readVariability("same everyday"), "regular");
+  });
 });

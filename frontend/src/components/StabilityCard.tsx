@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { formatINR } from "../lib/money";
 import { recordDebtSettlement } from "../services/peerDebts";
-import { keepForSlowWeek, useFromSlowWeek } from "../stability/slowWeekActions";
+import { keepForSlowWeek, startSlowWeekPot, useFromSlowWeek } from "../stability/slowWeekActions";
+import { buildSafetyMoneyPlan } from "../stability/safetyPlan";
 import type { DebtPaymentSuggestion, MonthDebtProgressResult } from "../stability/debtProgress";
 import type { WeekPatternResult } from "../stability/weekPattern";
 import type { ISODate, Paise, PeerDebt, WishGoal } from "../types/contracts";
@@ -99,6 +100,66 @@ export function StabilityCard({
     } finally {
       setSaving(false);
     }
+  };
+
+  const safety = buildSafetyMoneyPlan(pattern, potBalancePaise);
+
+  /** "Start safety money" (no pot yet) or "I kept ₹Y aside" (records what the person kept). */
+  const handleSafety = async (keptPaise: Paise | null) => {
+    if (saving || safety.status !== "plan") return;
+    setSaving(true);
+    setErrorMsg(null);
+    setFeedback(null);
+    try {
+      if (keptPaise && keptPaise > 0) {
+        await keepForSlowWeek({ amountPaise: keptPaise, leanWeekGoal, targetPaise: safety.targetPaise, note: "Kept for safety money" });
+        setFeedback(t(L.stabilityKeptDone).replace("{amount}", formatINR(keptPaise)));
+      } else {
+        await startSlowWeekPot(safety.targetPaise);
+        setFeedback(t(L.safetyStarted).replace("{amount}", formatINR(safety.targetPaise)));
+      }
+      await onUpdated();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not save right now.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Nothing kept yet: show the goal as an amount, with a concrete step.
+  const safetySlide = (state: string, extra?: string | null) => {
+    if (safety.status !== "plan") {
+      return slide(state, <p className="text-[14.5px] text-ink-muted leading-snug my-auto">{t(L.safetyNeedCosts)}</p>);
+    }
+    const perDay = safety.keepPerEarningDayPaise;
+    return slide(
+      state,
+      <>
+        <div>
+          <p className="font-display text-[19px] font-bold leading-tight text-ink">
+            {t(L.safetyGoal).replace("{amount}", formatINR(safety.targetPaise))}
+          </p>
+          <p className="text-[13px] text-ink-muted leading-snug">{t(L.safetyGoalDays).replace("{days}", String(safety.goalDays))}</p>
+          <p className="text-[13px] text-ink leading-snug line-clamp-2 mt-0.5">
+            {perDay !== null && safety.weeksToGoal !== null
+              ? t(L.safetyKeepPerDay).replace("{amount}", formatINR(perDay)).replace("{weeks}", String(safety.weeksToGoal))
+              : extra ?? t(L.safetyKeepGoodDays)}
+          </p>
+        </div>
+        {errorMsg ? <p className="text-[12px] text-terra-700 truncate">{errorMsg}</p> : null}
+        <div className="flex gap-2">
+          {perDay !== null ? (
+            <button type="button" disabled={saving} onClick={() => void handleSafety(perDay)} className={btnPrimary}>
+              {t(L.safetyKeptBtn).replace("{amount}", formatINR(perDay))}
+            </button>
+          ) : !leanWeekGoal ? (
+            <button type="button" disabled={saving} onClick={() => void handleSafety(null)} className={btnPrimary}>
+              {t(L.safetyStartBtn)}
+            </button>
+          ) : null}
+        </div>
+      </>
+    );
   };
 
   const handleUse = async () => {
@@ -262,11 +323,14 @@ export function StabilityCard({
   }
 
   if (pattern.status === "learning") {
+    if (potBalancePaise <= 0) return safetySlide("learning", t(L.stabilityLearning));
     return slide(
       "learning",
       <p className="text-[14.5px] text-ink-muted leading-snug my-auto">{t(L.stabilityLearning)}</p>
     );
   }
+
+  if (potBalancePaise <= 0) return safetySlide("progress");
 
   // Goal in days of costs: 7 while learning, 7–21 once the real swing is learned (Phase 4).
   const dailyCostPaise = Math.round(pattern.weeklyEssentialsPaise / 7);

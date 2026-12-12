@@ -5,6 +5,7 @@ import {
   EMPTY_CHECKIN,
   checkinQuestion,
   checkinSteps,
+  checkinReason,
   needsCheckinToday,
   nextCheckinStep,
   ownMoney,
@@ -92,6 +93,18 @@ describe("Phase 22j: voice check-in", () => {
     const now = new Date(2026, 11, 9, 10, 0).toISOString();
     assert.equal(needsCheckinToday(now, "2026-12-09"), false);
     assert.equal(needsCheckinToday(new Date(2026, 11, 8, 22, 0).toISOString(), "2026-12-09"), true);
+  });
+
+  it("asks for a cash count only when figures may have drifted, never back to back", () => {
+    const at = (d: number) => new Date(2026, 11, d, 10, 0).toISOString();
+    const today = "2026-12-20";
+    assert.equal(checkinReason({ checkedAt: null, todayISO: today }), "first");
+    assert.equal(checkinReason({ checkedAt: at(20), todayISO: today, unallocatedDeltaPaise: 500 }), null);
+    assert.equal(checkinReason({ checkedAt: at(19), todayISO: today, cashPaise: -100 }), null);
+    assert.equal(checkinReason({ checkedAt: at(15), todayISO: today, unallocatedDeltaPaise: 0, cashPaise: 100, bankPaise: 100 }), null);
+    assert.equal(checkinReason({ checkedAt: at(15), todayISO: today, unallocatedDeltaPaise: 10000 }), "unmarked");
+    assert.equal(checkinReason({ checkedAt: at(15), todayISO: today, cashPaise: -500, bankPaise: 1000 }), "negative");
+    assert.equal(checkinReason({ checkedAt: new Date(2026, 11, 5, 10, 0).toISOString(), todayISO: today }), "stale");
   });
 
   it("uses the saved voice language", () => {

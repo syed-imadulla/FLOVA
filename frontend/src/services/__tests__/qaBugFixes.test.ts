@@ -106,8 +106,13 @@ describe("QA-1: buildVoiceAdvisorGreeting matches watch priorityCategory", () =>
       "You have some money to pay back. Would you like me to explain a safe way to repay it?"
     );
     const lowInc = buildVoiceAdvisorGreeting(
-      watchBriefing("low_income_protection", "Set a small safety cushion in your profile so FLOVA can protect your low-income days.")
+      watchBriefing("low_income_protection", "Start safety money: log a few days of spending so FLOVA can work out how much you need.")
     );
+    const withGoal = buildVoiceAdvisorGreeting({
+      ...watchBriefing("low_income_protection", "Start safety money: a first goal of ₹700 (one week of your usual spending)."),
+      safetyGoalPaise: 70000,
+    });
+    assert.match(withGoal ?? "", /A good first goal is ₹700, one week of your usual spending/);
     // Weak week / falling earnings with a cushion already set: never claim there is no safety money.
     const slowWeek = buildVoiceAdvisorGreeting(
       watchBriefing("low_income_protection", "Keep a small reserve from today's Safe-to-Spend to protect against a slower earning week.")

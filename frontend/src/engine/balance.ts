@@ -20,6 +20,8 @@ export interface ConfirmedBalanceBreakdown {
   cashBalancePaise: number;
   bankBalancePaise: number;
   unallocatedDeltaPaise: number;
+  /** Net moved into cash from bank / UPI since the check-in (negative: into bank). Total unchanged. */
+  transferredToCashPaise?: number;
   confirmedIncomePaise: Paise;
   earnedIncomePaise?: Paise;
   nonEarnedInflowPaise?: Paise;
@@ -186,6 +188,31 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
     }
   }
 
+  // Own cash <-> bank moves (ATM withdrawal, cash deposit) since the check-in: the split changes,
+  // the total never does, and they are neither income nor spending. Same time gate as transactions.
+  let transferredToCash = 0;
+  if (Array.isArray(input.moneyTransfers)) {
+    const seenTransfers = new Set<string>();
+    for (const m of input.moneyTransfers) {
+      if (seenTransfers.has(m.id)) continue;
+      seenTransfers.add(m.id);
+      const validAccounts = (m.from === "cash" || m.from === "bank") && (m.to === "cash" || m.to === "bank") && m.from !== m.to;
+      if (!validAccounts || !Number.isInteger(m.amount) || m.amount <= 0) {
+        return {
+          status: "INVALID_INPUT",
+          confirmedBalancePaise: null,
+          custodialOwedPaise: null,
+          reason: `Invalid money transfer ${m.id}: it needs an amount above zero and two different places (cash, bank).`,
+        };
+      }
+      if (!isAfterTimestamp(m.createdAt, checkedAt) || m.date < checkinLocalDate) continue;
+      const toCash = m.to === "cash" ? m.amount : -m.amount;
+      transferredToCash = safeAdd(transferredToCash, toCash);
+      cashDelta = safeAdd(cashDelta, toCash);
+      bankDelta = safeSub(bankDelta, toCash);
+    }
+  }
+
   // Integrate peer debt cash movements (borrowed, lent, repayments) created AFTER latest check-in.
   // Single source of truth: these are never duplicated in transactions.
   let peerLiabilityPaise: Paise = 0;
@@ -244,6 +271,7 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
       cashBalancePaise: safeAdd(cash, cashDelta),
       bankBalancePaise: safeAdd(bank, bankDelta),
       unallocatedDeltaPaise: unallocatedDelta,
+      transferredToCashPaise: transferredToCash,
       confirmedIncomePaise: confirmedIncome,
       earnedIncomePaise: earnedIncome,
       nonEarnedInflowPaise: nonEarnedInflow,

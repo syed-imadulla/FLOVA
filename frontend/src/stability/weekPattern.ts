@@ -74,6 +74,11 @@ export interface WeekPatternResult {
   targetPaise: Paise;
   /** Phase 4: how much income really swings, and the protection days learned from it. */
   swing: IncomeSwingResult;
+  /** Completed weeks with earnings so far (learning needs MIN_COMPLETED_WEEKS). */
+  weeksLearned: number;
+  weeksNeeded: number;
+  /** Average days with earnings per completed week (0 when none yet). */
+  earningDaysPerWeek: number;
   /** Plain-language English reasons for each number. */
   reasons: WeekPatternReasons;
 }
@@ -166,6 +171,96 @@ export function bucketEarnedIncome(transactions: StabilityTx[], todayInput: ISOD
   }
 
   return { completedWeekTotalsPaise, thisWeekEarnedPaise, earningDatesISO: [...earningDates] };
+}
+
+// ---------- Inflow rhythm: "when does money usually come?" ----------
+
+/** Days of history the rhythm looks at. */
+const RHYTHM_LOOKBACK_DAYS = 56;
+/** Days with money coming in before history replaces the onboarding answer. */
+const RHYTHM_MIN_INFLOW_DAYS = 4;
+/** Regular money that pays for daily life: earnings, family support and pocket money (not one-off gifts). */
+const RHYTHM_INFLOWS = new Set<string>(["earned", "family_support", "pocket_money"]);
+
+export interface InflowRhythm {
+  /** Usual days between money coming in; null when neither history nor the answer says. */
+  typicalGapDays: number | null;
+  /** "history" = learned from entries, "answer" = the onboarding payout answer, null = unknown. */
+  source: "history" | "answer" | null;
+  lastInflowISO: ISODate | null;
+  /** Expected date of the next inflow (an expectation, never money). Null when unknown. */
+  nextExpectedISO: ISODate | null;
+  /** Days from today to nextExpectedISO (0 = today). */
+  daysUntilNext: number | null;
+  /** Money is later than usual: the expected date has passed with nothing in. */
+  overdue: boolean;
+  inflowDays: number;
+}
+
+/** Starting guess from "How do you get paid?". Per job / milestone / variable give no date. */
+function payoutAnswerGapDays(payoutPattern: string | null | undefined): number | null {
+  if (payoutPattern === "daily") return 1;
+  if (payoutPattern === "weekly") return 7;
+  return null;
+}
+
+/**
+ * Learns how often own money arrives (median gap between days with earnings, family support or
+ * pocket money over the last 8 weeks). Until there are 4 such days, the payout answer from
+ * onboarding is the starting guess. Only dates are learned; expected money is never counted as cash.
+ */
+export function learnInflowRhythm(params: {
+  transactions: StabilityTx[];
+  todayISO: ISODate;
+  payoutPattern?: string | null;
+}): InflowRhythm {
+  const todayISO = params.todayISO.slice(0, 10);
+  const earliest = shiftISODateUTC(todayISO, -RHYTHM_LOOKBACK_DAYS);
+  const dates = new Set<ISODate>();
+  for (const tx of params.transactions) {
+    if (tx.type !== "income" || tx.ownership === "not_mine") continue;
+    if (tx.kind === "checkin" || tx.kind === "expected_payout") continue;
+    const cat = tx.inflowCategory ?? tx.inflow_category ?? "earned";
+    if (!RHYTHM_INFLOWS.has(cat)) continue;
+    const d = txDateISO(tx);
+    if (!d || d > todayISO || d < earliest) continue;
+    if (txAmountPaise(tx) <= 0) continue;
+    dates.add(d);
+  }
+  const sorted = [...dates].sort();
+  const lastInflowISO = sorted.length > 0 ? sorted[sorted.length - 1] : null;
+
+  let typicalGapDays: number | null = null;
+  let source: InflowRhythm["source"] = null;
+  if (sorted.length >= RHYTHM_MIN_INFLOW_DAYS) {
+    const gaps: number[] = [];
+    for (let i = 1; i < sorted.length; i += 1) {
+      gaps.push(Math.round((parseISOCalendarUTC(sorted[i]) - parseISOCalendarUTC(sorted[i - 1])) / 86_400_000));
+    }
+    gaps.sort((a, b) => a - b);
+    const mid = Math.floor(gaps.length / 2);
+    // Upper middle on an even count, so the guess errs towards money coming later.
+    typicalGapDays = gaps[mid];
+    source = "history";
+  } else {
+    typicalGapDays = payoutAnswerGapDays(params.payoutPattern);
+    source = typicalGapDays === null ? null : "answer";
+  }
+
+  let nextExpectedISO: ISODate | null = null;
+  let daysUntilNext: number | null = null;
+  let overdue = false;
+  if (typicalGapDays !== null) {
+    let next = shiftISODateUTC(lastInflowISO ?? todayISO, typicalGapDays);
+    if (next < todayISO) {
+      overdue = true;
+      next = todayISO;
+    }
+    nextExpectedISO = next;
+    daysUntilNext = Math.round((parseISOCalendarUTC(next) - parseISOCalendarUTC(todayISO)) / 86_400_000);
+  }
+
+  return { typicalGapDays, source, lastInflowISO, nextExpectedISO, daysUntilNext, overdue, inflowDays: sorted.length };
 }
 
 /** Phase 4: learn the income swing straight from transactions (no safe-to-spend needed). */
@@ -283,6 +378,12 @@ export function analyzeWeekPattern(input: WeekPatternInput): WeekPatternResult {
     coverDays,
     targetPaise,
     swing,
+    weeksLearned: weeksWithData.length,
+    weeksNeeded: MIN_COMPLETED_WEEKS,
+    earningDaysPerWeek:
+      swing.weeksCounted > 0
+        ? Math.round(([...earningDates].filter((d) => d < thisWeekStart).length / swing.weeksCounted) * 10) / 10
+        : 0,
     reasons,
   };
 }
@@ -306,6 +407,42 @@ export function computeLeanWeekReservedPaise(wishGoals: WishGoal[]): Paise {
     }
   }
   return total;
+}
+
+export interface GoalReservations {
+  /** Money already saved into goals and slow-week pots: still in cash/bank, but not for spending. */
+  savedPaise: Paise;
+  /** What dated active goals need per day to be reached on time. */
+  dailyPaise: Paise;
+  /** What those dated goals still need in total (caps dailyPaise × days). */
+  remainingPaise: Paise;
+}
+
+/**
+ * Money kept for goals in the spend number. Saved amounts of active or paused goals and live
+ * slow-week pots are kept; completed or cancelled goals are not (that money is assumed used).
+ * Dated active goals also keep their per-day need; an overdue date keeps nothing extra.
+ */
+export function computeGoalReservations(wishGoals: WishGoal[], todayISO: ISODate): GoalReservations {
+  let savedPaise = 0;
+  let dailyPaise = 0;
+  let remainingPaise = 0;
+  for (const g of wishGoals) {
+    const saved = Math.max(0, toPaise(g.saved_amount));
+    if (isSlowWeekPotLive(g)) {
+      savedPaise += saved;
+      continue;
+    }
+    if (g.status !== "active" && g.status !== "paused") continue;
+    savedPaise += saved;
+    if (g.status !== "active" || !g.target_date) continue;
+    const remaining = Math.max(0, toPaise(g.target_amount) - saved);
+    const days = Math.round((parseISOCalendarUTC(g.target_date) - parseISOCalendarUTC(todayISO)) / 86_400_000);
+    if (remaining <= 0 || days <= 0) continue;
+    dailyPaise += Math.ceil(remaining / days);
+    remainingPaise += remaining;
+  }
+  return { savedPaise, dailyPaise, remainingPaise };
 }
 
 /** Sum of contributions to live slow-week pots during the current Mon–Sun week. */
