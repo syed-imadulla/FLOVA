@@ -4,6 +4,7 @@
 // InsightsScreen, MoneyScreen, and WishScreen.
 // =====================================================================
 
+import { buildSpendPlanInputs, type SpendPlanInputs } from "./spendPlanInputs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "../auth/useSession";
 import { useDataVersion } from "../data/DataVersionProvider";
@@ -13,10 +14,8 @@ import { monthRange } from "../engine/monthSummary";
 import { listTransactions, loadRunwayInput } from "../services/data";
 import { listGroupExpenses } from "../services/groupExpenses";
 import { listWishGoals } from "../services/wish";
-import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
-import type { IncomeSwingResult } from "../stability/incomeSwing";
 import { STABILITY_HISTORY_DAYS } from "../stability/useStabilityData";
-import { computeLeanWeekReservedPaise, learnSwingFromTransactions } from "../stability/weekPattern";
+import { computeLeanWeekReservedPaise } from "../stability/weekPattern";
 import type {
   GroupExpense,
   ISODate,
@@ -217,26 +216,20 @@ export function useFinancialIntelligence(
     void load();
   }, [load, version]);
 
-  // Phase 4: protection days learned from real gaps between earning days. Only ever adds days
-  // to the work-profile default (engine deriveProtectionHorizon), capped at 18.
-  const incomeSwing = useMemo<IncomeSwingResult | null>(() => {
+  // Rhythm, goals, debt-due-soon and learned protection days: the same inputs everywhere.
+  const plan = useMemo<SpendPlanInputs | null>(() => {
     if (!loaded) return null;
-    const p = loaded.runwayInput.profile;
-    return learnSwingFromTransactions({
+    return buildSpendPlanInputs({
+      runwayInput: loaded.runwayInput,
       transactions: loaded.stabilityTransactions,
+      wishGoals: loaded.wishGoals,
       todayISO: loaded.todayISO,
-      dailyEssentialCostPaise: (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0),
-      profileProtectionDays: deriveProtectionHorizon({
-        workProfile: p.workProfile,
-        incomeVariability: p.incomeVariability,
-      }),
     });
   }, [loaded]);
 
   const data = useMemo<FinancialIntelligenceSnapshot | null>(() => {
     if (!loaded || error) return null;
-    const effectiveReservedGoalsPaise =
-      options.explicitReservedGoalsPaise ?? computeLeanWeekReservedPaise(loaded.wishGoals);
+    const effectiveReservedGoalsPaise = options.explicitReservedGoalsPaise ?? plan?.explicitReservedGoalsPaise;
     return composeFinancialIntelligence({
       runwayInput: loaded.runwayInput,
       monthTransactions: loaded.monthTransactions,
@@ -250,12 +243,14 @@ export function useFinancialIntelligence(
       creditorNamesById: loaded.creditorNamesById,
       todayISO: loaded.todayISO,
       horizonDays: options.horizonDays,
-      conservativeFallbackDays:
-        options.conservativeFallbackDays ??
-        (incomeSwing?.status === "ready" ? incomeSwing.learnedProtectionDays : undefined),
+      conservativeFallbackDays: options.conservativeFallbackDays ?? plan?.conservativeFallbackDays,
+      expectedNextInflow: plan?.expectedNextInflow,
+      debtReserve: plan?.debtReserve,
+      goalDailyPaise: options.explicitReservedGoalsPaise === undefined ? plan?.goalDailyPaise : undefined,
+      goalRemainingPaise: plan?.goalRemainingPaise,
     });
   }, [
-    incomeSwing,
+    plan,
     loaded,
     error,
     options.explicitReservedGoalsPaise,

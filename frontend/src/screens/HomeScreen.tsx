@@ -23,7 +23,8 @@ import { useLatestCheckin } from "../data/useLatestCheckin";
 import { checkinReason, needsCheckinToday, type CheckinReason } from "../checkin/voiceCheckin";
 import { BigTile, ListenButton } from "../ui/flova";
 import { L } from "../ui/labels";
-import { Notice, Skeleton, cx, formatDay } from "../ui/kit";
+import { Notice, Sheet, Skeleton, cx, formatDay } from "../ui/kit";
+import { buildSpendExplanation } from "../app/spendExplanation";
 import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsights, IconArrowDown, IconArrowUp, IconWish, IconShield, IconWallet } from "../ui/icons";
 
 
@@ -64,9 +65,24 @@ export function HomeScreen() {
   }, [checkinLoading, checkin?.checked_at, todayActivity.loading, todayActivity.items, today]);
 
   const [activeSlide, setActiveSlide] = useState(0);
+  const [showWhy, setShowWhy] = useState(false);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const model = useMemo(() => buildHomeDashboardModel(intel), [intel]);
+  const spendWhy = useMemo(() => {
+    if (!model.spendBreakdown) return null;
+    const p = rawInput?.profile;
+    const usual = p && (p.dailyLivingEstimate !== null || p.dailyWorkEstimate !== null)
+      ? (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0)
+      : null;
+    const from = p?.essentialsFrom;
+    return buildSpendExplanation({
+      breakdown: model.spendBreakdown,
+      dailyAllowancePaise: model.dailyAllowancePaise,
+      usualDailyPaise: usual,
+      usualFrom: from && (from.living === "learned" || from.work === "learned") ? "learned" : usual !== null ? "stated" : null,
+    });
+  }, [model, rawInput]);
   // Ask for a cash count only when the figures may have drifted, not every day.
   const checkinWhy: CheckinReason | null = checkinLoading
     ? null
@@ -334,6 +350,15 @@ export function HomeScreen() {
                           Money lasts {runwayDays} {runwayDays === 1 ? "day" : "days"}
                         </span>
                       ) : null}
+                      {spendWhy ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowWhy(true)}
+                          className="text-[14px] font-semibold text-brand-700 underline underline-offset-2 min-h-[40px] px-1"
+                        >
+                          Why this amount?
+                        </button>
+                      ) : null}
                       <ListenButton text={heroListenText} lang={userLang} label="Listen" className="ml-auto" />
                     </div>
                   ) : null}
@@ -455,6 +480,27 @@ export function HomeScreen() {
           </>
         )}
       </div>
+
+      <Sheet open={showWhy && !!spendWhy} onClose={() => setShowWhy(false)} title="How is this worked out?">
+        {spendWhy ? (
+          <div className="space-y-3">
+            <div className="rounded-[18px] border-[1.5px] border-line divide-y divide-line">
+              {spendWhy.rows.map((r) => (
+                <div key={r.label} className={cx("flex items-center justify-between gap-3 px-3.5 py-2.5 text-[15px]", r.kind === "total" && "font-bold")}>
+                  <span className="text-ink">{r.label}</span>
+                  <span className="font-display tabular-nums text-ink shrink-0">
+                    {r.kind === "minus" ? "− " : ""}
+                    {formatINR(r.amountPaise)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="text-[15px] text-ink">{spendWhy.daysLine}</p>
+            {spendWhy.usualLine ? <p className="text-[15px] text-ink">{spendWhy.usualLine}</p> : null}
+            {spendWhy.debtLaterLine ? <p className="text-[14px] text-ink-muted">{spendWhy.debtLaterLine}</p> : null}
+          </div>
+        ) : null}
+      </Sheet>
 
       {/* Main body below band */}
       <div className="relative px-[18px] pt-6 pb-6 space-y-4">

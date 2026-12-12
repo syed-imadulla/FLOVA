@@ -4,6 +4,7 @@
 // and data outputs. No Capacitor imports, no network calls.
 // =====================================================================
 
+import { buildSpendPlanInputs } from "../app/spendPlanInputs";
 import { addDays, calculateDailyRunway } from "../engine/runway";
 import { calculateSafeToSpend } from "../engine/safeToSpend";
 import { buildDebtRepaymentPlan } from "../engine/debtRepaymentPlanner";
@@ -12,9 +13,7 @@ import { formatINR, toPaise } from "../lib/money";
 import { suggestGoodWeekDebtPayment } from "../stability/debtProgress";
 import {
   analyzeWeekPattern,
-  computeLeanWeekReservedPaise,
   findSlowWeekPot,
-  learnSwingFromTransactions,
   sumKeptThisWeekPaise,
   type StabilityTx,
 } from "../stability/weekPattern";
@@ -569,25 +568,18 @@ export function planSundayStabilityReminder(
   const lang = resolveReminderLang(input.language);
   const copy = REMINDER_COPY[lang];
 
-  const reservedPaise = computeLeanWeekReservedPaise(ctx.wishGoals);
   const profileProtectionDays = deriveProtectionHorizon({
     workProfile: input.runwayInput.profile.workProfile,
     incomeVariability: input.runwayInput.profile.incomeVariability,
   });
-  const swing = learnSwingFromTransactions({
-    transactions: ctx.transactions,
-    todayISO,
-    dailyEssentialCostPaise:
-      (input.runwayInput.profile.dailyLivingEstimate ?? 0) + (input.runwayInput.profile.dailyWorkEstimate ?? 0),
-    profileProtectionDays,
-  });
-  // Same safe-to-spend as Home: lean-week pot reserved, learned protection days (Phase 4).
-  const safeToSpend = calculateSafeToSpend({
+  // Same safe-to-spend as Home: goals kept, rhythm horizon, debt due soon, learned protection days.
+  const { rhythm: _rhythm, ...planInputs } = buildSpendPlanInputs({
     runwayInput: input.runwayInput,
+    transactions: ctx.transactions,
+    wishGoals: ctx.wishGoals,
     todayISO,
-    explicitReservedGoalsPaise: reservedPaise,
-    ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),
   });
+  const safeToSpend = calculateSafeToSpend({ runwayInput: input.runwayInput, todayISO, ...planInputs });
 
   const leanGoal = findSlowWeekPot(ctx.wishGoals);
   const potBalancePaise = leanGoal ? toPaise(leanGoal.saved_amount) : 0;

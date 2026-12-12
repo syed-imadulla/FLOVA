@@ -398,6 +398,42 @@ export function computeLeanWeekReservedPaise(wishGoals: WishGoal[]): Paise {
   return total;
 }
 
+export interface GoalReservations {
+  /** Money already saved into goals and slow-week pots: still in cash/bank, but not for spending. */
+  savedPaise: Paise;
+  /** What dated active goals need per day to be reached on time. */
+  dailyPaise: Paise;
+  /** What those dated goals still need in total (caps dailyPaise × days). */
+  remainingPaise: Paise;
+}
+
+/**
+ * Money kept for goals in the spend number. Saved amounts of active or paused goals and live
+ * slow-week pots are kept; completed or cancelled goals are not (that money is assumed used).
+ * Dated active goals also keep their per-day need; an overdue date keeps nothing extra.
+ */
+export function computeGoalReservations(wishGoals: WishGoal[], todayISO: ISODate): GoalReservations {
+  let savedPaise = 0;
+  let dailyPaise = 0;
+  let remainingPaise = 0;
+  for (const g of wishGoals) {
+    const saved = Math.max(0, toPaise(g.saved_amount));
+    if (isSlowWeekPotLive(g)) {
+      savedPaise += saved;
+      continue;
+    }
+    if (g.status !== "active" && g.status !== "paused") continue;
+    savedPaise += saved;
+    if (g.status !== "active" || !g.target_date) continue;
+    const remaining = Math.max(0, toPaise(g.target_amount) - saved);
+    const days = Math.round((parseISOCalendarUTC(g.target_date) - parseISOCalendarUTC(todayISO)) / 86_400_000);
+    if (remaining <= 0 || days <= 0) continue;
+    dailyPaise += Math.ceil(remaining / days);
+    remainingPaise += remaining;
+  }
+  return { savedPaise, dailyPaise, remainingPaise };
+}
+
 /** Sum of contributions to live slow-week pots during the current Mon–Sun week. */
 export function sumKeptThisWeekPaise(wishGoals: WishGoal[], todayISO: ISODate): Paise {
   const today = todayISO.slice(0, 10);

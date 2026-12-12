@@ -26,6 +26,7 @@ import {
   type FinancialHealthReport,
   type IncomeForecastResult,
   type MoneyFlowIntelligenceReport,
+  type SafeToSpendInput,
   type SafeToSpendResult,
   type WishGoalInput,
   type WishIntelligenceReport,
@@ -115,6 +116,12 @@ export interface ComposeFinancialIntelligenceParams {
   todayISO?: ISODate;
   horizonDays?: number;
   conservativeFallbackDays?: number;
+  /** Learned "when money usually comes" (planning horizon only; never cash). */
+  expectedNextInflow?: SafeToSpendInput["expectedNextInflow"];
+  /** "due_soon": keep aside only debts due before the next money. Default "all". */
+  debtReserve?: SafeToSpendInput["debtReserve"];
+  goalDailyPaise?: Paise;
+  goalRemainingPaise?: Paise;
 }
 
 function normalizeGoals(
@@ -264,6 +271,10 @@ export function composeFinancialIntelligence(
     todayISO,
     explicitReservedGoalsPaise,
     conservativeFallbackDays: params.conservativeFallbackDays,
+    expectedNextInflow: params.expectedNextInflow,
+    debtReserve: params.debtReserve,
+    goalDailyPaise: params.goalDailyPaise,
+    goalRemainingPaise: params.goalRemainingPaise,
   });
 
   const balBreakdown = calculateConfirmedBalance(params.runwayInput).breakdown;
