@@ -24,7 +24,17 @@ type Skips = { skipped?: ActionField[] };
 export type VoiceAction = (
   | { kind: "udhaar"; id: string; direction: "they_owe" | "you_owe" | null; person: string | null; amountPaise: number | null; dueDate: string | null; heard: string }
   | { kind: "repay"; id: string; direction: "repayment_in" | "repayment_out"; person: string | null; amountPaise: number | null; heard: string }
-  | { kind: "saving"; id: string; amountPaise: number | null; goalId: string | null; goalTitle: string | null; newGoalTargetPaise: number | null; heard: string }
+  | {
+      kind: "saving";
+      id: string;
+      amountPaise: number | null;
+      goalId: string | null;
+      goalTitle: string | null;
+      newGoalTargetPaise: number | null;
+      heard: string;
+      /** "save 400" with no tense: ask whether it is already put aside or a plan, never guess. */
+      intentUnclear?: boolean;
+    }
   | { kind: "wish"; id: string; title: string | null; targetPaise: number | null; targetDate: string | null; heard: string }
   | { kind: "bill"; id: string; title: string; amountPaise: number | null; dueDate: string | null; repeat: RepeatRule | null; billKind: CommitmentKind; heard: string }
   | { kind: "payout"; id: string; amountPaise: number | null; source: string; expectedDate: string | null; payoutKind?: PayoutKind; heard: string }
@@ -63,7 +73,8 @@ export type ActionField =
   | "kisht"
   | "kishtCount"
   | "nextKisht"
-  | "rateType";
+  | "rateType"
+  | "saveIntent";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
 const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType"];
@@ -152,6 +163,14 @@ const TOOK_RE = /\b(took|take|borrowed|got|received|liya|liye|li)\b|लिया
 const SAVING_RE =
   /\b(saved|save|saving|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?))\b|\bbacha(?:ya|ye|yi|e)\b|\bgullak\b|बचाए|बचाया|बचत|गुल्लक/i;
 const WISH_NEW_RE = /\b(want\s+to\s+(?:buy|save\s+for|get)|saving\s+for|save\s+for|need\s+to\s+buy|new\s+wish|my\s+wish\s+is)\b|खरीदना\s+है/i;
+/** A plan to save (a new goal), not money already put aside. */
+const SAVE_PLAN_RE =
+  /\b(want(?:s)?\s+to\s+save|wanna\s+save|need\s+to\s+save|have\s+to\s+save|has\s+to\s+save|plan(?:ning)?\s+to\s+save|going\s+to\s+save|gonna\s+save|will\s+save|should\s+save|try(?:ing)?\s+to\s+save|would\s+like\s+to\s+save|like\s+to\s+save|my\s+goal|savings?\s+goal|target\s+(?:is|of)|bachana\s+(?:hai|chahta|chahti|chahiye)|bachane\s+(?:hai|hain|ka|ki))\b|बचाना\s+(है|चाहता|चाहती|चाहिए)|बचाने\s+(हैं|है|का|की)|ಉಳಿಸಬೇಕು|ಉಳಿಸ್ಬೇಕು|சேமிக்கணும்|சேமிக்க\s+வேண்டும்|దాచాలి|దాచుకోవాలి/iu;
+/** Money already put aside: a deposit into savings. */
+const SAVE_DONE_RE =
+  /\b(saved|have\s+saved|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?)|bacha(?:ya|ye|yi)|daal(?:a|e|i|diya|diye))\b|बचाए|बचाया|बचाई|डाले|डाला|ಉಳಿಸಿದೆ|சேமித்தேன்|దాచాను/iu;
+/** A date ahead ("by month end", "before Diwali", "in 2 months", "tak") marks a plan. */
+const BY_WHEN_RE = /\b(by|before|till|until|within|tak)\b|तक/i;
 
 const PAYOUT_RE =
   /\b(will pay me|will give me|will send me|will get|will receive|going to get|to receive|payout|pending payment|payment (is )?(coming|due)|money (is )?coming|is coming|expected|aane wale|aane wala|milega|milenge)\b|आने वाले|आने वाला|मिलेगा|मिलेंगे|ಬರಬೇಕು|ಬರುತ್ತೆ|ಸಿಗುತ್ತೆ|வர வேண்டும்|வரும்|கிடைக்கும்|రావాలి|వస్తుంది|వస్తాయి/i;
@@ -297,6 +316,15 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
       for (const v of [cash.cash, cash.bank]) if (v) usedAmounts.push(v);
       continue;
     }
+    // A plan to save ("I want to save 400 by month end", "save 400 for shoes by month end") is a new
+    // goal; it is never recorded as money already saved.
+    const done = SAVE_DONE_RE.test(clause);
+    const datedPlan = SAVING_RE.test(clause) && !done && BY_WHEN_RE.test(clause) && detectDueDate(clause, todayISO) !== null;
+    if (!done && (SAVE_PLAN_RE.test(clause) || datedPlan)) {
+      actions.push({ kind: "wish", id: newId(), title: readWishTitle(clause), targetPaise: amt, targetDate: detectDueDate(clause, todayISO), heard: clause });
+      if (amt) usedAmounts.push(amt);
+      continue;
+    }
     if (WISH_NEW_RE.test(clause) && !/\b(saved|bachaya|bachaye)\b/i.test(clause)) {
       actions.push({ kind: "wish", id: newId(), title: readWishTitle(clause), targetPaise: amt, targetDate: detectDueDate(clause, todayISO), heard: clause });
       if (amt) usedAmounts.push(amt);
@@ -311,6 +339,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
         goalTitle: ctx.activeGoalTitle,
         newGoalTargetPaise: null,
         heard: clause,
+        ...(done ? {} : { intentUnclear: true }),
       });
       if (amt) usedAmounts.push(amt);
     }
@@ -335,6 +364,7 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
         if (!a.amountPaise) return { index: i, field: "amount" };
         break;
       case "saving":
+        if (a.intentUnclear) return { index: i, field: "saveIntent" };
         if (!a.amountPaise) return { index: i, field: "amount" };
         if (!a.goalId && !a.goalTitle) return { index: i, field: "goalTitle" };
         if (!a.goalId && !a.newGoalTargetPaise) return { index: i, field: "goalTarget" };
@@ -439,17 +469,20 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       return "When is the next kisht?";
     case "rateType":
       return "Is the rate flat or reducing? Dealers usually say flat, banks reducing.";
+    case "saveIntent":
+      return `${amt ? `${amt}: ` : ""}did you already put it aside, or do you want to save it?`;
   }
 }
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat" && field !== "rateType";
+  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
+  if (field === "saveIntent") return [{ label: "Already saved", value: "already saved" }, { label: "Want to save", value: "want to save" }];
   if (field === "dueDate" || field === "expectedDate")
     return [{ label: "Today", value: "today" }, { label: "Tomorrow", value: "tomorrow" }, { label: "Next week", value: "next week" }];
   if (field === "wishDate") return [{ label: "In 1 month", value: "in 1 month" }, { label: "In 3 months", value: "in 3 months" }, { label: "No date", value: "no date" }];
@@ -533,6 +566,17 @@ export function applyActionAnswer(a: VoiceAction, field: ActionField, reply: str
 
 function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: string): VoiceAction | null {
   switch (field) {
+    case "saveIntent": {
+      if (a.kind !== "saving") return null;
+      const plan =
+        SAVE_PLAN_RE.test(text) ||
+        /\b(want|plan|goal|later|not yet|future|aage|baad mein)\b|chahta|chahti|बाद में|आगे|चाहता|चाहती|ಮುಂದೆ|இனிமேல்|ఇకపై/iu.test(text);
+      const saved =
+        /\b(already|saved|done|kept|put|pehle se|rakh diye)\b|bachaya|बचाया|बचाए|रख दिए|पहले से|ಈಗಾಗಲೇ|ಉಳಿಸಿದ್ದೇನೆ|ஏற்கனவே|சேமித்தேன்|ఇప్పటికే|దాచాను/iu.test(text);
+      if (plan === saved) return null;
+      if (saved) return { ...a, intentUnclear: false };
+      return { kind: "wish", id: a.id, title: a.goalTitle, targetPaise: a.amountPaise, targetDate: detectDueDate(a.heard, todayISO), heard: a.heard };
+    }
     case "direction": {
       if (a.kind !== "udhaar") return null;
       const gave = GAVE_RE.test(text);

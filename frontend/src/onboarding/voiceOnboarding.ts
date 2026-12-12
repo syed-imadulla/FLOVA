@@ -345,9 +345,24 @@ export function workWords(text: string): string | null {
   return /^[a-z]/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
-export function readPayout(text: string): PayoutPattern | null {
-  if (/each job|every job|per job|per order|every order|each order|after (each|every|the)? ?(job|work|order|trip)|trip|हर काम|काम के बाद|हर ऑर्डर|ಪ್ರತಿ ಕೆಲಸ|ಕೆಲಸ ಆದ ಮೇಲೆ|ಕೆಲಸ ಮುಗಿದ ಮೇಲೆ|ஒவ்வொரு வேலை|வேலை முடிந்ததும்|ప్రతి పని|పని అయ్యాక/iu.test(text)) return "per_job";
-  if (/every day|each day|daily|per day|डेली|ಡೈಲಿ|டெய்லி|డైలీ|\broz|rozana|रोज़|रोज|हर दिन|प्रतिदिन|ಪ್ರತಿದಿನ|ದಿನಾ|ದಿನಾಲೂ|தினமும்|தினசரி|ప్రతి రోజు|రోజూ|ప్రతిరోజు/iu.test(text)) return "daily";
+/** "Everyday.", "every-day" and "Daily!" read the same as "every day" / "daily". */
+function normalizeSpoken(text: string): string {
+  return text.toLowerCase().replace(/[-–—]/g, " ").replace(/[.,!?।:;"'“”]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+// "everyday" is one word in most speech-to-text output; Hinglish "har din", "roj" are common too.
+const DAILY_PAY_RE =
+  /\bevery ?day\b|\bevry ?day\b|each day|\bdaily\b|per day|day to day|\bhar (din|roz|roj)\b|\broz\b|\brozana\b|\broj\b|\brojana\b|din ke din|डेली|ಡೈಲಿ|டெய்லி|డైలీ|रोज़|रोज|रोजाना|रोज़ाना|हर दिन|प्रतिदिन|ಪ್ರತಿದಿನ|ದಿನಾ|ದಿನಾಲೂ|தினமும்|தினசரி|ప్రతి రోజు|రోజూ|ప్రతిరోజు/iu;
+// A clear "paid per job / order / trip" phrase. It wins over a daily word ("after each order, every day").
+const PER_JOB_RE =
+  /each job|every job|per job|per order|every order|each order|per trip|each trip|every trip|after (each|every|the) ?(job|order|trip)|after (a|the) job|हर काम|काम के बाद|हर ऑर्डर|ಪ್ರತಿ ಕೆಲಸ|ಕೆಲಸ ಆದ ಮೇಲೆ|ಕೆಲಸ ಮುಗಿದ ಮೇಲೆ|ஒவ்வொரு வேலை|வேலை முடிந்ததும்|ప్రతి పని|పని అయ్యాక/iu;
+
+export function readPayout(raw: string): PayoutPattern | null {
+  const text = normalizeSpoken(raw);
+  if (PER_JOB_RE.test(text)) return "per_job";
+  // A daily word beats a loose "trip" / "after work": "every day after my trips" is paid daily.
+  if (DAILY_PAY_RE.test(text)) return "daily";
+  if (/\btrips?\b|after (the )?work\b/i.test(text)) return "per_job";
   if (/week|वीकली|ವೀಕ್ಲಿ|வீக்லி|వీక్లీ|हफ्ते|हफ़्ते|सप्ताह|ವಾರ|வாரம்|வாரத்துக்கு|వారం|వారానికి/iu.test(text)) return "weekly";
   if (/month|salary|महीना|मंथली|ಮಂತ್ಲಿ|மந்த்லி|మంత్లీ|महीने|तनख्वाह|सैलरी|ತಿಂಗಳು|ಸಂಬಳ|மாதம்|சம்பளம்|నెల|జీతం/iu.test(text)) return "milestone";
   if (/differ|change|vari|no fixed|anytime|any time|kabhi bhi|कभी भी|अलग अलग|ಬೇರೆ ಬೇರೆ|ಯಾವಾಗ ಬೇಕಾದರೂ|வேறு வேறு|எப்போது வேண்டுமானாலும்|వేర్వేరు|ఎప్పుడైనా/iu.test(text)) return "variable";
