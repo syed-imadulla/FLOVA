@@ -57,12 +57,12 @@ const RULES: Rule[] = [
   },
   {
     kind: "borrowed",
-    re: /\bborrow(ed)?\b|\b(took|taken|got)\s+(a\s+)?loan\b|\bloan\s+from\b|\b(udhaar|udhar|karz|karza|loan)\s+(liya|liye|li)\b/i,
+    re: /\bborrow(ed)?\b|\b(took|taken|got)\s+(out\s+)?(a\s+)?loan\b|\bloan\s+from\b|\b(udhaar|udhar|karz|karza|loan)\s+(liya|liye|li)\b/i,
     words: ["उधार लिया", "उधार लिए", "उधार ली", "कर्ज लिया", "कर्ज़ लिया", "क़र्ज़ लिया", "लोन लिया", "ಸಾಲ ತಗೊಂಡೆ", "ಸಾಲ ತೆಗೆದುಕೊಂಡೆ", "ಸಾಲ ಪಡೆದೆ", "ಸಾಲ ತಗೊಂಡ", "అప్పు తీసుకున్నాను", "అప్పు చేశాను", "கடன் வாங்கினேன்", "കടം വാങ്ങി", "ادھار لیا", "قرض لیا"],
   },
   {
     kind: "transfer",
-    re: /\batm\b|\bcash\s+withdrawal\b|\bwithdr(ew|awn|aw)\b.*\b(cash|atm|bank|account)\b|\bdeposit(ed)?\b.*\b(bank|account)\b|\bfrom\s+(my\s+)?(bank|account|cash|wallet|upi)\b.*\bto\s+(my\s+)?(bank|account|cash|wallet|upi|pocket)\b|\bmoved\b.*\b(bank|cash|wallet|account)\b|\btransferred\b.*\bto\s+my\s+(own\s+)?(bank|account|wallet|cash)\b/i,
+    re: /\batm\b|\bcash\s+withdrawal\b|\bwithdr(ew|awn|aw)\b.*\b(cash|atm|bank|account)\b|\bdeposit(ed)?\b.*\b(bank|account)\b|\bfrom\s+(my\s+)?(bank|account|cash|wallet|upi)\b.*\bto\s+(my\s+)?(bank|account|cash|wallet|upi|pocket)\b|\bmoved\b.*\b(bank|cash|wallet|account)\b|\btransferred\b.*\bto\s+my\s+(own\s+)?(bank|account|wallet|cash)\b|\b(took|take|taken)\s+out\b(?!.*\bloan\b).*\b(bank|account|atm|upi)\b|\bcash(ed)?\s+out\b(?!.*\bloan\b).*\b(bank|account|upi|wallet)\b|\b(bank|account|khate|khaate|upi)\s+(se|say)\b.*\bnikal\w*|\bnikal\w*\b.*\b(bank|account|khate|khaate|upi)\s+(se|say)\b|\b(bank|account|khate|khaate)\s+(me|mein|main|mai|mei)\b.*\bjama\b|\bjama\b.*\b(bank|account|khate|khaate)\s+(me|mein|main|mai|mei)\b/i,
     words: ["एटीएम", "बैंक से निकाले", "बैंक से निकाला", "बैंक में जमा", "ಎಟಿಎಂ", "ಬ್ಯಾಂಕಿನಿಂದ ತೆಗೆದೆ", "ಡ್ರಾ ಮಾಡಿದೆ", "ఏటీఎం", "డ్రా చేశాను", "ஏடிஎம்", "എടിഎം", "اے ٹی ایم"],
   },
   {

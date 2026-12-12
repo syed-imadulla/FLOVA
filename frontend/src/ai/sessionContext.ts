@@ -246,6 +246,11 @@ export function resolveClarificationReply(
   return { status: "still_missing", missingFields: remaining, prompt, draft: nextDraft };
 }
 
+/** Home shows today's amount in whole rupees (floored); answers use the same figure. */
+function wholeRupeesPaise(paise: number): number {
+  return Math.floor(paise / 100) * 100;
+}
+
 function getOkData<T>(
   exec: CompoundToolExecutionResult,
   tool: keyof CompoundToolExecutionResult["results"]
@@ -589,10 +594,15 @@ export function synthesizeCompoundAnswer(
       };
     }
 
+    // Same number as Home's "You can spend today" (whole rupees), so Ask FLOVA and Home agree.
+    const today = sts.data.dailyAllowancePaise;
     return {
       queryType: "affordability",
       status: "CONFIRMED",
-      answer: `Your current Safe-to-Spend is ${formatINR(safePaise)} after accounting for ${formatINR(billsPaise)} in upcoming bills.`,
+      answer:
+        today !== null
+          ? `You can spend ${formatINR(wholeRupeesPaise(today))} today. Until money comes you have ${formatINR(safePaise)} after ${formatINR(billsPaise)} in upcoming bills.`
+          : `Your current Safe-to-Spend is ${formatINR(safePaise)} after accounting for ${formatINR(billsPaise)} in upcoming bills.`,
       details: [
         `Confirmed cash: ${formatINR(sts.data.confirmedCashPaise)}`,
         ...(partialFailureNote ? [partialFailureNote] : []),
@@ -789,7 +799,10 @@ export function synthesizeCompoundAnswer(
     return {
       queryType: "safe_to_spend",
       status: "CONFIRMED",
-      answer: `Your Safe-to-Spend is ${formatINR(d.safeToSpendPaise)}${d.safeToSpendThisWeekPaise !== null ? ` (this week: ${formatINR(d.safeToSpendThisWeekPaise)})` : ""}.`,
+      answer:
+        d.dailyAllowancePaise !== null
+          ? `You can spend ${formatINR(wholeRupeesPaise(d.dailyAllowancePaise))} today. Your Safe-to-Spend until money comes is ${formatINR(d.safeToSpendPaise)}.`
+          : `Your Safe-to-Spend is ${formatINR(d.safeToSpendPaise)}${d.safeToSpendThisWeekPaise !== null ? ` (this week: ${formatINR(d.safeToSpendThisWeekPaise)})` : ""}.`,
       details: [
         `Confirmed cash: ${formatINR(d.confirmedCashPaise)}`,
         ...(d.dailyAllowancePaise !== null ? [`Daily allowance: ${formatINR(d.dailyAllowancePaise)}/day`] : []),
