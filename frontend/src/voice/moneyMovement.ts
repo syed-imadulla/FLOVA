@@ -182,3 +182,27 @@ export function describeMoneyMovements(movements: DetectedMoneyMovement[]): stri
 export function movementsNeedPeople(movements: DetectedMoneyMovement[]): boolean {
   return movements.some((m) => m.kind !== "transfer");
 }
+
+/**
+ * Which way money moved between the person's own cash and bank / UPI, only when the words say it:
+ * ATM / withdrew / nikale → bank to cash; deposit / jama → cash to bank; "from X to Y" as said.
+ * Null when it is not clear (the person is asked).
+ */
+export function readTransferDirection(clause: string): { from: "cash" | "bank"; to: "cash" | "bank" } | null {
+  const t = clause.toLowerCase();
+  const acct = (w: string): "cash" | "bank" | null =>
+    /^(cash|pocket|hand|wallet)$/.test(w) ? "cash" : /^(bank|account|upi|gpay|phonepe|paytm)$/.test(w) ? "bank" : null;
+  const ft = /\bfrom\s+(?:my\s+)?(\w+)\b.*?\b(?:to|into|in)\s+(?:my\s+)?(\w+)\b/.exec(t);
+  if (ft) {
+    const from = acct(ft[1]);
+    const to = acct(ft[2]);
+    if (from && to && from !== to) return { from, to };
+  }
+  const toBank = /\bdeposit(ed)?\b|\bjama\b|जमा|\b(put|moved|transferred|added)\b.*\b(in|into|to)\s+(my\s+)?(bank|account|upi)\b|ಜಮಾ|டெபாசிட்|డిపాజిట్/u.test(t);
+  const toCash =
+    /\batm\b|\bwithdr(ew|awn|aw|awal)\b|\bnikal(e|a|i|wa|waye)?\b|\btook out\b|\bcash out\b|एटीएम|निकाले|निकाला|निकाली|ಎಟಿಎಂ|ತೆಗೆದೆ|ಡ್ರಾ|ఏటీఎం|డ్రా|ஏடிஎம்|எடுத்தேன்|എടിഎം|اے ٹی ایم/u.test(t) ||
+    /\b(moved|transferred|took)\b.*\b(to|into|in)\s+(my\s+)?(cash|pocket|hand|wallet)\b/.test(t);
+  if (toCash && !toBank) return { from: "bank", to: "cash" };
+  if (toBank && !toCash) return { from: "cash", to: "bank" };
+  return null;
+}

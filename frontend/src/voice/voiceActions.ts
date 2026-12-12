@@ -11,7 +11,7 @@ import { toPaise } from "../lib/money";
 import type { CommitmentKind, PayoutKind, RepeatRule } from "../types/contracts";
 import { detectBillSetup, detectDueDate } from "./billSetup";
 import { extractAmount, splitClauses } from "./extractTransaction";
-import { classifyMoneyMovementClause, isQuestionUtterance } from "./moneyMovement";
+import { classifyMoneyMovementClause, isQuestionUtterance, readTransferDirection } from "./moneyMovement";
 import { looksLikeDate, normalizeDateWords, wordsToDigits } from "./spokenNumbers";
 import { localActionQuestion } from "./voiceActionText";
 import { detectLoanTaking } from "./loanSetup";
@@ -38,6 +38,8 @@ export type VoiceAction = (
   | { kind: "wish"; id: string; title: string | null; targetPaise: number | null; targetDate: string | null; heard: string }
   | { kind: "bill"; id: string; title: string; amountPaise: number | null; dueDate: string | null; repeat: RepeatRule | null; billKind: CommitmentKind; heard: string }
   | { kind: "payout"; id: string; amountPaise: number | null; source: string; expectedDate: string | null; payoutKind?: PayoutKind; heard: string }
+  /** Own money moved between cash and bank / UPI (ATM, deposit): not income, not spending. */
+  | { kind: "transfer"; id: string; from: "cash" | "bank" | null; to: "cash" | "bank" | null; amountPaise: number | null; heard: string }
   | { kind: "cash"; id: string; cashPaise: number | null; bankPaise: number | null; notMinePaise: number; heard: string }
   | {
       kind: "loan";
@@ -74,7 +76,8 @@ export type ActionField =
   | "kishtCount"
   | "nextKisht"
   | "rateType"
-  | "saveIntent";
+  | "saveIntent"
+  | "transferDirection";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
 const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType"];
@@ -387,6 +390,10 @@ export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
       case "cash":
         if (a.cashPaise === null && a.bankPaise === null) return { index: i, field: "amount" };
         break;
+      case "transfer":
+        if (!a.amountPaise) return { index: i, field: "amount" };
+        if (!a.from || !a.to) return { index: i, field: "transferDirection" };
+        break;
       case "loan":
         if (!a.lenderName) return { index: i, field: "lender" };
         if (!a.kishtCount) return { index: i, field: "kishtCount" };
@@ -438,6 +445,7 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       if (a.kind === "udhaar") return a.direction === "they_owe" ? `How much did you give ${a.person ?? "them"}?` : `How much did ${a.person ?? "they"} give you?`;
       if (a.kind === "repay") return a.direction === "repayment_in" ? `How much did ${a.person ?? "they"} pay you back?` : `How much did you pay ${a.person ?? "them"} back?`;
       if (a.kind === "payout") return "How much money is coming?";
+      if (a.kind === "transfer") return "How much did you move?";
       return "How much money?";
     case "goalTitle":
       return `What are you saving ${amt || "it"} for?`;
@@ -471,17 +479,20 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
       return "Is the rate flat or reducing? Dealers usually say flat, banks reducing.";
     case "saveIntent":
       return `${amt ? `${amt}: ` : ""}did you already put it aside, or do you want to save it?`;
+    case "transferDirection":
+      return `${amt ? `${amt}: ` : ""}did it go from bank to cash (like an ATM), or from cash into the bank?`;
   }
 }
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent";
+  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
+  if (field === "transferDirection") return [{ label: "Bank → cash", value: "from bank to cash" }, { label: "Cash → bank", value: "from cash to bank" }];
   if (field === "saveIntent") return [{ label: "Already saved", value: "already saved" }, { label: "Want to save", value: "want to save" }];
   if (field === "dueDate" || field === "expectedDate")
     return [{ label: "Today", value: "today" }, { label: "Tomorrow", value: "tomorrow" }, { label: "Next week", value: "next week" }];
@@ -566,6 +577,11 @@ export function applyActionAnswer(a: VoiceAction, field: ActionField, reply: str
 
 function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: string): VoiceAction | null {
   switch (field) {
+    case "transferDirection": {
+      if (a.kind !== "transfer") return null;
+      const dir = readTransferDirection(text);
+      return dir ? { ...a, from: dir.from, to: dir.to } : null;
+    }
     case "saveIntent": {
       if (a.kind !== "saving") return null;
       const plan =
@@ -739,6 +755,13 @@ export function describeAction(a: VoiceAction): { title: string; detail: string;
       ].filter(Boolean);
       return { title: a.title, detail: parts.join(" · "), amountPaise: k && a.kishtCount ? k * a.kishtCount : null, tone: "out" };
     }
+    case "transfer":
+      return {
+        title: a.from === "cash" ? "Cash put in bank" : a.from === "bank" ? "Cash taken out" : "Money moved",
+        detail: `${a.from && a.to ? `${a.from === "cash" ? "Cash" : "Bank / UPI"} → ${a.to === "cash" ? "cash" : "bank / UPI"}` : "Between your cash and bank"} · not income or spending`,
+        amountPaise: a.amountPaise,
+        tone: "neutral",
+      };
     case "cash":
       return {
         title: "Cash count",

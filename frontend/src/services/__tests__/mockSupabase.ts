@@ -32,6 +32,7 @@ export interface MockState {
   groupExpenses: any[];
   groupExpenseSplits: any[];
   groupSettlements: any[];
+  moneyTransfers: any[];
   receiptObjects: Map<string, { contentType: string; size: number }>;
   receiptUploadError?: string | null;
 }
@@ -56,6 +57,7 @@ export const mockState: MockState = {
   groupExpenses: [],
   groupExpenseSplits: [],
   groupSettlements: [],
+  moneyTransfers: [],
   receiptObjects: new Map(),
   receiptUploadError: null,
 };
@@ -73,6 +75,7 @@ export function resetMockState(): void {
   mockState.invoiceSettlements = [];
   mockState.wishGoals = [];
   mockState.wishContributions = [];
+  mockState.moneyTransfers = [];
   mockState.commitments = [];
   mockState.activeUserId = "test-user-id";
   mockState.people = [];
@@ -890,6 +893,39 @@ export const supabase = {
           return {
             select() {
               return Promise.resolve({ data: inserted, error: null });
+            },
+          };
+        },
+      };
+    }
+
+    if (table === "money_transfers") {
+      return {
+        select() {
+          return new MockQueryBuilder<any>(mockState.moneyTransfers.filter((m) => m.user_id === mockState.activeUserId));
+        },
+        insert(payload: any) {
+          return {
+            select() {
+              return {
+                single() {
+                  const id = payload.id || "mt-" + Math.random().toString(36).slice(2, 9);
+                  if (mockState.moneyTransfers.some((m) => m.id === id)) {
+                    return Promise.resolve({ data: null, error: { code: "23505", message: 'duplicate key value violates unique constraint "money_transfers_pkey"' } });
+                  }
+                  const rec = {
+                    transfer_date: new Date().toISOString().slice(0, 10),
+                    note: null,
+                    source: "manual",
+                    ...payload,
+                    id,
+                    user_id: mockState.activeUserId,
+                    created_at: new Date().toISOString(),
+                  };
+                  mockState.moneyTransfers.push(rec);
+                  return Promise.resolve({ data: rec, error: null });
+                },
+              };
             },
           };
         },

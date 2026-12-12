@@ -20,11 +20,19 @@ import { analyzeWeekPattern, findSlowWeekPot, sumKeptThisWeekPaise } from "../st
 import { StabilityCard } from "../components/StabilityCard";
 import { useWish } from "../wish/useWish";
 import { useLatestCheckin } from "../data/useLatestCheckin";
-import { needsCheckinToday } from "../checkin/voiceCheckin";
+import { checkinReason, needsCheckinToday, type CheckinReason } from "../checkin/voiceCheckin";
 import { BigTile, ListenButton } from "../ui/flova";
 import { L } from "../ui/labels";
 import { Notice, Skeleton, cx, formatDay } from "../ui/kit";
 import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsights, IconArrowDown, IconArrowUp, IconWish, IconShield, IconWallet } from "../ui/icons";
+
+
+const CHECKIN_WHY_TEXT: Record<CheckinReason, string> = {
+  first: "Tell FLOVA how much money you have now.",
+  stale: "It has been over 2 weeks. Count your cash and bank once.",
+  unmarked: "Some money is not marked cash or bank. Count once to fix it.",
+  negative: "Cash or bank looks below zero. Count once to fix it.",
+};
 
 export function HomeScreen() {
   const { user } = useSession();
@@ -45,7 +53,6 @@ export function HomeScreen() {
   const weekMax = weekBars.reduce((m, b) => Math.max(m, b.inPaise), 0);
   const { wish } = useWish();
   const { checkin, loading: checkinLoading } = useLatestCheckin();
-  const showCheckinCard = !checkinLoading && needsCheckinToday(checkin?.checked_at, today);
 
   useEffect(() => {
     if (checkinLoading || todayActivity.loading) return;
@@ -60,6 +67,16 @@ export function HomeScreen() {
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const model = useMemo(() => buildHomeDashboardModel(intel), [intel]);
+  // Ask for a cash count only when the figures may have drifted, not every day.
+  const checkinWhy: CheckinReason | null = checkinLoading
+    ? null
+    : checkinReason({
+        checkedAt: checkin?.checked_at,
+        todayISO: today,
+        unallocatedDeltaPaise: model.unallocatedDeltaPaise,
+        cashPaise: model.cashBalancePaise,
+        bankPaise: model.bankBalancePaise,
+      });
 
   const runway = intel?.runway ?? null;
   const displayName = profile?.display_name?.trim() || "";
@@ -439,8 +456,8 @@ export function HomeScreen() {
 
       {/* Main body below band */}
       <div className="relative px-[18px] pt-6 pb-6 space-y-4">
-        {/* Daily check-in by voice: opens a short spoken cash count. */}
-        {showCheckinCard && heroAmountPaise !== null ? (
+        {/* Cash count by voice, offered only when cash/bank may have drifted. */}
+        {checkinWhy && heroAmountPaise !== null ? (
           <Link
             to="/checkin/voice"
             className="flex items-center gap-3.5 rounded-[22px] bg-haldi-50 border-[1.5px] border-haldi-200 px-4 py-3.5 active:scale-[0.99]"
@@ -450,7 +467,7 @@ export function HomeScreen() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[17px] font-bold text-ink">Check in by voice</span>
-              <span className="block text-[14px] text-ink-muted">{checkin ? "Count today's money. It takes 20 seconds." : "Tell FLOVA how much money you have now."}</span>
+              <span className="block text-[14px] text-ink-muted">{CHECKIN_WHY_TEXT[checkinWhy]}</span>
             </span>
             <IconChevronRight size={20} className="text-ink-muted shrink-0" />
           </Link>

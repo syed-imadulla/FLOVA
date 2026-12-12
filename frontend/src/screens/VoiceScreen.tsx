@@ -74,7 +74,7 @@ import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
 import { isLoanTaking } from "../voice/loanSetup";
-import { describeMoneyMovements, isQuestionUtterance, stripMovementSuggestions } from "../voice/moneyMovement";
+import { isQuestionUtterance, readTransferDirection, stripMovementSuggestions } from "../voice/moneyMovement";
 import { askFlova, prefersAgentAnswer, resolveAnswerLanguage } from "../services/askFlova";
 import { isEchoOfAssistant, rememberSpoken, type SpokenLine } from "../voice/echoGuard";
 import {
@@ -1264,7 +1264,6 @@ export function VoiceScreen() {
     // they become their own reviewable actions. Own-account transfers are explained and not saved.
     let candidates = res.candidates && res.candidates.length > 0 ? res.candidates : res.candidate ? [res.candidate] : [];
     let txList = Array.isArray(dto.transactions) && dto.transactions.length > 0 ? dto.transactions : dto.transaction ? [dto.transaction] : [];
-    let movementNote = "";
     const actions: VoiceAction[] = [];
     if (said) {
       const found = detectVoiceActions(said, todayLocalISO(), { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null });
@@ -1320,16 +1319,22 @@ export function VoiceScreen() {
         candidates = candidates.filter((_, i) => keep.includes(i));
         txList = txList.filter((_, i) => keep.includes(i));
       }
+      // "ATM se 500 nikale": own money moved between cash and bank. Never income or spending; it is
+      // confirmed in the sheet and saved as a move, so cash and bank stay right without a recount.
       const transfers = detectMoneyMovements(said).filter((m) => m.kind === "transfer");
       if (transfers.length > 0) {
         const kept = stripMovementSuggestions(candidates, txList, transfers);
         candidates = kept.candidates;
         txList = kept.transactions;
-        movementNote = describeMoneyMovements(transfers);
-        setMovementNotice({ text: movementNote, people: false });
-        if (candidates.length === 0 && actions.length === 0) {
-          speakAuto(movementNote, spoken);
-          return;
+        for (const m of transfers) {
+          let amountPaise: number | null = null;
+          try {
+            amountPaise = m.amount ? toPaise(m.amount) : null;
+          } catch {
+            amountPaise = null;
+          }
+          const dir = readTransferDirection(m.clause);
+          actions.push({ kind: "transfer", id: crypto.randomUUID(), from: dir?.from ?? null, to: dir?.to ?? null, amountPaise, heard: m.clause });
         }
       }
     }
@@ -1412,7 +1417,7 @@ export function VoiceScreen() {
           origin: "voice",
           candidateId: first.id || first.candidate_id,
           transcript: said,
-          aiNote: `${movementNote ? `${movementNote} ` : ""}FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
+          aiNote: `FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
           batchCandidates: candidates,
           remainingCandidates,
           queueIndex: 1,
@@ -1503,12 +1508,12 @@ export function VoiceScreen() {
       if (staged.confirmation_status === "clarifying") {
         const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
         setUnclear(prompt);
-        void speakAndListen(`${movementNote} ${prompt}`.trim(), spoken);
+        void speakAndListen(prompt, spoken);
       } else {
         const { kind, amount } = draftSummary(draft);
         const l = messageLang(said);
         setStatusNotice(aiNote);
-        void speakAndListen(`${movementNote} ${confirmOrDiscardLine(l, kind, amount)}`.trim(), spoken, l);
+        void speakAndListen(confirmOrDiscardLine(l, kind, amount), spoken, l);
       }
       return;
     }

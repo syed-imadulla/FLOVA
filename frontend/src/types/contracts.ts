@@ -509,6 +509,33 @@ export interface RunwayInput {
   debtSettlements?: DebtSettlementEngineItem[];
   groupSplits?: GroupSplitEngineItem[];
   groupSettlements?: GroupSettlementEngineItem[];
+  /** Money moved between own cash and bank / UPI since the check-in: changes the split, never the total. */
+  moneyTransfers?: MoneyTransferEngineItem[];
+}
+
+/** Own accounts in the balance engine; "bank" includes UPI (same money). */
+export type MoneyAccount = "cash" | "bank";
+
+/** A stored move between the person's own cash and bank (public.money_transfers). */
+export interface MoneyTransfer {
+  id: string;
+  user_id: string;
+  from_account: MoneyAccount;
+  to_account: MoneyAccount;
+  amount: RupeeString;
+  transfer_date: ISODate;
+  note: string | null;
+  source: "manual" | "voice";
+  created_at: ISOTimestamp;
+}
+
+export interface MoneyTransferEngineItem {
+  id: string;
+  from: MoneyAccount;
+  to: MoneyAccount;
+  amount: Paise;
+  date: ISODate;
+  createdAt: ISOTimestamp;
 }
 
 // ---------- Candidate DTOs (Receipt & Voice Extraction) ----------

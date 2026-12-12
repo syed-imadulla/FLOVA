@@ -239,6 +239,42 @@ export function needsCheckinToday(checkedAt: string | null | undefined, todayISO
   return local !== todayISO;
 }
 
+export type CheckinReason = "first" | "stale" | "unmarked" | "negative";
+
+/** Days between two local ISO dates (b − a). */
+function daysBetweenISO(a: string, b: string): number {
+  const [ay, am, ad] = a.split("-").map(Number);
+  const [by, bm, bd] = b.split("-").map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
+}
+
+/**
+ * Whether Home should ask for a cash count, and why. A count is only worth asking for when FLOVA's
+ * cash and bank figures may have drifted from the real ones; entries keep them current otherwise.
+ * - never counted → ask once
+ * - counted today or yesterday → never ask (no back-to-back asks)
+ * - over 14 days old → ask
+ * - money not marked cash or bank, or cash/bank below zero → ask
+ */
+export function checkinReason(input: {
+  checkedAt: string | null | undefined;
+  todayISO: string;
+  unallocatedDeltaPaise?: number | null;
+  cashPaise?: number | null;
+  bankPaise?: number | null;
+}): CheckinReason | null {
+  if (!input.checkedAt) return "first";
+  const d = new Date(input.checkedAt);
+  if (Number.isNaN(d.getTime())) return "first";
+  const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const age = daysBetweenISO(local, input.todayISO);
+  if (age <= 1) return null;
+  if (age > 14) return "stale";
+  if ((input.unallocatedDeltaPaise ?? 0) !== 0) return "unmarked";
+  if ((input.cashPaise ?? 0) < 0 || (input.bankPaise ?? 0) < 0) return "negative";
+  return null;
+}
+
 /** The voice language saved by onboarding / the Voice screen, as one of the check-in languages. */
 export function savedCheckinLang(stored: string | null): OnbLang {
   if (stored === "hi" || stored === "hinglish") return "hi";

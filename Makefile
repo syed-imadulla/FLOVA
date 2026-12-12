@@ -190,6 +190,8 @@ test-frontend:
 		"src/wish/__tests__/*.test.ts" \
 		"src/profile/__tests__/*.test.ts" \
 		"src/data/__tests__/*.test.ts"
+	@echo -e "$(CLR_CYAN)[test-frontend] Running balance, runway and validation engine suites (runTests.ts)...$(CLR_RESET)"
+	@cd $(FRONTEND_DIR) && node --loader ./src/services/__tests__/mockLoader.mjs src/engine/__tests__/runTests.ts
 
 test-backend:
 	@echo -e "$(CLR_MAGENTA)[test-backend] Running Supabase schema, triggers & RLS tests (54 tests)...$(CLR_RESET)"

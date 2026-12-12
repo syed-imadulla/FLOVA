@@ -8,7 +8,7 @@ import { expandUpcomingCommitments } from "./recurrence";
 import type {
   ActivityItem, BalanceCheckin, Commitment, CommitmentKind, CommitmentStatus,
   DebtSettlementEngineItem, ExtractedReceiptCandidate,
-  GroupSettlementEngineItem, GroupSplitEngineItem, ISODate,
+  GroupSettlementEngineItem, GroupSplitEngineItem, ISODate, MoneyAccount, MoneyTransfer,
   NewBalanceCheckin, NewCommitment, NewPayout, NewTransaction,
   Paise, PaymentMethod, Payout, PayoutStatus, PeerDebtEngineItem, Profile, ProfileUpdate,
   RunwayInput, Transaction, VoiceTransactionCandidate,
@@ -287,12 +287,61 @@ export async function setCommitmentStatus(id: string, status: CommitmentStatus):
   return unwrap(await supabase.from("commitments").update({ status }).eq("id", id).select().single(), "Update commitment");
 }
 
+// ---------- own cash <-> bank moves ----------
+/**
+ * Saves a move between the person's own cash and bank / UPI. Not income, not spending.
+ * Idempotent on its client id: a retry returns the row already saved.
+ */
+export async function addMoneyTransfer(t: {
+  id?: string;
+  from: MoneyAccount;
+  to: MoneyAccount;
+  amountPaise: Paise;
+  date?: ISODate;
+  note?: string | null;
+  source?: "manual" | "voice";
+}): Promise<MoneyTransfer> {
+  if (t.from === t.to) throw new Error("A move needs two different places: cash and bank.");
+  if (!Number.isInteger(t.amountPaise) || t.amountPaise <= 0) throw new Error("Enter an amount above zero.");
+  if (t.amountPaise > 100_000_000) throw new Error("A single move can be at most ₹10,00,000.");
+  const id = t.id ?? (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : null);
+  if (!id) throw new Error("Client UUID generator is unavailable; cannot perform idempotent insert.");
+  const res = await supabase
+    .from("money_transfers")
+    .insert({
+      id,
+      from_account: t.from,
+      to_account: t.to,
+      amount: money(t.amountPaise),
+      ...(t.date ? { transfer_date: t.date } : {}),
+      note: t.note ?? null,
+      source: t.source ?? "manual",
+    })
+    .select()
+    .single();
+  if (res.error && (res.error as { code?: string }).code === "23505") {
+    return unwrap(await supabase.from("money_transfers").select("*").eq("id", id).single(), "Load move");
+  }
+  return unwrap(res, "Save move") as MoneyTransfer;
+}
+
+/** Moves on or after a date; an empty list when the table is not there yet (older database). */
+export async function listMoneyTransfersSince(sinceISO: ISODate): Promise<MoneyTransfer[]> {
+  const res = await supabase.from("money_transfers").select("*").gte("transfer_date", sinceISO);
+  if (res.error) {
+    const code = (res.error as { code?: string }).code;
+    if (code === "42P01" || code === "PGRST205") return [];
+    throw new Error(`Load moves: ${res.error.message}`);
+  }
+  return (res.data ?? []) as MoneyTransfer[];
+}
+
 // ---------- one call that feeds M3's runway engine ----------
 /** Loads everything the engine needs, converted to paise. Missing data stays null (never silently 0). */
 export async function loadRunwayInput(): Promise<RunwayInput> {
   const [profile, checkin] = await Promise.all([getMyProfile(), getLatestCheckin()]);
   const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
-  const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes] = await Promise.all([
+  const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes, transfers] = await Promise.all([
     since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
           : Promise.resolve([] as Transaction[]),
     listPayouts(),
@@ -303,6 +352,7 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     supabase.from("group_expense_splits").select("*"),
     since ? supabase.from("group_settlements").select("*").gte("created_at", checkin!.checked_at)
           : Promise.resolve({ data: [], error: null }),
+    since ? listMoneyTransfersSince(since) : Promise.resolve([] as MoneyTransfer[]),
   ]);
 
   // Graceful fallback when peer_debts/debt_settlements tables are not yet migrated (v1.0.1 compatibility)
@@ -391,6 +441,14 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     debtSettlements,
     groupSplits,
     groupSettlements,
+    moneyTransfers: transfers.map((m) => ({
+      id: m.id,
+      from: m.from_account,
+      to: m.to_account,
+      amount: toPaise(m.amount),
+      date: m.transfer_date,
+      createdAt: m.created_at,
+    })),
   };
 }
 
