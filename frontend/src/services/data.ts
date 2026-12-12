@@ -587,6 +587,9 @@ export async function confirmCandidateTransaction(
 
     const resolvedExpenseType = vc.type === "expense" && ownership === "mine" ? (expenseType ?? undefined) : undefined;
     const desc = vc.description || vc.transcript || vc.raw_utterance || undefined;
+    // Only what the person said or chose: a missing method stays missing (shown as "not marked").
+    const paymentMethod = vc.paymentMethod ?? vc.payment_method ?? undefined;
+    const inflowCategory = vc.type === "income" ? (vc.inflowCategory ?? vc.inflow_category ?? undefined) : undefined;
 
     return addTransaction({
       id: stableId,
@@ -595,6 +598,8 @@ export async function confirmCandidateTransaction(
       category: vc.category || "other",
       description: desc,
       expenseType: resolvedExpenseType,
+      ...(paymentMethod ? { paymentMethod } : {}),
+      ...(inflowCategory ? { inflowCategory } : {}),
       ownership,
       date: vc.date ?? undefined,
       source: "voice",

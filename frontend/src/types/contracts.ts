@@ -602,6 +602,12 @@ export interface VoiceTransactionCandidate {
   contextual_date?: ISODate | null;
   description?: string | null;
   ownership: MoneyOwnership;
+  /** Cash, UPI or bank, only when the person said it or answered the follow-up; never guessed. */
+  paymentMethod?: PaymentMethod | null;
+  payment_method?: PaymentMethod | null;
+  /** Earned, or given by family / as a gift; only when said or answered. Unknown stays unknown. */
+  inflowCategory?: InflowCategory | null;
+  inflow_category?: InflowCategory | null;
   confidence?: number;
   stt_provider?: "indicconformer" | "whisper" | "manual_text";
   needsReview: boolean;

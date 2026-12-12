@@ -2,9 +2,10 @@
 // The person answers each missing detail (what it was for, home or work). Nothing is guessed for them.
 import { resolveClarificationReply } from "../ai/sessionContext";
 import { todayLocalISO } from "../data/dates";
-import type { ExpenseType } from "../types/contracts";
+import type { ExpenseType, InflowCategory, PaymentMethod } from "../types/contracts";
 
-export type BatchAsk = { index: number; field: "category" | "expenseType" };
+export type BatchField = "category" | "expenseType" | "inflowCategory" | "paymentMethod";
+export type BatchAsk = { index: number; field: BatchField };
 
 /** The candidate fields these rules read (a voice candidate has more). */
 export interface FollowUpCandidate {
@@ -16,6 +17,10 @@ export interface FollowUpCandidate {
   ownership?: string | null;
   expenseType?: string | null;
   expense_type?: string | null;
+  paymentMethod?: string | null;
+  payment_method?: string | null;
+  inflowCategory?: string | null;
+  inflow_category?: string | null;
 }
 
 const VAGUE_NOTE_RE = /^(spent|spend|paid|expense|kharch\w*|kharcha|money|entry|other)$/i;
@@ -40,11 +45,94 @@ export function nextBatchAsk(items: FollowUpCandidate[]): BatchAsk | null {
     const amt = c.amountPaise ?? c.amount_paise ?? 0;
     if (!amt || amt <= 0) continue; // only "Change" can fix a missing amount
     if (needsCategory(c)) return { index: i, field: "category" };
-    if (c.type === "expense" && (!c.ownership || c.ownership === "mine") && !c.expenseType && !c.expense_type) {
+    const mine = !c.ownership || c.ownership === "mine";
+    if (c.type === "expense" && mine && !c.expenseType && !c.expense_type) {
       return { index: i, field: "expenseType" };
+    }
+    // Money from family or a gift is not earnings: ask when it was not said.
+    if (c.type === "income" && mine && !c.inflowCategory && !c.inflow_category) {
+      return { index: i, field: "inflowCategory" };
+    }
+    // Cash or UPI/bank decides which balance moves.
+    if (mine && (c.type === "income" || c.type === "expense") && !c.paymentMethod && !c.payment_method) {
+      return { index: i, field: "paymentMethod" };
     }
   }
   return null;
+}
+
+/** How many entries still wait for "cash or UPI?" (for the "all by cash" shortcut). */
+export function countMissingPaymentMethod(items: FollowUpCandidate[]): number {
+  return items.filter(
+    (c) =>
+      (!c.ownership || c.ownership === "mine") &&
+      (c.type === "income" || c.type === "expense") &&
+      (c.amountPaise ?? c.amount_paise ?? 0) > 0 &&
+      !c.paymentMethod &&
+      !c.payment_method
+  ).length;
+}
+
+const CASH_RE = /\b(cash|in hand|nakad|nakd|naqad|haath (se|mein|me))\b|नकद|नक़द|कैश|हाथ से|ಕ್ಯಾಶ್|ನಗದು|கேஷ்|ரொக்கம்|క్యాష్|నగదు/iu;
+const UPI_RE = /\b(upi|gpay|g pay|google ?pay|phone ?pe|paytm|bhim|scan(ned)?|qr)\b|यूपीआई|फोनपे|गूगल पे|ಯುಪಿಐ|யுபிஐ|యూపీఐ/iu;
+const BANK_RE = /\b(bank|account|card|debit|net ?banking|transfer(red)?|neft|imps)\b|बैंक|खाते|ಬ್ಯಾಂಕ್|வங்கி|బ్యాంక్/iu;
+
+/** "cash" / "UPI" / "bank" when exactly one of them is said; null when none or more than one. */
+export function readPaymentMethod(text: string): PaymentMethod | null {
+  const hits: PaymentMethod[] = [];
+  if (CASH_RE.test(text)) hits.push("cash");
+  if (UPI_RE.test(text)) hits.push("upi");
+  else if (BANK_RE.test(text)) hits.push("bank");
+  return hits.length === 1 ? hits[0] : null;
+}
+
+const GIVEN_FAMILY_RE =
+  /\b(papa|father|dad|daddy|mom|mother|mummy|amma|appa|parents?|family|brother|sister|bhai|didi|uncle|aunty|ghar se|from home|abba|ammi)\b|पापा|पिताजी|माँ|मां|मम्मी|घर से|भाई|ಅಪ್ಪ|ಅಮ್ಮ|அப்பா|அம்மா|నాన్న|అమ్మ/iu;
+const POCKET_RE = /\bpocket ?money\b|जेब खर्च|पॉकेट मनी/iu;
+const GIFT_RE = /\b(gift|gifted|shagun|birthday money)\b|तोहफा|गिफ्ट|शगुन/iu;
+const EARNED_RE =
+  /\b(earned|earn|earning|kamaya|kamaye|kamai|salary|wage|wages|payout|tips?|incentive|delivery|deliveries|orders?|trips?|rides?|client|customer|sold|sale|work|job|shift|mazdoori)\b|कमाए|कमाया|कमाई|तनख्वाह|मजदूरी|ಸಂಪಾದನೆ|ಸಂಪಾದಿಸಿದೆ|சம்பாதித்தேன்|சம்பளம்|సంపాదించాను|జీతం/iu;
+
+/** Where money came from, only when it is said: earned, or given (family, pocket money, gift). */
+export function readInflowSource(text: string): InflowCategory | null {
+  if (POCKET_RE.test(text)) return "pocket_money";
+  if (GIFT_RE.test(text)) return "gift";
+  const family = GIVEN_FAMILY_RE.test(text);
+  const earned = EARNED_RE.test(text);
+  if (family && !earned) return "family_support";
+  if (earned && !family) return "earned";
+  return null;
+}
+
+/** A reply to "did you earn it, or did someone give it?". */
+export function readInflowReply(reply: string): InflowCategory | null {
+  const t = reply.trim();
+  const direct = readInflowSource(t);
+  if (direct) return direct;
+  if (/\b(given|gave|someone|got it from|mila|diya|diye)\b|दिए|दिया|मिला|ಕೊಟ್ಟರು|கொடுத்தார்கள்|ఇచ్చారు/iu.test(t)) return "family_support";
+  if (/\b(i earned|myself|mine|my work|me)\b|खुद|ನಾನೇ|நானே|నేనే/iu.test(t)) return "earned";
+  return null;
+}
+
+/**
+ * Fills cash / UPI / bank and the income source from the words, only where they are certain:
+ * a single entry and a single method named. With several entries one sentence can mix methods
+ * ("200 cash for food and 300 UPI for travel"), so those wait for the server's per-entry reading
+ * or the follow-up question.
+ */
+export function fillStatedDetails<T extends FollowUpCandidate>(items: T[], transcript: string): T[] {
+  if (items.length !== 1) return items;
+  const c = items[0];
+  const method = c.paymentMethod ?? c.payment_method ?? readPaymentMethod(transcript);
+  const source =
+    c.type === "income" ? (c.inflowCategory ?? c.inflow_category ?? readInflowSource(transcript)) : null;
+  return [
+    {
+      ...c,
+      ...(method ? { paymentMethod: method, payment_method: method } : {}),
+      ...(source ? { inflowCategory: source, inflow_category: source } : {}),
+    },
+  ];
 }
 
 /** Reads "home" / "work" (any supported language) from a short reply; null when unclear. */
