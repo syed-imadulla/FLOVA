@@ -228,7 +228,11 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
       peerLiabilityPaise = peerSummary.totalOwedByUserPaise;
       peerReceivablePaise = peerSummary.totalReceivablePaise;
       peerDebtCashDeltaPaise = peerSummary.netCashDeltaSinceCheckinPaise;
-      unallocatedDelta = safeAdd(unallocatedDelta, peerDebtCashDeltaPaise);
+      // Udhaar marked cash / bank moves that balance; the rest stays "not marked".
+      const split = peerSummary.cashDeltaByMethod ?? { cashPaise: 0, bankPaise: 0, unmarkedPaise: peerDebtCashDeltaPaise };
+      cashDelta = safeAdd(cashDelta, split.cashPaise);
+      bankDelta = safeAdd(bankDelta, split.bankPaise);
+      unallocatedDelta = safeAdd(unallocatedDelta, split.unmarkedPaise);
       runningPersonal = safeAdd(runningPersonal, peerDebtCashDeltaPaise);
     } catch (err) {
       return {

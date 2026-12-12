@@ -3,8 +3,9 @@
 import { resolveClarificationReply } from "../ai/sessionContext";
 import { todayLocalISO } from "../data/dates";
 import type { ExpenseType, InflowCategory, PaymentMethod } from "../types/contracts";
+import { fundsShortFor, type FundsAction, type FundsAnswer, type KnownMoney } from "./fundsCheck";
 
-export type BatchField = "category" | "expenseType" | "bill" | "inflowCategory" | "paymentMethod";
+export type BatchField = "category" | "expenseType" | "bill" | "inflowCategory" | "paymentMethod" | "funds";
 export type BatchAsk = { index: number; field: BatchField };
 
 /** The candidate fields these rules read (a voice candidate has more). */
@@ -23,6 +24,8 @@ export interface FollowUpCandidate {
   inflow_category?: string | null;
   billMatch?: { id: string; title: string } | null;
   billConfirmed?: boolean;
+  /** Answer to "FLOVA counts only ₹X: where did the rest come from?" */
+  fundsAnswer?: FundsAnswer;
 }
 
 const VAGUE_NOTE_RE = /^(spent|spend|paid|expense|kharch\w*|kharcha|money|entry|other)$/i;
@@ -41,7 +44,11 @@ export function needsCategory(c: FollowUpCandidate): boolean {
 }
 
 /** The next follow-up question for a spoken list, one entry at a time; null when all are answered. */
-export function nextBatchAsk(items: FollowUpCandidate[]): BatchAsk | null {
+export function nextBatchAsk(
+  items: FollowUpCandidate[],
+  money?: KnownMoney | null,
+  actions: FundsAction[] = []
+): BatchAsk | null {
   for (let i = 0; i < items.length; i++) {
     const c = items[i];
     const amt = c.amountPaise ?? c.amount_paise ?? 0;
@@ -63,6 +70,8 @@ export function nextBatchAsk(items: FollowUpCandidate[]): BatchAsk | null {
     if (mine && (c.type === "income" || c.type === "expense") && !c.paymentMethod && !c.payment_method) {
       return { index: i, field: "paymentMethod" };
     }
+    // More than FLOVA counts in that cash / bank (or in all): ask where it came from, never save it silently.
+    if (fundsShortFor(items, i, money, actions)) return { index: i, field: "funds" };
   }
   return null;
 }

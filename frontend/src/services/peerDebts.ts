@@ -46,6 +46,8 @@ export interface NewPeerDebtInput {
   totalAmountPaise: Paise;
   dueDate?: ISODate | null;
   reason?: string | null;
+  /** Where the borrowed / lent money moved: cash or bank (UPI). Left out = not said. */
+  moneyMethod?: "cash" | "bank" | null;
   createdAt?: ISOTimestamp;
 }
 
@@ -217,6 +219,7 @@ export async function createPeerDebt(input: NewPeerDebtInput): Promise<PeerDebt>
       status: "active",
       due_date: input.dueDate ?? null,
       reason: input.reason?.trim() || null,
+      ...(input.moneyMethod ? { money_method: input.moneyMethod } : {}),
       ...(input.createdAt ? { created_at: input.createdAt } : {}),
     })
     .select()
@@ -225,6 +228,10 @@ export async function createPeerDebt(input: NewPeerDebtInput): Promise<PeerDebt>
   if (res.error && (res.error.code === "23505" || res.error.message?.includes("23505"))) {
     const { data: existing } = await supabase.from("peer_debts").select("*").eq("id", id).maybeSingle();
     if (existing) return normalizePeerDebt(existing);
+  }
+  // Database without the money_method column yet: save the udhaar without it (shows as not marked).
+  if (res.error && input.moneyMethod && /money_method/.test(res.error.message ?? "")) {
+    return createPeerDebt({ ...input, id, moneyMethod: null });
   }
 
   return normalizePeerDebt(unwrap(res, "Save peer debt"));

@@ -23,10 +23,10 @@ function strip(actions: VoiceAction[]) {
 describe("Phase 22e: every feature by voice", () => {
   it("reads udhaar in plain words, both directions", () => {
     assert.deepEqual(strip(detectVoiceActions("I owe 500 to my friend Ravi", TODAY, NO_GOAL).actions), [
-      { kind: "udhaar", direction: "you_owe", person: "Ravi", amountPaise: 50000, dueDate: null },
+      { kind: "udhaar", direction: "you_owe", person: "Ravi", amountPaise: 50000, dueDate: null, method: null },
     ]);
     assert.deepEqual(strip(detectVoiceActions("Ravi owes me 1000", TODAY, NO_GOAL).actions), [
-      { kind: "udhaar", direction: "they_owe", person: "Ravi", amountPaise: 100000, dueDate: null },
+      { kind: "udhaar", direction: "they_owe", person: "Ravi", amountPaise: 100000, dueDate: null, method: null },
     ]);
     assert.equal(detectVoiceActions("I lent 300 to Suresh", TODAY, NO_GOAL).actions[0].kind, "udhaar");
     assert.equal(detectVoiceActions("Ravi ko 500 dene hain", TODAY, NO_GOAL).actions[0].kind, "udhaar");
@@ -61,9 +61,12 @@ describe("Phase 22e: every feature by voice", () => {
     assert.equal(applyActionAnswer(a, "person", "yes", TODAY), null);
     const named = applyActionAnswer(a, "person", "my friend Ravi", TODAY)!;
     assert.equal(named.kind === "udhaar" && named.person, "Ravi");
-    // Then when it comes back; "no date" is a fine answer and ends the questions.
-    assert.deepEqual(nextActionAsk([named]), { index: 0, field: "payBackDate" });
-    assert.equal(nextActionAsk([applyActionAnswer(named, "payBackDate", "no date", TODAY)!]), null);
+    // Then cash or bank (so the right balance moves), then when it comes back; "no date" ends the questions.
+    assert.deepEqual(nextActionAsk([named]), { index: 0, field: "udhaarMethod" });
+    const paid = applyActionAnswer(named, "udhaarMethod", "UPI", TODAY)!;
+    assert.equal(paid.kind === "udhaar" && paid.method, "bank");
+    assert.deepEqual(nextActionAsk([paid]), { index: 0, field: "payBackDate" });
+    assert.equal(nextActionAsk([applyActionAnswer(paid, "payBackDate", "no date", TODAY)!]), null);
 
     const [loan] = detectVoiceActions("there is a loan of 700", TODAY, NO_GOAL).actions;
     assert.deepEqual(nextActionAsk([loan]), { index: 0, field: "direction" });
@@ -186,9 +189,9 @@ describe("Phase 22g: every feature asks its follow-ups, then confirms", () => {
     talk("I want to save for a bike", ["60000", "no date"]);
   });
   it("udhaar and paying back: how much and when it comes back", () => {
-    const [u] = talk("I lent money to Ravi", ["2000", "next week"]);
-    assert.deepEqual(u.kind === "udhaar" && [u.amountPaise, u.dueDate], [200000, "2026-12-15"]);
-    talk("I gave loan", ["Anil", "1000", "in 2 weeks"]);
+    const [u] = talk("I lent money to Ravi", ["2000", "cash", "next week"]);
+    assert.deepEqual(u.kind === "udhaar" && [u.amountPaise, u.method, u.dueDate], [200000, "cash", "2026-12-15"]);
+    talk("I gave loan", ["Anil", "1000", "from bank", "in 2 weeks"]);
     talk("Ravi paid me back", ["300"]);
   });
   it("saving with no wish yet: how much, for what, total", () => {
