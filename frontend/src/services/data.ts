@@ -5,6 +5,10 @@ import { assertPaise, paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/
 import { LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE } from "../lib/limits";
 import { isoTimestampToLocalDate, todayLocalISO } from "../data/dates";
 import { expandUpcomingCommitments } from "./recurrence";
+import { shiftISODate } from "../app/weekChartModel";
+import {
+  learnDailyEssentials, learnedEssentialsChanged, resolveDailyEssentials, type EssentialsTx,
+} from "../engine/spendingIntelligence";
 import type {
   ActivityItem, BalanceCheckin, Commitment, CommitmentKind, CommitmentStatus,
   DebtSettlementEngineItem, ExtractedReceiptCandidate,
@@ -338,8 +342,66 @@ export async function listMoneyTransfersSince(sinceISO: ISODate): Promise<MoneyT
 
 // ---------- one call that feeds M3's runway engine ----------
 /** Loads everything the engine needs, converted to paise. Missing data stays null (never silently 0). */
+// ---------- learned daily essentials ----------
+export interface LearnedEssentialsValue {
+  livingPaise: Paise | null;
+  workPaise: Paise | null;
+  days: number | null;
+}
+
+/**
+ * The learned home and work averages for this profile. Recomputed at most once a day (only
+ * completed days count, so nothing new can be learned later the same day) and stored only when
+ * they move by 5% or more. Never touches the onboarding answers. Returns null when the learned
+ * columns do not exist yet (migration not applied).
+ */
+export async function refreshLearnedEssentials(profile: Profile, todayISO: ISODate = todayLocalISO()): Promise<LearnedEssentialsValue | null> {
+  if (!("essentials_source" in profile)) return null;
+  const stored: LearnedEssentialsValue = {
+    livingPaise: toPaiseOrNull(profile.learned_daily_living ?? null),
+    workPaise: toPaiseOrNull(profile.learned_daily_work ?? null),
+    days: profile.learned_days ?? null,
+  };
+  if (profile.learned_at && isoTimestampToLocalDate(profile.learned_at) === todayISO) return stored;
+
+  const { data, error } = await supabase.from("transactions")
+    .select("type, amount, ownership, expense_type, category, transaction_date")
+    .gte("transaction_date", shiftISODate(todayISO, -30))
+    .lte("transaction_date", shiftISODate(todayISO, -1));
+  if (error || !Array.isArray(data)) return stored;
+
+  const txs: EssentialsTx[] = (data as Transaction[]).map((t) => ({
+    type: t.type, amountPaise: toPaise(t.amount), date: t.transaction_date,
+    ownership: t.ownership, expenseType: t.expense_type, category: t.category,
+  }));
+  const learned = learnDailyEssentials(txs, todayISO);
+  const next: LearnedEssentialsValue = { livingPaise: learned.livingPaise, workPaise: learned.workPaise, days: learned.observedDays };
+
+  const row: Record<string, unknown> = { learned_at: new Date().toISOString(), learned_days: Math.min(366, learned.observedDays) };
+  const changed = learnedEssentialsChanged(stored, next);
+  if (changed) {
+    row.learned_daily_living = money(next.livingPaise);
+    row.learned_daily_work = money(next.workPaise);
+  }
+  // Best effort: if saving fails, the values are still used for this load.
+  try {
+    await supabase.from("profiles").update(row).eq("id", profile.id);
+  } catch {
+    /* ignore */
+  }
+  return changed ? next : { ...stored, days: next.days };
+}
+
 export async function loadRunwayInput(): Promise<RunwayInput> {
   const [profile, checkin] = await Promise.all([getMyProfile(), getLatestCheckin()]);
+  const learned = await refreshLearnedEssentials(profile).catch(() => null);
+  const statedLiving = toPaiseOrNull(profile.daily_living_estimate);
+  const statedWork = toPaiseOrNull(profile.daily_work_estimate);
+  const essentials = resolveDailyEssentials({
+    stated: { livingPaise: statedLiving, workPaise: statedWork },
+    learned,
+    prefer: profile.essentials_source === "mine" ? "mine" : "auto",
+  });
   const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
   const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes, transfers] = await Promise.all([
     since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
@@ -416,8 +478,15 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
       payoutPattern: profile.payout_pattern,
       incomeVariability: profile.income_variability,
       handlesCod: profile.handles_cod,
-      dailyLivingEstimate: toPaiseOrNull(profile.daily_living_estimate),
-      dailyWorkEstimate: toPaiseOrNull(profile.daily_work_estimate),
+      // Effective daily costs: learned from entries once ready, else the onboarding answer.
+      dailyLivingEstimate: essentials.livingPaise,
+      dailyWorkEstimate: essentials.workPaise,
+      statedDailyLivingEstimate: statedLiving,
+      statedDailyWorkEstimate: statedWork,
+      learnedDailyLivingEstimate: learned?.livingPaise ?? null,
+      learnedDailyWorkEstimate: learned?.workPaise ?? null,
+      learnedDays: learned?.days ?? null,
+      essentialsFrom: { living: essentials.livingFrom, work: essentials.workFrom },
       safeRunwayBuffer: toPaiseOrNull(profile.safe_runway_buffer),
     },
     latestCheckin: checkin && {

@@ -348,6 +348,11 @@ export const supabase = {
           return {
             eq(_col: string, _val: string) {
               return {
+                // A plain `await update().eq()` (no select) also applies the patch.
+                then(resolve: (v: { data: null; error: null }) => unknown) {
+                  mockState.profile = { ...(mockState.profile || {}), ...patch } as any;
+                  return Promise.resolve(resolve({ data: null, error: null }));
+                },
                 select() {
                   return {
                     single: async () => {

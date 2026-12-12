@@ -38,7 +38,7 @@ export function HomeScreen() {
   const { user } = useSession();
   const { profile } = useProfile();
   const { bump } = useDataVersion();
-  const { data: intel, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
+  const { data: intel, rawInput, wishGoals, loading, error, reload: reloadIntel } = useFinancialIntelligence({ horizonDays: 7 });
   const today = todayLocalISO();
   const {
     transactions: stabilityTxs,
@@ -148,8 +148,10 @@ export function HomeScreen() {
     () => sumKeptThisWeekPaise(wishGoals, today),
     [wishGoals, today]
   );
-  const dailyEssentialCostPaise =
-    toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
+  // Effective daily costs (learned from entries once ready, else the onboarding answer).
+  const dailyEssentialCostPaise = rawInput
+    ? (rawInput.profile.dailyLivingEstimate ?? 0) + (rawInput.profile.dailyWorkEstimate ?? 0)
+    : toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
 
   const profileProtectionDays = deriveProtectionHorizon({
     workProfile: profile?.work_profile ?? undefined,

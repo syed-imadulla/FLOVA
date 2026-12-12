@@ -325,3 +325,148 @@ export function analyzeSpendingIntelligence(
     insights,
   };
 }
+
+// =====================================================================
+// Learned daily essentials (FLOVA 2.0 Phase 3)
+// What a person really spends per day on home (living) and work, learned from their own
+// confirmed entries. Used when onboarding was skipped ("not sure") and kept up to date even
+// when they gave a number. The person's own answer is never overwritten.
+// =====================================================================
+
+/** Completed days looked at (today is excluded: it is not over yet). */
+export const ESSENTIALS_WINDOW_DAYS = 30;
+/** Days since the first entry before a learned value is trusted. */
+export const ESSENTIALS_MIN_DAYS = 14;
+/** Days with at least one entry; fewer means the person is not logging enough to learn from. */
+export const ESSENTIALS_MIN_ACTIVE_DAYS = 7;
+/** One unusually large day counts as at most this many normal days. */
+export const ESSENTIALS_DAY_CAP_MULTIPLIER = 3;
+/** Bills paid monthly; Bills already keeps money for them, so they are not daily costs. */
+export const ESSENTIALS_EXCLUDED_CATEGORIES = new Set<string>(["rent", "emi", "interest"]);
+
+export interface EssentialsTx {
+  type: "income" | "expense";
+  amountPaise: Paise;
+  date: string;
+  ownership?: "mine" | "not_mine" | null;
+  expenseType?: "living" | "work" | null;
+  category?: string | null;
+}
+
+export interface LearnedEssentials {
+  /** True once there is enough history to trust the averages. */
+  ready: boolean;
+  /** Average per calendar day, including days with no spending. Null until ready. */
+  livingPaise: Paise | null;
+  workPaise: Paise | null;
+  /** Calendar days the averages cover (first entry in the window → yesterday). */
+  observedDays: number;
+  /** Days with at least one entry. */
+  activeDays: number;
+}
+
+function shiftDayISO(iso: string, delta: number): string {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d) + delta * 86_400_000);
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+
+function dayDiff(a: string, b: string): number {
+  const [ay, am, ad] = a.split("-").map(Number);
+  const [by, bm, bd] = b.split("-").map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
+}
+
+/** Average of per-day totals over `days` calendar days; an outlier day is capped at 3× the median spending day. */
+function cappedDailyAverage(perDay: Map<string, Paise>, days: number): Paise {
+  const values = [...perDay.values()].filter((v) => v > 0).sort((a, b) => a - b);
+  if (values.length === 0 || days <= 0) return 0;
+  const mid = Math.floor(values.length / 2);
+  const median = values.length % 2 === 1 ? values[mid] : Math.round((values[mid - 1] + values[mid]) / 2);
+  const cap = median * ESSENTIALS_DAY_CAP_MULTIPLIER;
+  const total = values.reduce((s, v) => s + Math.min(v, cap), 0);
+  return Math.round(total / days);
+}
+
+/**
+ * Learns average daily home and work spending from the last 30 completed days.
+ * Counts only own expenses (never customer money). Monthly bills (rent, EMI, interest) are left
+ * out because Bills already reserves them. Transfers and udhaar are stored elsewhere and never
+ * appear here. Not ready until 14 days have passed since the first entry and 7 days have entries.
+ */
+export function learnDailyEssentials(transactions: EssentialsTx[], todayISO: string): LearnedEssentials {
+  const today = todayISO.slice(0, 10);
+  const lastDay = shiftDayISO(today, -1);
+  const firstDay = shiftDayISO(today, -ESSENTIALS_WINDOW_DAYS);
+
+  let firstSeen: string | null = null;
+  const activeDates = new Set<string>();
+  const living = new Map<string, Paise>();
+  const work = new Map<string, Paise>();
+
+  for (const tx of transactions) {
+    const d = (tx.date ?? "").slice(0, 10);
+    if (!d || d < firstDay || d > lastDay) continue;
+    if (tx.ownership === "not_mine") continue;
+    if (!Number.isSafeInteger(tx.amountPaise) || tx.amountPaise <= 0) continue;
+    activeDates.add(d);
+    if (firstSeen === null || d < firstSeen) firstSeen = d;
+    if (tx.type !== "expense") continue;
+    if (tx.category && ESSENTIALS_EXCLUDED_CATEGORIES.has(tx.category)) continue;
+    const bucket = tx.expenseType === "work" ? work : living;
+    bucket.set(d, (bucket.get(d) ?? 0) + tx.amountPaise);
+  }
+
+  const observedDays = firstSeen ? dayDiff(firstSeen, lastDay) + 1 : 0;
+  const activeDays = activeDates.size;
+  const ready = observedDays >= ESSENTIALS_MIN_DAYS && activeDays >= ESSENTIALS_MIN_ACTIVE_DAYS;
+  return {
+    ready,
+    livingPaise: ready ? cappedDailyAverage(living, observedDays) : null,
+    workPaise: ready ? cappedDailyAverage(work, observedDays) : null,
+    observedDays,
+    activeDays,
+  };
+}
+
+/** "auto": the learned average once ready, else the person's own answer. "mine": always their own answer when they gave one. */
+export type EssentialsPreference = "auto" | "mine";
+export type EssentialsOrigin = "learned" | "stated" | null;
+
+export interface EffectiveEssentials {
+  livingPaise: Paise | null;
+  workPaise: Paise | null;
+  livingFrom: EssentialsOrigin;
+  workFrom: EssentialsOrigin;
+}
+
+/** The one place that decides which daily cost the engines use. Never invents a value. */
+export function resolveDailyEssentials(input: {
+  stated: { livingPaise: Paise | null; workPaise: Paise | null };
+  learned: { livingPaise: Paise | null; workPaise: Paise | null } | null;
+  prefer: EssentialsPreference;
+}): EffectiveEssentials {
+  const pick = (stated: Paise | null, learned: Paise | null): [Paise | null, EssentialsOrigin] => {
+    const first: [Paise | null, EssentialsOrigin] = input.prefer === "mine" ? [stated, "stated"] : [learned, "learned"];
+    const second: [Paise | null, EssentialsOrigin] = input.prefer === "mine" ? [learned, "learned"] : [stated, "stated"];
+    if (first[0] !== null) return first;
+    if (second[0] !== null) return second;
+    return [null, null];
+  };
+  const [livingPaise, livingFrom] = pick(input.stated.livingPaise, input.learned?.livingPaise ?? null);
+  const [workPaise, workFrom] = pick(input.stated.workPaise, input.learned?.workPaise ?? null);
+  return { livingPaise, workPaise, livingFrom, workFrom };
+}
+
+/** Store a new learned value only when it became ready/unready or moved by at least 5%. */
+export function learnedEssentialsChanged(
+  prev: { livingPaise: Paise | null; workPaise: Paise | null },
+  next: { livingPaise: Paise | null; workPaise: Paise | null }
+): boolean {
+  const moved = (a: Paise | null, b: Paise | null) => {
+    if (a === null || b === null) return a !== b;
+    if (a === 0) return b !== 0;
+    return Math.abs(b - a) * 20 >= a;
+  };
+  return moved(prev.livingPaise, next.livingPaise) || moved(prev.workPaise, next.workPaise);
+}
