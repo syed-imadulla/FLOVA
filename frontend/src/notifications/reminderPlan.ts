@@ -573,7 +573,7 @@ export function planSundayStabilityReminder(
     incomeVariability: input.runwayInput.profile.incomeVariability,
   });
   // Same safe-to-spend as Home: goals kept, rhythm horizon, debt due soon, learned protection days.
-  const { rhythm: _rhythm, ...planInputs } = buildSpendPlanInputs({
+  const { rhythm: _rhythm, slowPeriods: _slow, ...planInputs } = buildSpendPlanInputs({
     runwayInput: input.runwayInput,
     transactions: ctx.transactions,
     wishGoals: ctx.wishGoals,

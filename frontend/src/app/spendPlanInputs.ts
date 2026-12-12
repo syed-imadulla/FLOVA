@@ -14,11 +14,12 @@ import {
   type StabilityTx,
 } from "../stability/weekPattern";
 import type { ISODate, RunwayInput, WishGoal } from "../types/contracts";
+import { expectedDaysAhead, learnSlowPeriods, slowDayGaps, type SlowPeriodModel } from "../stability/slowPeriods";
 
 export type SpendPlanInputs = Pick<
   SafeToSpendInput,
-  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays"
-> & { rhythm: InflowRhythm };
+  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays" | "slowDayGaps"
+> & { rhythm: InflowRhythm; slowPeriods: SlowPeriodModel };
 
 export function buildSpendPlanInputs(params: {
   runwayInput: RunwayInput;
@@ -26,6 +27,8 @@ export function buildSpendPlanInputs(params: {
   transactions: StabilityTx[];
   wishGoals: WishGoal[];
   todayISO: ISODate;
+  /** Money-in history up to ~13 months, for slow days / weeks of the month / months. Defaults to `transactions`. */
+  incomeHistory?: StabilityTx[];
 }): SpendPlanInputs {
   const p = params.runwayInput.profile;
   const rhythm = learnInflowRhythm({
@@ -40,8 +43,15 @@ export function buildSpendPlanInputs(params: {
     profileProtectionDays: deriveProtectionHorizon({ workProfile: p.workProfile, incomeVariability: p.incomeVariability }),
   });
   const goals = computeGoalReservations(params.wishGoals, params.todayISO);
+  // Slow days ahead: their gap against usual daily spending (unknown spending keeps nothing).
+  const slowPeriods = learnSlowPeriods(params.incomeHistory ?? params.transactions, params.todayISO);
+  const usualDaily =
+    p.dailyLivingEstimate !== null || p.dailyWorkEstimate !== null ? (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0) : null;
+  const gaps = slowDayGaps(expectedDaysAhead(slowPeriods, params.todayISO, 14), usualDaily);
   return {
     rhythm,
+    slowPeriods,
+    slowDayGaps: gaps,
     explicitReservedGoalsPaise: goals.savedPaise,
     goalDailyPaise: goals.dailyPaise,
     goalRemainingPaise: goals.remainingPaise,

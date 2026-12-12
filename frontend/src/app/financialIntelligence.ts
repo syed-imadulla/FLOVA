@@ -122,6 +122,7 @@ export interface ComposeFinancialIntelligenceParams {
   debtReserve?: SafeToSpendInput["debtReserve"];
   goalDailyPaise?: Paise;
   goalRemainingPaise?: Paise;
+  slowDayGaps?: SafeToSpendInput["slowDayGaps"];
 }
 
 function normalizeGoals(
@@ -275,6 +276,7 @@ export function composeFinancialIntelligence(
     debtReserve: params.debtReserve,
     goalDailyPaise: params.goalDailyPaise,
     goalRemainingPaise: params.goalRemainingPaise,
+    slowDayGaps: params.slowDayGaps,
   });
 
   const balBreakdown = calculateConfirmedBalance(params.runwayInput).breakdown;

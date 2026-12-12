@@ -11,7 +11,8 @@ import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
 import { addDays } from "../engine";
 import { monthRange } from "../engine/monthSummary";
-import { listTransactions, loadRunwayInput } from "../services/data";
+import { listIncomeSince, listTransactions, loadRunwayInput } from "../services/data";
+import { SLOW_LOOKBACK_DAYS } from "../stability/slowPeriods";
 import { listGroupExpenses } from "../services/groupExpenses";
 import { listWishGoals } from "../services/wish";
 import { STABILITY_HISTORY_DAYS } from "../stability/useStabilityData";
@@ -61,6 +62,8 @@ interface LoadedIntelligenceState {
   historyTransactions: Transaction[];
   /** Last 63 days of own transactions (Phase 4 income-swing learning). */
   stabilityTransactions: Transaction[];
+  /** Money coming in over ~13 months (light rows), for slow days, weeks of the month and months. */
+  incomeHistory: Transaction[];
   isPartialHistory: boolean;
   wishGoals: WishGoal[];
   localWish: Wish | null;
@@ -157,12 +160,13 @@ export function useFinancialIntelligence(
     const fetchTo = todayISO > monthTo ? todayISO : monthTo;
 
     try {
-      const [runwayInput, fetchedTransactions, wishGoals, groupExpenses] =
+      const [runwayInput, fetchedTransactions, wishGoals, groupExpenses, incomeHistory] =
         await Promise.all([
           loadRunwayInput(),
           listTransactions({ from: fetchFrom, to: fetchTo, limit: HISTORY_TX_LIMIT }),
           listWishGoals().catch(() => [] as WishGoal[]),
           listGroupExpenses().catch(() => [] as GroupExpense[]),
+          listIncomeSince(addDays(todayISO, -SLOW_LOOKBACK_DAYS)).catch(() => [] as Transaction[]),
         ]);
 
       const monthTransactions = fetchedTransactions.filter(
@@ -189,6 +193,7 @@ export function useFinancialIntelligence(
         monthTransactions,
         historyTransactions,
         stabilityTransactions,
+        incomeHistory,
         isPartialHistory,
         wishGoals,
         localWish,
@@ -222,6 +227,7 @@ export function useFinancialIntelligence(
     return buildSpendPlanInputs({
       runwayInput: loaded.runwayInput,
       transactions: loaded.stabilityTransactions,
+      incomeHistory: loaded.incomeHistory.length > 0 ? loaded.incomeHistory : undefined,
       wishGoals: loaded.wishGoals,
       todayISO: loaded.todayISO,
     });
@@ -248,6 +254,7 @@ export function useFinancialIntelligence(
       debtReserve: plan?.debtReserve,
       goalDailyPaise: options.explicitReservedGoalsPaise === undefined ? plan?.goalDailyPaise : undefined,
       goalRemainingPaise: plan?.goalRemainingPaise,
+      slowDayGaps: plan?.slowDayGaps,
     });
   }, [
     plan,

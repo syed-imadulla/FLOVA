@@ -191,6 +191,7 @@ describe("'How is this worked out?' sheet", () => {
   const base: SafeToSpendBreakdown = {
     confirmedCashPaise: 30000, billsPaise: 0, debtKeptPaise: 0, debtNotDueYetPaise: 0, goalSavedPaise: 0, goalDaysPaise: 0,
     bufferPaise: 0, leftToSpendPaise: 30000, planningDays: 6, horizonSource: "rhythm", rhythmSource: "history", usedMonthPace: false,
+    slowDaysPaise: 0, slowDaysCount: 0, slowDayReasons: [],
   };
 
   it("lists what you have, what is kept and what is left, skipping empty parts", () => {

@@ -342,6 +342,16 @@ export async function listMoneyTransfersSince(sinceISO: ISODate): Promise<MoneyT
 
 // ---------- one call that feeds M3's runway engine ----------
 /** Loads everything the engine needs, converted to paise. Missing data stays null (never silently 0). */
+/** Own money coming in since a date: only the columns slow-period learning needs (light query). */
+export async function listIncomeSince(fromISO: ISODate): Promise<Transaction[]> {
+  const { data, error } = await supabase.from("transactions")
+    .select("type, amount, ownership, inflow_category, transaction_date")
+    .eq("type", "income")
+    .gte("transaction_date", fromISO);
+  if (error || !Array.isArray(data)) return [];
+  return data as Transaction[];
+}
+
 // ---------- learned daily essentials ----------
 export interface LearnedEssentialsValue {
   livingPaise: Paise | null;

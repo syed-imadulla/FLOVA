@@ -20,6 +20,8 @@ export interface SpendExplanation {
   debtLaterLine: string | null;
   /** Compared with what the person usually spends (null when not known). */
   usualLine: string | null;
+  /** Why money is kept for slow days ahead (null when none). */
+  slowDaysLine: string | null;
 }
 
 export function buildSpendExplanation(params: {
@@ -36,6 +38,7 @@ export function buildSpendExplanation(params: {
   const goals = b.goalSavedPaise + b.goalDaysPaise;
   if (goals > 0) rows.push({ label: "Kept for your goals", amountPaise: goals, kind: "minus" });
   if (b.bufferPaise > 0) rows.push({ label: "Your safety money", amountPaise: b.bufferPaise, kind: "minus" });
+  if (b.slowDaysPaise > 0) rows.push({ label: "Kept for slow days coming up", amountPaise: b.slowDaysPaise, kind: "minus" });
   rows.push({ label: "Left to spend", amountPaise: b.leftToSpendPaise, kind: "total" });
 
   const days = b.planningDays;
@@ -75,5 +78,19 @@ export function buildSpendExplanation(params: {
         `${lastsDays} ${lastsDays === 1 ? "day" : "days"}, so spend less or plan for the gap.`;
     }
   }
-  return { rows, daysLine, debtLaterLine, usualLine };
+  const slowDaysLine = b.slowDaysPaise > 0 ? slowDaysSentence(b.slowDayReasons, b.slowDaysPaise) : null;
+  return { rows, daysLine, debtLaterLine, usualLine, slowDaysLine };
+}
+
+function joinWords(words: string[]): string {
+  if (words.length <= 1) return words[0] ?? "";
+  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+}
+
+/** "Monday and Tuesday are usually slow for you, so ₹140 is kept for them." */
+export function slowDaysSentence(reasons: string[], keptPaise: Paise): string {
+  const what = reasons.length > 0 ? joinWords(reasons.slice(0, 3)) : "Some days ahead";
+  const verb = reasons.length > 1 ? "are" : "is";
+  const sentence = `${what} ${verb} usually slow for you, so ${formatINR(keptPaise)} is kept for them.`;
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }

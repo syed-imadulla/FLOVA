@@ -40,6 +40,12 @@ export interface SafeToSpendInput {
   goalDailyPaise?: Paise;
   /** Upper limit for goalDailyPaise × days (what the goals still need in total). */
   goalRemainingPaise?: Paise;
+  /**
+   * Learned slow days ahead and the gap on each (usual daily spending − what the day usually
+   * brings). Only days after the planning window are kept aside: days inside it already assume
+   * no money comes in. Kept at most half of what is left after bills and goals.
+   */
+  slowDayGaps?: Array<{ date: ISODate; gapPaise: Paise; reasons?: string[] }>;
 }
 
 /** Shortest planning window when the next money date comes from the rhythm, by how much income changes. */
@@ -65,6 +71,11 @@ export interface SafeToSpendBreakdown {
   rhythmSource: "history" | "answer" | null;
   /** True when the smaller month-pace figure was used because the next money date is unknown. */
   usedMonthPace: boolean;
+  /** Kept for learned slow days coming after the planning window. */
+  slowDaysPaise: Paise;
+  slowDaysCount: number;
+  /** Why those days are slow ("Monday", "the end of the month"), without repeats. */
+  slowDayReasons: string[];
 }
 
 export interface SafeToSpendResult {
@@ -329,7 +340,19 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   const rawAfterCommitments = safeSub(sustainableCapitalRaw, reservedUntilIncome);
   const shortfallPaise = rawAfterCommitments < 0 ? Math.abs(rawAfterCommitments) : 0;
 
-  const safeToSpendUntilNextIncomePaise = Math.max(0, safeSub(sustainableCapitalPaise, reservedUntilIncome));
+  // Slow days after the planning window: keep their gap now, capped at half of what is left.
+  const leftBeforeSlow = Math.max(0, safeSub(sustainableCapitalPaise, reservedUntilIncome));
+  let slowGapTotal = 0;
+  let slowDaysCount = 0;
+  const slowReasons: string[] = [];
+  for (const g of input.slowDayGaps ?? []) {
+    if (!g || !isValidISODate(g.date) || g.date <= horizonEndDate || !isValidPaise(g.gapPaise) || g.gapPaise <= 0) continue;
+    slowGapTotal = safeAdd(slowGapTotal, g.gapPaise);
+    slowDaysCount += 1;
+    for (const r of g.reasons ?? []) if (!slowReasons.includes(r)) slowReasons.push(r);
+  }
+  const slowDaysPaise = Math.min(slowGapTotal, Math.floor(leftBeforeSlow / 2));
+  const safeToSpendUntilNextIncomePaise = Math.max(0, safeSub(leftBeforeSlow, slowDaysPaise));
   const reservedForWeek = safeAdd(
     safeAdd(overdueCommitmentsPaise, upcomingCommitmentsWeekPaise),
     safeAdd(explicitReservedGoalsPaise, Math.min(goalCap, goalDailyPaise * 7))
@@ -425,6 +448,9 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       horizonSource,
       rhythmSource: rhythm ? rhythm.source : null,
       usedMonthPace,
+      slowDaysPaise,
+      slowDaysCount: slowDaysPaise > 0 ? slowDaysCount : 0,
+      slowDayReasons: slowDaysPaise > 0 ? slowReasons : [],
     },
     expectedInflowDate,
     isConservativeFallback,

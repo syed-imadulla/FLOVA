@@ -44,6 +44,7 @@ So every fix below extends an existing engine. No new financial calculation engi
 | 3. Learn from real life | `learnDailyEssentials` + `resolveDailyEssentials` (`engine/spendingIntelligence.ts`); `learned_*` profile columns; Profile shows learned vs stated; `learnInflowRhythm` (`stability/weekPattern.ts`) | Done |
 | 4. An honest spend number | `calculateSafeToSpend` takes the rhythm, `debtReserve: "due_soon"`, goal saved + per-day amounts; shared `app/spendPlanInputs.ts`; "Why this amount?" sheet | Done |
 | 5. Home and Ask FLOVA | "Next week" card; safety-money goal with amount, per-earning-day keep and weeks (`stability/safetyPlan.ts`); warnings name an amount; upcoming payments card on Insights; savings agent answers without a check-in | Done |
+| 6. One daily number that protects slow days | `stability/slowPeriods.ts` learns slow weekdays (after 4 weeks), weeks of the month (~3 months) and months (a year) from money coming in; gaps on slow days after the planning window are kept aside (at most half of what is left); "Why this amount?" and Ask FLOVA say which days; onboarding reads "everyday" in any script; the one-time check-in after onboarding stays, later counts only on drift | Done |
 
 ## Deploy notes
 

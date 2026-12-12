@@ -352,7 +352,7 @@ function normalizeSpoken(text: string): string {
 
 // "everyday" is one word in most speech-to-text output; Hinglish "har din", "roj" are common too.
 const DAILY_PAY_RE =
-  /\bevery ?day\b|\bevry ?day\b|each day|\bdaily\b|per day|day to day|\bhar (din|roz|roj)\b|\broz\b|\brozana\b|\broj\b|\brojana\b|din ke din|डेली|ಡೈಲಿ|டெய்லி|డైలీ|रोज़|रोज|रोजाना|रोज़ाना|हर दिन|प्रतिदिन|ಪ್ರತಿದಿನ|ದಿನಾ|ದಿನಾಲೂ|தினமும்|தினசரி|ప్రతి రోజు|రోజూ|ప్రతిరోజు/iu;
+  /\bevery ?day\b|\bevry ?day\b|\bevery single day\b|\bday by day\b|each day|एवरी ?डे|एव्री ?डे|ಎವ್ರಿ ?ಡೇ|ಎವರಿ ?ಡೇ|எவ்ரி ?டே|எவரி ?டே|ఎవ్రీ ?డే|ఎవరీ ?డే|\bdaily\b|per day|day to day|\bhar (din|roz|roj)\b|\broz\b|\brozana\b|\broj\b|\brojana\b|din ke din|डेली|ಡೈಲಿ|டெய்லி|డైలీ|रोज़|रोज|रोजाना|रोज़ाना|हर दिन|प्रतिदिन|ಪ್ರತಿದಿನ|ದಿನಾ|ದಿನಾಲೂ|தினமும்|தினசரி|ప్రతి రోజు|రోజూ|ప్రతిరోజు/iu;
 // A clear "paid per job / order / trip" phrase. It wins over a daily word ("after each order, every day").
 const PER_JOB_RE =
   /each job|every job|per job|per order|every order|each order|per trip|each trip|every trip|after (each|every|the) ?(job|order|trip)|after (a|the) job|हर काम|काम के बाद|हर ऑर्डर|ಪ್ರತಿ ಕೆಲಸ|ಕೆಲಸ ಆದ ಮೇಲೆ|ಕೆಲಸ ಮುಗಿದ ಮೇಲೆ|ஒவ்வொரு வேலை|வேலை முடிந்ததும்|ప్రతి పని|పని అయ్యాక/iu;

@@ -124,7 +124,7 @@ export function HomeScreen() {
     model.dailyAllowancePaise !== null ? L.spendToday : L.spendWeek;
   const heroListenText =
     heroAmountPaise !== null
-      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}`
+      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}${spendWhy?.slowDaysLine ? ` ${spendWhy.slowDaysLine}` : ""}`
       : "";
 
   const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
@@ -497,6 +497,7 @@ export function HomeScreen() {
               ))}
             </div>
             <p className="text-[15px] text-ink">{spendWhy.daysLine}</p>
+            {spendWhy.slowDaysLine ? <p className="text-[15px] text-ink">{spendWhy.slowDaysLine}</p> : null}
             {spendWhy.usualLine ? <p className="text-[15px] text-ink">{spendWhy.usualLine}</p> : null}
             {spendWhy.debtLaterLine ? <p className="text-[14px] text-ink-muted">{spendWhy.debtLaterLine}</p> : null}
           </div>

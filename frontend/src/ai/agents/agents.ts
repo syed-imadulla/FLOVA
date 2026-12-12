@@ -210,6 +210,13 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       money(A, "save.bills_before_pay", "Bills due before your next expected pay", d.upcomingCommitmentsUntilIncomePaise),
       date(A, "save.next_pay_date", "Date of your next expected pay", d.nextExpectedIncomeDate)
     );
+    const slow = ctx.snapshot?.safeToSpend?.breakdown;
+    if (slow && slow.slowDaysPaise > 0) {
+      facts.push(
+        money(A, "save.slow_days_kept", "Kept aside today for slow days coming up", slow.slowDaysPaise),
+        text(A, "save.slow_days_why", "Which coming days are usually slow for you", slow.slowDayReasons.join(", ") || "some days ahead")
+      );
+    }
   } else {
     missing.push("A balance check-in is needed only for how much you can spend today; saving advice below works without it.");
   }
