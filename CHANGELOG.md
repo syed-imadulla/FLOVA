@@ -6,6 +6,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-12
+
+### Changed
+- **One daily number: "You can spend today".** Home, Ask FLOVA and reminders show the same amount. It spreads your money over the days until money usually comes (learned from your entries, or your "how do you get paid" answer) and first keeps aside:
+  - **Udhaar you owe, in full**, whatever its date: borrowed money is not yours to spend.
+  - **Bills due soon, in full**, and a **daily share of later bills** (what is left ÷ days until due, up to 31 days ahead): rent ₹4,000 in 16 days keeps ₹250 a day.
+  - Goals, and slow weekdays / weeks of the month / months learned from your income history.
+  - Money you expect is never counted until it arrives. Your balances are never changed.
+- **"Why this amount?"** on Home shows each part: what you have, every amount kept and for whom ("Kept for Uday (due 15 Dec)"), each bill's daily share, the days covered, and how much more is needed when money is short.
+- **FLOVA says** agrees with the number: "₹500 for Uday (due 15 Dec) is already kept aside" instead of a separate set-aside amount.
+- Ask FLOVA's "How much can I spend today?" answers with Home's daily number (it gave the amount until money comes).
+- Money-in-hand check-in appears only when needed: first time, after 14 days, when money is not marked cash or bank, or when it goes below zero.
+
+### Added
+- **Moves between your own money** (bank → cash, cash → bank) are recorded as transfers, never income or spending. Voice: "Withdrew 200 from ATM", "Took out 200 from bank", "bank se 200 nikale", "200 bank me jama kiya".
+- **FLOVA learns your daily home and work costs** from real entries after 14 days. Profile shows learned vs. your own number, with a choice of which to use.
+- **Safety money for slow weeks** with a named amount (about a week of usual spending), **Start safety money** and **I kept ₹Y aside** on the slow-week card, a **Next week** card on Home, upcoming expenses in Insights, and Ask FLOVA answers for slow-week, safety and next-week questions.
+- Onboarding understands "every day / everyday / day by day" (also Hindi, Kannada, Tamil, Telugu) for "how do you get paid".
+- Migrations `20261212000100_money_transfers.sql` and `20261212000200_learned_essentials.sql` (already applied to production).
+
+### Fixed
+- Voice: "I want to save 500" becomes a goal, never money already saved.
+- Voice asks cash / UPI / bank when the method is not said, and earned vs. given for money coming in. Paying a known bill by voice offers to mark that bill paid.
+- Voice: a pay-back date in the same sentence is kept: "…and I need to pay within 3 days", "3 din mein wapas dena hai". "3 days" is no longer read as ₹3 (which also made a second udhaar). Dates understand "within", "in the next", number words and "din / hafte / mahine mein". "Uday se" / "Ravi ko" and "took udhaar from Uday" read the person.
+
 ## [2.7.0] - 2026-12-10
 
 ### Changed
