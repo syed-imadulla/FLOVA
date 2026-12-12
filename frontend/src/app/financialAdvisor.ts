@@ -7,6 +7,7 @@
 //   - Non-judgmental, plain-language guidance in integer paise.
 // =====================================================================
 
+import { addDailyCostAsk, missingDailyCostFromInputs } from "./dailyCost";
 import { addDays } from "../engine/runway";
 import { formatINR } from "../lib/money";
 import type {
@@ -470,7 +471,7 @@ export function buildAdvisorBriefing(
       nextBestAction: noCushionYet
         ? dailyEssentials > 0
           ? `Start safety money: a first goal of ${formatINR(dailyEssentials * 7)} (one week of your usual spending). Keep a little from each good day on Home.`
-          : "Start safety money: log a few days of spending so FLOVA can work out how much you need."
+          : `Start safety money: ${(addDailyCostAsk(missingDailyCostFromInputs(snapshot.missingInputs)) ?? "Add your daily costs in Profile.").replace(/^Add/, "add")} Then FLOVA can work out how much you need.`
         : "Keep a small reserve from today's Safe-to-Spend to protect against a slower earning week.",
       safetyGoalPaise: noCushionYet && dailyEssentials > 0 ? dailyEssentials * 7 : null,
       priorityCategory: "low_income_protection",

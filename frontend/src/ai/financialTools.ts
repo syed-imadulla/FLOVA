@@ -5,6 +5,7 @@
 // for missing data.
 // =====================================================================
 
+import { usualDailyCostPaise } from "../app/dailyCost";
 import { buildNextWeekOutlook, buildSafetyMoneyPlan } from "../stability/safetyPlan";
 import { summarizeLoan } from "../owed/loanSummary";
 import type { AdvisorBriefing } from "../app/financialAdvisor";
@@ -801,9 +802,7 @@ export function executeFinancialTool(
               inflow_category: t.inflowCategory ?? null,
             }));
 
-      const dailyCost =
-        (rInput?.profile.dailyLivingEstimate ?? 0) +
-        (rInput?.profile.dailyWorkEstimate ?? 0);
+      const dailyCost = usualDailyCostPaise(rInput?.profile) ?? 0;
 
       const pattern = analyzeWeekPattern({
         transactions: txs,

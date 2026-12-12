@@ -4,6 +4,7 @@
 // - udhaar you owe kept in full; later bills kept as a daily share until they are due
 // - goals: money already saved into them, plus their per-day need
 // - protection days learned from real gaps between earning days
+import { usualDailyCostPaise } from "./dailyCost";
 import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
 import type { SafeToSpendInput } from "../engine/safeToSpend";
 import {
@@ -39,14 +40,13 @@ export function buildSpendPlanInputs(params: {
   const swing = learnSwingFromTransactions({
     transactions: params.transactions,
     todayISO: params.todayISO,
-    dailyEssentialCostPaise: (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0),
+    dailyEssentialCostPaise: usualDailyCostPaise(p) ?? 0,
     profileProtectionDays: deriveProtectionHorizon({ workProfile: p.workProfile, incomeVariability: p.incomeVariability }),
   });
   const goals = computeGoalReservations(params.wishGoals, params.todayISO);
   // Slow days ahead: their gap against usual daily spending (unknown spending keeps nothing).
   const slowPeriods = learnSlowPeriods(params.incomeHistory ?? params.transactions, params.todayISO);
-  const usualDaily =
-    p.dailyLivingEstimate !== null || p.dailyWorkEstimate !== null ? (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0) : null;
+  const usualDaily = usualDailyCostPaise(p);
   const gaps = slowDayGaps(expectedDaysAhead(slowPeriods, params.todayISO, 14), usualDaily);
   return {
     rhythm,

@@ -270,6 +270,18 @@ export function readLanguage(text: string): OnbLang | null {
 const SKIP_RE =
   /^\s*(no|none|nothing|later|pass)\b|\b(skip|not sure|don'?t know|dont know|no idea|leave it|next question)\b|छोड़ो|छोड़ दो|पता नहीं|मालूम नहीं|नहीं पता|ಬಿಡಿ|ಗೊತ್ತಿಲ್ಲ|ಬೇಡ|வேண்டாம்|தெரியாது|விடுங்கள்|వద్దు|తెలియదు|వదిలేయండి/iu;
 
+/** Not knowing the amount: kept as unknown, never as ₹0. */
+const DONT_KNOW_RE =
+  /\b(skip|not sure|don'?t know|dont know|no idea|not known|can'?t say|leave it|next question|pata nahi|pata nahin|maloom nahi|malum nahi|gottilla|theriyadhu|teliyadu)\b|पता नहीं|मालूम नहीं|नहीं पता|छोड़ो|छोड़ दो|ಗೊತ್ತಿಲ್ಲ|ಬಿಡಿ|தெரியாது|விடுங்கள்|తెలియదు|వదిలేయండి/iu;
+
+/** Saying the amount is nothing: ₹0, a known amount. */
+const ZERO_RE =
+  /^\s*(?:₹|rs\.?\s*)?0+(?:\.0+)?\s*(?:rs|rupees?)?\s*$|\b(zero|nothing|none|nil|no expense|no cost|don'?t spend|spend nothing|kuch nahi|kuch nahin|kuchh nahi|kuchh nahin|kuch bhi nahi|kuch bhi nahin|zero rupees?)\b|शून्य|ज़ीरो|जीरो|कुछ नहीं|कुछ भी नहीं|ಸೊನ್ನೆ|ಏನೂ ಇಲ್ಲ|ಏನೂ ಖರ್ಚಿಲ್ಲ|பூஜ்யம்|ஒன்றும் இல்லை|எதுவும் இல்லை|సున్నా|ఏమీ లేదు|ఏమి లేదు/iu;
+
+export function isZeroAmount(text: string): boolean {
+  return ZERO_RE.test(text) && !DONT_KNOW_RE.test(text);
+}
+
 export function isSkip(text: string): boolean {
   return SKIP_RE.test(text);
 }
@@ -441,6 +453,9 @@ export function readAnswer(step: OnbStep, text: string, a: OnbAnswers, lang: Onb
     case "living":
     case "workCost":
     case "cushion": {
+      // "Don't know" / "skip" → unknown (never guessed). "Zero" / "nothing" → ₹0 (known).
+      if (DONT_KNOW_RE.test(t)) return { ok: true, answers: { ...a, [step]: null }, ack: L.gotIt(null) };
+      if (isZeroAmount(t)) return { ok: true, answers: { ...a, [step]: 0 }, ack: L.gotIt(null) };
       const p = readRupees(t);
       if (p !== null) return { ok: true, answers: { ...a, [step]: p }, ack: L.gotIt(null) };
       if (isSkip(t)) return { ok: true, answers: { ...a, [step]: null }, ack: L.gotIt(null) };

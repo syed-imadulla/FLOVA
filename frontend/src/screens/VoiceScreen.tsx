@@ -1,6 +1,7 @@
 // Add by voice — speak or type in your language. Speech becomes text (browser recogniser, or
 // Groq Whisper via the process-voice Edge Function), then the AI layer *suggests* a transaction.
 // Every result opens a review screen; nothing is saved here.
+import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -1956,10 +1957,7 @@ export function VoiceScreen() {
                 try {
                   const pot = findSlowWeekPot(wishGoals);
                   if (slowWeekOffer.action === "keep") {
-                    const targetPaise =
-                      ((rawInput?.profile.dailyLivingEstimate ?? 0) +
-                        (rawInput?.profile.dailyWorkEstimate ?? 0)) *
-                      7;
+                    const targetPaise = (usualDailyCostPaise(rawInput?.profile) ?? 0) * 7;
                     await keepForSlowWeek({
                       amountPaise: slowWeekOffer.amountPaise,
                       leanWeekGoal: pot,

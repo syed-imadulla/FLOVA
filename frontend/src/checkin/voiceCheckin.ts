@@ -252,9 +252,11 @@ function daysBetweenISO(a: string, b: string): number {
  * Whether Home should ask for a cash count, and why. A count is only worth asking for when FLOVA's
  * cash and bank figures may have drifted from the real ones; entries keep them current otherwise.
  * - never counted → ask once
- * - counted today or yesterday → never ask (no back-to-back asks)
+ * - cash or bank below zero → ask, even if counted today: an entry spent more than FLOVA knew was
+ *   there, so the figures are wrong for sure (money cannot be below zero in cash or a bank account)
+ * - counted today or yesterday → otherwise never ask (no back-to-back asks)
  * - over 14 days old → ask
- * - money not marked cash or bank, or cash/bank below zero → ask
+ * - money not marked cash or bank → ask
  */
 export function checkinReason(input: {
   checkedAt: string | null | undefined;
@@ -268,10 +270,10 @@ export function checkinReason(input: {
   if (Number.isNaN(d.getTime())) return "first";
   const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const age = daysBetweenISO(local, input.todayISO);
+  if ((input.cashPaise ?? 0) < 0 || (input.bankPaise ?? 0) < 0) return "negative";
   if (age <= 1) return null;
   if (age > 14) return "stale";
   if ((input.unallocatedDeltaPaise ?? 0) !== 0) return "unmarked";
-  if ((input.cashPaise ?? 0) < 0 || (input.bankPaise ?? 0) < 0) return "negative";
   return null;
 }
 

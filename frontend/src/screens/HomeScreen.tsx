@@ -1,4 +1,5 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
+import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cancelTodaysCheckinNudge, refreshReminders } from "../notifications/reminderScheduler";
@@ -73,9 +74,8 @@ export function HomeScreen() {
   const spendWhy = useMemo(() => {
     if (!model.spendBreakdown) return null;
     const p = rawInput?.profile;
-    const usual = p && (p.dailyLivingEstimate !== null || p.dailyWorkEstimate !== null)
-      ? (p.dailyLivingEstimate ?? 0) + (p.dailyWorkEstimate ?? 0)
-      : null;
+    // Known only when both home and work costs are known (₹0 counts as known).
+    const usual = usualDailyCostPaise(p);
     const from = p?.essentialsFrom;
     return buildSpendExplanation({
       breakdown: model.spendBreakdown,
@@ -166,9 +166,8 @@ export function HomeScreen() {
     [wishGoals, today]
   );
   // Effective daily costs (learned from entries once ready, else the onboarding answer).
-  const dailyEssentialCostPaise = rawInput
-    ? (rawInput.profile.dailyLivingEstimate ?? 0) + (rawInput.profile.dailyWorkEstimate ?? 0)
-    : toPaise(profile?.daily_living_estimate ?? 0) + toPaise(profile?.daily_work_estimate ?? 0);
+  // Unknown costs keep nothing (the card then asks for them); never guessed as ₹0.
+  const dailyEssentialCostPaise = usualDailyCostPaise(rawInput?.profile) ?? 0;
 
   const profileProtectionDays = deriveProtectionHorizon({
     workProfile: profile?.work_profile ?? undefined,
