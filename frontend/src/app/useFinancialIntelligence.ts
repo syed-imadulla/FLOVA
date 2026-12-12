@@ -252,6 +252,7 @@ export function useFinancialIntelligence(
       conservativeFallbackDays: options.conservativeFallbackDays ?? plan?.conservativeFallbackDays,
       expectedNextInflow: plan?.expectedNextInflow,
       debtReserve: plan?.debtReserve,
+      billDailyShare: plan?.billDailyShare,
       goalDailyPaise: options.explicitReservedGoalsPaise === undefined ? plan?.goalDailyPaise : undefined,
       goalRemainingPaise: plan?.goalRemainingPaise,
       slowDayGaps: plan?.slowDayGaps,

@@ -128,6 +128,15 @@ const NAME_STOP = new Set([
   "yes", "no", "ok", "okay", "haan", "han", "nahi", "nahin", "confirm", "save", "cancel", "discard", "sure",
 ]);
 
+/** Hinglish "Uday se 500 liya" / "Ravi ko 500 diya": the name before se / ko. */
+function hinglishPerson(clause: string): string | null {
+  const m = /\b([A-Za-z][A-Za-z'-]{1,30})\s+(?:se|say|ko)\b/i.exec(clause);
+  if (!m) return null;
+  const w = m[1].toLowerCase();
+  if (NAME_STOP.has(w) || /^(bank|account|atm|upi|khate|khaate|ghar|dost|friend|bhai|didi)$/.test(w)) return null;
+  return titleCase(m[1]);
+}
+
 function titleCase(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
 }
@@ -173,6 +182,13 @@ const SAVE_PLAN_RE =
 const SAVE_DONE_RE =
   /\b(saved|have\s+saved|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?)|bacha(?:ya|ye|yi)|daal(?:a|e|i|diya|diye))\b|बचाए|बचाया|बचाई|डाले|डाला|ಉಳಿಸಿದೆ|சேமித்தேன்|దాచాను/iu;
 /** A date ahead ("by month end", "before Diwali", "in 2 months", "tak") marks a plan. */
+/** Words that say when money is to be paid back or paid ("pay within 3 days", "wapas dena hai"). */
+const WHEN_TO_PAY_RE =
+  /\b(pay|paying|return|returning|repay|give\s+(?:it\s+)?back|pay\s+(?:it\s+)?back|due|by|within|before|till|until|wapas|vapas|lautana|lautani|chukana|chukani|dena|deni|dene|tak)\b|वापस|लौटाना|चुकाना|देना|तक/i;
+
+/** A number that is part of a time span ("3 days", "2 hafte", "3 दिन"), so not an amount. */
+const TIME_SPAN_NUM_RE = /\b\d{1,2}\s*(?:days?|weeks?|months?|din|dino|dinon|hafte|hafta|hafton|mahine|mahina|mahino)\b|\d{1,2}\s*(?:दिन|हफ्ते|हफ़्ते|महीने)/giu;
+
 const BY_WHEN_RE = /\b(by|before|till|until|within|tak)\b|तक/i;
 
 const PAYOUT_RE =
@@ -255,6 +271,18 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
 
   for (const clause of splitClauses(trimmed)) {
     const amt = paiseOf(extractAmount(clause));
+    // "…and I need to pay within 3 days" / "3 din mein wapas dena hai": a clause with no amount that
+    // only says when to pay gives its date to the udhaar or bill just before it in this sentence.
+    // ("3 days" is a time, not ₹3.)
+    const amtOutsideSpan = paiseOf(extractAmount(clause.replace(TIME_SPAN_NUM_RE, " ")));
+    if (amtOutsideSpan === null && WHEN_TO_PAY_RE.test(clause) && !detectBillSetup(clause, todayISO)) {
+      const when = detectDueDate(clause, todayISO);
+      const prev = actions[actions.length - 1];
+      if (when && prev && (prev.kind === "udhaar" || prev.kind === "bill") && !prev.dueDate) {
+        prev.dueDate = when;
+        continue;
+      }
+    }
     // A bill inside a longer sentence ("earned 1200, petrol 200, rent 3000 is due on the 5th").
     const clauseBill = detectBillSetup(clause, todayISO);
     if (clauseBill) {
@@ -283,7 +311,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
             ? readPersonName(mv.counterparty.replace(/^your\s+/, ""))
             : subject && !NAME_STOP.has(subject.toLowerCase())
               ? titleCase(subject)
-              : null;
+              : hinglishPerson(clause);
       if (mv.kind === "lent" || mv.kind === "borrowed" || mv.kind === "debt_unclear") {
         const unclearDir = mv.kind === "debt_unclear" ? (GAVE_RE.test(clause) && !TOOK_RE.test(clause) ? "they_owe" : TOOK_RE.test(clause) && !GAVE_RE.test(clause) ? "you_owe" : null) : null;
         actions.push({

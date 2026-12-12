@@ -402,6 +402,31 @@ export function buildAdvisorBriefing(
     debtPlan.recommendedDailySetAsidePaise > 0 &&
     debtPlan.recommendedDailySetAsidePaise <= safeToSpend;
 
+  // Udhaar already kept in full inside today's spend number: say so, instead of asking to set
+  // aside a separate daily amount the spend number does not know about.
+  const keptDebt = snapshot.safeToSpend?.breakdown?.debtKeptPaise ?? 0;
+  if (hasUrgentDebt && debtPlan && keptDebt >= debtPlan.totalOwedPaise) {
+    const first = debtPlan.obligations[0];
+    const who = first?.creditorName ?? "the person you owe";
+    // Home shows only the first sentence, so the date goes inside it.
+    const when = first?.dueDate
+      ? ` (due ${new Date(`${first.dueDate}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })})`
+      : "";
+    return {
+      morningSummary: `You have ${formatINR(confirmedCash)} available and ${formatINR(debtPlan.totalOwedPaise)} in outstanding debt.`,
+      overallStatus: debtPlan.overdueTotalPaise > 0 ? "attention" : "watch",
+      nextBestAction: `${formatINR(debtPlan.totalOwedPaise)} for ${who}${when} is already kept aside, so today's amount does not use it.`,
+      priorityCategory: "affordable_debt",
+      priorityReason: "Borrowed money is not yours to spend, so FLOVA keeps it until you pay it back.",
+      consequenceIfIgnored: "Spending it could leave you without the money when it is due.",
+      supportingFacts,
+      riskLevel: debtPlan.overdueTotalPaise > 0 ? "high" : "moderate",
+      dataConfidence,
+      repeatedBorrowing,
+      stabilityTrend,
+    };
+  }
+
   if (hasUrgentDebt && canAffordDebt && debtPlan) {
     const setAside = Math.min(
       debtPlan.recommendedDailySetAsidePaise,

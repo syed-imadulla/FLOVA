@@ -1,7 +1,7 @@
 // FLOVA | The extra inputs that make "You can spend" match the person's real life.
 // One place, so Home, Ask FLOVA and reminders all get the same number:
 // - when money usually comes (learned rhythm, or the onboarding payout answer)
-// - debt kept aside only when due before that money (the person's choice)
+// - udhaar you owe kept in full; later bills kept as a daily share until they are due
 // - goals: money already saved into them, plus their per-day need
 // - protection days learned from real gaps between earning days
 import { deriveProtectionHorizon } from "../engine/adaptiveBuffer";
@@ -18,7 +18,7 @@ import { expectedDaysAhead, learnSlowPeriods, slowDayGaps, type SlowPeriodModel 
 
 export type SpendPlanInputs = Pick<
   SafeToSpendInput,
-  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays" | "slowDayGaps"
+  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays" | "slowDayGaps" | "billDailyShare"
 > & { rhythm: InflowRhythm; slowPeriods: SlowPeriodModel };
 
 export function buildSpendPlanInputs(params: {
@@ -59,7 +59,10 @@ export function buildSpendPlanInputs(params: {
       rhythm.typicalGapDays !== null && rhythm.daysUntilNext !== null && rhythm.source !== null
         ? { daysUntil: rhythm.daysUntilNext, typicalGapDays: rhythm.typicalGapDays, overdue: rhythm.overdue, source: rhythm.source }
         : null,
-    debtReserve: "due_soon",
+    // Udhaar you owe is not yours to spend: kept in full, whatever its date.
+    debtReserve: "all",
+    // Later bills: a daily share now, so the money is there on the due day.
+    billDailyShare: true,
     ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),
   };
 }
