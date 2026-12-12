@@ -486,8 +486,8 @@ export function HomeScreen() {
         {spendWhy ? (
           <div className="space-y-3">
             <div className="rounded-[18px] border-[1.5px] border-line divide-y divide-line">
-              {spendWhy.rows.map((r) => (
-                <div key={r.label} className={cx("flex items-center justify-between gap-3 px-3.5 py-2.5 text-[15px]", r.kind === "total" && "font-bold")}>
+              {spendWhy.rows.map((r, i) => (
+                <div key={`${i}-${r.label}`} className={cx("flex items-center justify-between gap-3 px-3.5 py-2.5 text-[15px]", r.kind === "total" && "font-bold")}>
                   <span className="text-ink">{r.label}</span>
                   <span className="font-display tabular-nums text-ink shrink-0">
                     {r.kind === "minus" ? "− " : ""}
@@ -496,7 +496,11 @@ export function HomeScreen() {
                 </div>
               ))}
             </div>
+            {spendWhy.shortLine ? <p className="text-[15px] font-semibold text-terra-700">{spendWhy.shortLine}</p> : null}
             <p className="text-[15px] text-ink">{spendWhy.daysLine}</p>
+            {spendWhy.billLines.map((line) => (
+              <p key={line} className="text-[15px] text-ink">{line}</p>
+            ))}
             {spendWhy.slowDaysLine ? <p className="text-[15px] text-ink">{spendWhy.slowDaysLine}</p> : null}
             {spendWhy.usualLine ? <p className="text-[15px] text-ink">{spendWhy.usualLine}</p> : null}
             {spendWhy.debtLaterLine ? <p className="text-[14px] text-ink-muted">{spendWhy.debtLaterLine}</p> : null}

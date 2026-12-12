@@ -46,6 +46,30 @@ export interface SafeToSpendInput {
    * no money comes in. Kept at most half of what is left after bills and goals.
    */
   slowDayGaps?: Array<{ date: ISODate; gapPaise: Paise; reasons?: string[] }>;
+  /**
+   * Bills due after the planning window but within `billShareWindowDays`: keep a daily share
+   * (what is left ÷ days until due, rounded up to the rupee) for each planning day, like goals.
+   * Off by default; bills inside the window are always kept in full.
+   */
+  billDailyShare?: boolean;
+  /** How far ahead bills get a daily share (default 31 days). */
+  billShareWindowDays?: number;
+}
+
+/** One later bill and what is kept for it now (daily share × planning days). */
+export interface BillShareLine {
+  title: string;
+  dueDate: ISODate;
+  amountPaise: Paise;
+  perDayPaise: Paise;
+  keptPaise: Paise;
+}
+
+/** One udhaar the person owes and what is kept for it now. */
+export interface DebtKeptLine {
+  name: string | null;
+  dueDate: ISODate | null;
+  keptPaise: Paise;
 }
 
 /** Shortest planning window when the next money date comes from the rhythm, by how much income changes. */
@@ -76,6 +100,13 @@ export interface SafeToSpendBreakdown {
   slowDaysCount: number;
   /** Why those days are slow ("Monday", "the end of the month"), without repeats. */
   slowDayReasons: string[];
+  /** Kept now as daily shares of bills due after the planning window. */
+  billSharePaise?: Paise;
+  billShares?: BillShareLine[];
+  /** Udhaar kept aside, one line per person (group splits are not listed). */
+  debtLines?: DebtKeptLine[];
+  /** What is kept is more than the money there is, by this much (0 when covered). */
+  shortfallPaise?: Paise;
 }
 
 export interface SafeToSpendResult {
@@ -299,6 +330,28 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
     }
   }
 
+  // Later bills: a daily share for each planning day (rounded up to the rupee), never more than
+  // the bill. Bills due inside the window are already kept in full above.
+  const billShares: BillShareLine[] = [];
+  let billSharePaise: Paise = 0;
+  let billShareWeekPaise: Paise = 0;
+  if (input.billDailyShare && Array.isArray(runwayInput.commitments)) {
+    const windowDays =
+      input.billShareWindowDays && input.billShareWindowDays > 0 ? Math.floor(input.billShareWindowDays) : 31;
+    const shareUntil = addDays(todayISO, windowDays);
+    for (const c of runwayInput.commitments) {
+      if (!c || !isValidPaise(c.amount) || c.amount <= 0 || !isValidISODate(c.dueDate)) continue;
+      if (c.dueDate <= horizonEndDate || c.dueDate > shareUntil) continue;
+      const daysLeft = Math.max(1, diffCalendarDays(todayISO, c.dueDate));
+      const perDayPaise = Math.ceil(c.amount / daysLeft / 100) * 100;
+      const keptPaise = Math.min(c.amount, perDayPaise * planningHorizonDays);
+      billSharePaise = safeAdd(billSharePaise, keptPaise);
+      if (c.dueDate > weekEndDate) billShareWeekPaise = safeAdd(billShareWeekPaise, Math.min(c.amount, perDayPaise * 7));
+      billShares.push({ title: c.title, dueDate: c.dueDate, amountPaise: c.amount, perDayPaise, keptPaise });
+    }
+    billShares.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }
+
   // Goals: money already saved into them (explicitReservedGoalsPaise) plus their per-day need
   // for each planning day, capped at what they still need.
   const goalDailyPaise = input.goalDailyPaise !== undefined && isValidPaise(input.goalDailyPaise) ? input.goalDailyPaise : 0;
@@ -307,7 +360,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   const goalsKeptPaise = safeAdd(explicitReservedGoalsPaise, goalDaysPaise);
 
   const reservedUntilIncome = safeAdd(
-    safeAdd(overdueCommitmentsPaise, upcomingCommitmentsUntilIncomePaise),
+    safeAdd(safeAdd(overdueCommitmentsPaise, upcomingCommitmentsUntilIncomePaise), billSharePaise),
     goalsKeptPaise
   );
   // K_debt_due(H): unpaid you_owe peer debts due on or before horizonEndDate (including overdue)
@@ -327,6 +380,16 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   }
   // Debt kept aside: everything owed ("all"), or only what is due before the next money.
   const debtKeptPaise = input.debtReserve === "due_soon" ? Math.min(totalLiabilitiesPaise, dueDebtInHorizonPaise) : totalLiabilitiesPaise;
+  // Per-person lines for the sheet: the udhaar actually kept under the chosen mode.
+  const debtLines: DebtKeptLine[] = [];
+  for (const d of runwayInput.peerDebts ?? []) {
+    if (!d || d.direction !== "you_owe" || !(d.status === "active" || d.status === "partially_settled")) continue;
+    if (!(d.remainingAmountPaise > 0)) continue;
+    const due = d.dueDate && isValidISODate(d.dueDate) ? d.dueDate : null;
+    if (input.debtReserve === "due_soon" && !(due && due <= horizonEndDate)) continue;
+    debtLines.push({ name: d.personName ?? null, dueDate: due, keptPaise: d.remainingAmountPaise });
+  }
+  debtLines.sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
   const sustainableCapitalRaw = safeSub(safeSub(confirmedAvailableCashPaise, debtKeptPaise), safeBufferPaise);
   const sustainableCapitalPaise = Math.max(0, sustainableCapitalRaw);
 
@@ -354,7 +417,7 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   const slowDaysPaise = Math.min(slowGapTotal, Math.floor(leftBeforeSlow / 2));
   const safeToSpendUntilNextIncomePaise = Math.max(0, safeSub(leftBeforeSlow, slowDaysPaise));
   const reservedForWeek = safeAdd(
-    safeAdd(overdueCommitmentsPaise, upcomingCommitmentsWeekPaise),
+    safeAdd(safeAdd(overdueCommitmentsPaise, upcomingCommitmentsWeekPaise), billShareWeekPaise),
     safeAdd(explicitReservedGoalsPaise, Math.min(goalCap, goalDailyPaise * 7))
   );
   const safeToSpendThisWeekPaise = Math.max(0, safeSub(sustainableCapitalPaise, reservedForWeek));
@@ -399,6 +462,11 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
   if (upcomingCommitmentsUntilIncomePaise > 0) {
     explanation.push(
       `Set aside ₹${(upcomingCommitmentsUntilIncomePaise / 100).toLocaleString("en-IN")} for bills due before ${horizonEndDate}.`
+    );
+  }
+  if (billSharePaise > 0) {
+    explanation.push(
+      `Kept ₹${(billSharePaise / 100).toLocaleString("en-IN")} as a daily share of bills due later.`
     );
   }
   if (goalsKeptPaise > 0) {
@@ -451,6 +519,10 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       slowDaysPaise,
       slowDaysCount: slowDaysPaise > 0 ? slowDaysCount : 0,
       slowDayReasons: slowDaysPaise > 0 ? slowReasons : [],
+      billSharePaise,
+      billShares,
+      debtLines,
+      shortfallPaise,
     },
     expectedInflowDate,
     isConservativeFallback,

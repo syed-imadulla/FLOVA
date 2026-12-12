@@ -80,7 +80,8 @@ const COUNTERPARTY_STOP = new Set([
 
 function readCounterparty(clause: string, kind: MoneyMovementKind): string | null {
   if (kind === "transfer") return null;
-  const prep = kind === "borrowed" || kind === "repaid_to_me" ? "from" : "to";
+  // Direction unknown ("took udhaar from Uday" / "gave udhaar to Ravi"): either word names the person.
+  const prep = kind === "borrowed" || kind === "repaid_to_me" ? "from" : kind === "debt_unclear" ? "(?:from|to)" : "to";
   const re = new RegExp(`\\b${prep}\\s+(my\\s+)?([a-z][a-z'-]{1,30})`, "i");
   const m = re.exec(clause);
   if (!m) return null;

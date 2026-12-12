@@ -22,6 +22,17 @@ export interface SpendExplanation {
   usualLine: string | null;
   /** Why money is kept for slow days ahead (null when none). */
   slowDaysLine: string | null;
+  /** One line per later bill: what it is, when, and the daily share kept. */
+  billLines: string[];
+  /** When the money does not cover what is kept (null when it does). */
+  shortLine: string | null;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-12-15" → "15 Dec". */
+function dayMonth(iso: string): string {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1] ?? ""}`.trim();
 }
 
 export function buildSpendExplanation(params: {
@@ -34,7 +45,20 @@ export function buildSpendExplanation(params: {
   const b = params.breakdown;
   const rows: SpendExplanationRow[] = [{ label: "You have now (cash + bank, yours)", amountPaise: b.confirmedCashPaise, kind: "start" }];
   if (b.billsPaise > 0) rows.push({ label: "Kept for bills due before money comes", amountPaise: b.billsPaise, kind: "minus" });
-  if (b.debtKeptPaise > 0) rows.push({ label: "Kept for money you owe that is due soon", amountPaise: b.debtKeptPaise, kind: "minus" });
+  const billShareTotal = b.billSharePaise ?? 0;
+  if (billShareTotal > 0) rows.push({ label: "Kept for bills due later (daily share)", amountPaise: billShareTotal, kind: "minus" });
+  if (b.debtKeptPaise > 0) {
+    // One row per person you owe; anything else owed (group splits) in one row.
+    let listed = 0;
+    for (const d of b.debtLines ?? []) {
+      const who = d.name ? `Kept for ${d.name}` : "Kept for money you owe";
+      const when = d.dueDate ? ` (due ${dayMonth(d.dueDate)})` : " (no date)";
+      rows.push({ label: `${who}${when}`, amountPaise: d.keptPaise, kind: "minus" });
+      listed += d.keptPaise;
+    }
+    const rest = b.debtKeptPaise - listed;
+    if (rest > 0) rows.push({ label: listed > 0 ? "Kept for other money you owe" : "Kept for money you owe", amountPaise: rest, kind: "minus" });
+  }
   const goals = b.goalSavedPaise + b.goalDaysPaise;
   if (goals > 0) rows.push({ label: "Kept for your goals", amountPaise: goals, kind: "minus" });
   if (b.bufferPaise > 0) rows.push({ label: "Your safety money", amountPaise: b.bufferPaise, kind: "minus" });
@@ -79,7 +103,16 @@ export function buildSpendExplanation(params: {
     }
   }
   const slowDaysLine = b.slowDaysPaise > 0 ? slowDaysSentence(b.slowDayReasons, b.slowDaysPaise) : null;
-  return { rows, daysLine, debtLaterLine, usualLine, slowDaysLine };
+  const billLines = (b.billShares ?? []).map(
+    (x) =>
+      `${x.title} ${formatINR(x.amountPaise)} is due ${dayMonth(x.dueDate)}, so ${formatINR(x.perDayPaise)} a day is kept for it.`
+  );
+  const short = b.shortfallPaise ?? 0;
+  const shortLine =
+    short > 0
+      ? `Your money does not cover all of this yet: ${formatINR(short)} more is needed. Nothing is left to spend until it is covered.`
+      : null;
+  return { rows, daysLine, debtLaterLine, usualLine, slowDaysLine, billLines, shortLine };
 }
 
 function joinWords(words: string[]): string {

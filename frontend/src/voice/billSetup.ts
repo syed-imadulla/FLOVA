@@ -113,6 +113,38 @@ function daysInMonth(y: number, m: number): number {
   return new Date(y, m, 0).getDate();
 }
 
+const SPAN_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15,
+  ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, che: 6, saat: 7, aath: 8, nau: 9, das: 10, pandrah: 15,
+};
+const EN_NUM = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen";
+const HI_NUM = "ek|do|teen|char|chaar|paanch|panch|chhe|che|saat|aath|nau|das|pandrah";
+
+/**
+ * "in 3 days", "within three days", "in the next 2 weeks", "after 1 month", and Hinglish/Hindi
+ * "3 din mein", "teen din ke andar", "2 hafte me", "3 दिन में". Null when no such span is said.
+ */
+function readSpan(text: string): { n: number; unit: "day" | "week" | "month" } | null {
+  const num = (w: string) => (/^\d+$/.test(w) ? Number(w) : SPAN_WORDS[w.toLowerCase()] ?? 0);
+  const en = new RegExp(`\\b(?:in|within|after|inside(?:\\s+of)?)\\s+(?:the\\s+)?(?:next\\s+)?(\\d{1,2}|${EN_NUM})\\s+(days?|weeks?|months?)\\b`, "i").exec(text);
+  if (en) {
+    const n = num(en[1]);
+    if (n > 0) return { n, unit: en[2].toLowerCase().startsWith("week") ? "week" : en[2].toLowerCase().startsWith("month") ? "month" : "day" };
+  }
+  const hi = new RegExp(`\\b(\\d{1,2}|${HI_NUM}|${EN_NUM})\\s+(din|dino|dinon|hafte|hafta|hafton|mahine|mahina|mahino)\\s+(?:mein|me|mai|mei|ke\\s+andar|ke\\s+baad|tak|bad)\\b`, "i").exec(text);
+  if (hi) {
+    const n = num(hi[1]);
+    const u = hi[2].toLowerCase();
+    if (n > 0) return { n, unit: u.startsWith("haft") ? "week" : u.startsWith("mahin") ? "month" : "day" };
+  }
+  const dev = /(\d{1,2})\s*(दिन|हफ्ते|हफ़्ते|महीने)\s*(में|के\s*अंदर|के\s*बाद|तक)/u.exec(text);
+  if (dev) {
+    const n = Number(dev[1]);
+    if (n > 0) return { n, unit: dev[2] === "दिन" ? "day" : dev[2] === "महीने" ? "month" : "week" };
+  }
+  return null;
+}
+
 export function detectDueDate(text: string, todayISO: string): string | null {
   const parts = todayISO.split("-").map(Number);
   if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
@@ -203,17 +235,17 @@ export function detectDueDate(text: string, todayISO: string): string | null {
     const nm = tm === 12 ? 1 : tm + 1;
     return formatYMD(ny, nm, Math.min(td, daysInMonth(ny, nm)));
   }
-  const mIn = /\bin (\d{1,2}) (days?|weeks?|months?)\b/i.exec(text);
+  const mIn = readSpan(text);
   if (mIn) {
-    const n = Number(mIn[1]);
-    const unit = mIn[2].toLowerCase();
-    if (unit.startsWith("month")) {
+    const n = mIn.n;
+    const unit = mIn.unit;
+    if (unit === "month") {
       const total = tm - 1 + n;
       const ny = ty + Math.floor(total / 12);
       const nm = (total % 12) + 1;
       return formatYMD(ny, nm, Math.min(td, daysInMonth(ny, nm)));
     }
-    const dt = new Date(ty, tm - 1, td + (unit.startsWith("week") ? n * 7 : n));
+    const dt = new Date(ty, tm - 1, td + (unit === "week" ? n * 7 : n));
     return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
   }
 
