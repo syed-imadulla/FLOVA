@@ -198,12 +198,28 @@ export function batchSavedLine(lang: string, count: number): string {
 /** Follow-up for one entry of a spoken list: what it was for, or home vs work. Never guessed for the user. */
 export function batchAskLine(
   lang: string,
-  field: "category" | "expenseType" | "inflowCategory" | "paymentMethod",
+  field: "category" | "expenseType" | "bill" | "inflowCategory" | "paymentMethod",
   amountPaise: Paise,
   label: string,
   isIncome = false
 ): string {
   const x = fmtAmount(amountPaise);
+  if (field === "bill") {
+    switch (lang) {
+      case "hinglish":
+        return `${x}: kya ye aapka ${label} bill hai? Haan bolo to bill paid ho jayega.`;
+      case "hi":
+        return `${x}: क्या यह आपका ${label} बिल है? हाँ बोलें तो बिल चुका हुआ माना जाएगा।`;
+      case "kn":
+        return `${x}: ಇದು ನಿಮ್ಮ ${label} ಬಿಲ್ಲಾ? ಹೌದು ಎಂದರೆ ಬಿಲ್ ಕಟ್ಟಿದೆ ಎಂದು ಗುರುತಿಸುತ್ತೇನೆ.`;
+      case "ta":
+        return `${x}: இது உங்கள் ${label} பில்லா? ஆமாம் என்றால் பில் கட்டியதாக குறிப்பேன்.`;
+      case "te":
+        return `${x}: ఇది మీ ${label} బిల్లా? అవును అంటే బిల్ కట్టినట్టు గుర్తిస్తాను.`;
+      default:
+        return `${x}: is this your ${label} bill? Say yes and I'll mark it paid.`;
+    }
+  }
   if (field === "paymentMethod") {
     switch (lang) {
       case "hinglish":

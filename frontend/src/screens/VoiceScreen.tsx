@@ -16,7 +16,8 @@ import {
   type AssistantSessionState,
 } from "../ai/sessionContext";
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
-import { confirmCandidateTransaction } from "../services/data";
+import { closeCommitmentOccurrence, confirmCandidateTransaction } from "../services/data";
+import { findOpenBillForPayment, readBillAnswer } from "../voice/billPayment";
 import { executeFinancialTool, formatSlowWeekAnswer, planFinancialQuery, type SlowWeekStatusToolData } from "../ai/financialTools";
 import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
@@ -381,6 +382,14 @@ export function VoiceScreen() {
           missingFields: [],
         });
         saved += 1;
+        if (c.billConfirmed && c.billMatch) {
+          try {
+            // Safe to call twice; a repeating bill gets its next one in the same step.
+            await closeCommitmentOccurrence(c.billMatch.id, "paid");
+          } catch {
+            problems.push(`Saved the spending, but could not mark ${c.billMatch.title} paid. Mark it in Bills.`);
+          }
+        }
       } catch (err) {
         leftItems.push(c);
         problems.push(err instanceof Error ? err.message : "Could not save an entry.");
@@ -417,7 +426,8 @@ export function VoiceScreen() {
   function batchPromptLine(b: PendingBatch, l: string): string {
     if (b.asking) {
       const c = b.items[b.asking.index];
-      return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, batchItemLabel(c), c.type === "income");
+      const label = b.asking.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c);
+      return batchAskLine(l, b.asking.field, c.amountPaise ?? c.amount_paise ?? 0, label, c.type === "income");
     }
     if (b.actionAsk) return actionQuestion(b.actions[b.actionAsk.index], b.actionAsk.field, l);
     if (b.actions.length === 0) {
@@ -438,7 +448,12 @@ export function VoiceScreen() {
   }
 
   /** Opens the sheet, or adds to the one already open (a second sentence never replaces the first). */
-  function openOrMergeBatch(items: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
+  function openOrMergeBatch(rawItems: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
+    // An expense that looks like an open bill ("paid rent 3000") is asked about before it is saved.
+    const today = todayLocalISO();
+    const items = rawItems.map((c) =>
+      c.billMatch === undefined ? { ...c, billMatch: findOpenBillForPayment(c, said, rawInput?.commitments, today) } : c
+    );
     const cur = batchRef.current;
     const next = cur
       ? withAsks({ items: [...cur.items, ...items], actions: [...cur.actions, ...actions], review: cur.review })
@@ -524,6 +539,12 @@ export function VoiceScreen() {
         const et = readExpenseType(text);
         if (et) {
           answerBatch({ expenseType: et, expense_type: et }, spoken, l);
+          return true;
+        }
+      } else if (cur.asking.field === "bill") {
+        const yes = isYesOnly ? true : readBillAnswer(text);
+        if (yes !== null) {
+          answerBatch({ billConfirmed: yes }, spoken, l);
           return true;
         }
       } else if (cur.asking.field === "paymentMethod") {
@@ -1414,7 +1435,12 @@ export function VoiceScreen() {
         return;
       }
 
-      const paidBill = said ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
+      // When the bill is already in Bills, the sheet asks "Is this your rent bill?" and marks it paid;
+      // the "set up the next one" offer is only for a bill FLOVA does not know yet.
+      const knownBill = candidates[0]
+        ? findOpenBillForPayment({ ...candidates[0], type: candidates[0].type ?? txList[0]?.type }, said, rawInput?.commitments, todayLocalISO())
+        : null;
+      const paidBill = said && !knownBill ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
       if (paidBill) {
         setBillOffer({
           aiNote: `FLOVA heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
@@ -2196,11 +2222,34 @@ export function VoiceScreen() {
                         <p className="font-display text-[20px] font-bold leading-snug text-ink">
                           {ask.field === "category"
                             ? `What did you spend ${formatINR(amt)} on?`
-                            : ask.field === "paymentMethod" || ask.field === "inflowCategory"
-                              ? batchAskLine("en", ask.field, amt, batchItemLabel(c), c.type === "income")
+                            : ask.field === "paymentMethod" || ask.field === "inflowCategory" || ask.field === "bill"
+                              ? batchAskLine(
+                                  "en",
+                                  ask.field,
+                                  amt,
+                                  ask.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c),
+                                  c.type === "income"
+                                )
                               : `${formatINR(amt)} on ${batchItemLabel(c)}: home or work?`}
                         </p>
-                        {ask.field === "paymentMethod" ? (
+                        {ask.field === "bill" ? (
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ billConfirmed: true }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
+                            >
+                              Yes, mark it paid
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => answerBatch({ billConfirmed: false }, false, "en")}
+                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-line text-ink font-display text-[17px] font-bold active:scale-[0.98]"
+                            >
+                              No, something else
+                            </button>
+                          </div>
+                        ) : ask.field === "paymentMethod" ? (
                           <div className="space-y-2.5">
                             <div className="grid grid-cols-3 gap-2.5">
                               {(["cash", "upi", "bank"] as const).map((m) => (

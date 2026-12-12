@@ -4,7 +4,7 @@ import { resolveClarificationReply } from "../ai/sessionContext";
 import { todayLocalISO } from "../data/dates";
 import type { ExpenseType, InflowCategory, PaymentMethod } from "../types/contracts";
 
-export type BatchField = "category" | "expenseType" | "inflowCategory" | "paymentMethod";
+export type BatchField = "category" | "expenseType" | "bill" | "inflowCategory" | "paymentMethod";
 export type BatchAsk = { index: number; field: BatchField };
 
 /** The candidate fields these rules read (a voice candidate has more). */
@@ -21,6 +21,8 @@ export interface FollowUpCandidate {
   payment_method?: string | null;
   inflowCategory?: string | null;
   inflow_category?: string | null;
+  billMatch?: { id: string; title: string } | null;
+  billConfirmed?: boolean;
 }
 
 const VAGUE_NOTE_RE = /^(spent|spend|paid|expense|kharch\w*|kharcha|money|entry|other)$/i;
@@ -48,6 +50,10 @@ export function nextBatchAsk(items: FollowUpCandidate[]): BatchAsk | null {
     const mine = !c.ownership || c.ownership === "mine";
     if (c.type === "expense" && mine && !c.expenseType && !c.expense_type) {
       return { index: i, field: "expenseType" };
+    }
+    // "Paid rent 3000" with an open Rent bill: ask before marking the bill paid (never decided alone).
+    if (c.type === "expense" && mine && c.billMatch && c.billConfirmed === undefined) {
+      return { index: i, field: "bill" };
     }
     // Money from family or a gift is not earnings: ask when it was not said.
     if (c.type === "income" && mine && !c.inflowCategory && !c.inflow_category) {

@@ -608,6 +608,9 @@ export interface VoiceTransactionCandidate {
   /** Earned, or given by family / as a gift; only when said or answered. Unknown stays unknown. */
   inflowCategory?: InflowCategory | null;
   inflow_category?: InflowCategory | null;
+  /** An open bill this spending may pay (voice only); marked paid only after the person says yes. */
+  billMatch?: { id: string; title: string; dueDate: ISODate; amountPaise: Paise } | null;
+  billConfirmed?: boolean;
   confidence?: number;
   stt_provider?: "indicconformer" | "whisper" | "manual_text";
   needsReview: boolean;
