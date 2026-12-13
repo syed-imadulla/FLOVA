@@ -1,0 +1,41 @@
+name: Feature Request
+description: Propose a new feature or enhancement for FLOVA.
+title: "[Feature]: "
+labels: ["feature request", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please discuss substantial features with the maintainers here before writing code.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this solve for gig workers, self-employed earners, or contributors?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the behavior, UI, or technical approach you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any alternative approaches or workarounds you considered.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Alignment Check
+      options:
+        - label: I have checked existing issues to avoid duplicates.
+          required: true
+        - label: This respects FLOVA's core principles (integer paise math, user confirmation before saving, custodial isolation, RLS privacy).
+          required: true

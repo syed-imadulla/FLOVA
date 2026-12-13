@@ -1,0 +1,21 @@
+name: Documentation Improvement
+description: Suggest an improvement, fix, or addition to FLOVA documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Document or Section
+      description: Which file or section needs updating?
+      placeholder: "e.g., CONTRIBUTING.md, README.md, docs/ENVIRONMENT.md"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What should be improved?
+      description: Describe what is unclear, outdated, or missing.
+    validations:
+      required: true

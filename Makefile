@@ -194,7 +194,7 @@ test-frontend:
 	@cd $(FRONTEND_DIR) && node --loader ./src/services/__tests__/mockLoader.mjs src/engine/__tests__/runTests.ts
 
 test-backend:
-	@echo -e "$(CLR_MAGENTA)[test-backend] Running Supabase schema, triggers & RLS tests (54 tests)...$(CLR_RESET)"
+	@echo -e "$(CLR_MAGENTA)[test-backend] Running Supabase schema, triggers & RLS tests (269 tests)...$(CLR_RESET)"
 	@cd $(BACKEND_DIR) && npm run test:db
 	@echo -e "$(CLR_MAGENTA)[test-backend] Running demo data seeding & isolation tests (17 tests)...$(CLR_RESET)"
 	@cd $(BACKEND_DIR) && npm run test:seed

@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a defect or unexpected behavior in FLOVA (never post security vulnerabilities or real user data here).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug!
+        **Security notice:** If this is a security vulnerability, **do not** open a public issue. Report it privately via [GitHub Security Advisories](https://github.com/syed-imadulla/FLOVA/security/advisories).
+        **Privacy notice:** Never include real financial records, phone numbers, receipts, voice recordings, or API keys. Use synthetic examples only.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Frontend (React / Vite / UI)
+        - Financial Engine / Runway
+        - Voice / STT / AI (Groq / Sarvam / IndicConformer)
+        - Backend / Supabase / RLS
+        - Android App (Capacitor)
+        - Documentation / Setup
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: Clear and concise description of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps to reproduce using synthetic data.
+      placeholder: |
+        1. Go to '...'
+        2. Enter synthetic amount '...'
+        3. Observe error '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser/Android version, Node/Python version, or app release tag (e.g., v2.8.2).
+      placeholder: "e.g., Ubuntu 24.04 / Node 22 / Android 14"
