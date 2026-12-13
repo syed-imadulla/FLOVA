@@ -406,17 +406,72 @@ export function buildAdvisorBriefing(
   // Udhaar already kept in full inside today's spend number: say so, instead of asking to set
   // aside a separate daily amount the spend number does not know about.
   const keptDebt = snapshot.safeToSpend?.breakdown?.debtKeptPaise ?? 0;
-  if (hasUrgentDebt && debtPlan && keptDebt >= debtPlan.totalOwedPaise) {
-    const first = debtPlan.obligations[0];
-    const who = first?.creditorName ?? "the person you owe";
-    // Home shows only the first sentence, so the date goes inside it.
-    const when = first?.dueDate
-      ? ` (due ${new Date(`${first.dueDate}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })})`
-      : "";
+  const debtLines = snapshot.safeToSpend?.breakdown?.debtLines ?? [];
+  const sharedDebt = debtLines.some((d) => d.perDayPaise);
+  if (hasUrgentDebt && debtPlan && sharedDebt && keptDebt > 0) {
+    // Udhaar due later keeps a daily share: say what is kept in full and what a day, per person and date.
+    const dm = (iso: string) =>
+      new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+    type G = { who: string | null; due: string | null; kept: number; perDay: number; owed: number; share: boolean };
+    const groups: G[] = [];
+    for (const d of debtLines) {
+      const share = Boolean(d.perDayPaise);
+      const g = groups.find((x) => x.who === d.name && x.due === d.dueDate && x.share === share);
+      if (g) {
+        g.kept += d.keptPaise;
+        g.perDay += d.perDayPaise ?? 0;
+        g.owed += d.owedPaise ?? 0;
+      } else groups.push({ who: d.name, due: d.dueDate, kept: d.keptPaise, perDay: d.perDayPaise ?? 0, owed: d.owedPaise ?? 0, share });
+    }
+    const parts = groups.slice(0, 3).map((g, i) => {
+      const sameWho = i > 0 && groups[i - 1].who === g.who;
+      const forWho = sameWho || !g.who ? "" : ` for ${g.who}`;
+      const due = g.due ? ` (due ${dm(g.due)})` : "";
+      return g.share ? `${formatINR(g.perDay)} a day towards ${formatINR(g.owed)}${forWho}${due}` : `${formatINR(g.kept)}${forWho}${due}`;
+    });
+    const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
     return {
       morningSummary: `You have ${formatINR(confirmedCash)} available and ${formatINR(debtPlan.totalOwedPaise)} in outstanding debt.`,
       overallStatus: debtPlan.overdueTotalPaise > 0 ? "attention" : "watch",
-      nextBestAction: `${formatINR(debtPlan.totalOwedPaise)} for ${who}${when} is already kept aside, so today's amount does not use it.`,
+      nextBestAction: `${list} ${parts.length === 1 ? "is" : "are"} kept aside, so today's amount does not use ${parts.length === 1 ? "it" : "them"}.`,
+      priorityCategory: "affordable_debt",
+      priorityReason: "Borrowed money is not yours to spend. Udhaar due later is kept a little each day, so it is all there on the due day.",
+      consequenceIfIgnored: "Spending it could leave you without the money when it is due.",
+      supportingFacts,
+      riskLevel: debtPlan.overdueTotalPaise > 0 ? "high" : "moderate",
+      dataConfidence,
+      repeatedBorrowing,
+      stabilityTrend,
+    };
+  }
+  if (hasUrgentDebt && debtPlan && keptDebt >= debtPlan.totalOwedPaise) {
+    // Home shows only the first sentence, so every date goes inside it: one part per person and due date
+    // ("₹100 for Uday (due 15 Dec) and ₹1,000 (due 20 Dec)"), never one date for all of them.
+    const dayMonth = (iso: string) =>
+      new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+    const groups: Array<{ who: string; due: string | null; paise: number }> = [];
+    for (const o of debtPlan.obligations) {
+      if (o.remainingAmountPaise <= 0) continue;
+      const who = o.creditorName || "the person you owe";
+      const g = groups.find((x) => x.who === who && x.due === (o.dueDate ?? null));
+      if (g) g.paise += o.remainingAmountPaise;
+      else groups.push({ who, due: o.dueDate ?? null, paise: o.remainingAmountPaise });
+    }
+    const keptLine =
+      groups.length === 0 || groups.length > 3
+        ? `${formatINR(debtPlan.totalOwedPaise)} for udhaar you owe is already kept aside, so today's amount does not use it.`
+        : (() => {
+            const parts = groups.map((g, i) => {
+              const sameWho = i > 0 && groups[i - 1].who === g.who;
+              return `${formatINR(g.paise)}${sameWho ? "" : ` for ${g.who}`}${g.due ? ` (due ${dayMonth(g.due)})` : ""}`;
+            });
+            const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+            return `${list} ${parts.length === 1 ? "is" : "are"} already kept aside, so today's amount does not use ${parts.length === 1 ? "it" : "them"}.`;
+          })();
+    return {
+      morningSummary: `You have ${formatINR(confirmedCash)} available and ${formatINR(debtPlan.totalOwedPaise)} in outstanding debt.`,
+      overallStatus: debtPlan.overdueTotalPaise > 0 ? "attention" : "watch",
+      nextBestAction: keptLine,
       priorityCategory: "affordable_debt",
       priorityReason: "Borrowed money is not yours to spend, so FLOVA keeps it until you pay it back.",
       consequenceIfIgnored: "Spending it could leave you without the money when it is due.",

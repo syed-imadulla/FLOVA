@@ -40,24 +40,24 @@ describe("The phone case: udhaar due in 3 days and rent in 16 days", () => {
   const r = spend(runwayInput);
   const cash = r.confirmedAvailableCashPaise!;
 
-  it("plans 2 days, keeps Uday in full and 2 days of rent share", () => {
+  it("plans 2 days, keeps a 2-day share of Uday (due in 3 days) and of rent", () => {
     assert.equal(r.planningHorizonDays, 2);
-    assert.equal(r.breakdown?.debtKeptPaise, 50000);
+    assert.equal(r.breakdown?.debtKeptPaise, 33400); // ₹500 ÷ 3 days = ₹167 a day × 2
     assert.equal(r.breakdown?.billSharePaise, 50000); // ₹4,000 ÷ 16 days = ₹250 a day × 2
     assert.deepEqual(r.breakdown?.billShares?.[0], { title: "Rent", dueDate: "2026-12-28", amountPaise: 400000, perDayPaise: 25000, keptPaise: 50000 });
   });
 
   it("today's number is what is left, over 2 days", () => {
-    assert.equal(r.safeToSpendUntilNextIncomePaise, cash - 50000 - 50000);
-    assert.equal(r.dailySpendingAllowancePaise, Math.floor((cash - 100000) / 2));
+    assert.equal(r.safeToSpendUntilNextIncomePaise, cash - 33400 - 50000);
+    assert.equal(r.dailySpendingAllowancePaise, Math.floor((cash - 83400) / 2));
   });
 
   it("the Why sheet names Uday with the date and explains the rent share", () => {
     const why = buildSpendExplanation({ breakdown: r.breakdown!, dailyAllowancePaise: r.dailySpendingAllowancePaise, usualDailyPaise: null, usualFrom: null });
-    assert.ok(why.rows.some((x) => x.label === "Kept for Uday (due 15 Dec)" && x.amountPaise === 50000 && x.kind === "minus"));
+    assert.ok(why.rows.some((x) => x.label === "Kept for Uday (₹500 due 15 Dec, daily share)" && x.amountPaise === 33400 && x.kind === "minus"));
     assert.ok(why.rows.some((x) => x.label === "Kept for bills due later (daily share)" && x.amountPaise === 50000));
     assert.deepEqual(why.billLines, ["Rent ₹4,000 is due 28 Dec, so ₹250 a day is kept for it."]);
-    assert.equal(why.debtLaterLine, null);
+    assert.equal(why.debtLaterLine, "Uday ₹500 is due 15 Dec, so ₹167 a day is kept for it.");
     assert.equal(why.shortLine, null);
   });
 });
@@ -102,9 +102,28 @@ describe("Bill daily share", () => {
   });
 });
 
+describe("Udhaar due later is shared over the days, like bills (₹1,000 from Uday, pay back in a week)", () => {
+  const runwayInput = input({ peerDebts: [debt(100000, "2026-12-19")] }); // 7 days away, 2 planning days
+  const r = spend(runwayInput);
+  it("keeps ₹143 a day × 2 days, not all ₹1,000 today", () => {
+    assert.equal(r.breakdown?.debtKeptPaise, 28600);
+    assert.deepEqual(r.breakdown?.debtLines?.[0], { name: "Uday", dueDate: "2026-12-19", keptPaise: 28600, perDayPaise: 14300, owedPaise: 100000 });
+    assert.equal(r.dailySpendingAllowancePaise, Math.floor((r.confirmedAvailableCashPaise! - 28600) / 2));
+  });
+  it("due before money comes, overdue, or with no date: still kept in full", () => {
+    assert.equal(spend(input({ peerDebts: [debt(100000, "2026-12-13")] })).breakdown?.debtKeptPaise, 100000);
+    assert.equal(spend(input({ peerDebts: [debt(100000, "2026-12-01")] })).breakdown?.debtKeptPaise, 100000);
+    assert.equal(spend(input({ peerDebts: [debt(100000, null)] })).breakdown?.debtKeptPaise, 100000);
+  });
+  it("other callers that ask for 'all' are unchanged", () => {
+    const { rhythm: _r, slowPeriods: _s, ...plan } = buildSpendPlanInputs({ runwayInput, transactions: [], wishGoals: [], todayISO: TODAY });
+    assert.equal(calculateSafeToSpend({ runwayInput, todayISO: TODAY, ...plan, debtReserve: "all" }).breakdown?.debtKeptPaise, 100000);
+  });
+});
+
 describe("Not enough money for what is kept", () => {
   it("today is ₹0, the gap is shown, and no balance changes", () => {
-    const runwayInput = input({ peerDebts: [debt(100000, "2026-12-15")], commitments: [bill("Rent", 400000, "2026-12-28")] }, 30000);
+    const runwayInput = input({ peerDebts: [debt(100000, "2026-12-13")], commitments: [bill("Rent", 400000, "2026-12-28")] }, 30000);
     const r = spend(runwayInput);
     assert.equal(r.dailySpendingAllowancePaise, 0);
     assert.ok((r.breakdown?.shortfallPaise ?? 0) > 0);
@@ -114,9 +133,9 @@ describe("Not enough money for what is kept", () => {
 });
 
 describe("Shared inputs used by Home, Ask FLOVA and reminders", () => {
-  it("keep udhaar in full and turn on bill shares", () => {
+  it("share udhaar due later like bills, and turn on bill shares", () => {
     const plan = buildSpendPlanInputs({ runwayInput: input(), transactions: [], wishGoals: [], todayISO: TODAY });
-    assert.equal(plan.debtReserve, "all");
+    assert.equal(plan.debtReserve, "share");
     assert.equal(plan.billDailyShare, true);
   });
 });
@@ -131,6 +150,15 @@ describe("FLOVA says agrees with the spend number", async () => {
     const tip = buildAdvisorBriefing(snapshot).nextBestAction;
     assert.doesNotMatch(tip, /^Set aside/);
     // Home shows only the first sentence: the date must be in it.
-    assert.match(tip.slice(0, tip.indexOf(".") + 1), /^₹500 for Uday \(due 15 Dec\) is already kept aside/);
+    assert.match(tip.slice(0, tip.indexOf(".") + 1), /^₹167 a day towards ₹500 for Uday \(due 15 Dec\) is kept aside/);
+  });
+
+  it("names each due date, not one date for all (phone 13 Dec: ₹50 + ₹50 due 15 Dec, ₹1,000 due 20 Dec)", () => {
+    const d = (id: string, paise: number, due: string): PeerDebtEngineItem => ({ ...debt(paise, due), id });
+    const runwayInput = input({ peerDebts: [d("a", 5000, "2026-12-15"), d("b", 5000, "2026-12-15"), d("c", 100000, "2026-12-20")] });
+    const { rhythm: _r, slowPeriods: _s, ...plan } = buildSpendPlanInputs({ runwayInput, transactions: [], wishGoals: [], todayISO: TODAY });
+    const snapshot = composeFinancialIntelligence({ runwayInput, todayISO: TODAY, creditorNamesById: { "p-Uday": "Uday" }, ...plan });
+    const tip = buildAdvisorBriefing(snapshot).nextBestAction;
+    assert.equal(tip, "₹34 a day towards ₹100 for Uday (due 15 Dec) and ₹125 a day towards ₹1,000 (due 20 Dec) are kept aside, so today's amount does not use them.");
   });
 });

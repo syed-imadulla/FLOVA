@@ -1,6 +1,7 @@
 // Add by voice — speak or type in your language. Speech becomes text (browser recogniser, or
 // Groq Whisper via the process-voice Edge Function), then the AI layer *suggests* a transaction.
 // Every result opens a review screen; nothing is saved here.
+import { amountsSaid } from "../voice/amountsSaid";
 import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -75,11 +76,11 @@ import {
   detectVoiceActions,
   nextActionAsk,
   type ActionAsk,
+  type SavedUdhaar,
   type VoiceAction,
+  readCashOrBank,
 } from "../voice/voiceActions";
 import { localConfirmLine, localRetryPrefix } from "../voice/voiceActionText";
-import { wordsToDigits } from "../voice/spokenNumbers";
-import { normalizeDigits } from "../ai/agents/numberGuard";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
@@ -197,16 +198,6 @@ type PendingBatch = {
 
 
 /** Records money (income, spending, udhaar, savings, a wish, a bill) rather than asking about it. */
-/** Every amount in a sentence, in paise: "1,200", "1.5 lakh", "five hundred", "10k". */
-function amountsSaid(text: string): Set<number> {
-  const out = new Set<number>();
-  const t = normalizeDigits(wordsToDigits(text)).replace(/(?<=\d),(?=\d)/g, "");
-  for (const m of t.matchAll(/(\d+(?:\.\d{1,2})?)\s*(k\b)?/gi)) {
-    const rupees = Number(m[1]) * (m[2] ? 1000 : 1);
-    if (Number.isFinite(rupees) && rupees > 0) out.add(Math.round(rupees * 100));
-  }
-  return out;
-}
 
 // Money words that make a reply a new entry rather than an answer to the open question.
 const STRONG_RECORD_RE =
@@ -463,8 +454,19 @@ export function VoiceScreen() {
     return { cashPaise: intel.cashBalancePaise, bankPaise: intel.bankBalancePaise, unmarkedPaise: intel.unallocatedDeltaPaise ?? 0 };
   }
 
+  /** Udhaar already saved (to ask before saving the same one twice). */
+  function savedUdhaar(): SavedUdhaar[] {
+    return (rawInput?.peerDebts ?? [])
+      .filter((d) => d.status === "active" || d.status === "partially_settled")
+      .map((d) => ({ personName: d.personName, direction: d.direction, totalAmountPaise: d.totalAmountPaise, dueDate: d.dueDate, createdAt: d.createdAt }));
+  }
+
   function withAsks(b: Omit<PendingBatch, "asking" | "actionAsk">): PendingBatch {
-    return { ...b, asking: nextBatchAsk(b.items, knownMoney(), b.actions), actionAsk: nextActionAsk(b.actions) };
+    return {
+      ...b,
+      asking: nextBatchAsk(b.items, knownMoney(), b.actions),
+      actionAsk: nextActionAsk(b.actions, savedUdhaar(), todayLocalISO()),
+    };
   }
 
   /** "My bank had more" / "part cash, part bank" / "udhaar or loan" for a spend bigger than FLOVA's count. */
@@ -497,6 +499,54 @@ export function VoiceScreen() {
     void speakAndListen(line, spoken, l);
   }
 
+  /**
+   * A spoken entry whose amount and home/work are now known moves to the same "Is this right?" sheet as
+   * every other entry, so it is asked what it was for, cash or UPI, and whether the money was there.
+   * Nothing is saved here. Returns false when the draft is not ready (then the old prompt is used).
+   */
+  function moveDraftToSheet(session: AssistantSessionState, said: string, spoken: boolean): boolean {
+    const p = session.pending_action;
+    if (!p) return false;
+    const d = p.draft;
+    let amountPaise: number | null = null;
+    try {
+      amountPaise = d.amount ? toPaise(d.amount) : null;
+    } catch {
+      amountPaise = null;
+    }
+    if (!amountPaise || amountPaise <= 0) return false;
+    const heard = [...session.turns].reverse().find((t) => t.role === "user" && t.intent === "transaction")?.text || said;
+    const [item] = fillStatedDetails(
+      [
+        {
+          id: p.candidateId,
+          candidate_id: p.candidateId,
+          transcript: heard,
+          type: d.type,
+          amountPaise,
+          amount_paise: amountPaise,
+          category: d.category || "other",
+          expenseType: d.expenseType || null,
+          expense_type: d.expenseType || null,
+          ownership: d.ownership,
+          date: d.date,
+          description: d.note || "",
+        } as unknown as BatchCandidate,
+      ],
+      heard
+    );
+    updateSession(applyCancelTransition(session).state); // the entry now lives on the sheet
+    const review: ReviewState = {
+      origin: "voice",
+      candidateId: p.candidateId,
+      transcript: heard,
+      aiNote: `FLOVA heard: “${heard}”. Check it before saving.`,
+      draft: d as ReviewState["draft"],
+    };
+    openOrMergeBatch([item], [], review, heard, spoken);
+    return true;
+  }
+
   /** Opens the sheet, or adds to the one already open (a second sentence never replaces the first). */
   function openOrMergeBatch(rawItems: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
     // An expense that looks like an open bill ("paid rent 3000") is asked about before it is saved.
@@ -522,7 +572,19 @@ export function VoiceScreen() {
     const { index, field } = cur.actionAsk;
     const updated = applyActionAnswer(cur.actions[index], field, reply, todayLocalISO());
     if (!updated) return false;
-    const actions = cur.actions.map((a, i) => (i === index ? updated : a));
+    // "No, the same one": that udhaar is already saved, so it leaves the sheet.
+    const actions = cur.actions
+      .map((a, i) => (i === index ? updated : a))
+      .filter((a) => !(a.kind === "udhaar" && a.again === "same"));
+    if (actions.length === 0 && cur.items.length === 0) {
+      setPendingBatch(null);
+      setError(null);
+      setUnclear(null);
+      const done = "Okay, it is already saved. I did not add it again.";
+      setStatusNotice(done);
+      void speakAndListen(done, spoken, "en");
+      return true;
+    }
     const next = withAsks({ items: cur.items, actions, review: cur.review });
     setPendingBatch(next);
     setError(null);
@@ -945,6 +1007,7 @@ export function VoiceScreen() {
           if (clar.status === "resolved") {
             const updated = appendTurn(clar.state, { role: "user", text: trimmedText, intent: "clarification" });
             updateSession(updated);
+            if (moveDraftToSheet(updated, trimmedText, Boolean(input.spoken))) return;
             const waitingDraft = clar.state.pending_action?.draft ?? workingSession.pending_action.draft;
             const { kind, amount } = draftSummary(waitingDraft);
             const l = messageLang(trimmedText);
@@ -1165,7 +1228,9 @@ export function VoiceScreen() {
       if (liveSession.confirmation_status === "clarifying" && said) {
         const clar = applyClarifyTransition(liveSession, said);
         if (clar.status === "resolved") {
-          updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
+          const resolvedState = appendTurn(clar.state, { role: "user", text: said, intent: "clarification" });
+          updateSession(resolvedState);
+          if (moveDraftToSheet(resolvedState, said, spoken)) return;
           const waitingDraft = clar.state.pending_action?.draft ?? liveSession.pending_action.draft;
           const { kind, amount } = draftSummary(waitingDraft);
           const l = messageLang(said);
@@ -1289,8 +1354,9 @@ export function VoiceScreen() {
       const actionObj = (dto as unknown as { debt_repayment_action?: { amount?: number; person_name?: string | null } }).debt_repayment_action;
       const rawAmt = typeof actionObj?.amount === "number" ? actionObj.amount : 0;
       const requestedPaise = Math.round(rawAmt * 100);
-      if (requestedPaise <= 0) {
-        setUnclear("Please say a valid rupee amount.");
+      // Only an amount the person said: never one carried over from an earlier sentence.
+      if (requestedPaise <= 0 || (said.trim() && !amountsSaid(said).has(requestedPaise))) {
+        setUnclear("How much did you pay back? Say the amount, like 50.");
         return;
       }
       const [debts, people] = await Promise.all([
@@ -1305,7 +1371,10 @@ export function VoiceScreen() {
         return;
       }
       if (matchRes.status === "matched") {
-        const offer = prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName);
+        const offer = {
+          ...prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName),
+          method: readCashOrBank(said),
+        };
         setDebtRepayPicker(null);
         setDebtRepayOffer(offer);
         const prompt =
@@ -1521,8 +1590,21 @@ export function VoiceScreen() {
         });
       }
 
-      const c = candidates[0] ?? null;
-      const tx = txList[0] ?? null;
+      // An amount the person did not say is never used: "I spent all the udhaar money" has no number,
+      // so FLOVA asks "how much?" instead of taking one from an earlier sentence (phone test: ₹2,000).
+      const heardPaise = amountsSaid(said);
+      const saidIt = (p: number | null | undefined) => !said.trim() || (p !== null && p !== undefined && heardPaise.has(p));
+      const c0 = candidates[0] ?? null;
+      const c = c0 && !saidIt(c0.amountPaise ?? c0.amount_paise) ? { ...c0, amountPaise: null, amount_paise: null } : c0;
+      const tx0 = txList[0] ?? null;
+      const txPaise = (() => {
+        try {
+          return tx0?.amount ? toPaise(String(tx0.amount)) : null;
+        } catch {
+          return null;
+        }
+      })();
+      const tx = tx0 && !saidIt(txPaise) ? { ...tx0, amount: null } : tx0;
       const type = c?.type ?? tx?.type ?? "expense";
 
       // One spoken entry uses the same sheet as a list: it asks what is missing (what it was for, home or
@@ -1571,7 +1653,7 @@ export function VoiceScreen() {
         const prompt = staged.pending_action?.prompt ?? "Please provide the missing details.";
         setUnclear(prompt);
         void speakAndListen(prompt, spoken);
-      } else {
+      } else if (!moveDraftToSheet(staged, said, spoken)) {
         const { kind, amount } = draftSummary(draft);
         const l = messageLang(said);
         setStatusNotice(aiNote);
@@ -2102,10 +2184,29 @@ export function VoiceScreen() {
               : ""}
             {`Record ${formatINR(debtRepayOffer.amountPaise)} paid back to ${debtRepayOffer.personName}? Only after you've paid.`}
           </p>
+          <div>
+            <p className="text-[13.5px] text-ink-muted mb-1.5">Paid in cash, or from your bank / UPI?</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["cash", "bank"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={debtRepayOffer.method === m}
+                  onClick={() => setDebtRepayOffer({ ...debtRepayOffer, method: m })}
+                  className={cx(
+                    "min-h-[44px] rounded-xl border-2 px-3 text-[14px] font-bold active:scale-[0.98]",
+                    debtRepayOffer.method === m ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-ink"
+                  )}
+                >
+                  {m === "cash" ? "Cash" : "Bank / UPI"}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              disabled={debtRepaySaving}
+              disabled={debtRepaySaving || !debtRepayOffer.method}
               onClick={async () => {
                 if (debtRepaySaving) return;
                 setDebtRepaySaving(true);

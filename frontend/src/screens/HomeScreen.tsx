@@ -1,4 +1,5 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
+import { dueBadge, nextDueForTiles } from "../app/homeDueTiles";
 import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -230,26 +231,14 @@ export function HomeScreen() {
     [peerDebts, debtSettlements, today, groupSplits, loans]
   );
 
-  // Next bill for 2x2 tile
-  const nextBill = useMemo(() => {
-    const items = (model.upcomingExpenses?.items ?? []).filter((it) => it.daysDelta !== null);
-    const overdue = items
-      .filter((it) => (it.daysDelta ?? 0) < 0)
-      .sort((a, b) => (a.daysDelta ?? 0) - (b.daysDelta ?? 0));
-    if (overdue.length > 0) return overdue[0];
-    const upcoming = items
-      .filter((it) => (it.daysDelta ?? 0) >= 0)
-      .sort((a, b) => (a.daysDelta ?? 0) - (b.daysDelta ?? 0));
-    return upcoming[0] ?? null;
-  }, [model.upcomingExpenses]);
+  // Next bill for the Bills tile (bills only); repaying udhaar and loan kisht go on Udhaar & loans.
+  const { bill: nextBill, owed: nextOwed } = useMemo(() => {
+    const kishtIds = new Set((loans ?? []).flatMap((l) => l.kisht.map((k) => k.id)));
+    return nextDueForTiles(model.upcomingExpenses?.items ?? [], kishtIds);
+  }, [model.upcomingExpenses, loans]);
 
-  const billBadge = nextBill && nextBill.daysDelta !== null
-    ? nextBill.daysDelta < 0
-      ? "Late"
-      : nextBill.daysDelta === 0
-        ? "Today"
-        : `${nextBill.daysDelta} days`
-    : undefined;
+  const billBadge = dueBadge(nextBill?.daysDelta);
+  const owedBadge = dueBadge(nextOwed?.daysDelta);
 
   const wishPct = wish && wish.targetPaise > 0
     ? Math.min(100, Math.floor((wish.savedPaise * 100) / wish.targetPaise))
@@ -562,6 +551,9 @@ export function HomeScreen() {
               tone="haldi"
               icon={<IconInsights size={24} />}
               title={L.udhaar.en}
+              badge={owedBadge}
+              badgeTone={nextOwed && nextOwed.daysDelta !== null && nextOwed.daysDelta <= 3 ? "terra" : "green"}
+              value={nextOwed ? `${nextOwed.title}${nextOwed.amountPaise !== null ? ` ${formatINR(nextOwed.amountPaise)}` : ""}` : undefined}
               sub={
                 owed.givePaise > 0 || owed.getPaise > 0 ? (
                   <>

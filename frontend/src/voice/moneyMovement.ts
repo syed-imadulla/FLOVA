@@ -47,7 +47,7 @@ const RULES: Rule[] = [
   },
   {
     kind: "repaid_by_me",
-    re: /\b(paid|gave|sent)\s+back\b|\brepaid\b|\breturned\b.*\bto\b|\bcleared\s+(the\s+|my\s+)?(loan|debt)\b|\bwapas\s+(kiye|kiya|diye|diya)\b/i,
+    re: /\b(paid|gave|sent)\s+back\b|\b(paid|gave|sent|returned)\s+(?!me\b)[A-Za-z][A-Za-z'-]+\s+back\b|\brepaid\b|\breturned\b.*\bto\b|\bcleared\s+(the\s+|my\s+)?(loan|debt)\b|\bwapas\s+(kiye|kiya|diye|diya)\b/i,
     words: ["वापस किए", "वापस किया", "वापस दिए", "वापस दिया", "लौटाए", "लौटा दिए", "ವಾಪಸ್ ಕೊಟ್ಟೆ", "ಹಿಂದಿರುಗಿಸಿದೆ", "ಸಾಲ ತೀರಿಸಿದೆ", "అప్పు తీర్చాను", "తిరిగి ఇచ్చాను", "கடன் அடைத்தேன்", "திருப்பி கொடுத்தேன்", "واپس کیے", "واپس دیے"],
   },
   {

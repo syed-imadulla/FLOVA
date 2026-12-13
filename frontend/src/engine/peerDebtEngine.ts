@@ -207,12 +207,15 @@ export function calculatePeerDebtSummary(input: {
       }
 
       if (isAfterTimestamp(s.createdAt, input.checkedAt)) {
+        // Paid back in cash moves cash; bank / UPI moves the bank; anything else stays "not marked".
+        const mode = (s.paymentMode ?? "").trim().toLowerCase();
+        const where = mode === "cash" ? "cash" : mode === "bank" || mode === "upi" ? "bank" : null;
         if (s.direction === "repayment_in") {
           netCashDelta = safeAdd(netCashDelta, s.amountPaise);
-          addByMethod(null, s.amountPaise);
+          addByMethod(where, s.amountPaise);
         } else if (s.direction === "repayment_out") {
           netCashDelta = safeSub(netCashDelta, s.amountPaise);
-          addByMethod(null, -s.amountPaise);
+          addByMethod(where, -s.amountPaise);
         }
       }
     }

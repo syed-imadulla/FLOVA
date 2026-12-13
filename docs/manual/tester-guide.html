@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FLOVA Tester Guide · v2.8.2</title>
+<style>
+@font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 800; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Baloo 2"; font-weight: 700; src: url(fonts/baloo-2-devanagari-700-normal.woff2) format("woff2"); unicode-range: U+0900-097F; }
+@font-face { font-family: "Hind"; font-weight: 400; src: url(fonts/hind-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hind"; font-weight: 600; src: url(fonts/hind-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hind"; font-weight: 400; src: url(fonts/hind-devanagari-400-normal.woff2) format("woff2"); unicode-range: U+0900-097F; }
+
+:root {
+  --brand: #0B5D4F; --brand-dark: #063A31; --brand-50: #E3F1EC; --brand-100: #CDE6DD;
+  --haldi: #F2B32B; --haldi-50: #FDF0D2; --haldi-700: #A8730A;
+  --terra: #B8532F; --terra-50: #F8E6DD;
+  --ink: #1F1A14; --ink-soft: #3D352B; --ink-muted: #5E554A; --line: #EADFCB; --canvas: #FBF6EC;
+}
+
+:root{--brand:#0B5D4F;--brand-dark:#063A31;--brand-50:#E3F1EC;--brand-100:#CDE6DD;--haldi:#F2B32B;--haldi-50:#FDF0D2;--haldi-700:#A8730A;--terra:#B8532F;--terra-50:#F8E6DD;--ink:#1F1A14;--ink-soft:#3D352B;--ink-muted:#5E554A;--line:#EADFCB;--canvas:#FBF6EC;}
+@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Hind",sans-serif;color:var(--ink);font-size:9.6pt;line-height:1.36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;margin:0;line-height:1.15}
+p{margin:0}b{font-weight:600}
+.page{width:210mm;height:297mm;position:relative;overflow:hidden;break-after:page}.page:last-child{break-after:auto}
+.inner{padding:0 12mm}
+.ic{width:100%;height:100%;display:block}
+.head{background:var(--brand);color:#fff;padding:7mm 12mm 6mm;display:flex;align-items:center;gap:4mm}
+.head img{width:13mm;height:13mm;border-radius:3.5mm;background:#fff}
+.head .name{font-family:"Baloo 2";font-weight:800;font-size:22pt;line-height:1}
+.head .tag{font-family:"Baloo 2";font-weight:700;color:var(--haldi);font-size:11pt}
+.head .ver{margin-left:auto;text-align:right;font-size:9pt;color:var(--brand-100)}.head .ver b{color:#fff}
+h2{font-size:14pt;color:var(--brand);margin:4.5mm 0 2.2mm;font-weight:800;display:flex;align-items:center;gap:2mm}
+h2 .n{width:6.5mm;height:6.5mm;border-radius:50%;background:var(--haldi);color:var(--ink);font-size:10pt;display:inline-flex;align-items:center;justify-content:center}
+.hero{display:grid;grid-template-columns:1fr 36mm;gap:6mm;align-items:center;margin-top:4mm}
+.big{font-family:"Baloo 2";font-weight:700;font-size:13pt;line-height:1.25;color:var(--ink)}
+.q{font-family:"Baloo 2";font-weight:700;font-size:12.5pt;color:var(--brand-dark);background:var(--haldi-50);border-left:4px solid var(--haldi);padding:2mm 4mm;border-radius:0 10px 10px 0;margin:2.5mm 0}
+.promises{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin-top:2mm}
+.pr{display:flex;gap:2mm;align-items:center;background:var(--brand-50);border-radius:10px;padding:2mm 2.5mm;font-size:8.8pt;line-height:1.25}
+.pr .ico{flex:none;width:7.5mm;height:7.5mm;color:var(--brand)}
+.shot{width:36mm;border:1.2mm solid #1F1A14;border-radius:5mm;background:#1F1A14}
+.cap{font-size:7.5pt;color:var(--ink-muted);text-align:center;margin-top:.8mm}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
+.st{border:1px solid var(--line);background:var(--canvas);border-radius:12px;padding:2.5mm 3mm;position:relative}
+.st .ico{width:8mm;height:8mm;color:var(--brand);margin-bottom:1mm}
+.st .num{position:absolute;top:2mm;right:2.5mm;font-family:"Baloo 2";font-weight:800;color:var(--haldi-700);font-size:13pt}
+.st h3{font-size:10.5pt}.st p{font-size:8.6pt;color:var(--ink-soft)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm}
+.feat{display:flex;gap:2.8mm;border:1px solid var(--line);border-radius:12px;padding:2.6mm 3mm;background:#fff}
+.feat .fi{flex:none;width:10mm;height:10mm;border-radius:3mm;background:var(--brand-50);color:var(--brand);padding:2mm}
+.feat.haldi .fi{background:var(--haldi-50);color:var(--haldi-700)}
+.feat.terra .fi{background:var(--terra-50);color:var(--terra)}
+.feat h3{font-size:10.8pt;margin-bottom:.4mm}.feat p{color:var(--ink-soft);font-size:9pt}
+.say-line{margin-top:1.2mm;font-size:8.6pt;color:var(--brand-dark);font-weight:600}
+.say-line span{display:inline-block;background:var(--brand);color:#fff;border-radius:4px;padding:0 4px;font-size:7.5pt;margin-right:1mm;vertical-align:1px}
+.say{background:var(--brand-50);color:var(--brand-dark);border-radius:5px;padding:0 4px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:9pt}
+th{text-align:left;font-family:"Baloo 2";font-weight:700;color:#fff;background:var(--brand);padding:1.4mm 2.5mm}
+th:first-child{border-radius:8px 0 0 0}th:last-child{border-radius:0 8px 0 0}
+td{border-bottom:1px solid var(--line);padding:1.3mm 2.5mm;vertical-align:top}
+tr:nth-child(even) td{background:var(--canvas)}
+td.k{font-family:"Baloo 2";font-weight:800;color:var(--haldi-700);width:6mm;text-align:center}
+td.ok{color:var(--brand-dark)}
+.report{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm}
+.rp{text-align:center;border:1px solid var(--line);border-radius:12px;padding:2.5mm 2mm;background:var(--canvas)}
+.rp .ico{width:8mm;height:8mm;margin:0 auto 1mm;color:var(--brand)}
+.rp h3{font-size:10pt}.rp p{font-size:8.4pt;color:var(--ink-soft)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin-top:2.5mm}
+.note{display:flex;gap:2.5mm;align-items:center;border-radius:10px;padding:2.2mm 3mm;font-size:8.8pt;background:var(--terra-50)}
+.note .ico{flex:none;width:7mm;height:7mm;color:var(--terra)}
+.note.g{background:var(--brand-50)}.note.g .ico{color:var(--brand)}
+.foot{position:absolute;bottom:6mm;left:12mm;right:12mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--ink-muted);border-top:1px solid var(--line);padding-top:2mm}
+.foot b{color:var(--brand);font-family:"Baloo 2"}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></symbol><symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.6a2.2 2.2 0 1 1 3 2c-.5.3-.8.7-.8 1.2v.4"/><circle cx="12" cy="16" r=".6" fill="currentColor"/></symbol><symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6"/><path d="M3 10v4c0 1.4 2.7 2.5 6 2.5"/><ellipse cx="16" cy="15" rx="5" ry="2.2"/><path d="M11 15v3.5c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V15"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></symbol><symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/></symbol><symbol id="i-umbrella" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12a10 10 0 0 1 20 0z"/><path d="M12 12v7a2 2 0 0 1-4 0"/><path d="M12 2v0"/></symbol><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol><symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8S10.5 3 8 4s0 4 4 4zM12 8s1.5-5 4-4 0 4-4 4z"/></symbol><symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol><symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></symbol><symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="13" rx="5"/><path d="M9 7a3 3 0 0 1 6 0M12 11v9M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14.5h5"/></symbol><symbol id="i-people" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4 4 0 0 1 7.5-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol><symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 12 4l9 5z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol></svg><section class="page">
+ <div class="head"><img src="img/app-icon.png" alt=""><div><div class="name">FLOVA · Tester Guide</div><div class="tag">Every rupee has a story. FLOVA remembers.</div></div>
+  <div class="ver">Android app <b>v2.8.2</b><br>Get it at <b>myflova.vercel.app</b></div></div>
+ <div class="inner">
+  <div class="hero"><div>
+   <h2 style="margin-top:0"><span class="n">1</span>What is FLOVA?</h2>
+   <p class="big">A money app you <b>talk</b> to, made for people whose income changes every day: drivers, mechanics, tailors, vendors, delivery partners, freelancers.</p>
+   <div class="q">It answers one question: “How much can I spend today and still pay my rent, bills and udhaar?”</div>
+   <p>Speak in <b>English, हिन्दी, ಕನ್ನಡ, தமிழ் or తెలుగు</b>. FLOVA writes it down, and you check it.</p>
+   <div class="promises">
+    <div class="pr"><div class="ico"><svg class="ic "><use href="#i-check"/></svg></div><div><b>You decide.</b> Nothing is saved until you say yes.</div></div>
+    <div class="pr"><div class="ico"><svg class="ic "><use href="#i-calc"/></svg></div><div><b>Exact maths.</b> Fixed rules count every rupee, not AI.</div></div>
+    <div class="pr"><div class="ico"><svg class="ic "><use href="#i-lock"/></svg></div><div><b>Kept apart.</b> Udhaar and customer money are not yours to spend.</div></div>
+   </div></div>
+   <div><img class="shot" src="img/app-home.jpg" alt=""><div class="cap">Home screen (sample data)</div></div>
+  </div>
+
+  <h2><span class="n">2</span>Start in 4 steps</h2>
+  <div class="steps4">
+   <div class="st"><span class="num">1</span><div class="ico"><svg class="ic "><use href="#i-download"/></svg></div><h3>Download</h3><p>Open <b>myflova.vercel.app</b> on Android and tap <b>Download</b>. If Android warns you, tap <b>Install anyway</b>.</p></div>
+   <div class="st"><span class="num">2</span><div class="ico"><svg class="ic "><use href="#i-user"/></svg></div><h3>Sign up</h3><p>Use Google or email. Allow the <b>microphone</b>.</p></div>
+   <div class="st"><span class="num">3</span><div class="ico"><svg class="ic "><use href="#i-mic"/></svg></div><h3>Answer 7 questions</h3><p>Your work, how you get paid, daily costs. Say <span class="say">zero</span> or <span class="say">don't know</span>.</p></div>
+   <div class="st"><span class="num">4</span><div class="ico"><svg class="ic "><use href="#i-coins"/></svg></div><h3>Count your money</h3><p>Say <span class="say">1200 cash, 3000 in bank</span>.</p></div>
+  </div>
+
+  <h2><span class="n">3</span>What FLOVA can do</h2>
+  <div class="feats"><div class="feat "><div class="fi"><svg class="ic"><use href="#i-sun"/></svg></div><div><h3>You can spend today</h3><p>One number on Home. FLOVA first keeps money for udhaar, bills and savings, then shows what is left for today. Tap it to see why.</p></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-mic"/></svg></div><div><h3>Tell me your day</h3><p>Tap the big mic and say everything at once. FLOVA shows a list to check, and asks if you missed cash or UPI.</p><div class="say-line"><span>Say</span> earned 1500, petrol 200, lunch 80</div></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-chat"/></svg></div><div><h3>Ask FLOVA</h3><p>Ask about your own money. It answers out loud, using your real numbers.</p><div class="say-line"><span>Say</span> can I buy a 2000 phone?</div></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-coins"/></svg></div><div><h3>Cash count</h3><p>Tell FLOVA how much you have. Do it every day or two to keep numbers right.</p><div class="say-line"><span>Say</span> 800 cash, 2500 in bank, 500 is customer's</div></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-swap"/></svg></div><div><h3>Cash ↔ bank moves</h3><p>Taking money out of an ATM or putting it in the bank is not income or spending. Your total stays the same.</p><div class="say-line"><span>Say</span> ATM se 500 nikale</div></div></div><div class="feat haldi"><div class="fi"><svg class="ic"><use href="#i-receipt"/></svg></div><div><h3>Bills</h3><p>Rent, EMI, school fees. FLOVA keeps money aside for them and reminds you before the due date.</p><div class="say-line"><span>Say</span> rent 3000 every month on the 5th</div></div></div></div>
+ </div>
+ <div class="foot"><span><b>FLOVA</b> Tester Guide · v2.8.2</span><span>Page 1 of 2</span></div>
+</section>
+<section class="page"><div class="inner" style="padding-top:8mm">
+  <div class="feats"><div class="feat terra"><div class="fi"><svg class="ic"><use href="#i-people"/></svg></div><div><h3>Udhaar</h3><p>Money you borrow or lend. Borrowed money is <b>not income</b>. Due in a week? FLOVA keeps a little each day.</p><div class="say-line"><span>Say</span> Uday se 500 liya, 3 din mein dena hai</div></div></div><div class="feat terra"><div class="fi"><svg class="ic"><use href="#i-bank"/></svg></div><div><h3>Loans & EMI</h3><p>Add a loan to see how much is left, how many kisht are left, and the real yearly interest.</p><div class="say-line"><span>Say</span> I took a bike on EMI, 80000 at 12%</div></div></div><div class="feat haldi"><div class="fi"><svg class="ic"><use href="#i-umbrella"/></svg></div><div><h3>Slow-week money</h3><p>After 3 weeks, FLOVA learns your normal week. In a good week it suggests keeping some money for a slow week.</p><div class="say-line"><span>Say</span> keep 1000 for slow week</div></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-bell"/></svg></div><div><h3>Reminders</h3><p>Bills, udhaar due dates, low money and an evening check-in. Turn them on in Profile → Reminders.</p></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-camera"/></svg></div><div><h3>Bill photo</h3><p>Take a photo of a bill or UPI screen. FLOVA reads the amount for you to check.</p></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-gift"/></svg></div><div><h3>Wish, Invoice, Group</h3><p>Save for something you want, make a bill for a customer, or split costs with friends. All under <b>More</b>.</p></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-list"/></svg></div><div><h3>Activity & Insights</h3><p>Activity lists every entry; tap one to edit or delete it. Insights shows your money week by week.</p></div></div><div class="feat "><div class="fi"><svg class="ic"><use href="#i-shield"/></svg></div><div><h3>Your data</h3><p>Only you can see your entries. Profile lets you download all your data or delete your account.</p></div></div></div>
+  <h2><span class="n">4</span>Test it: 12 things to try</h2>
+  <p style="margin-bottom:2mm">Use <b>made-up names and amounts</b>. If FLOVA does something different from the right column, you found a bug.</p>
+  <table><tr><th></th><th>Try this</th><th>FLOVA should</th></tr><tr><td class="k">1</td><td>Say 3 or 4 things in one sentence, in your language.</td><td class="ok">Every item is listed correctly before saving.</td></tr><tr><td class="k">2</td><td>No amount: <span class='say'>I spent the udhaar money</span></td><td class="ok">Asks “how much?”. Never makes one up.</td></tr><tr><td class="k">3</td><td>Don't say cash or UPI.</td><td class="ok">Asks you. Never guesses.</td></tr><tr><td class="k">4</td><td>Say amounts in words: <span class='say'>do hazaar</span>, <span class='say'>डेढ़ सौ</span>, <span class='say'>ಐನೂರು</span></td><td class="ok">Reads ₹2,000, ₹150, ₹500.</td></tr><tr><td class="k">5</td><td>Borrow ₹1,000, to give back in 7 days.</td><td class="ok">Income does <b>not</b> go up. Keeps ₹143 a day, not all ₹1,000.</td></tr><tr><td class="k">6</td><td>Say the same udhaar twice on one day.</td><td class="ok">Asks “Is this a new one?”</td></tr><tr><td class="k">7</td><td>Pay the udhaar back.</td><td class="ok">Asks cash or bank. Udhaar tile goes down.</td></tr><tr><td class="k">8</td><td>Spend more than your cash count.</td><td class="ok">Asks where the extra money came from.</td></tr><tr><td class="k">9</td><td><span class='say'>I want to save 500</span></td><td class="ok">Treated as a plan, not money saved.</td></tr><tr><td class="k">10</td><td>Edit or delete an entry in Activity.</td><td class="ok">Home number changes to match.</td></tr><tr><td class="k">11</td><td>Turn off internet and try to save.</td><td class="ok">Clear message. Nothing saved twice.</td></tr><tr><td class="k">12</td><td>Look at every screen in your language.</td><td class="ok">No cut-off, mixed-up or wrong-language text.</td></tr></table>
+  <h2><span class="n">5</span>Found a bug? Tell us</h2>
+  <div class="report">
+   <div class="rp"><div class="ico"><svg class="ic"><use href="#i-quote"/></svg></div><h3>What you did</h3><p>The exact words you said or typed, and the language.</p></div>
+   <div class="rp"><div class="ico"><svg class="ic"><use href="#i-bug"/></svg></div><h3>What went wrong</h3><p>What you expected, and what happened.</p></div>
+   <div class="rp"><div class="ico"><svg class="ic"><use href="#i-image"/></svg></div><h3>Screenshot</h3><p>Plus your phone model and Android version.</p></div>
+   <div class="rp"><div class="ico"><svg class="ic"><use href="#i-clock"/></svg></div><h3>When</h3><p>The date and time it happened.</p></div>
+  </div>
+  <div class="notes">
+   <div class="note g"><div class="ico"><svg class="ic"><use href="#i-phone"/></svg></div><div>Report at <b>github.com/syed-imadulla/FLOVA/issues</b>. One bug per report.</div></div>
+   <div class="note"><div class="ico"><svg class="ic"><use href="#i-lock"/></svg></div><div><b>Never share</b> real bank details, passwords or OTPs in a bug report.</div></div>
+  </div>
+ </div>
+ <div class="foot"><span><b>FLOVA</b> helps you plan; it is not financial advice. Thank you for testing!</span><span>Page 2 of 2</span></div>
+</section>
+</body>
+</html>

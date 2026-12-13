@@ -395,6 +395,8 @@ export interface DebtSettlementEngineItem {
   amountPaise: Paise;
   settledAt: ISOTimestamp;
   createdAt: ISOTimestamp;
+  /** How it was paid back: "cash", or "bank" / "upi" (both move the bank balance); else not marked. */
+  paymentMode?: string | null;
 }
 
 export interface ExpenseGroup {

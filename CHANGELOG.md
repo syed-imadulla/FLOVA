@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.2] - 2026-12-13
+
+### Changed
+- **Udhaar due later is shared over the days, like bills.** "₹1,000 from Uday, pay back in a week" no longer takes all ₹1,000 out of today's number: FLOVA keeps ₹143 a day (what is owed ÷ days until due, rounded up to the rupee) for each day until money comes, so the full amount is there on the due day. Udhaar due before money comes, overdue, or with no date is still kept in full; group shares stay in full. **Why this amount?** and the FLOVA tip show each part ("₹143 a day towards ₹1,000 for Uday (due 20 Dec)"). Balances and entries are not changed.
+
+### Fixed
+- **Voice never uses an amount you did not say.** "मैं उधर के पैसे सारे खर्च कर दिए" had saved a ₹2,000 spend nobody said. Now FLOVA asks "how much?". Amounts said in words still work ("दो हज़ार", "डेढ़ सौ", "ढाई हजार", "ಐನೂರು", "2k"), and paying back by voice also needs a said amount.
+- **Every spoken entry gets the full check.** Entries that went through the older one-at-a-time path now open the same "Is this right?" list, so cash or UPI, category and the "more than your money" question are always asked.
+- **Bills tile shows only bills.** Udhaar, group shares and loan kisht show on the **Udhaar & loans** tile, with the next one and a days-left badge.
+- **Paying back asks cash or bank.** Both voice paths ask "in cash, or from your bank / UPI?" (Record waits for an answer), and the repayment moves that balance instead of "not marked".
+- **The same udhaar said twice is asked about.** Same person, side and amount on the same day: "You already saved ₹50 from Uday today. Is this another udhaar?" No drops it; yes keeps it. In English, Hinglish, Hindi, Kannada, Tamil and Telugu.
+- **Names are read from more sentences:** "उदय को 50 वापस दिए", "मैंने उदय से 500 उधार लिए", "paid Uday back 50".
+- **The FLOVA tip names each udhaar due date:** "₹100 for Uday (due 15 Dec) and ₹1,000 (due 20 Dec) are already kept aside".
+
+### Docs
+- New 2-page **Tester Guide** (PDF) for people testing the app; the User Manual is updated for 2.8.2.
+
 ## [2.8.1] - 2026-12-13
 
 ### Added

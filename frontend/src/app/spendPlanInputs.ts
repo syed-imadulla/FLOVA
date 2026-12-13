@@ -59,8 +59,9 @@ export function buildSpendPlanInputs(params: {
       rhythm.typicalGapDays !== null && rhythm.daysUntilNext !== null && rhythm.source !== null
         ? { daysUntil: rhythm.daysUntilNext, typicalGapDays: rhythm.typicalGapDays, overdue: rhythm.overdue, source: rhythm.source }
         : null,
-    // Udhaar you owe is not yours to spend: kept in full, whatever its date.
-    debtReserve: "all",
+    // Udhaar you owe: in full when due before money comes (or overdue, or no date); due later, a
+    // daily share like bills, so "1,000 from Uday in a week" does not take all 1,000 from today.
+    debtReserve: "share",
     // Later bills: a daily share now, so the money is there on the due day.
     billDailyShare: true,
     ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),

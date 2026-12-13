@@ -133,3 +133,14 @@ test("prepareDebtRepaymentOffer caps at remaining and confirmDebtRepayment recor
   assert.equal(calls, 1);
   assert.equal(recordedAmount, 50000);
 });
+
+test("paying back by voice records cash or bank as the payment mode (asked on the card, never guessed)", async () => {
+  const debt = makeDebt("d2", "p2", 5000, "you_owe");
+  const offer = { ...prepareDebtRepaymentOffer(5000, debt, "उदय"), method: "bank" as const };
+  let mode: string | null | undefined;
+  await confirmDebtRepayment(offer, async (d, input) => {
+    mode = input.paymentMode;
+    return { id: "s2", user_id: "u1", debt_id: d.id, direction: input.direction, amount_paise: input.amountPaise, payment_mode: input.paymentMode ?? null, reference_id: null, settled_at: input.settledAt, notes: input.notes, created_at: input.settledAt };
+  });
+  assert.equal(mode, "bank");
+});

@@ -52,7 +52,12 @@ export function buildSpendExplanation(params: {
     let listed = 0;
     for (const d of b.debtLines ?? []) {
       const who = d.name ? `Kept for ${d.name}` : "Kept for money you owe";
-      const when = d.dueDate ? ` (due ${dayMonth(d.dueDate)})` : " (no date)";
+      const when =
+        d.perDayPaise && d.owedPaise && d.dueDate
+          ? ` (${formatINR(d.owedPaise)} due ${dayMonth(d.dueDate)}, daily share)`
+          : d.dueDate
+            ? ` (due ${dayMonth(d.dueDate)})`
+            : " (no date)";
       rows.push({ label: `${who}${when}`, amountPaise: d.keptPaise, kind: "minus" });
       listed += d.keptPaise;
     }
@@ -84,10 +89,18 @@ export function buildSpendExplanation(params: {
   if (perDay) daysLine += ` That is ${perDay} a day.`;
   daysLine += " Money you expect is not counted until it arrives.";
 
+  const shared = (b.debtLines ?? []).filter((d) => d.perDayPaise && d.owedPaise && d.dueDate);
   const debtLaterLine =
-    b.debtNotDueYetPaise > 0
-      ? `You also owe ${formatINR(b.debtNotDueYetPaise)} that is not due yet, so it is not kept aside today.`
-      : null;
+    shared.length > 0
+      ? shared
+          .map(
+            (d) =>
+              `${d.name ? `${d.name} ` : ""}${formatINR(d.owedPaise!)} is due ${dayMonth(d.dueDate!)}, so ${formatINR(d.perDayPaise!)} a day is kept for it.`
+          )
+          .join(" ")
+      : b.debtNotDueYetPaise > 0
+        ? `You also owe ${formatINR(b.debtNotDueYetPaise)} that is not due yet, so it is not kept aside today.`
+        : null;
 
   let usualLine: string | null = null;
   const usual = params.usualDailyPaise;

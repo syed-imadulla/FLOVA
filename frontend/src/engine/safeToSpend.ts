@@ -34,8 +34,11 @@ export interface SafeToSpendInput {
   /**
    * "all" (default): everything owed to people is kept aside.
    * "due_soon": only debts due on or before the next expected money (overdue included).
+   * "share": like bills. Udhaar due before the next money (or overdue, or with no date) is kept in
+   * full; udhaar due later keeps a daily share (what is owed ÷ days until due) for each planning
+   * day, so the full amount is there on the due day. Group shares are kept in full.
    */
-  debtReserve?: "all" | "due_soon";
+  debtReserve?: "all" | "due_soon" | "share";
   /** Per-day amount active goals need to reach their dates; kept aside for each planning day. */
   goalDailyPaise?: Paise;
   /** Upper limit for goalDailyPaise × days (what the goals still need in total). */
@@ -70,6 +73,10 @@ export interface DebtKeptLine {
   name: string | null;
   dueDate: ISODate | null;
   keptPaise: Paise;
+  /** Set when only a daily share is kept ("share" mode, due after the next money). */
+  perDayPaise?: Paise;
+  /** What is still owed on this udhaar (set with perDayPaise). */
+  owedPaise?: Paise;
 }
 
 /** Shortest planning window when the next money date comes from the rhythm, by how much income changes. */
@@ -378,17 +385,36 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       dueDebtInHorizonPaise = safeAdd(dueDebtInHorizonPaise, d.remainingAmountPaise);
     }
   }
-  // Debt kept aside: everything owed ("all"), or only what is due before the next money.
-  const debtKeptPaise = input.debtReserve === "due_soon" ? Math.min(totalLiabilitiesPaise, dueDebtInHorizonPaise) : totalLiabilitiesPaise;
   // Per-person lines for the sheet: the udhaar actually kept under the chosen mode.
   const debtLines: DebtKeptLine[] = [];
+  let peerKeptPaise: Paise = 0;
+  let peerOwedPaise: Paise = 0;
   for (const d of runwayInput.peerDebts ?? []) {
     if (!d || d.direction !== "you_owe" || !(d.status === "active" || d.status === "partially_settled")) continue;
     if (!(d.remainingAmountPaise > 0)) continue;
+    peerOwedPaise = safeAdd(peerOwedPaise, d.remainingAmountPaise);
     const due = d.dueDate && isValidISODate(d.dueDate) ? d.dueDate : null;
     if (input.debtReserve === "due_soon" && !(due && due <= horizonEndDate)) continue;
+    if (input.debtReserve === "share" && due && due > horizonEndDate) {
+      // Same rule as later bills: a daily share (rounded up to the rupee) for each planning day.
+      const daysLeft = Math.max(1, diffCalendarDays(todayISO, due));
+      const perDayPaise = Math.ceil(d.remainingAmountPaise / daysLeft / 100) * 100;
+      const keptPaise = Math.min(d.remainingAmountPaise, perDayPaise * planningHorizonDays);
+      peerKeptPaise = safeAdd(peerKeptPaise, keptPaise);
+      debtLines.push({ name: d.personName ?? null, dueDate: due, keptPaise, perDayPaise, owedPaise: d.remainingAmountPaise });
+      continue;
+    }
+    peerKeptPaise = safeAdd(peerKeptPaise, d.remainingAmountPaise);
     debtLines.push({ name: d.personName ?? null, dueDate: due, keptPaise: d.remainingAmountPaise });
   }
+  // Debt kept aside: everything owed ("all"), only what is due before the next money ("due_soon"),
+  // or udhaar due later as a daily share plus everything else in full ("share").
+  const debtKeptPaise =
+    input.debtReserve === "due_soon"
+      ? Math.min(totalLiabilitiesPaise, dueDebtInHorizonPaise)
+      : input.debtReserve === "share"
+        ? Math.min(totalLiabilitiesPaise, safeAdd(peerKeptPaise, Math.max(0, totalLiabilitiesPaise - peerOwedPaise)))
+        : totalLiabilitiesPaise;
   debtLines.sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
   const sustainableCapitalRaw = safeSub(safeSub(confirmedAvailableCashPaise, debtKeptPaise), safeBufferPaise);
   const sustainableCapitalPaise = Math.max(0, sustainableCapitalRaw);
