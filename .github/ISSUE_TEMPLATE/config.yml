@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/syed-imadulla/FLOVA/security/advisories/new
+    about: Never report security vulnerabilities in public issues. Use GitHub Private Vulnerability Reporting.
+  - name: Contributing Guide
+    url: https://github.com/syed-imadulla/FLOVA/blob/main/CONTRIBUTING.md
+    about: Read the step-by-step setup and contribution guide before opening an issue or PR.

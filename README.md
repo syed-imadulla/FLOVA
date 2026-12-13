@@ -303,7 +303,7 @@ make test
 | Suite | Command | Checks |
 |---|---|---|
 | Frontend services, UI, voice and financial engine | `make test-frontend` | 564 |
-| Database schema, RLS, triggers, privacy | `cd backend && npm run test:db` | 199 |
+| Database schema, RLS, triggers, privacy | `cd backend && npm run test:db` | 269 |
 | Edge Function rate limiting and hardening | `npm run test:rate-limit` · `npm run test:deno` | 84 + 20 |
 | Demo seeding and isolation | `npm run test:seed` | 17 |
 | Python STT and engine | `make test-stt` | 36 |
@@ -325,18 +325,19 @@ Full procedure: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Fail-closed rate limits:** every AI function rejects excess requests (HTTP 429) before any model is called.
 - **No exposed secrets:** service keys and signing keystores are never in the repository or the APK.
 
-Please report vulnerabilities privately to the maintainer. Details: [docs/SECURITY.md](docs/SECURITY.md).
+Please report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/syed-imadulla/FLOVA/security/advisories). See [SECURITY.md](SECURITY.md) for our disclosure policy and [docs/SECURITY.md](docs/SECURITY.md) for the technical security architecture.
 
-## Contributing
+## Contributing & Community
 
-Contributions are welcome:
+FLOVA is a maintainer-led open-source project, and contributions from developers, students, designers, and testers around the world are welcome.
 
-1. Fork the repository and create a branch from `dev` (`git checkout -b feature/your-change`).
-2. Commit with conventional messages (`feat:`, `fix:`, `docs:`, `test:`).
-3. Make sure `make test` passes.
-4. Open a pull request against `dev`.
+1. Read our [Code of Conduct](CODE_OF_CONDUCT.md) and [Contributing Guide](CONTRIBUTING.md).
+2. Browse [`good first issue`](https://github.com/syed-imadulla/FLOVA/labels/good%20first%20issue) or [`help wanted`](https://github.com/syed-imadulla/FLOVA/labels/help%20wanted) issues.
+3. Fork the repository and create a branch from `dev` (`git checkout -b feature/your-change`).
+4. Commit with conventional messages (`feat:`, `fix:`, `docs:`, `test:`) and ensure `make test` passes.
+5. Open a pull request against `dev`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+For substantial features or schema changes, please open an issue to discuss your approach with the maintainer before implementing. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 

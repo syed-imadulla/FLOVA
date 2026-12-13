@@ -36,8 +36,12 @@ frontend/tsconfig.tsbuildinfo
 # Android release signing: keys and their passwords must never be committed
 *.jks
 *.keystore
+*.pem
+*.p12
 keystore.properties
 key.properties
+google-services.json
+service-account*.json
 
 # Database backups and local dumps
 *.dump
@@ -64,4 +68,6 @@ output/
 .claude/skills/
 Gravitas/
 skills-lock.json
+reports/
+research_notes/
 .planning/phases/TENDER-SAATHI-AZURE-COST-AUDIT.md
