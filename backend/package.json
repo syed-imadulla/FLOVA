@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.17",
-    "@supabase/supabase-js": "^2.119.2"
+    "@supabase/supabase-js": "^2.120.0"
   },
   "license": "MIT"
 }
