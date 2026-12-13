@@ -15,7 +15,7 @@
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/local-notifications": "^8.3.1",
-    "@capgo/capacitor-social-login": "^8.7.13",
+    "@capgo/capacitor-social-login": "^9.0.2",
     "@fontsource/baloo-2": "^5.3.1",
     "@fontsource/hind": "^5.3.1",
     "@supabase/supabase-js": "^2.119.2",
