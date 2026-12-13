@@ -62,6 +62,10 @@ const TEXT: Record<L, Table> = {
     transferDirection: (x) => `${x ? `${x}: ` : ""}bank se cash nikale (ATM), ya cash bank mein jama kiya?`,
     method_you: (x, n) => `${n || "Unhone"} ${x || "paise"} cash mein diye, ya bank / UPI mein?`,
     method_they: (x) => `${x || "Paise"} cash mein diye, ya bank / UPI se?`,
+    method_repay_out: (x, n) => `${n || "Unko"} ${x || "paise"} cash mein wapas diye, ya bank / UPI se?`,
+    method_repay_in: (x, n) => `${n || "Unhone"} ${x || "paise"} cash mein lautaye, ya bank / UPI mein?`,
+    again_you: (x, n) => `${n || "Unse"} ${x || "ye"} aaj pehle hi save hai. Kya ye naya udhaar hai?`,
+    again_they: (x, n) => `${n || "Unko"} ${x || "ye"} dena aaj pehle hi save hai. Kya ye naya hai?`,
     amount_transfer: () => "Kitne paise move kiye?",
   },
   hi: {
@@ -98,6 +102,10 @@ const TEXT: Record<L, Table> = {
     transferDirection: (x) => `${x ? `${x}: ` : ""}बैंक से कैश निकाले (ATM), या कैश बैंक में जमा किया?`,
     method_you: (x, n) => `${n || "उन्होंने"} ${x || "पैसे"} कैश में दिए, या बैंक / UPI में?`,
     method_they: (x) => `${x || "पैसे"} कैश में दिए, या बैंक / UPI से?`,
+    method_repay_out: (x, n) => `${n || "उन"} को ${x || "पैसे"} कैश में वापस दिए, या बैंक / UPI से?`,
+    method_repay_in: (x, n) => `${n || "उन्होंने"} ${x || "पैसे"} कैश में लौटाए, या बैंक / UPI में?`,
+    again_you: (x, n) => `${n || "उन"} से ${x || "यह"} आज पहले ही सेव है। क्या यह नया उधार है?`,
+    again_they: (x, n) => `${n || "उन"} को ${x || "यह"} देना आज पहले ही सेव है। क्या यह नया है?`,
     amount_transfer: () => "कितने पैसे निकाले या जमा किए?",
   },
   kn: {
@@ -134,6 +142,10 @@ const TEXT: Record<L, Table> = {
     transferDirection: (x) => `${x ? `${x}: ` : ""}ಬ್ಯಾಂಕಿನಿಂದ ಕ್ಯಾಶ್ ತೆಗೆದ್ರಾ (ATM), ಅಥವಾ ಕ್ಯಾಶ್ ಬ್ಯಾಂಕಿಗೆ ಜಮಾ ಮಾಡಿದ್ರಾ?`,
     method_you: (x, n) => `${n || "ಅವರು"} ${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಗೆ?`,
     method_they: (x) => `${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಇಂದ?`,
+    method_repay_out: (x, n) => `${n || "ಅವರಿ"}ಗೆ ${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ವಾಪಸ್ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಇಂದ?`,
+    method_repay_in: (x, n) => `${n || "ಅವರು"} ${x || "ಹಣ"} ಕ್ಯಾಶ್ ಆಗಿ ವಾಪಸ್ ಕೊಟ್ರಾ, ಅಥವಾ ಬ್ಯಾಂಕ್ / UPI ಗೆ?`,
+    again_you: (x, n) => `${n || "ಅವರಿಂದ"} ${x || "ಇದು"} ಇವತ್ತು ಈಗಾಗಲೇ ಉಳಿಸಿದೆ. ಇದು ಹೊಸ ಸಾಲವಾ?`,
+    again_they: (x, n) => `${n || "ಅವರಿಗೆ"} ${x || "ಇದು"} ಕೊಟ್ಟಿದ್ದು ಇವತ್ತು ಈಗಾಗಲೇ ಉಳಿಸಿದೆ. ಇದು ಹೊಸದಾ?`,
     amount_transfer: () => "ಎಷ್ಟು ಹಣ ತೆಗೆದ್ರಿ ಅಥವಾ ಜಮಾ ಮಾಡಿದ್ರಿ?",
   },
   ta: {
@@ -170,6 +182,10 @@ const TEXT: Record<L, Table> = {
     transferDirection: (x) => `${x ? `${x}: ` : ""}வங்கியிலிருந்து கேஷ் எடுத்தீர்களா (ATM), அல்லது கேஷை வங்கியில் போட்டீர்களா?`,
     method_you: (x, n) => `${n || "அவர்"} ${x || "பணம்"} கேஷாக தந்தாரா, அல்லது வங்கி / UPI-க்கா?`,
     method_they: (x) => `${x || "பணம்"} கேஷாக தந்தீர்களா, அல்லது வங்கி / UPI-யிலிருந்தா?`,
+    method_repay_out: (x, n) => `${n || "அவருக்கு"} ${x || "பணம்"} கேஷாக திருப்பி தந்தீர்களா, அல்லது வங்கி / UPI-யிலிருந்தா?`,
+    method_repay_in: (x, n) => `${n || "அவர்"} ${x || "பணம்"} கேஷாக திருப்பி தந்தாரா, அல்லது வங்கி / UPI-க்கா?`,
+    again_you: (x, n) => `${n || "அவரிடம்"} ${x || "இது"} இன்று ஏற்கனவே சேமிக்கப்பட்டது. இது புதிய கடனா?`,
+    again_they: (x, n) => `${n || "அவருக்கு"} ${x || "இது"} கொடுத்தது இன்று ஏற்கனவே சேமிக்கப்பட்டது. இது புதியதா?`,
     amount_transfer: () => "எவ்வளவு பணம் எடுத்தீர்கள் அல்லது போட்டீர்கள்?",
   },
   te: {
@@ -206,6 +222,10 @@ const TEXT: Record<L, Table> = {
     transferDirection: (x) => `${x ? `${x}: ` : ""}బ్యాంక్ నుంచి క్యాష్ తీశారా (ATM), లేక క్యాష్ బ్యాంక్‌లో వేశారా?`,
     method_you: (x, n) => `${n || "వారు"} ${x || "డబ్బు"} క్యాష్‌గా ఇచ్చారా, లేక బ్యాంక్ / UPI కి?`,
     method_they: (x) => `${x || "డబ్బు"} క్యాష్‌గా ఇచ్చారా, లేక బ్యాంక్ / UPI నుంచి?`,
+    method_repay_out: (x, n) => `${n || "వారి"}కి ${x || "డబ్బు"} క్యాష్‌గా తిరిగి ఇచ్చారా, లేక బ్యాంక్ / UPI నుంచి?`,
+    method_repay_in: (x, n) => `${n || "వారు"} ${x || "డబ్బు"} క్యాష్‌గా తిరిగి ఇచ్చారా, లేక బ్యాంక్ / UPI కి?`,
+    again_you: (x, n) => `${n || "వారి"} నుంచి ${x || "ఇది"} ఈరోజు ఇప్పటికే సేవ్ అయింది. ఇది కొత్త అప్పా?`,
+    again_they: (x, n) => `${n || "వారి"}కి ${x || "ఇది"} ఇచ్చింది ఈరోజు ఇప్పటికే సేవ్ అయింది. ఇది కొత్తదా?`,
     amount_transfer: () => "ఎంత డబ్బు తీశారు లేదా వేశారు?",
   },
 };
@@ -223,7 +243,10 @@ function keyFor(a: VoiceAction, field: ActionField): string {
       return `amount_${a.kind}`;
     case "payBackDate":
       return a.kind === "udhaar" && a.direction === "you_owe" ? "payBack_you" : "payBack_they";
+    case "udhaarAgain":
+      return a.kind === "udhaar" && a.direction === "they_owe" ? "again_they" : "again_you";
     case "udhaarMethod":
+      if (a.kind === "repay") return a.direction === "repayment_out" ? "method_repay_out" : "method_repay_in";
       return a.kind === "udhaar" && a.direction === "they_owe" ? "method_they" : "method_you";
     default:
       return field;

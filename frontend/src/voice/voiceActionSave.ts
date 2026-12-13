@@ -56,7 +56,7 @@ export async function saveVoiceAction(a: VoiceAction, cache: { people: Person[] 
         throw new Error(a.direction === "repayment_in" ? `${person.name} does not owe you anything.` : `You do not owe ${person.name} anything.`);
       }
       const amount = Math.min(a.amountPaise, debt.remaining_amount_paise);
-      await recordDebtSettlement(debt, { id: a.id, direction: a.direction, amountPaise: amount, notes: a.heard.slice(0, 120) });
+      await recordDebtSettlement(debt, { id: a.id, direction: a.direction, amountPaise: amount, notes: a.heard.slice(0, 120), paymentMode: a.method ?? null });
       return amount < a.amountPaise ? `Settled the full ${person.name} udhaar` : `Udhaar with ${person.name} updated`;
     }
     case "saving": {

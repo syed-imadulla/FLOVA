@@ -17,6 +17,8 @@ export interface DebtRepaymentOffer {
   personName: string;
   amountPaise: Paise;
   cappedFromPaise: Paise | null;
+  /** Paid back in cash or from the bank (UPI = bank). Asked on the card before Record; never guessed. */
+  method?: "cash" | "bank" | null;
 }
 
 function normName(s: string | null | undefined): string {
@@ -95,6 +97,7 @@ export async function confirmDebtRepayment(
       amountPaise: Paise;
       settledAt: string;
       notes: string;
+      paymentMode?: string | null;
     }
   ) => Promise<DebtSettlement> = recordDebtSettlement
 ): Promise<DebtSettlement> {
@@ -103,5 +106,6 @@ export async function confirmDebtRepayment(
     amountPaise: offer.amountPaise,
     settledAt: new Date().toISOString(),
     notes: "Recorded by voice",
+    paymentMode: offer.method ?? null,
   });
 }

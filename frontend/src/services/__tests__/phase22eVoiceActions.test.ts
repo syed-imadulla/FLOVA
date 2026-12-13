@@ -192,7 +192,7 @@ describe("Phase 22g: every feature asks its follow-ups, then confirms", () => {
     const [u] = talk("I lent money to Ravi", ["2000", "cash", "next week"]);
     assert.deepEqual(u.kind === "udhaar" && [u.amountPaise, u.method, u.dueDate], [200000, "cash", "2026-12-15"]);
     talk("I gave loan", ["Anil", "1000", "from bank", "in 2 weeks"]);
-    talk("Ravi paid me back", ["300"]);
+    talk("Ravi paid me back", ["300", "UPI"]);
   });
   it("saving with no wish yet: how much, for what, total", () => {
     const [s] = talk("I saved some money", ["200", "school fees", "15000"]);

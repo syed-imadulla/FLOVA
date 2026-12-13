@@ -33,8 +33,19 @@ export type VoiceAction = (
       heard: string;
       /** Where the money moved: borrowed into cash / bank, or lent from cash / bank. Asked, never guessed. */
       method?: "cash" | "bank" | null;
+      /** Matches an udhaar saved today: "new" = save it too, "same" = drop it (asked, never guessed). */
+      again?: "new" | "same";
     }
-  | { kind: "repay"; id: string; direction: "repayment_in" | "repayment_out"; person: string | null; amountPaise: number | null; heard: string }
+  | {
+      kind: "repay";
+      id: string;
+      direction: "repayment_in" | "repayment_out";
+      person: string | null;
+      amountPaise: number | null;
+      heard: string;
+      /** Paid back in cash or from / into the bank (UPI = bank). Asked, never guessed. */
+      method?: "cash" | "bank" | null;
+    }
   | {
       kind: "saving";
       id: string;
@@ -89,7 +100,8 @@ export type ActionField =
   | "rateType"
   | "saveIntent"
   | "transferDirection"
-  | "udhaarMethod";
+  | "udhaarMethod"
+  | "udhaarAgain";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
 const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType", "udhaarMethod"];
@@ -147,7 +159,18 @@ const NAME_STOP = new Set([
 ]);
 
 /** Hinglish "Uday se 500 liya" / "Ravi ko 500 diya": the name before se / ko. */
+const DEVANAGARI_NOT_NAME = new Set([
+  "मैंने", "मैं", "मुझे", "मेरे", "मेरी", "मेरा", "उन", "उस", "उन्हें", "उसे", "आप", "आपको", "हम", "हमें", "दोस्त", "भाई", "दीदी",
+  "बैंक", "खाते", "खाता", "पैसे", "पैसा", "इस", "उसको", "किस", "किसी", "घर", "यूपीआई", "कैश",
+]);
+
 function hinglishPerson(clause: string): string | null {
+  // "उदय को 50 वापस दिए", "उदय से 500 उधार लिए": the word before को / से, unless it is a pronoun or a place.
+  const dev = /(?:^|\s)([\u0900-\u097F]{2,30})\s+(?:को|से)(?=\s|$)/u.exec(clause);
+  if (dev && !DEVANAGARI_NOT_NAME.has(dev[1])) return dev[1];
+  // "I paid Uday back 50", "gave Ravi back 200".
+  const back = /\b(?:paid|gave|sent|returned)\s+([A-Za-z][A-Za-z'-]{1,30})\s+back\b/i.exec(clause);
+  if (back && !NAME_STOP.has(back[1].toLowerCase()) && back[1].toLowerCase() !== "me") return titleCase(back[1]);
   const m = /\b([A-Za-z][A-Za-z'-]{1,30})\s+(?:se|say|ko)\b/i.exec(clause);
   if (!m) return null;
   const w = m[1].toLowerCase();
@@ -343,7 +366,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
           method: readCashOrBank(clause),
         });
       } else {
-        actions.push({ kind: "repay", id: newId(), direction: mv.kind === "repaid_to_me" ? "repayment_in" : "repayment_out", person, amountPaise: amt, heard: clause });
+        actions.push({ kind: "repay", id: newId(), direction: mv.kind === "repaid_to_me" ? "repayment_in" : "repayment_out", person, amountPaise: amt, heard: clause, method: readCashOrBank(clause) });
       }
       if (amt) usedAmounts.push(amt);
       continue;
@@ -398,21 +421,54 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
 }
 
 /** The next missing detail, one action at a time; null when every action can be saved. */
-export function nextActionAsk(actions: VoiceAction[]): ActionAsk | null {
+/** An udhaar already saved, to catch the same one said twice. */
+export interface SavedUdhaar {
+  personName?: string;
+  direction: "they_owe" | "you_owe";
+  totalAmountPaise: number;
+  dueDate: string | null;
+  createdAt: string;
+}
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** An udhaar saved today with the same person, side and amount (so "₹50 from Uday" said again is asked about). */
+export function findSameUdhaarToday(
+  a: Extract<VoiceAction, { kind: "udhaar" }>,
+  saved: SavedUdhaar[],
+  todayISO: string
+): SavedUdhaar | null {
+  if (!a.direction || !a.person || !a.amountPaise) return null;
+  return (
+    saved.find((d) => {
+      if (!d.personName || d.direction !== a.direction || d.totalAmountPaise !== a.amountPaise) return false;
+      if (!sameName(d.personName, a.person!)) return false;
+      const t = new Date(d.createdAt);
+      if (Number.isNaN(t.getTime())) return false;
+      const local = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+      return local === todayISO;
+    }) ?? null
+  );
+}
+
+export function nextActionAsk(actions: VoiceAction[], saved: SavedUdhaar[] = [], todayISO = ""): ActionAsk | null {
   for (let i = 0; i < actions.length; i++) {
     const a = actions[i];
     const open = (f: ActionField) => !(a.skipped ?? []).includes(f);
     switch (a.kind) {
       case "udhaar":
+        if (a.again === "same") break;
         if (!a.direction) return { index: i, field: "direction" };
         if (!a.person) return { index: i, field: "person" };
         if (!a.amountPaise) return { index: i, field: "amount" };
+        if (!a.again && todayISO && findSameUdhaarToday(a, saved, todayISO)) return { index: i, field: "udhaarAgain" };
         if (!a.method && open("udhaarMethod")) return { index: i, field: "udhaarMethod" };
         if (!a.dueDate && open("payBackDate")) return { index: i, field: "payBackDate" };
         break;
       case "repay":
         if (!a.person) return { index: i, field: "person" };
         if (!a.amountPaise) return { index: i, field: "amount" };
+        if (!a.method && open("udhaarMethod")) return { index: i, field: "udhaarMethod" };
         break;
       case "saving":
         if (a.intentUnclear) return { index: i, field: "saveIntent" };
@@ -481,7 +537,13 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
   switch (field) {
     case "direction":
       return `${amt ? `${amt}: ` : ""}did you give it, or take it?`;
+    case "udhaarAgain":
+      return a.kind === "udhaar" && a.direction === "they_owe"
+        ? `You already saved that you gave ${a.person ?? "them"} ${amt || "this"} today. Is this another one?`
+        : `You already saved ${amt || "this"} from ${a.kind === "udhaar" && a.person ? a.person : "them"} today. Is this another udhaar?`;
     case "udhaarMethod":
+      if (a.kind === "repay" && a.direction === "repayment_out") return `Did you pay ${a.person ?? "them"} back ${amt ? `${amt} ` : ""}in cash, or from your bank / UPI?`;
+      if (a.kind === "repay") return `Did ${a.person ?? "they"} pay you back ${amt ? `${amt} ` : ""}in cash, or to your bank / UPI?`;
       if (a.kind === "udhaar" && a.direction === "they_owe") return `Did you give ${amt || "it"} in cash, or from your bank / UPI?`;
       return `Did ${a.kind === "udhaar" && a.person ? a.person : "they"} give you ${amt || "it"} in cash, or to your bank / UPI?`;
     case "person":
@@ -537,13 +599,14 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
 
 /** Fields answered by typing (a box under the question), as well as by voice. */
 export function actionTakesText(field: ActionField): boolean {
-  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection" && field !== "udhaarMethod";
+  return field !== "direction" && field !== "repeat" && field !== "rateType" && field !== "saveIntent" && field !== "transferDirection" && field !== "udhaarMethod" && field !== "udhaarAgain";
 }
 
 /** Ready-made tap answers for a question, when there are only a few sensible ones. */
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
   if (field === "transferDirection") return [{ label: "Bank → cash", value: "from bank to cash" }, { label: "Cash → bank", value: "from cash to bank" }];
+  if (field === "udhaarAgain") return [{ label: "Yes, a new one", value: "new" }, { label: "No, the same one", value: "same" }];
   if (field === "udhaarMethod")
     return [{ label: "Cash", value: "cash" }, { label: "Bank / UPI", value: "bank" }, { label: "Not sure", value: "skip" }];
   if (field === "saveIntent") return [{ label: "Already saved", value: "already saved" }, { label: "Want to save", value: "want to save" }];
@@ -646,8 +709,15 @@ function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: s
       if (saved) return { ...a, intentUnclear: false };
       return { kind: "wish", id: a.id, title: a.goalTitle, targetPaise: a.amountPaise, targetDate: detectDueDate(a.heard, todayISO), heard: a.heard };
     }
-    case "udhaarMethod": {
+    case "udhaarAgain": {
       if (a.kind !== "udhaar") return null;
+      const same = /\b(no|nahi|nahin|same|wahi|vahi|that one|already|pehle wala|illa|ledu|illai)\b|नहीं|वही|पहले वाला|ಇಲ್ಲ|அதே|இல்லை|అదే|లేదు/iu.test(text);
+      const fresh = /\b(yes|haan|han|new|another|again|one more|naya|nayi|ek aur|aur ek|dobara|houdu|aama|avunu)\b|हाँ|हां|नया|नई|एक और|दोबारा|ಹೌದು|ಹೊಸ|ஆமாம்|புதிய|అవును|కొత్త/iu.test(text);
+      if (same === fresh) return null;
+      return { ...a, again: fresh ? "new" : "same" };
+    }
+    case "udhaarMethod": {
+      if (a.kind !== "udhaar" && a.kind !== "repay") return null;
       const m = readCashOrBank(text);
       return m ? { ...a, method: m } : null;
     }
@@ -787,7 +857,7 @@ export function describeAction(a: VoiceAction): { title: string; detail: string;
     case "repay":
       return {
         title: a.person ?? "Someone",
-        detail: a.direction === "repayment_in" ? "Paid you back" : "You paid back",
+        detail: (a.direction === "repayment_in" ? "Paid you back" : "You paid back") + (a.method ? ` · ${a.method}` : ""),
         amountPaise: a.amountPaise,
         tone: a.direction === "repayment_in" ? "in" : "out",
       };

@@ -227,7 +227,7 @@ describe("Phase 22c: one review sheet for one or many voice entries", () => {
 
   it("several entries stay on the voice screen instead of jumping to /add", () => {
     assert.doesNotMatch(voice, /navigate\("\/add", \{ state \}\)/);
-    assert.match(voice, /asking: nextBatchAsk\(b\.items, knownMoney\(\), b\.actions\), actionAsk: nextActionAsk\(b\.actions\)/);
+    assert.match(voice, /asking: nextBatchAsk\(b\.items, knownMoney\(\), b\.actions\),\s+actionAsk: nextActionAsk\(b\.actions, savedUdhaar\(\), todayLocalISO\(\)\)/);
     // A second sentence adds to the open sheet instead of replacing it.
     assert.match(voice, /items: \[\.\.\.cur\.items, \.\.\.items\], actions: \[\.\.\.cur\.actions, \.\.\.actions\]/);
   });
