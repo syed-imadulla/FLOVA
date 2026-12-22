@@ -219,6 +219,11 @@ jobs:
           cd frontend
           npx cap sync android
 
+      - name: Use Google's Maven Central mirror for Gradle
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-central-mirror.gradle ~/.gradle/init.d/
+
       - name: Compile Android Debug APK
         run: |
           cd frontend/android

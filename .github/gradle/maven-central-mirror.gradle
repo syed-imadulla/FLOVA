@@ -1,0 +1,23 @@
+// CI only: fetch Maven Central artifacts from Google's mirror of Maven Central.
+// GitHub runners share IP addresses, and repo.maven.apache.org answers them with 429
+// (too many requests), which failed Android builds. Same artifacts, same checksums.
+def MIRROR = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+def useMirror = { RepositoryHandler repos ->
+  repos.withType(MavenArtifactRepository).configureEach { repo ->
+    def url = repo.url.toString()
+    if (url.startsWith("https://repo.maven.apache.org/maven2") || url.startsWith("https://repo1.maven.org/maven2")) {
+      repo.url = uri(MIRROR)
+    }
+  }
+}
+
+settingsEvaluated { settings ->
+  useMirror(settings.pluginManagement.repositories)
+  useMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects {
+  useMirror(buildscript.repositories)
+  useMirror(repositories)
+}
