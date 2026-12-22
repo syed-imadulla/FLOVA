@@ -121,11 +121,27 @@ export function HomeScreen() {
     model.dailyAllowancePaise !== null
       ? model.dailyAllowancePaise
       : model.safeToSpendPaise;
+  // Today's limit, counted down by today's spending (null before any spending today).
+  const dayCount = model.dailyAllowancePaise !== null && model.todaySpend && model.todaySpend.spentPaise > 0 ? model.todaySpend : null;
+  const rupees = (p: number) => formatINR(Math.floor(p / 100) * 100);
   const heroLabel =
-    model.dailyAllowancePaise !== null ? L.spendToday : L.spendWeek;
+    model.dailyAllowancePaise !== null ? (dayCount ? { en: "Left to spend today" } : L.spendToday) : L.spendWeek;
+  const heroSubline = dayCount
+    ? dayCount.overPaise > 0
+      ? `${rupees(dayCount.overPaise)} over today's ${rupees(dayCount.limitPaise)}`
+      : `of ${rupees(dayCount.limitPaise)} · spent ${rupees(dayCount.spentPaise)}`
+    : null;
   const heroListenText =
     heroAmountPaise !== null
-      ? `${model.dailyAllowancePaise !== null ? `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} today.` : `You can spend ${formatINR(Math.floor(heroAmountPaise / 100) * 100)} this week.`}${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}${spendWhy?.slowDaysLine ? ` ${spendWhy.slowDaysLine}` : ""}`
+      ? `${
+          model.dailyAllowancePaise === null
+            ? `You can spend ${rupees(heroAmountPaise)} this week.`
+            : dayCount
+              ? dayCount.overPaise > 0
+                ? `Today's limit was ${rupees(dayCount.limitPaise)}. You spent ${rupees(dayCount.overPaise)} more than that, so tomorrow will be about ${rupees(dayCount.tomorrowLessPaise)} lower.`
+                : `You can still spend ${rupees(heroAmountPaise)} today, out of ${rupees(dayCount.limitPaise)}.`
+              : `You can spend ${rupees(heroAmountPaise)} today.`
+        }${runwayDays !== null ? ` Money lasts ${runwayDays} days.` : ""}${spendWhy?.slowDaysLine ? ` ${spendWhy.slowDaysLine}` : ""}`
       : "";
 
   const todayListenText = `Today you earned ${formatINR(Math.floor(todayEarnedPaise / 100) * 100)} and spent ${formatINR(Math.floor(todaySpentPaise / 100) * 100)}.`;
@@ -299,9 +315,21 @@ export function HomeScreen() {
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <span className="text-[15px] font-semibold text-brand-700">{heroLabel.en}</span>
                       {heroAmountPaise !== null ? (
-                        <span className="font-display tabular-nums text-[42px] font-extrabold leading-[1.05] text-ink mt-1">
-                          {formatINR(Math.floor(heroAmountPaise / 100) * 100)}
-                        </span>
+                        <>
+                          <span className="font-display tabular-nums text-[42px] font-extrabold leading-[1.05] text-ink mt-1">
+                            {formatINR(Math.floor(heroAmountPaise / 100) * 100)}
+                          </span>
+                          {heroSubline ? (
+                            <span
+                              className={cx(
+                                "text-[14px] font-semibold",
+                                dayCount && dayCount.overPaise > 0 ? "text-terra-700" : "text-ink-muted"
+                              )}
+                            >
+                              {heroSubline}
+                            </span>
+                          ) : null}
+                        </>
                       ) : (
                         <>
                           <Link
@@ -484,6 +512,7 @@ export function HomeScreen() {
                 </div>
               ))}
             </div>
+            {spendWhy.todayLine ? <p className="text-[15px] font-semibold text-ink">{spendWhy.todayLine}</p> : null}
             {spendWhy.shortLine ? <p className="text-[15px] font-semibold text-terra-700">{spendWhy.shortLine}</p> : null}
             <p className="text-[15px] text-ink">{spendWhy.daysLine}</p>
             {spendWhy.billLines.map((line) => (

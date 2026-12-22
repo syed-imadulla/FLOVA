@@ -57,6 +57,27 @@ export interface SafeToSpendInput {
   billDailyShare?: boolean;
   /** How far ahead bills get a daily share (default 31 days). */
   billShareWindowDays?: number;
+  /**
+   * A fixed limit for the day: today's number is worked out from the money there was before
+   * today's own spending, and what was spent today is taken off it. Spending then lowers the
+   * number by exactly what was spent, and money that comes in raises it. Paying a bill marked
+   * paid today (runwayInput.billsPaidToday) is not counted as spending.
+   */
+  fixedDay?: boolean;
+}
+
+/** Today's fixed limit and what is left of it (set when fixedDay is on). */
+export interface TodaySpend {
+  /** What could be spent today before any of today's spending. */
+  limitPaise: Paise;
+  /** Own spending today taken off the limit (bill payments left out). */
+  spentPaise: Paise;
+  /** limit − spent, never below 0. */
+  leftPaise: Paise;
+  /** How far spending went past the limit (0 when within it). */
+  overPaise: Paise;
+  /** About how much lower tomorrow's number will be because of going over. */
+  tomorrowLessPaise: Paise;
 }
 
 /** One later bill and what is kept for it now (daily share × planning days). */
@@ -66,6 +87,8 @@ export interface BillShareLine {
   amountPaise: Paise;
   perDayPaise: Paise;
   keptPaise: Paise;
+  /** Set when the money has been filling up since this day (the bill's pot). */
+  startDate?: ISODate;
 }
 
 /** One udhaar the person owes and what is kept for it now. */
@@ -114,6 +137,8 @@ export interface SafeToSpendBreakdown {
   debtLines?: DebtKeptLine[];
   /** What is kept is more than the money there is, by this much (0 when covered). */
   shortfallPaise?: Paise;
+  /** Today's fixed limit (fixedDay). confirmedCashPaise is then the money before today's spending. */
+  today?: TodaySpend;
 }
 
 export interface SafeToSpendResult {
@@ -136,6 +161,8 @@ export interface SafeToSpendResult {
   shortfallPaise: Paise;
   /** Plain parts of the spend number (null when cash is not confirmed). */
   breakdown?: SafeToSpendBreakdown;
+  /** Today's fixed limit and what is left (fixedDay only). dailySpendingAllowancePaise is then what is left. */
+  today?: TodaySpend;
   /** Expected date of the next money from the learned rhythm (never added to cash). */
   expectedInflowDate?: ISODate | null;
   /** True when no reliable future payout date is available (conservative mode). */
@@ -172,8 +199,49 @@ function diffCalendarDays(fromISO: ISODate, toISO: ISODate): number {
 
 /**
  * Computes deterministic safe-to-spend, daily allowance, and remaining monthly allowance.
+ * With fixedDay, the daily number is a limit for the day that spending counts down.
  */
 export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult {
+  const now = computeSafeToSpend(input);
+  if (!input.fixedDay || now.status !== "CONFIRMED" || now.dailySpendingAllowancePaise === null) return now;
+
+  // The same money as it was before today's own spending: leave out today's own expenses,
+  // except ones that paid a bill marked paid today (matched by amount, once each).
+  const paidBills = (input.runwayInput.billsPaidToday ?? []).map((b) => b.amount).filter((a) => isValidPaise(a) && a > 0);
+  const morningTx = input.runwayInput.transactionsSinceCheckin.filter((tx) => {
+    if (tx.type !== "expense" || tx.ownership !== "mine" || tx.date !== input.todayISO) return true;
+    const i = paidBills.indexOf(tx.amount);
+    if (i >= 0) {
+      paidBills.splice(i, 1);
+      return true;
+    }
+    return false;
+  });
+  const morning =
+    morningTx.length === input.runwayInput.transactionsSinceCheckin.length
+      ? now
+      : computeSafeToSpend({ ...input, runwayInput: { ...input.runwayInput, transactionsSinceCheckin: morningTx } });
+  if (morning.status !== "CONFIRMED" || morning.dailySpendingAllowancePaise === null || morning.confirmedAvailableCashPaise === null) {
+    return now;
+  }
+  // Spent = what the balance actually counted for those expenses (a check-in today already includes earlier ones).
+  const spentPaise = Math.max(0, safeSub(morning.confirmedAvailableCashPaise, now.confirmedAvailableCashPaise ?? 0));
+  const limitPaise = morning.dailySpendingAllowancePaise;
+  const leftPaise = Math.max(0, safeSub(limitPaise, spentPaise));
+  const overPaise = Math.max(0, safeSub(spentPaise, limitPaise));
+  // Going over comes out of the coming days, shared over the same planning days.
+  const tomorrowLessPaise = overPaise > 0 ? Math.ceil(overPaise / Math.max(1, morning.planningHorizonDays) / 100) * 100 : 0;
+  const today: TodaySpend = { limitPaise, spentPaise, leftPaise, overPaise, tomorrowLessPaise };
+  return {
+    ...now,
+    dailySpendingAllowancePaise: leftPaise,
+    today,
+    // The sheet explains the day's limit, so it shows the money before today's spending.
+    breakdown: morning.breakdown ? { ...morning.breakdown, today } : now.breakdown,
+  };
+}
+
+function computeSafeToSpend(input: SafeToSpendInput): SafeToSpendResult {
   const { runwayInput, todayISO } = input;
 
   if (!isValidISODate(todayISO)) {
@@ -350,11 +418,26 @@ export function calculateSafeToSpend(input: SafeToSpendInput): SafeToSpendResult
       if (!c || !isValidPaise(c.amount) || c.amount <= 0 || !isValidISODate(c.dueDate)) continue;
       if (c.dueDate <= horizonEndDate || c.dueDate > shareUntil) continue;
       const daysLeft = Math.max(1, diffCalendarDays(todayISO, c.dueDate));
-      const perDayPaise = Math.ceil(c.amount / daysLeft / 100) * 100;
-      const keptPaise = Math.min(c.amount, perDayPaise * planningHorizonDays);
+      const sharePerDay = Math.ceil(c.amount / daysLeft / 100) * 100;
+      // The bill's pot: filling up a little each day since it was added, so the money builds up
+      // over time instead of being needed all at once near the due day. Kept never less than the
+      // plain daily share (which is what a bill added today gets).
+      const start = c.startDate && isValidISODate(c.startDate) && c.startDate < todayISO && c.startDate < c.dueDate ? c.startDate : null;
+      const potKept = (days: number): Paise => {
+        if (!start) return 0;
+        const totalDays = Math.max(1, diffCalendarDays(start, c.dueDate));
+        const filledDays = Math.min(totalDays, diffCalendarDays(start, todayISO) + days);
+        return Math.min(c.amount, Math.ceil((c.amount * filledDays) / totalDays / 100) * 100);
+      };
+      const shareKept = Math.min(c.amount, sharePerDay * planningHorizonDays);
+      const fromPot = potKept(planningHorizonDays) > shareKept;
+      const keptPaise = fromPot ? potKept(planningHorizonDays) : shareKept;
+      const perDayPaise = fromPot ? Math.ceil(c.amount / Math.max(1, diffCalendarDays(start!, c.dueDate)) / 100) * 100 : sharePerDay;
       billSharePaise = safeAdd(billSharePaise, keptPaise);
-      if (c.dueDate > weekEndDate) billShareWeekPaise = safeAdd(billShareWeekPaise, Math.min(c.amount, perDayPaise * 7));
-      billShares.push({ title: c.title, dueDate: c.dueDate, amountPaise: c.amount, perDayPaise, keptPaise });
+      if (c.dueDate > weekEndDate) {
+        billShareWeekPaise = safeAdd(billShareWeekPaise, Math.max(Math.min(c.amount, sharePerDay * 7), potKept(7)));
+      }
+      billShares.push({ title: c.title, dueDate: c.dueDate, amountPaise: c.amount, perDayPaise, keptPaise, ...(fromPot ? { startDate: start! } : {}) });
     }
     billShares.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   }

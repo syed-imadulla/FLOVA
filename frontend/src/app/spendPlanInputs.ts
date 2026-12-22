@@ -19,7 +19,7 @@ import { expectedDaysAhead, learnSlowPeriods, slowDayGaps, type SlowPeriodModel 
 
 export type SpendPlanInputs = Pick<
   SafeToSpendInput,
-  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays" | "slowDayGaps" | "billDailyShare"
+  "explicitReservedGoalsPaise" | "goalDailyPaise" | "goalRemainingPaise" | "expectedNextInflow" | "debtReserve" | "conservativeFallbackDays" | "slowDayGaps" | "billDailyShare" | "fixedDay"
 > & { rhythm: InflowRhythm; slowPeriods: SlowPeriodModel };
 
 export function buildSpendPlanInputs(params: {
@@ -64,6 +64,8 @@ export function buildSpendPlanInputs(params: {
     debtReserve: "share",
     // Later bills: a daily share now, so the money is there on the due day.
     billDailyShare: true,
+    // Today's number is a limit for the day: spending counts it down, money coming in raises it.
+    fixedDay: true,
     ...(swing.status === "ready" ? { conservativeFallbackDays: swing.learnedProtectionDays } : {}),
   };
 }

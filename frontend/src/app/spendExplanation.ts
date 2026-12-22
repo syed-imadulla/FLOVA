@@ -26,6 +26,8 @@ export interface SpendExplanation {
   billLines: string[];
   /** When the money does not cover what is kept (null when it does). */
   shortLine: string | null;
+  /** Today's limit against what was spent today (null before any spending today). */
+  todayLine: string | null;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -43,10 +45,18 @@ export function buildSpendExplanation(params: {
   usualFrom: "learned" | "stated" | null;
 }): SpendExplanation {
   const b = params.breakdown;
-  const rows: SpendExplanationRow[] = [{ label: "You have now (cash + bank, yours)", amountPaise: b.confirmedCashPaise, kind: "start" }];
+  const today = b.today ?? null;
+  const spentToday = today !== null && today.spentPaise > 0;
+  const rows: SpendExplanationRow[] = [
+    {
+      label: spentToday ? "You had today, before spending (cash + bank, yours)" : "You have now (cash + bank, yours)",
+      amountPaise: b.confirmedCashPaise,
+      kind: "start",
+    },
+  ];
   if (b.billsPaise > 0) rows.push({ label: "Kept for bills due before money comes", amountPaise: b.billsPaise, kind: "minus" });
   const billShareTotal = b.billSharePaise ?? 0;
-  if (billShareTotal > 0) rows.push({ label: "Kept for bills due later (daily share)", amountPaise: billShareTotal, kind: "minus" });
+  if (billShareTotal > 0) rows.push({ label: "Kept for bills due later (filling up daily)", amountPaise: billShareTotal, kind: "minus" });
   if (b.debtKeptPaise > 0) {
     // One row per person you owe; anything else owed (group splits) in one row.
     let listed = 0;
@@ -72,7 +82,9 @@ export function buildSpendExplanation(params: {
 
   const days = b.planningDays;
   const dayWord = days === 1 ? "day" : "days";
-  const perDay = params.dailyAllowancePaise !== null ? formatINR(params.dailyAllowancePaise) : null;
+  // The per-day figure is today's limit (before today's spending), when there is one.
+  const dayLimit = today !== null ? today.limitPaise : params.dailyAllowancePaise;
+  const perDay = dayLimit !== null ? formatINR(dayLimit) : null;
   let daysLine: string;
   if (b.horizonSource === "payout") {
     daysLine = `Your next payout is in ${days} ${dayWord}.`;
@@ -104,9 +116,9 @@ export function buildSpendExplanation(params: {
 
   let usualLine: string | null = null;
   const usual = params.usualDailyPaise;
-  if (usual !== null && usual > 0 && params.dailyAllowancePaise !== null) {
+  if (usual !== null && usual > 0 && dayLimit !== null) {
     const source = params.usualFrom === "learned" ? "From your entries, you usually spend" : "You said you spend";
-    if (params.dailyAllowancePaise >= usual) {
+    if (dayLimit >= usual) {
       usualLine = `${source} about ${formatINR(usual)} a day. You are covered until money comes.`;
     } else {
       const lastsDays = Math.floor(b.leftToSpendPaise / usual);
@@ -116,16 +128,25 @@ export function buildSpendExplanation(params: {
     }
   }
   const slowDaysLine = b.slowDaysPaise > 0 ? slowDaysSentence(b.slowDayReasons, b.slowDaysPaise) : null;
-  const billLines = (b.billShares ?? []).map(
-    (x) =>
-      `${x.title} ${formatINR(x.amountPaise)} is due ${dayMonth(x.dueDate)}, so ${formatINR(x.perDayPaise)} a day is kept for it.`
+  const billLines = (b.billShares ?? []).map((x) =>
+    x.startDate
+      ? `${x.title} ${formatINR(x.amountPaise)} is due ${dayMonth(x.dueDate)}. Since ${dayMonth(x.startDate)}, ${formatINR(x.perDayPaise)} a day goes into it, so ${formatINR(x.keptPaise)} of it is kept now.`
+      : `${x.title} ${formatINR(x.amountPaise)} is due ${dayMonth(x.dueDate)}, so ${formatINR(x.perDayPaise)} a day is kept for it.`
   );
   const short = b.shortfallPaise ?? 0;
   const shortLine =
     short > 0
       ? `Your money does not cover all of this yet: ${formatINR(short)} more is needed. Nothing is left to spend until it is covered.`
       : null;
-  return { rows, daysLine, debtLaterLine, usualLine, slowDaysLine, billLines, shortLine };
+  let todayLine: string | null = null;
+  if (today !== null && spentToday) {
+    todayLine =
+      today.overPaise > 0
+        ? `Today's limit was ${formatINR(today.limitPaise)}. You spent ${formatINR(today.spentPaise)}, ${formatINR(today.overPaise)} more than that. ` +
+          `It comes out of the coming days, so tomorrow will be about ${formatINR(today.tomorrowLessPaise)} lower.`
+        : `Today's limit is ${formatINR(today.limitPaise)}. You spent ${formatINR(today.spentPaise)}, so ${formatINR(today.leftPaise)} is left for today.`;
+  }
+  return { rows, daysLine, debtLaterLine, usualLine, slowDaysLine, billLines, shortLine, todayLine };
 }
 
 function joinWords(words: string[]): string {

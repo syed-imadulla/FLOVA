@@ -525,7 +525,13 @@ export interface RunwayInput {
    * Upcoming bills. For a repeating bill, later occurrences inside the planning window are added with
    * `projected: true` (not stored; they become real rows only when the previous one is paid or skipped).
    */
-  commitments: Array<{ id: string; title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; repeat?: RepeatRule | null; projected?: boolean }>;
+  commitments: Array<{
+    id: string; title: string; amount: Paise; dueDate: ISODate; kind: CommitmentKind; repeat?: RepeatRule | null; projected?: boolean;
+    /** When money for this bill starts being set aside (the day it was added, or the previous due day of a repeating bill). */
+    startDate?: ISODate | null;
+  }>;
+  /** Bills marked paid today (India date). Their payment is not counted against today's spending limit. */
+  billsPaidToday?: Array<{ amount: Paise }>;
   peerDebts?: PeerDebtEngineItem[];
   debtSettlements?: DebtSettlementEngineItem[];
   groupSplits?: GroupSplitEngineItem[];

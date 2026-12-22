@@ -55,7 +55,7 @@ describe("The phone case: udhaar due in 3 days and rent in 16 days", () => {
   it("the Why sheet names Uday with the date and explains the rent share", () => {
     const why = buildSpendExplanation({ breakdown: r.breakdown!, dailyAllowancePaise: r.dailySpendingAllowancePaise, usualDailyPaise: null, usualFrom: null });
     assert.ok(why.rows.some((x) => x.label === "Kept for Uday (₹500 due 15 Dec, daily share)" && x.amountPaise === 33400 && x.kind === "minus"));
-    assert.ok(why.rows.some((x) => x.label === "Kept for bills due later (daily share)" && x.amountPaise === 50000));
+    assert.ok(why.rows.some((x) => x.label === "Kept for bills due later (filling up daily)" && x.amountPaise === 50000));
     assert.deepEqual(why.billLines, ["Rent ₹4,000 is due 28 Dec, so ₹250 a day is kept for it."]);
     assert.equal(why.debtLaterLine, "Uday ₹500 is due 15 Dec, so ₹167 a day is kept for it.");
     assert.equal(why.shortLine, null);
