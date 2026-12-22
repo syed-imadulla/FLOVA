@@ -121,6 +121,7 @@ export interface ComposeFinancialIntelligenceParams {
   /** "due_soon": keep aside only debts due before the next money. Default "all". */
   debtReserve?: SafeToSpendInput["debtReserve"];
   billDailyShare?: SafeToSpendInput["billDailyShare"];
+  fixedDay?: SafeToSpendInput["fixedDay"];
   goalDailyPaise?: Paise;
   goalRemainingPaise?: Paise;
   slowDayGaps?: SafeToSpendInput["slowDayGaps"];
@@ -276,6 +277,7 @@ export function composeFinancialIntelligence(
     expectedNextInflow: params.expectedNextInflow,
     debtReserve: params.debtReserve,
     billDailyShare: params.billDailyShare,
+    fixedDay: params.fixedDay,
     goalDailyPaise: params.goalDailyPaise,
     goalRemainingPaise: params.goalRemainingPaise,
     slowDayGaps: params.slowDayGaps,

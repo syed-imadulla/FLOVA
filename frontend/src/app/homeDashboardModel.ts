@@ -4,7 +4,7 @@
 // HomeScreen display state. Never fabricates ₹0 when data is missing.
 // =====================================================================
 
-import type { SafeToSpendBreakdown } from "../engine/safeToSpend";
+import type { SafeToSpendBreakdown, TodaySpend } from "../engine/safeToSpend";
 import type { HealthIndicatorStatus } from "../engine";
 import type { ISODate, Paise } from "../types/contracts";
 import type { AdvisorBriefing } from "./financialAdvisor";
@@ -53,6 +53,8 @@ export interface HomeDashboardModel {
   isConservativeFallback: boolean;
   /** Parts of the spend number for "How is this worked out?" (null when unavailable). */
   spendBreakdown: SafeToSpendBreakdown | null;
+  /** Today's fixed limit, what was spent against it and what is left (null when not worked out). */
+  todaySpend: TodaySpend | null;
   laterMonthCommitmentsPaise: Paise;
   safetySummary: HomeSafetySummary;
   healthSummary: HomeHealthSummary;
@@ -107,6 +109,7 @@ export function buildHomeDashboardModel(
       nextExpectedIncomeDate: null,
       isConservativeFallback: true,
       spendBreakdown: null,
+      todaySpend: null,
       laterMonthCommitmentsPaise: 0,
       safetySummary: {
         show: false,
@@ -190,6 +193,7 @@ export function buildHomeDashboardModel(
     isConservativeFallback:
       snapshot.safeToSpend?.isConservativeFallback ?? true,
     spendBreakdown: snapshot.safeToSpend?.breakdown ?? null,
+    todaySpend: snapshot.safeToSpend?.today ?? null,
     laterMonthCommitmentsPaise: Math.max(
       0,
       snapshot.obligations.upcomingCommitmentsMonthPaise -

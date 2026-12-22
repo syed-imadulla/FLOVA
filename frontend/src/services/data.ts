@@ -413,7 +413,8 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     prefer: profile.essentials_source === "mine" ? "mine" : "auto",
   });
   const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
-  const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes, transfers] = await Promise.all([
+  const todayISO = todayLocalISO();
+  const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes, transfers, paidTodayRes] = await Promise.all([
     since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
           : Promise.resolve([] as Transaction[]),
     listPayouts(),
@@ -425,7 +426,13 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
     since ? supabase.from("group_settlements").select("*").gte("created_at", checkin!.checked_at)
           : Promise.resolve({ data: [], error: null }),
     since ? listMoneyTransfersSince(since) : Promise.resolve([] as MoneyTransfer[]),
+    // Bills paid today: paying one is not counted against today's spending limit.
+    supabase.from("commitments").select("amount").eq("status", "paid").eq("paid_on", todayISO),
   ]);
+  const billsPaidToday =
+    !paidTodayRes.error && Array.isArray(paidTodayRes.data)
+      ? paidTodayRes.data.map((c: { amount: string | number }) => ({ amount: toPaise(c.amount) }))
+      : [];
 
   // Graceful fallback when peer_debts/debt_settlements tables are not yet migrated (v1.0.1 compatibility)
   const peerDebts: PeerDebtEngineItem[] =
@@ -517,7 +524,8 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
       expectedDate: p.expected_date, status: p.status,
     })),
     // Repeating bills also add their later occurrences inside the planning window (never stored).
-    commitments: expandUpcomingCommitments(commitments, todayLocalISO()),
+    commitments: expandUpcomingCommitments(commitments, todayISO),
+    billsPaidToday,
     peerDebts,
     debtSettlements,
     groupSplits,

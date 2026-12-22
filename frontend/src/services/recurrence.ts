@@ -4,6 +4,7 @@
 // arithmetic. Projected occurrences are never written to the database.
 // =====================================================================
 
+import { isoTimestampToLocalDate } from "../data/dates";
 import { toPaise } from "../lib/money";
 import type { Commitment, ISODate, RepeatRule, RunwayInput } from "../types/contracts";
 
@@ -80,7 +81,10 @@ export function expandUpcomingCommitments(
   for (const c of upcoming) {
     const rule = repeatRuleOf(c);
     const amount = toPaise(c.amount);
-    out.push({ id: c.id, title: c.title, amount, dueDate: c.due_date, kind: c.kind, repeat: rule });
+    // Money for the bill is set aside from the day it was added (never after it is due).
+    const added = c.created_at ? isoTimestampToLocalDate(c.created_at) : null;
+    const startDate = added && added < c.due_date ? added : null;
+    out.push({ id: c.id, title: c.title, amount, dueDate: c.due_date, kind: c.kind, repeat: rule, startDate });
     if (!rule || !c.series_id) continue;
     const start = c.series_start ?? c.due_date;
     let after = c.due_date;
@@ -88,7 +92,8 @@ export function expandUpcomingCommitments(
       const next = nextDue(start, rule, after);
       if (next > until) break;
       if (!stored.has(`${c.series_id}|${next}`)) {
-        out.push({ id: `${c.id}::${next}`, title: c.title, amount, dueDate: next, kind: c.kind, repeat: rule, projected: true });
+        // A later occurrence fills up from the previous due day.
+        out.push({ id: `${c.id}::${next}`, title: c.title, amount, dueDate: next, kind: c.kind, repeat: rule, projected: true, startDate: after });
       }
       after = next;
     }

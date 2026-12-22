@@ -153,20 +153,29 @@ export function futureAgent(ctx: AgentContext): AgentReport {
   }
   if (!(c.ok && c.status !== "unavailable") && !up) missing.push("Bills could not be loaded.");
   const byId = new Map((ctx.runwayInput?.commitments ?? []).map((c) => [c.id, c]));
+  // What the spend number already keeps for each later bill (its pot), so the tip matches the sheet.
+  const shareByBill = new Map((ctx.snapshot?.safeToSpend?.breakdown?.billShares ?? []).map((x) => [`${x.title}|${x.dueDate}`, x]));
   nextDue.slice(0, MAX_LIST).forEach((b, i) => {
     const n = i + 1;
     const late = b.dueDate < ctx.todayISO;
     const daysLeft = daysBetween(ctx.todayISO, b.dueDate);
     const stored = b.id ? byId.get(b.id) : undefined;
     const repeats = repeatLabel(stored?.repeat);
+    const share = shareByBill.get(`${b.title}|${b.dueDate}`);
     facts.push(
       text(A, `future.next${n}.name`, `Name of bill number ${n} coming up`, b.title),
       money(A, `future.next${n}.amount`, `Amount of "${b.title}"`, b.amountPaise),
       date(A, `future.next${n}.due`, `Due date of "${b.title}"${late ? " (already late)" : ""}`, b.dueDate),
       num(A, `future.next${n}.days_left`, `Days left until "${b.title}" is due (negative means late)`, "days", daysLeft),
       repeats ? text(A, `future.next${n}.repeats`, `How often "${b.title}" comes back`, repeats) : null,
-      // Simple plan to be ready: the bill split over the days left (rounded up to the rupee).
-      daysLeft > 1 ? money(A, `future.next${n}.daily_aside`, `Keep this aside each day to have "${b.title}" ready on time`, Math.ceil(b.amountPaise / daysLeft / 100) * 100) : null
+      // Plan to be ready: the same daily amount the spend number uses (the bill's pot), or else
+      // the bill split over the days left (rounded up to the rupee).
+      share
+        ? money(A, `future.next${n}.daily_aside`, `Amount going into "${b.title}" each day so it is ready on time`, share.perDayPaise)
+        : daysLeft > 1
+          ? money(A, `future.next${n}.daily_aside`, `Keep this aside each day to have "${b.title}" ready on time`, Math.ceil(b.amountPaise / daysLeft / 100) * 100)
+          : null,
+      share ? money(A, `future.next${n}.kept_now`, `Already kept aside for "${b.title}" in today's spend number`, share.keptPaise) : null
     );
   });
 

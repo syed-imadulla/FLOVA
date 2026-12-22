@@ -14,8 +14,8 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Download-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Download"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.8.2-0B5D4F.svg?style=flat" alt="Release v2.8.2"></a>
-  <a href="docs/manual/FLOVA-User-Manual-v2.8.2.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.9.0-0B5D4F.svg?style=flat" alt="Release v2.9.0"></a>
+  <a href="docs/manual/FLOVA-User-Manual-v2.9.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B5D4F.svg?style=flat" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React">
@@ -122,7 +122,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 
 | Feature | What it does |
 |---|---|
-| 💰 **You can spend today** *(v2.8.0)* | One daily number (Home, Ask FLOVA, reminders) over the days until money usually comes. Udhaar and bills due before money comes are kept in full; udhaar and bills due later keep a daily share (v2.8.2), plus goals and learned slow days; **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
+| 💰 **You can spend today** *(v2.9.0)* | A limit for the day (Home, Ask FLOVA, reminders): each spend comes off it rupee for rupee, money coming in raises it, paying a bill does not count, and going over says so ("₹37 over today's ₹56"). Worked out over the days until money usually comes: udhaar and bills due before then are kept in full; udhaar due later keeps a daily share; **bills fill up a pot** from the day they are added; plus goals and learned slow days. **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
 | 🔁 **Own-money moves** *(v2.8.0)* | Bank → cash and cash → bank are transfers, never income or spending ("ATM se 500 nikale"). FLOVA learns your daily costs from real entries after 14 days. |
 | 🧾 **Asks before it saves** *(v2.8.2)* | A spend bigger than your counted cash or bank asks first: "my bank had more", "part cash, part bank" or "udhaar / loan". Every udhaar keeps whether it came in cash or to the bank, and "zero" is ₹0 while "don't know" stays unknown. |
 | 🤝 **Udhaar done right** *(v2.8.2)* | Bills tile shows only bills; udhaar and loan kisht show on Udhaar & loans with days left. Paying back asks cash or bank, the same udhaar said twice in a day is asked about, and voice never uses an amount you did not say. |
@@ -138,7 +138,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money, money you will get and money you have to give back; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
-New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.8.2.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.8.2.pdf)**.
+New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.9.0.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.9.0.pdf)**.
 
 ## System Architecture
 
@@ -269,8 +269,8 @@ FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub R
 
 | | |
 |---|---|
-| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.8.2 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.8.2/FLOVA-v2.8.2-android.apk) |
-| **Package** | `in.flova.app` · version 2.8.2 (versionCode 15) |
+| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.9.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.9.0/FLOVA-v2.9.0-android.apk) |
+| **Package** | `in.flova.app` · version 2.9.0 |
 | **Android** | 7.0 (API 24) or newer · targets API 36 |
 
 1. Download the APK on your phone.
@@ -282,10 +282,10 @@ FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub R
 <summary><b>Verify the signing certificate</b></summary>
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.8.2-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.9.0-android.apk
 ```
 
-- **APK SHA-256:** `3ef9c6ccdcd91efdb2be06930a161436140781827feab8b8397f046d6b8bc3de`
+- **APK SHA-256:** `27886a007e5a78036c7c7b6c91535373bc9fb6194dd2e341f470a6edc97fd743`
 - **Certificate SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
 - **Certificate SHA-1:** `32:D2:5D:C8:86:6E:26:C5:0F:12:13:6A:25:16:53:C0:35:A5:B3:4E`
 
@@ -347,6 +347,6 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 - **Website & APK download:** [myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [FLOVA v2.8.2](https://github.com/syed-imadulla/FLOVA/releases/download/v2.8.2/FLOVA-v2.8.2-android.apk)
-- **User Manual:** [FLOVA-User-Manual-v2.8.2.pdf](docs/manual/FLOVA-User-Manual-v2.8.2.pdf)
+- **Latest Android APK:** [FLOVA v2.9.0](https://github.com/syed-imadulla/FLOVA/releases/download/v2.9.0/FLOVA-v2.9.0-android.apk)
+- **User Manual:** [FLOVA-User-Manual-v2.9.0.pdf](docs/manual/FLOVA-User-Manual-v2.9.0.pdf)
 - **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/FLOVA/issues)

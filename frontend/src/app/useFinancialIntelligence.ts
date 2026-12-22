@@ -253,6 +253,7 @@ export function useFinancialIntelligence(
       expectedNextInflow: plan?.expectedNextInflow,
       debtReserve: plan?.debtReserve,
       billDailyShare: plan?.billDailyShare,
+      fixedDay: plan?.fixedDay,
       goalDailyPaise: options.explicitReservedGoalsPaise === undefined ? plan?.goalDailyPaise : undefined,
       goalRemainingPaise: plan?.goalRemainingPaise,
       slowDayGaps: plan?.slowDayGaps,
