@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-22
+
+### Changed
+- **"You can spend today" is a limit for the day.** It used to be worked out again from the money left, so spending ₹65 lowered it by only ₹35 and nobody could tell why. Now FLOVA works out today's limit from the money you had before today's spending, and every spend comes off it rupee for rupee: **Left to spend today ₹16** (of ₹119 · spent ₹103). Money that comes in later raises the limit. Paying a bill you mark paid today is not counted as spending. Going over is said plainly: "₹37 over today's ₹56", and **Why this amount?** adds "tomorrow will be about ₹19 lower". Home, Ask FLOVA and reminders show the same number.
+- **Bills fill up a pot.** A bill due after the days FLOVA plans for now fills up a little each day from the day it was added (a repeating bill from its previous due day): ₹3,000 rent added 30 days before it is due keeps ₹100 a day, so by day 23 ₹2,300 is kept, not only two days' share. The money builds up instead of being needed all at once. A bill added today keeps the daily share, as before. **Why this amount?** shows it: "Rent ₹3,000 is due 31 Dec. Since 1 Dec, ₹100 a day goes into it, so ₹2,300 of it is kept now."
+- **Ask FLOVA's bill tip uses the same pot.** "How much should I keep aside for my bill?" now gives the same daily amount as the sheet (₹6 a day for ₹59 added 10 days before it is due, not ₹9), and says how much is already kept.
+
+### Docs
+- The User Manual and Tester Guide explain the day's limit and bill pots.
+
 ## [2.8.2] - 2026-12-13
 
 ### Changed
