@@ -197,6 +197,9 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "21"
+          # Reuse downloaded Gradle dependencies between runs, so Maven Central is not hit
+          # for every artifact each time (it answers 429 when main and dev build together).
+          cache: gradle
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -220,7 +223,9 @@ jobs:
         run: |
           cd frontend/android
           chmod +x gradlew
-          ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
+          # One retry after a pause if a download is refused (Maven Central 429).
+          ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug \
+            || { echo "Retrying in 60s after a failed dependency download"; sleep 60; ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug; }
 
       - name: Compile Android Unsigned Release APK with R8 Optimization (SEC-09)
         run: |
