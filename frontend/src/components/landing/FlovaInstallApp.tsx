@@ -10,71 +10,6 @@ export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/downl
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
 
-/** The real Android home screen widgets (pictures cut from a phone), light and dark. */
-const HomeWidgetsStrip: React.FC = () => {
-  const [dark, setDark] = useState(true);
-  const theme = dark ? "dark" : "light";
-  return (
-    <div className="rounded-2xl border border-[#EADFCB] bg-[#FBF6EC] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <div className="text-xs font-bold text-[#1F1A14]">Home screen widgets</div>
-          <div className="text-[11px] text-[#5E554A] leading-snug">Tap Speak without opening the app</div>
-        </div>
-        <div role="group" aria-label="Widget theme" className="inline-flex rounded-lg bg-[#EFE6D6] p-0.5 text-[11px] font-semibold">
-          {[
-            { label: "Dark", value: true },
-            { label: "Light", value: false },
-          ].map((opt) => (
-            <button
-              key={opt.label}
-              type="button"
-              aria-pressed={dark === opt.value}
-              onClick={() => setDark(opt.value)}
-              className={`px-2.5 py-1 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] ${
-                dark === opt.value ? "bg-white text-[#1F1A14] shadow-sm" : "text-[#5E554A]"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        className={`mt-2.5 flex items-start justify-center gap-3 rounded-xl px-3 pt-3 pb-2 transition-colors ${
-          dark ? "bg-[#2A2622]" : "bg-[#3B3A38]"
-        }`}
-      >
-        <figure className="m-0 flex flex-col items-center gap-1 basis-[30%]">
-          <img
-            src={`/widgets/speak-${theme}.png`}
-            alt="FLOVA Speak widget: a mic button and the word Speak"
-            width={409}
-            height={410}
-            loading="lazy"
-            className="w-full h-auto"
-          />
-          <figcaption className="text-[10px] text-white/85">FLOVA</figcaption>
-        </figure>
-        <figure className="m-0 flex flex-col items-center gap-1 basis-[70%]">
-          <img
-            src={`/widgets/quick_4x2-${theme}.png`}
-            alt="FLOVA Quick actions widget: Speak, Add, Receipt and History"
-            width={917}
-            height={387}
-            loading="lazy"
-            className="w-full h-auto"
-          />
-          <figcaption className="text-[10px] text-white/85">FLOVA</figcaption>
-        </figure>
-      </div>
-      <p className="mt-1.5 text-[11px] text-[#5E554A] leading-snug">
-        Long-press your home screen, tap <b>Widgets</b>, find <b>FLOVA</b>. Quick actions also comes in 2×2 and 3×2.
-      </p>
-    </div>
-  );
-};
-
 export const FlovaInstallApp: React.FC = () => {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -165,11 +100,12 @@ export const FlovaInstallApp: React.FC = () => {
                   </a>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   {[
                     { title: "Voice in 5 languages", sub: "English, Hindi, Kannada, Tamil, Telugu" },
                     { title: "Receipt OCR", sub: "Scan fuel & parts bills" },
                     { title: "Zero Bank Login", sub: "Private RLS isolation" },
+                    { title: "Home screen widgets", sub: "Tap Speak without opening the app" },
                   ].map((cap) => (
                     <div key={cap.title} className="rounded-xl bg-[#FBF6EC] border border-[#EADFCB] px-2.5 py-2">
                       <div className="text-xs font-bold text-[#1F1A14]">{cap.title}</div>
@@ -177,8 +113,6 @@ export const FlovaInstallApp: React.FC = () => {
                     </div>
                   ))}
                 </div>
-
-                <HomeWidgetsStrip />
               </div>
 
               <div className="mt-4 pt-3.5 border-t border-[#EADFCB] space-y-1.5">
@@ -196,7 +130,7 @@ export const FlovaInstallApp: React.FC = () => {
                     rel="noopener noreferrer"
                     className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
                   >
-                    Read the user manual (PDF, 13 pages)
+                    Read the user manual (PDF, 12 pages)
                   </a>
                   .
                 </p>

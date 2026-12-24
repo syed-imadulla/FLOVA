@@ -96,8 +96,8 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1798128519.1939344,
-    "seen": 1798129272.7968554,
+    "mtime": 1798128014.747934,
+    "seen": 1798128252.9097645,
     "ast_hash": "e7c02a35d1dd71d1dbf3d18bfc2a3dcc",
     "semantic_hash": ""
   },
@@ -318,8 +318,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798128519.1700222,
-    "seen": 1798129272.811443,
+    "mtime": 1798128243.4153,
+    "seen": 1798128252.9249597,
     "ast_hash": "2401dfd1982eda7233f52c8d28243fac",
     "semantic_hash": ""
   },
@@ -450,8 +450,8 @@
     "semantic_hash": ""
   },
   "frontend/src/auth/RedirectIfAuthed.tsx": {
-    "mtime": 1798128519.2126398,
-    "seen": 1798129272.7979548,
+    "mtime": 1798125721.3561227,
+    "seen": 1798126481.2568083,
     "ast_hash": "3fb7da4c42f93e3039293b5af543ccef",
     "semantic_hash": ""
   },
@@ -1266,14 +1266,14 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaFooter.tsx": {
-    "mtime": 1798128519.2127562,
-    "seen": 1798129272.7984157,
+    "mtime": 1798128014.7438908,
+    "seen": 1798128252.911431,
     "ast_hash": "de57453bde87859b853ef31343533a71",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHero.tsx": {
-    "mtime": 1798128519.2128556,
-    "seen": 1798129272.798417,
+    "mtime": 1798128014.7441797,
+    "seen": 1798128252.9114327,
     "ast_hash": "6fc0780898dd6d405a07f3923f3e553f",
     "semantic_hash": ""
   },
@@ -1386,8 +1386,8 @@
     "semantic_hash": ""
   },
   "frontend/src/app/AppLayout.tsx": {
-    "mtime": 1798128519.2125447,
-    "seen": 1798129272.7972705,
+    "mtime": 1798125910.3070443,
+    "seen": 1798126481.256139,
     "ast_hash": "2a63569bbf7d884c29d9c08dd701f1e6",
     "semantic_hash": ""
   },
@@ -1824,8 +1824,8 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1798128519.1701813,
-    "seen": 1798129272.8115993,
+    "mtime": 1798128045.3533776,
+    "seen": 1798128252.9251215,
     "ast_hash": "2ff6712fdd14e97a926475ad704313ea",
     "semantic_hash": ""
   },
@@ -2202,8 +2202,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/build.gradle": {
-    "mtime": 1798128519.1901352,
-    "seen": 1798129272.7963796,
+    "mtime": 1798128014.7491186,
+    "seen": 1798128252.9090643,
     "ast_hash": "f2f9327c73991e71cf5bc7ce4349e638",
     "semantic_hash": ""
   },
@@ -2220,8 +2220,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/MainActivity.java": {
-    "mtime": 1798128519.1907382,
-    "seen": 1798129272.7966075,
+    "mtime": 1798126246.0093453,
+    "seen": 1798126481.2555223,
     "ast_hash": "b0a60d64a4e3b40ea9934efbe8c18ff6",
     "semantic_hash": ""
   },
@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaInstallApp.tsx": {
-    "mtime": 1798129202.603386,
-    "seen": 1798129272.798478,
-    "ast_hash": "f1d342d97a127947e43c279747557068",
+    "mtime": 1798128014.7508135,
+    "seen": 1798128252.9114962,
+    "ast_hash": "b35d43755ae53118b22fee4508c204e2",
     "semantic_hash": ""
   },
   "frontend/src/native/keyboard.ts": {
@@ -2568,14 +2568,14 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaMicWidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7964642,
+    "mtime": 1798125582.420573,
+    "seen": 1798126481.2553751,
     "ast_hash": "8e1507b1fe159a0a9170322caecfcb9a",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaQuickActionsWidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7964706,
+    "mtime": 1798126245.957118,
+    "seen": 1798126481.2553813,
     "ast_hash": "566b4a31868ff22f821e0a30dbe90b9b",
     "semantic_hash": ""
   },
@@ -2724,8 +2724,8 @@
     "semantic_hash": ""
   },
   "frontend/src/native/AppUrlListener.tsx": {
-    "mtime": 1798128519.2130365,
-    "seen": 1798129272.8010864,
+    "mtime": 1798126148.7739444,
+    "seen": 1798126481.2601042,
     "ast_hash": "401efc5bf3b5689f615f910fcffa5c5a",
     "semantic_hash": ""
   },
@@ -3006,8 +3006,8 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798128519.169789,
-    "seen": 1798129272.811382,
+    "mtime": 1798128014.7499285,
+    "seen": 1798128252.9248955,
     "ast_hash": "8eee996c2fbb7338ac7387becf6d6b58",
     "semantic_hash": ""
   },
@@ -3906,8 +3906,8 @@
     "semantic_hash": ""
   },
   "docs/manual/manual.html": {
-    "mtime": 1798128519.1889346,
-    "seen": 1798129272.8123434,
+    "mtime": 1798128070.9572537,
+    "seen": 1798128252.9258723,
     "ast_hash": "a3500b785a8cfbdc7fc7b1ad3cb163b3",
     "semantic_hash": ""
   },
@@ -4344,14 +4344,14 @@
     "semantic_hash": ""
   },
   "docs/manual/tester-guide.html": {
-    "mtime": 1798128519.1899877,
-    "seen": 1798129272.812345,
+    "mtime": 1798128014.7506561,
+    "seen": 1798128252.9258747,
     "ast_hash": "743bde99a376727f88342a5151a6cd8f",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/bug_report.yml": {
-    "mtime": 1798128519.1696012,
-    "seen": 1798129272.7949789,
+    "mtime": 1798128014.745392,
+    "seen": 1798128252.907641,
     "ast_hash": "86e1837a467b0d90a0cd13d8c9259802",
     "semantic_hash": ""
   },
@@ -4476,123 +4476,99 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaQuickActions3x2WidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7964654,
+    "mtime": 1798126245.9701178,
+    "seen": 1798126481.2553768,
     "ast_hash": "fc2a4c4d64ec6253fe6b80d5c66503b2",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaQuickActions4x2WidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7964668,
+    "mtime": 1798126245.9751177,
+    "seen": 1798126481.2553785,
     "ast_hash": "19612884f454fa55b300cf1a32c0b4ba",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaQuickActionsFixedProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7964687,
+    "mtime": 1798126245.964118,
+    "seen": 1798126481.2553794,
     "ast_hash": "1377a670b292171d169a96450c8eacd5",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaWidgetInsets.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129272.7966056,
+    "mtime": 1798125411.7897246,
+    "seen": 1798126481.25552,
     "ast_hash": "714af5e2915c7d06d95acbc27d4b5cca",
     "semantic_hash": ""
   },
   "frontend/src/native/pendingDeepLink.ts": {
-    "mtime": 1798128519.2130365,
-    "seen": 1798129272.8011928,
+    "mtime": 1798125721.3419492,
+    "seen": 1798126481.2602158,
     "ast_hash": "16ad6b8ecc8f6dddaebab492e6377aae",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/widgetDeepLink.test.ts": {
-    "mtime": 1798128519.2130365,
-    "seen": 1798129272.8057857,
+    "mtime": 1798125975.7066069,
+    "seen": 1798126481.2648373,
     "ast_hash": "accc93694b3d3b425fe395ac4b59be7f",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-night-nodpi/widget_preview_quick_2x2.png": {
-    "mtime": 1798128519.1907382,
-    "seen": 1798129272.8136067,
+    "mtime": 1798127466.814792,
+    "seen": 1798127534.6146216,
     "ast_hash": "be99b1a7afb03c685e34a089f09244c8",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-night-nodpi/widget_preview_quick_3x2.png": {
-    "mtime": 1798128519.1909726,
-    "seen": 1798129272.8136086,
+    "mtime": 1798127675.8168428,
+    "seen": 1798127719.9483001,
     "ast_hash": "b98fffbf21ff703d3976010a1b7a30be",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-night-nodpi/widget_preview_quick_4x2.png": {
-    "mtime": 1798128519.1913962,
-    "seen": 1798129272.8136108,
+    "mtime": 1798127675.998841,
+    "seen": 1798127719.9483047,
     "ast_hash": "204ec503a44994a909064024b48b989e",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-night-nodpi/widget_preview_speak.png": {
-    "mtime": 1798128519.1915202,
-    "seen": 1798129272.8136127,
+    "mtime": 1798127466.686793,
+    "seen": 1798127534.614629,
     "ast_hash": "803f315b874bdaffd67f607a0c5361e8",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-nodpi/widget_preview_quick_2x2.png": {
-    "mtime": 1798128519.1919975,
-    "seen": 1798129272.813615,
+    "mtime": 1798127466.7487926,
+    "seen": 1798127534.6146312,
     "ast_hash": "81a71c221648c4f5f7dd35757ad66fc0",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-nodpi/widget_preview_quick_3x2.png": {
-    "mtime": 1798128519.192173,
-    "seen": 1798129272.8136168,
+    "mtime": 1798127675.7178438,
+    "seen": 1798127719.9483902,
     "ast_hash": "4d4a28483ee33e11378144043e0bf5fe",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-nodpi/widget_preview_quick_4x2.png": {
-    "mtime": 1798128519.192511,
-    "seen": 1798129272.813619,
+    "mtime": 1798127675.909842,
+    "seen": 1798127719.9483924,
     "ast_hash": "0b241584a650f575e70843e99f56532a",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-nodpi/widget_preview_speak.png": {
-    "mtime": 1798128519.1927562,
-    "seen": 1798129272.8136206,
+    "mtime": 1798127466.612794,
+    "seen": 1798127534.6146362,
     "ast_hash": "3ce9035eb29b3b9c4457b9d179a6c4f2",
     "semantic_hash": ""
   },
   "docs/manual/FLOVA-Tester-Guide-v2.10.0.pdf": {
-    "mtime": 1798128519.1729348,
-    "seen": 1798129272.8127966,
+    "mtime": 1798128048.7203462,
+    "seen": 1798128252.9263198,
     "ast_hash": "fea0f87a5d824674d7c5b09d03f70627",
     "semantic_hash": ""
   },
   "docs/manual/FLOVA-User-Manual-v2.10.0.pdf": {
-    "mtime": 1798128519.1879344,
-    "seen": 1798129272.8127985,
+    "mtime": 1798128073.0071185,
+    "seen": 1798128252.9263217,
     "ast_hash": "4ad291eabf21c592b0aa281a074c21e3",
-    "semantic_hash": ""
-  },
-  "frontend/public/widgets/quick_4x2-dark.png": {
-    "mtime": 1798129140.8461592,
-    "seen": 1798129272.8150218,
-    "ast_hash": "204ec503a44994a909064024b48b989e",
-    "semantic_hash": ""
-  },
-  "frontend/public/widgets/quick_4x2-light.png": {
-    "mtime": 1798129140.844181,
-    "seen": 1798129272.8150237,
-    "ast_hash": "0b241584a650f575e70843e99f56532a",
-    "semantic_hash": ""
-  },
-  "frontend/public/widgets/speak-dark.png": {
-    "mtime": 1798129140.8423736,
-    "seen": 1798129272.8150253,
-    "ast_hash": "803f315b874bdaffd67f607a0c5361e8",
-    "semantic_hash": ""
-  },
-  "frontend/public/widgets/speak-light.png": {
-    "mtime": 1798129140.8404825,
-    "seen": 1798129272.8150268,
-    "ast_hash": "3ce9035eb29b3b9c4457b9d179a6c4f2",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
@@ -4602,8 +4578,8 @@
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
-    "mtime": 1798128519.1939344,
-    "seen": 1798129272.8151035,
+    "mtime": 1798128014.7486646,
+    "seen": 1798128252.928948,
     "ast_hash": "68fa15ee2936ad22958470d971d861c0",
     "semantic_hash": ""
   }
