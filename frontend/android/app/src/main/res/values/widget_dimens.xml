@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Outer card radius; tiles use outer minus the 12dp padding so the corners nest. -->
+    <dimen name="widget_radius">24dp</dimen>
+    <dimen name="widget_tile_radius">12dp</dimen>
+</resources>

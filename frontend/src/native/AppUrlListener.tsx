@@ -3,6 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { App as CapacitorApp, URLOpenListenerEvent } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { getPendingShareToken } from "./sharePlugin";
+import { setPendingDeepLink } from "./pendingDeepLink";
+
+/** "in.flova.app://voice?autoRecord=true" -> "/voice?autoRecord=true". Empty when it can't be read. */
+export function routeFromAppUrl(urlStr: string): string {
+  if (urlStr.includes("://")) return "/" + urlStr.split("://")[1];
+  const parsed = new URL(urlStr);
+  return parsed.pathname + parsed.search;
+}
+
+// The launch URL stays the same for the whole run, so act on it once.
+let launchUrlHandled = false;
 
 export function AppUrlListener() {
   const navigate = useNavigate();
@@ -30,21 +41,26 @@ export function AppUrlListener() {
       };
     }
 
-    // 2. Listen for Capacitor appUrlOpen deep links (e.g. from widgets or links)
+    // 3. A widget tap that starts the app cold arrives as the launch URL, not as appUrlOpen.
+    if (!launchUrlHandled) {
+      launchUrlHandled = true;
+      void CapacitorApp.getLaunchUrl()
+        .then((launch) => {
+          const route = launch?.url ? routeFromAppUrl(launch.url) : "";
+          if (route && route !== "/") {
+            setPendingDeepLink(route);
+            navigate(route);
+          }
+        })
+        .catch((err) => console.error("Failed to read launch URL:", err));
+    }
+
+    // 4. Deep links while the app is already running (widgets or links)
     const handle = CapacitorApp.addListener("appUrlOpen", (event: URLOpenListenerEvent) => {
       try {
-        const urlStr = event.url;
-        let route = "";
-        if (urlStr.includes("://")) {
-          const parts = urlStr.split("://")[1];
-          // e.g. "voice?autoRecord=true" -> "/voice?autoRecord=true"
-          route = "/" + parts;
-        } else {
-          const parsed = new URL(urlStr);
-          route = parsed.pathname + parsed.search;
-        }
-
+        const route = routeFromAppUrl(event.url);
         if (route) {
+          setPendingDeepLink(route);
           navigate(route);
         }
       } catch (err) {

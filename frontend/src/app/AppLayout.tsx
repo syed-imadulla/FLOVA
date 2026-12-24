@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { cx } from "../ui/kit";
 import { useKeyboardOpen } from "../native/keyboard";
+import { peekPendingDeepLink, settlePendingDeepLink } from "../native/pendingDeepLink";
 import { IconActivity, IconChart, IconHome, IconMic, IconMore } from "../ui/icons";
 
 const MORE_PATHS = ["/more", "/money", "/people", "/groups", "/wish", "/payouts", "/commitments", "/invoices", "/profile", "/import"];
@@ -18,6 +19,17 @@ export function AppLayout() {
     if (idx > 0) navigate(-1);
     else navigate("/app", { replace: true });
   };
+
+  // A widget tap that started the app cold may have been overtaken by the start-up redirect to Home.
+  // Once the signed-in app is showing, go where the widget pointed, then forget it.
+  useEffect(() => {
+    const deepLink = peekPendingDeepLink();
+    if (deepLink && deepLink.split("?")[0] !== pathname) {
+      navigate(deepLink, { replace: true });
+      return;
+    }
+    settlePendingDeepLink(pathname);
+  }, [pathname, navigate]);
 
   // Each screen starts at the top (no inherited scroll position from the previous screen).
   useEffect(() => {

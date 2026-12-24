@@ -3,6 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useSession } from "./useSession";
 import { useProfile } from "../profile/useProfile";
 import { Button, Notice, Splash } from "../ui/kit";
+import { peekPendingDeepLink } from "../native/pendingDeepLink";
 
 export function RedirectIfAuthed({ children }: { children: ReactNode }) {
   const { session, loading: sessionLoading } = useSession();
@@ -32,6 +33,8 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     
     // Check onboarding completion
     if (profile?.onboarding_completed) {
+      const deepLink = peekPendingDeepLink();
+      if (deepLink) return <Navigate to={deepLink} replace />;
       const target =
         fromPath &&
         fromPath !== "/" &&

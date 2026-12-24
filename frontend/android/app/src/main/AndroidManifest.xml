@@ -70,30 +70,72 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
 
-        <!-- Home-Screen Widget 1: Compact Microphone Widget (1:2 vertical) -->
+        <!-- Home-Screen Widget 1: Speak (2x2) -->
         <receiver
             android:name=".FlovaMicWidgetProvider"
             android:exported="true"
-            android:label="FLOVA Voice">
+            android:label="FLOVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
+            <!-- HyperOS: treat it like a system widget (square card, name shown underneath). -->
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_compact_mic_info" />
         </receiver>
 
-        <!-- Home-Screen Widget 2: Extended Quick-Actions Widget (2:2 square) -->
+        <!-- Home-Screen Widget 2: Quick actions (2x2, stretches to 4x2) -->
         <receiver
             android:name=".FlovaQuickActionsWidgetProvider"
             android:exported="true"
-            android:label="FLOVA Actions">
+            android:label="FLOVA">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
+            <!-- HyperOS: treat it like a system widget (square card, name shown underneath). -->
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_extended_quick_actions_info" />
+        </receiver>
+
+        <!-- Home-Screen Widget: Quick actions, 3x2 (fixed size for HyperOS) -->
+        <receiver
+            android:name=".FlovaQuickActions3x2WidgetProvider"
+            android:exported="true"
+            android:label="FLOVA">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <!-- HyperOS: treat it like a system widget (square card, name shown underneath). -->
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_actions_3x2_info" />
+        </receiver>
+
+        <!-- Home-Screen Widget: Quick actions, 4x2 (fixed size for HyperOS) -->
+        <receiver
+            android:name=".FlovaQuickActions4x2WidgetProvider"
+            android:exported="true"
+            android:label="FLOVA">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <!-- HyperOS: treat it like a system widget (square card, name shown underneath). -->
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_actions_4x2_info" />
         </receiver>
 
     </application>

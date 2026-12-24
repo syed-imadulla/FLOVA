@@ -1,47 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_compact_mic_root"
+<!-- Speak widget (2x2). Same anatomy as the system widgets: a big round button top-right,
+     a large word bottom-left. The whole card is one tap target. -->
+<!-- Transparent frame: on HyperOS the provider adds top padding so the card sits square
+     in its cell, like the system widgets. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_frame"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_rounded"
-    android:clipToOutline="true"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
-    <FrameLayout
-        android:id="@+id/btn_widget_mic_action"
-        android:layout_width="68dp"
-        android:layout_height="68dp"
-        android:background="@drawable/widget_circle_mic_bg"
+    <LinearLayout
+        android:id="@+id/widget_compact_mic_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/widget_bg_rounded"
         android:clickable="true"
-        android:focusable="true">
+        android:clipToOutline="true"
+        android:contentDescription="Speak to add a spend"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center"
-            android:contentDescription="Record Voice Transaction"
-            android:src="@drawable/ic_widget_mic" />
-    </FrameLayout>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:fontFamily="sans-serif-medium"
-        android:text="FLOVA"
-        android:textColor="#FFFFFF"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+            <FrameLayout
+                android:id="@+id/btn_widget_mic_action"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/widget_circle_mic_bg">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:fontFamily="sans-serif"
-        android:text="Tap to speak"
-        android:textColor="#A3B8B0"
-        android:textSize="12sp" />
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_mic"
+                    android:tint="@color/widget_on_accent" />
+            </FrameLayout>
+        </FrameLayout>
 
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="Speak"
+            android:textColor="@color/widget_text"
+            android:textSize="28sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="sans-serif"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:text="Tap and say what you spent"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+
+</FrameLayout>

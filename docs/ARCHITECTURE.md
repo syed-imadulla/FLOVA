@@ -91,3 +91,21 @@ FLOVA is built upon five non-negotiable architectural invariants:
 - `backend/supabase/migrations/`: 7 idempotent SQL migrations defining schemas, constraints, RLS policies, triggers, and daily limits.
 - `ai-engine/stt_service/`: Independent Python FastAPI service wrapping AI4Bharat IndicConformer checkpoints.
 - `ai-engine/udaan_engine/`: Python reference implementation for backtesting self-salary and lean-week outlooks.
+
+---
+
+## 4. Android home screen widgets
+
+Native `AppWidgetProvider`s in `frontend/android/app/src/main/java/in/flova/app/`. They hold no money data; every tap is a deep link into the app.
+
+| Widget | Provider | Layout |
+|---|---|---|
+| Speak (2×2) | `FlovaMicWidgetProvider` | `widget_compact_mic.xml` |
+| Quick actions (resizable; 2×2 on Android 12+ grows to 3×2 and 4×2) | `FlovaQuickActionsWidgetProvider` | `widget_extended_quick_actions.xml`, `widget_quick_actions_3x2.xml`, `widget_quick_actions_4x2.xml` |
+| Quick actions 3×2 / 4×2 (fixed sizes) | `FlovaQuickActions3x2WidgetProvider`, `FlovaQuickActions4x2WidgetProvider` | the same 3×2 / 4×2 layouts |
+
+- **Deep links:** `in.flova.app://voice?autoRecord=true`, `://add`, `://catch`, `://activity`. `AppUrlListener` stores the route in `native/pendingDeepLink.ts`, so a cold start lands on it instead of the startup redirect to Home (`RedirectIfAuthed`, `AppLayout`).
+- **Theme:** colors in `res/values/widget_colors.xml` and `res/values-night/`; the launcher redraws them when the phone switches light/dark. Corners nest: card 24dp, padding 12dp, tiles 12dp.
+- **HyperOS (Xiaomi):** `miuiWidget` meta-data makes the launcher show the name under the widget and treat it like a system widget. Such widgets cannot be drag-resized, hence the fixed 3×2 and 4×2 entries. `FlovaWidgetInsets` adds 8dp at the top so the card sits square like the system cards.
+- **Previews:** `drawable-nodpi/widget_preview_*.png` (light) and `drawable-night-nodpi/` (dark), cut from real renders.
+- Opening the app refreshes every placed widget (`MainActivity.refreshHomeWidgets`), since a force-stop clears their tap targets.

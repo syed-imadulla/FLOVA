@@ -39,6 +39,19 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().getSettings().setLoadWithOverviewMode(true);
         }
         handleSendIntent(getIntent());
+        refreshHomeWidgets();
+    }
+
+    /** Home screen widgets lose their content if the system stopped the app; redraw them on open. */
+    private void refreshHomeWidgets() {
+        try {
+            FlovaMicWidgetProvider.refreshAll(this);
+            FlovaQuickActionsWidgetProvider.refreshAll(this);
+            FlovaQuickActionsFixedProvider.refreshAll(this, FlovaQuickActions3x2WidgetProvider.class, R.layout.widget_quick_actions_3x2);
+            FlovaQuickActionsFixedProvider.refreshAll(this, FlovaQuickActions4x2WidgetProvider.class, R.layout.widget_quick_actions_4x2);
+        } catch (Exception e) {
+            Log.w(TAG, "Widget refresh failed: " + e.getMessage());
+        }
     }
 
     private final class FlovaSystemUIBridge {

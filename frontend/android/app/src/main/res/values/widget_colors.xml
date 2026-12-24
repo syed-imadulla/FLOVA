@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget colors, light theme. Dark values live in values-night/.
+     Accent is haldi, the gold of the mic on FLOVA's voice screen, with dark brown on top of it. -->
+<resources>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_tile">#F2F2F4</color>
+    <color name="widget_text">#111113</color>
+    <color name="widget_text_secondary">#7A7A7F</color>
+    <color name="widget_accent">#F2B32B</color>
+    <color name="widget_accent_deep">#FDF0D2</color>
+    <color name="widget_pill_text">#3A3A3C</color>
+    <color name="widget_on_accent">#3B2A06</color>
+    <color name="widget_on_accent_secondary">#B33B2A06</color>
+    <color name="widget_ripple">#14000000</color>
+    <color name="widget_accent_ink">#A8730A</color>
+</resources>

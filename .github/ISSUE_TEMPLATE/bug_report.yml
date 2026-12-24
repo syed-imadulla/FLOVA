@@ -56,5 +56,5 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: OS, browser/Android version, Node/Python version, or app release tag (e.g., v2.9.0).
+      description: OS, browser/Android version, Node/Python version, or app release tag (e.g., v2.10.0).
       placeholder: "e.g., Ubuntu 24.04 / Node 22 / Android 14"
