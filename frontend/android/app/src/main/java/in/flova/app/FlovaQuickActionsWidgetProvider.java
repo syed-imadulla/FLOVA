@@ -3,6 +3,7 @@ package in.flova.app;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -15,13 +16,19 @@ import android.widget.RemoteViews;
 import java.util.Map;
 
 /**
- * Native Android AppWidgetProvider for the Extended Quick-Actions widget.
- * Supports:
- * - Default 2x2 footprint (2 columns x 2 rows)
- * - Expanded 4x2 footprint (4 columns x 2 rows)
+ * Quick actions widget: 2x2 icon grid, 3x2 big Voice tile with three rows, 4x2 four tiles in a row.
  * Deep links to Voice, Add, Receipt, and History.
  */
 public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
+
+    /** Redraw every placed copy. Called when the app opens, so widgets recover after the app was stopped. */
+    static void refreshAll(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, FlovaQuickActionsWidgetProvider.class));
+        for (int id : ids) {
+            updateWidget(context, manager, id);
+        }
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -38,26 +45,29 @@ public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
 
     private static void updateWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
         RemoteViews views2x2 = createQuickActionViews(context, R.layout.widget_extended_quick_actions);
+        RemoteViews views3x2 = createQuickActionViews(context, R.layout.widget_quick_actions_3x2);
         RemoteViews views4x2 = createQuickActionViews(context, R.layout.widget_quick_actions_4x2);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Android 12+ responsive RemoteViews layout mapping
+            // Android 12+: the launcher picks the largest layout that fits as the widget is resized.
+            // 2x2 is about 148dp wide, 3x2 about 240dp, 4x2 about 330dp.
             Map<SizeF, RemoteViews> viewMapping = new ArrayMap<>();
             viewMapping.put(new SizeF(110f, 110f), views2x2);
-            viewMapping.put(new SizeF(230f, 110f), views4x2);
-            RemoteViews responsiveViews = new RemoteViews(viewMapping);
-            appWidgetManager.updateAppWidget(appWidgetId, responsiveViews);
+            viewMapping.put(new SizeF(200f, 110f), views3x2);
+            viewMapping.put(new SizeF(300f, 110f), views4x2);
+            appWidgetManager.updateAppWidget(appWidgetId, new RemoteViews(viewMapping));
         } else {
-            // Android < 12 size-aware fallback using widget options
+            // Older Android: choose from the current width.
             Bundle options = appWidgetManager.getAppWidgetOptions(appWidgetId);
             int minWidth = options != null ? options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) : 0;
-            RemoteViews views = (minWidth >= 220) ? views4x2 : views2x2;
+            RemoteViews views = minWidth >= 300 ? views4x2 : (minWidth >= 200 ? views3x2 : views2x2);
             appWidgetManager.updateAppWidget(appWidgetId, views);
         }
     }
 
-    private static RemoteViews createQuickActionViews(Context context, int layoutId) {
+    static RemoteViews createQuickActionViews(Context context, int layoutId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutId);
+        FlovaWidgetInsets.apply(context, views);
 
         // 1. Voice Action -> in.flova.app://voice?autoRecord=true
         Intent voiceIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://voice?autoRecord=true"));

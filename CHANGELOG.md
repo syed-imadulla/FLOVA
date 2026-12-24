@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-24
+
+### Added
+- **Home screen widgets, redesigned.** **Speak** (2×2): a big mic button and the word Speak; tap it and FLOVA starts listening. **Quick actions** comes in three sizes: 2×2 (four buttons), 3×2 and 4×2 (a big Speak tile with Add, Receipt and History). They follow your phone's light or dark mode, use FLOVA's haldi gold only on the mic, and on Xiaomi phones sit square with the system widgets with the name "FLOVA" underneath. Each size shows a real picture in the widget list.
+
+### Fixed
+- **Tapping a widget when FLOVA is closed opens the right screen.** It used to land on Home; now Speak opens the voice screen and Add, Receipt and History open theirs.
+
+### Docs
+- The README, User Manual, Tester Guide and website mention the widgets.
+
 ## [2.9.0] - 2026-12-22
 
 ### Changed

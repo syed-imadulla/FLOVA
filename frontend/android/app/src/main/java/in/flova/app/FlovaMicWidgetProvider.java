@@ -3,16 +3,26 @@ package in.flova.app;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.RemoteViews;
 
 /**
- * Native Android AppWidgetProvider for the 1:2 Compact Voice Microphone widget.
+ * Speak widget (2x2): the whole card opens voice capture.
  * Deep links directly to in.flova.app://voice?autoRecord=true.
  */
 public class FlovaMicWidgetProvider extends AppWidgetProvider {
+
+    /** Redraw every placed copy. Called when the app opens, so widgets recover after the app was stopped. */
+    static void refreshAll(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, FlovaMicWidgetProvider.class));
+        for (int id : ids) {
+            updateWidget(context, manager, id);
+        }
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -38,6 +48,7 @@ public class FlovaMicWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_compact_mic_root, pendingIntent);
         views.setOnClickPendingIntent(R.id.btn_widget_mic_action, pendingIntent);
 
+        FlovaWidgetInsets.apply(context, views);
         appWidgetManager.updateAppWidget(appWidgetId, views);
     }
 }

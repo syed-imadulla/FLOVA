@@ -4,4 +4,6 @@
     <string name="title_activity_main">FLOVA</string>
     <string name="package_name">in.flova.app</string>
     <string name="custom_url_scheme">in.flova.app</string>
+    <string name="widget_speak_description">Say what you spent</string>
+    <string name="widget_quick_actions_description">Voice, add, receipt and history</string>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget colors, dark theme. -->
+<resources>
+    <color name="widget_surface">#1C1C1E</color>
+    <color name="widget_tile">#2C2C2E</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_text_secondary">#8E8E93</color>
+    <color name="widget_accent">#F5BC3A</color>
+    <color name="widget_accent_deep">#3A2C12</color>
+    <color name="widget_pill_text">#E5E5EA</color>
+    <color name="widget_on_accent">#3B2A06</color>
+    <color name="widget_on_accent_secondary">#B33B2A06</color>
+    <color name="widget_ripple">#24FFFFFF</color>
+    <color name="widget_accent_ink">#F5BC3A</color>
+</resources>
