@@ -34,6 +34,12 @@ const HERO_SLOTS: HeroSlot[] = [
     specTopLeft: "Wallet + Bank Baseline",
     specSubLeft: "Integer paise, zero bank login",
   },
+  {
+    label: "Widgets",
+    screen: "widgets",
+    specTopLeft: "Home Screen Widgets",
+    specSubLeft: "Tap Speak without opening the app",
+  },
 ];
 
 export const FlovaHero: React.FC = () => {

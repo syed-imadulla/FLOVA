@@ -1,6 +1,6 @@
 import React from "react";
 
-export type PhoneScreenMode = "voice" | "home" | "bills" | "checkin";
+export type PhoneScreenMode = "voice" | "home" | "bills" | "checkin" | "widgets";
 
 interface PhoneAppPreviewProps {
   mode: PhoneScreenMode;
@@ -25,6 +25,7 @@ const Mic: React.FC<{ className?: string; strokeWidth?: number }> = ({ className
 export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact = false }) => {
   const dark = mode === "voice" || mode === "bills";
   const greenTop = dark || mode === "home";
+  const homeScreen = mode === "widgets";
   return (
     <div
       className={`relative flex flex-col rounded-[2.2rem] border-[8px] border-[#1F1A14] bg-canvas text-ink font-body shadow-[0_24px_60px_rgba(31,26,20,0.20)] overflow-hidden select-none shrink-0 ${
@@ -34,7 +35,13 @@ export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact 
       {/* Status bar takes the colour of the screen top, like the app */}
       <div
         className={`relative z-10 px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[10px] font-semibold shrink-0 ${
-          dark ? "bg-[#0E6E5D] text-white" : greenTop ? "bg-brand-700 text-white" : "bg-canvas text-ink-muted"
+          homeScreen
+            ? "bg-[#F1E9DB] text-ink"
+            : dark
+              ? "bg-[#0E6E5D] text-white"
+              : greenTop
+                ? "bg-brand-700 text-white"
+                : "bg-canvas text-ink-muted"
         }`}
       >
         <span className="tabular-nums">9:41</span>
@@ -48,6 +55,7 @@ export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact 
         {mode === "home" && <HomeScreenMock />}
         {mode === "bills" && <BillsScreenMock />}
         {mode === "checkin" && <CheckinScreenMock />}
+        {mode === "widgets" && <WidgetsScreenMock />}
       </div>
 
       {/* Floating pill nav (mirrors AppLayout.tsx: Home, Activity, centre mic, Insights, More) */}
@@ -318,6 +326,122 @@ const CheckinScreenMock: React.FC = () => (
         <Mic className="w-5 h-5" />
       </div>
       <div className="text-[8.5px] text-ink-muted">Listening…</div>
+    </div>
+  </div>
+);
+
+/* Android home screen with FLOVA's widgets, drawn to the same spec as the real ones
+   (light theme: surface #FFFFFF, tiles #F2F2F4, haldi only on the mic). Corners nest:
+   card 16px = 8px padding + 8px tile. */
+const W = {
+  surface: "bg-white shadow-[0_4px_14px_rgba(31,26,20,0.08)]",
+  tile: "bg-[#F2F2F4]",
+  accent: "bg-[#F2B32B]",
+  deep: "bg-[#FDF0D2]",
+};
+
+const Icon: React.FC<{ d: string; className?: string }> = ({ d, className = "w-3.5 h-3.5" }) => (
+  <svg className={className} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+  </svg>
+);
+const PLUS = "M12 5v14M5 12h14";
+const SCAN = "M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M9 9h6v6H9z";
+const HISTORY = "M3 12a9 9 0 103-6.7L3 8M3 3v5h5M12 7v5l3 2";
+
+const WidgetLabel: React.FC = () => <div className="mt-1 text-center text-[8px] font-medium text-[#3D352B]">FLOVA</div>;
+
+const MicCircle: React.FC<{ size: string; icon: string }> = ({ size, icon }) => (
+  <span className={`flex items-center justify-center rounded-full ${W.accent} text-[#3B2A06] ${size}`}>
+    <Mic className={icon} strokeWidth={2.4} />
+  </span>
+);
+
+const WidgetsScreenMock: React.FC = () => (
+  <div className="flex h-full flex-col bg-[radial-gradient(130%_80%_at_25%_0%,#F1E9DB_0%,#E8DDCB_55%,#DDD0BA_100%)] px-3 pt-3 pb-3 text-[#111113]">
+    {/* Clock, like a home screen */}
+    <div className="px-1">
+      <div className="font-display text-[34px] font-light leading-none tabular-nums">9:41</div>
+      <div className="mt-1 text-[9.5px] text-[#5E554A]">Wed, 24 Dec</div>
+    </div>
+
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      {/* Speak (2x2) */}
+      <div>
+        <div className={`flex aspect-square flex-col rounded-[16px] ${W.surface} p-2.5`}>
+          <div className="flex flex-1 justify-end">
+            <MicCircle size="h-[30px] w-[30px]" icon="w-[15px] h-[15px]" />
+          </div>
+          <div className="font-display text-[17px] font-semibold leading-none">Speak</div>
+          <div className="mt-1 text-[7.5px] leading-[10px] text-[#7A7A7F]">Tap and say what you spent</div>
+        </div>
+        <WidgetLabel />
+      </div>
+
+      {/* Quick actions (2x2) */}
+      <div>
+        <div className={`grid aspect-square grid-cols-2 gap-[5px] rounded-[16px] ${W.surface} p-2`}>
+          <span className={`flex items-center justify-center rounded-[8px] ${W.accent} text-[#3B2A06]`}>
+            <Mic className="w-4 h-4" strokeWidth={2.4} />
+          </span>
+          <span className={`flex items-center justify-center rounded-[8px] ${W.deep} text-[#A8730A]`}>
+            <Icon d={PLUS} className="w-4 h-4" />
+          </span>
+          <span className={`flex items-center justify-center rounded-[8px] ${W.tile}`}>
+            <Icon d={SCAN} className="w-4 h-4" />
+          </span>
+          <span className={`flex items-center justify-center rounded-[8px] ${W.tile}`}>
+            <Icon d={HISTORY} className="w-4 h-4" />
+          </span>
+        </div>
+        <WidgetLabel />
+      </div>
+    </div>
+
+    {/* Quick actions (4x2) */}
+    <div className="mt-3">
+      <div className={`flex h-[96px] gap-[5px] rounded-[16px] ${W.surface} p-2`}>
+        <div className={`flex flex-1 flex-col rounded-[8px] ${W.tile} p-2`}>
+          <div className="flex flex-1 justify-end">
+            <MicCircle size="h-[24px] w-[24px]" icon="w-3 h-3" />
+          </div>
+          <div className="font-display text-[15px] font-semibold leading-none">Speak</div>
+          <div className="mt-1 text-[7px] text-[#7A7A7F]">Say what you spent</div>
+        </div>
+        <div className="flex flex-1 flex-col gap-[5px]">
+          <div className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] ${W.tile}`}>
+            <Icon d={PLUS} className="w-3.5 h-3.5 text-[#A8730A]" />
+            <span className="text-[7.5px] font-semibold">Add</span>
+          </div>
+          <div className="flex flex-1 gap-[5px]">
+            <div className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] ${W.tile}`}>
+              <Icon d={SCAN} className="w-3 h-3" />
+              <span className="text-[7px] font-semibold">Receipt</span>
+            </div>
+            <div className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[8px] ${W.tile}`}>
+              <Icon d={HISTORY} className="w-3 h-3" />
+              <span className="text-[7px] font-semibold">History</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <WidgetLabel />
+    </div>
+
+    {/* Page dots and dock */}
+    <div className="mt-auto">
+      <div className="mb-2.5 flex justify-center gap-1.5" aria-hidden="true">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#1F1A14]/25" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#1F1A14]/70" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#1F1A14]/25" />
+      </div>
+      <div className="grid grid-cols-4 gap-3 px-2" aria-hidden="true">
+        {["M3 5h18v12H8l-5 4V5z", "M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z", "M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a4 4 0 100 8 4 4 0 000-8z", "M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 100 6 3 3 0 000-6z"].map((d) => (
+          <span key={d} className="flex aspect-square items-center justify-center rounded-[12px] border border-[#1F1A14]/20 bg-white/50 text-[#3D352B]">
+            <Icon d={d} className="w-4 h-4" />
+          </span>
+        ))}
+      </div>
     </div>
   </div>
 );
