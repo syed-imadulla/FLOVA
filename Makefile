@@ -135,8 +135,8 @@ backup:
 	@mkdir -p $(ROOT_DIR)/backups
 	@stamp=$$(date +%Y-%m-%d-%H%M); \
 	cd $(BACKEND_DIR) && \
-	supabase db dump --linked -f $(ROOT_DIR)/backups/$$stamp-schema.sql && \
-	supabase db dump --linked --data-only --use-copy -f $(ROOT_DIR)/backups/$$stamp-data.sql && \
+	supabase db dump --remote -f $(ROOT_DIR)/backups/$$stamp-schema.sql && \
+	supabase db dump --remote --data-only --use-copy -f $(ROOT_DIR)/backups/$$stamp-data.sql && \
 	echo "Saved backups/$$stamp-schema.sql and backups/$$stamp-data.sql (keep a copy off this laptop too)"
 
 # Check status and ports of all development services
