@@ -351,8 +351,11 @@ const HISTORY = "M3 12a9 9 0 103-6.7L3 8M3 3v5h5M12 7v5l3 2";
 
 const WidgetLabel: React.FC = () => <div className="mt-1 text-center text-[8px] font-medium text-[#3D352B]">FLOVA</div>;
 
+/** The widgets' raised gold mic: light falling on a dome, a thin bright rim and a soft shadow. */
 const MicCircle: React.FC<{ size: string; icon: string }> = ({ size, icon }) => (
-  <span className={`flex items-center justify-center rounded-full ${W.accent} text-[#3B2A06] ${size}`}>
+  <span
+    className={`flex items-center justify-center rounded-full bg-[linear-gradient(180deg,#FAD06A_0%,#F2B32B_50%,#D99A12_100%)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35),0_3px_8px_rgba(31,26,20,0.14)] text-[#3B2A06] ${size}`}
+  >
     <Mic className={icon} strokeWidth={2.4} />
   </span>
 );
