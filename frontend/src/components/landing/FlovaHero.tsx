@@ -112,12 +112,28 @@ export const FlovaHero: React.FC = () => {
         </div>
         <div className="text-right">
           <div className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#1F1A14]">₹0 Passwords</div>
-          <div className="text-[11px] sm:text-xs text-[#5E554A] mt-0.5">Deterministic paise math</div>
+          <div className="text-[11px] sm:text-xs text-[#5E554A] mt-0.5">Exact calculations down to the last rupee</div>
         </div>
       </div>
 
       {/* Center Stage: Edge-to-Edge Bold Typeface + Dead-Center Floating Phone Overlapping It */}
-      <div className="relative flex-1 min-h-[min(62svh,520px)] lg:min-h-0 flex items-center justify-center my-2">
+      <div className="relative flex-1 min-h-[min(62svh,520px)] lg:min-h-0 flex flex-col lg:flex-row items-center justify-center my-2">
+        {/* Value proposition: above the phone on small screens, beside it on desktop */}
+        <div className="relative z-20 mt-4 lg:mt-0 max-w-md text-center lg:text-left lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:left-[max(0px,calc((100%-80rem)/2))] lg:max-w-[min(28vw,360px)]">
+          <p className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-[1.08] text-[#1F1A14]">
+            Every rupee has a story. FLOVA remembers.
+          </p>
+          <p className="mt-2.5 text-sm sm:text-base text-[#5E554A] leading-relaxed">
+            Say your day in your own language. FLOVA keeps customer money apart and shows what you can really spend today.
+          </p>
+          <a
+            href="#install"
+            className="flova-btn-motion mt-4 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0B5D4F] text-white font-bold text-sm shadow-lg hover:bg-[#08483D] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] focus-visible:ring-offset-2"
+          >
+            Get the Android app
+          </a>
+        </div>
+
         {/* 1. Scale 1 bold typeface, edge-to-edge */}
         <h1
           aria-label="FLOVA — Every rupee has a story"

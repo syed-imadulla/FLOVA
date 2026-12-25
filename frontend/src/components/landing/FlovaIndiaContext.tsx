@@ -9,6 +9,8 @@ interface MetricItem {
   label: string;
   subtext: string;
   source: string;
+  /** FLOVA's own promise, not a study: shown without the "Source:" prefix. */
+  selfCited?: boolean;
 }
 
 const METRICS: MetricItem[] = [
@@ -33,8 +35,9 @@ const METRICS: MetricItem[] = [
     decimals: 0,
     prefix: "₹",
     label: "Bank Passwords or UPI PINs",
-    subtext: "Zero banking data scraping; private client-side security",
-    source: "FLOVA Core Privacy Principle",
+    subtext: "We never read your bank data. Your financial details stay strictly on your phone.",
+    source: "Guaranteed by FLOVA's privacy-first architecture",
+    selfCited: true,
   },
 ];
 
@@ -77,7 +80,7 @@ const MetricCard: React.FC<{ item: MetricItem; delayMs: number }> = ({ item, del
           </div>
         </div>
         <div className="mt-4 pt-3 border-t border-[#EADFCB] text-[11px] text-[#766C5E] font-medium">
-          Source: {item.source}
+          {item.selfCited ? item.source : `Source: ${item.source}`}
         </div>
       </div>
     </Reveal>
@@ -122,7 +125,7 @@ export const FlovaIndiaContext: React.FC = () => {
           {[...ROW_1, ...ROW_1].map((p, i) => (
             <div
               key={`${p.label}-${i}`}
-              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#FBF6EC] border border-[#EADFCB] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#FBF6EC] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#0B5D4F]" aria-hidden="true" />
               <span className="font-bold">{p.label}</span>
@@ -134,7 +137,7 @@ export const FlovaIndiaContext: React.FC = () => {
           {[...ROW_2, ...ROW_2].map((p, i) => (
             <div
               key={`${p.label}-${i}`}
-              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#E3F1EC] border border-[#CDE6DD] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
+              className="mx-1.5 px-4 py-2.5 rounded-xl bg-[#E3F1EC] flex items-center gap-2 text-xs text-[#1F1A14] shrink-0"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#0B5D4F]" aria-hidden="true" />
               <span className="font-bold">{p.label}</span>

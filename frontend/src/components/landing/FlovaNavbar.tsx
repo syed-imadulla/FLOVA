@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 const LINKS = [
   { id: "features", label: "Features" },
   { id: "how-it-works", label: "How it works" },
-  { id: "reality", label: "Reality" },
+  { id: "reality", label: "Why FLOVA" },
   { id: "clarity", label: "Clarity" },
   { id: "stories", label: "Stories" },
   { id: "install", label: "Download" },

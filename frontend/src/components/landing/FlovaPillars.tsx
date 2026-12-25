@@ -24,7 +24,7 @@ const PILLARS = [
     title: "Keep Customer Money Out of Your Daily Budget",
     description:
       "When a customer's advance, parts money or cash you collect for a company sits in the same pocket as your own earnings, it is easy to spend money that isn't yours. FLOVA keeps it separate so the day you pay it back never catches you short.",
-    detail: "Segregated as custodial funds in memory and Postgres.",
+    detail: "Always kept separate, protected, and ready when you need to pay it back.",
     accent: "bg-haldi-50 border-haldi-200 text-haldi-900",
     icon: (
       <svg className="w-6 h-6 text-haldi-800" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden="true">
@@ -98,7 +98,7 @@ export const FlovaPillars: React.FC = () => {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           {/* Top: Always-visible header inside pinned stage */}
           <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10">
-            <span className="text-xs font-bold text-brand-200 block mb-1.5">
+            <span className="text-xs font-bold text-brand-100 block mb-1.5">
               The FLOVA difference
             </span>
             <MaskReveal

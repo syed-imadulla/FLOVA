@@ -14,9 +14,9 @@ const STEPS: Array<{
     step: "01",
     screen: "checkin",
     title: "Check In Actual Cash",
-    tagline: "10-second reality check",
+    tagline: "10-second check-in",
     description:
-      "Enter what you actually have in your physical wallet and verified bank account. FLOVA anchors all calculations in verifiable, ground-truth cash—never assumptions.",
+      "Enter what you have in your wallet and bank account. FLOVA bases every calculation on real money, not guesswork.",
     details: [
       "Separates your money from customer money",
       "Verifies starting baseline for the week",
@@ -26,7 +26,7 @@ const STEPS: Array<{
   {
     step: "02",
     screen: "voice",
-    title: "Tell Me Your Day & Set Bills by Voice",
+    title: "Log Daily Expenses and Bills by Voice",
     tagline: "Voice, UPI share, or scan",
     description:
       "Speak your whole day in one go (\"Earned 1500 from a repair job, parts 400, lunch 80\") or set up repeating bills (\"Rent 3000 every month on the 5th\") in English, Hindi, Kannada, Tamil or Telugu.",
@@ -40,7 +40,7 @@ const STEPS: Array<{
     step: "03",
     screen: "home",
     title: "See Day-by-Day Runway",
-    tagline: "Deterministic horizon",
+    tagline: "Daily cash forecast",
     description:
       "Answer the only question that matters: 'Will my available cash last until payout day?' See daily projected closing balances, protected EMI dates, and shortfall warnings.",
     details: [
@@ -136,18 +136,27 @@ export const FlovaHowItWorks: React.FC = () => {
                         <p className="mt-1 text-xs sm:text-sm text-[#3D352B] leading-relaxed">
                           {s.description}
                         </p>
-                        {isSelected && (
-                          <ul className="flova-panel-enter mt-2.5 space-y-1 pt-2.5 border-t border-[#F5EEE0]">
+                        {/* Always rendered so the space is reserved: every step has the
+                            same three one-line details, so the column keeps one total
+                            height and only animates which card is open. */}
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                            isSelected ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                          }`}
+                          aria-hidden={!isSelected}
+                        >
+                          <ul className="overflow-hidden min-h-0">
+                            <li className="mt-2.5 border-t border-[#F5EEE0]" aria-hidden="true" />
                             {s.details.map((d, i) => (
-                              <li key={i} className="text-xs text-[#0B5D4F] flex items-center gap-2 font-medium">
+                              <li key={i} className={`${i === 0 ? "mt-2.5" : "mt-1"} text-xs text-[#0B5D4F] flex items-center gap-2 font-medium`}>
                                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
                                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
-                                <span>{d}</span>
+                                <span className="truncate">{d}</span>
                               </li>
                             ))}
                           </ul>
-                        )}
+                        </div>
                       </div>
                     </div>
                   </button>
