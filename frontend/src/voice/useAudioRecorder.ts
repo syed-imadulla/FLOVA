@@ -9,6 +9,7 @@
 // =====================================================================
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { haptic } from "../native/haptics";
 
 export type RecorderStatus =
   | "idle"
@@ -131,6 +132,7 @@ export function useAudioRecorder(): AudioRecorderResult {
   const stopRecording = useCallback(() => {
     clearTimer();
     if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+      haptic("end");
       try {
         mediaRecorderRef.current.stop();
       } catch {
@@ -204,6 +206,7 @@ export function useAudioRecorder(): AudioRecorderResult {
 
       recorder.start(250); // collect chunks every 250ms
       startTimeRef.current = Date.now();
+      haptic("start");
       setStatus("recording");
 
       // Start duration countdown/timer

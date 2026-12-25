@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raised gold mic for the Speak tile in the 3x2 and 4x2 widgets: the Speak widget's button at a
+     40dp face, drawn in a 52dp box (soft radial shadow 2dp low, face 2dp above the box centre).
+     No ripple here: the whole tile is the button and already ripples. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="2dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%"
+                android:centerX="0.5"
+                android:centerY="0.5"
+                android:startColor="@color/widget_mic_shadow_near"
+                android:centerColor="@color/widget_mic_shadow_mid"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:right="6dp" android:top="4dp" android:bottom="8dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/widget_mic_face_top"
+                android:centerColor="@color/widget_accent"
+                android:endColor="@color/widget_mic_face_bottom" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:right="6dp" android:top="4dp" android:bottom="8dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="@color/widget_mic_rim" />
+        </shape>
+    </item>
+</layer-list>

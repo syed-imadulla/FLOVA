@@ -15,6 +15,8 @@ import { AndroidBackButton } from "./native/AndroidBackButton";
 import { AppUrlListener } from "./native/AppUrlListener";
 import { ReminderListener } from "./native/ReminderListener";
 import { APP_START_PATH, IS_NATIVE_APP } from "./native/platform";
+import { reportError } from "./services/errorReporter";
+import { CookieNotice } from "./components/CookieNotice";
 import { Splash } from "./ui/kit";
 
 // Lazy-loaded secondary, public, and feature routes to keep the initial Home/Login bundle lean.
@@ -26,6 +28,8 @@ const NotFoundScreen = lazy(() =>
 );
 const PrivacyScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.PrivacyScreen })));
 const TermsScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.TermsScreen })));
+const CookiePolicyScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.CookiePolicyScreen })));
+const DeleteAccountScreen = lazy(() => import("./screens/LegalScreen").then((m) => ({ default: m.DeleteAccountScreen })));
 const SignupPage = lazy(() =>
   import("./pages/auth/SignupPage").then((m) => ({ default: m.SignupPage }))
 );
@@ -107,30 +111,34 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   static getDerivedStateFromError() {
     return { hasError: true };
   }
+  componentDidCatch(error: Error) {
+    void reportError("render", error);
+  }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#0B0F17] text-white px-6">
-          <div className="max-w-sm w-full rounded-2xl border border-white/10 bg-[#121826] p-6 text-center space-y-3">
-            <h1 className="text-base font-semibold">Screen could not load</h1>
-            <p className="text-sm text-white/70">
-              Check your internet connection and reload to open this screen.
-            </p>
-            <div className="flex gap-2 justify-center pt-1">
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-black text-sm font-medium"
-              >
-                Reload
-              </button>
-              <a
-                href="/app"
-                className="px-4 py-2 rounded-xl border border-white/15 text-sm text-white/85"
-              >
-                Go Home
-              </a>
+        <div className="flova-app min-h-[calc(100dvh-var(--sat))] bg-canvas text-ink font-body flex items-center justify-center px-5 pb-[var(--sab)]">
+          <div className="w-full max-w-[400px] text-center">
+            <div className="mx-auto w-[88px] h-[88px] rounded-full bg-terra-50 flex items-center justify-center font-display text-[40px] font-extrabold text-terra-700" aria-hidden="true">
+              !
             </div>
+            <h1 className="mt-5 font-display text-[28px] font-extrabold leading-tight">This screen hit a problem</h1>
+            <p className="mt-2 text-[16px] leading-[1.5] text-ink-muted">
+              Your money records are safe. We have noted the problem so it can be fixed. Try again, or go back home.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-6 w-full min-h-[52px] rounded-[18px] bg-brand-700 text-white text-[16px] font-semibold"
+            >
+              Try again
+            </button>
+            <a
+              href={IS_NATIVE_APP ? "/app" : "/"}
+              className="mt-2 w-full min-h-[44px] inline-flex items-center justify-center text-[15px] font-semibold text-brand-700"
+            >
+              Go home
+            </a>
           </div>
         </div>
       );
@@ -154,6 +162,7 @@ export default function App() {
       <AdaptiveStatusBar />
       <AppUrlListener />
       <ReminderListener />
+      {!IS_NATIVE_APP && <CookieNotice />}
       <AuthProvider>
         <ProfileProvider>
           <DataVersionProvider>
@@ -168,6 +177,8 @@ export default function App() {
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/privacy" element={<PrivacyScreen />} />
                 <Route path="/terms" element={<TermsScreen />} />
+                <Route path="/cookies" element={<CookiePolicyScreen />} />
+                <Route path="/delete-account" element={<DeleteAccountScreen />} />
 
                 {!IS_NATIVE_APP && <Route path="*" element={<WebsiteFallback />} />}
 

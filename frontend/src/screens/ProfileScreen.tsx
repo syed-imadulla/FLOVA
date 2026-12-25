@@ -18,11 +18,12 @@ import {
   saveReminderPrefs,
 } from "../notifications/reminderScheduler";
 import { signOut } from "../services/auth";
-import { deleteMyAccount, downloadMyData } from "../services/privacy";
+import { deleteMyAccount, downloadMyData, downloadMyTransactionsCsv } from "../services/privacy";
 import { understandWork } from "../services/workUnderstanding";
 import { WORK_PROFILES, type IncomeVariability, type PayoutPattern, type WorkProfile } from "../types/contracts";
 import { Button, Card, MoneyInput, Notice, Screen, Skeleton, cx } from "../ui/kit";
 import { IconLogout, IconMic } from "../ui/icons";
+import { haptic, hapticsEnabled, setHapticsEnabled } from "../native/haptics";
 
 export function ProfileScreen() {
   const navigate = useNavigate();
@@ -282,6 +283,7 @@ export function ProfileScreen() {
         <IconMic size={18} /> Answer these by voice
       </button>
       {IS_NATIVE_APP ? <RemindersCard /> : null}
+      {IS_NATIVE_APP ? <TouchFeedbackCard /> : null}
       <YourData onSignedOut={() => navigate("/login", { replace: true })} />
 
       <button
@@ -498,9 +500,49 @@ function RemindersCard() {
   );
 }
 
+/** Light vibration on taps, saves and the mic. Follows the phone's own touch feedback setting too. */
+function TouchFeedbackCard() {
+  const [on, setOn] = useState(hapticsEnabled);
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <ProfileHeading en="Touch feedback" />
+          <p className="text-[12px] text-ink-muted">A soft tap when you press, save or speak</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label="Touch feedback"
+          data-haptic="none"
+          onClick={() => {
+            const next = !on;
+            setHapticsEnabled(next);
+            setOn(next);
+            if (next) haptic("toggleOn");
+          }}
+          className={cx(
+            "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors",
+            on ? "bg-brand-700" : "bg-line"
+          )}
+        >
+          <span
+            className={cx(
+              "inline-block h-5 w-5 transform rounded-full bg-white transition-transform",
+              on ? "translate-x-6" : "translate-x-1"
+            )}
+          />
+        </button>
+      </div>
+    </Card>
+  );
+}
+
 /** Download a copy of everything, or delete the account for good (DPDP Act rights). */
 function YourData({ onSignedOut }: { onSignedOut: () => void }) {
   const [downloading, setDownloading] = useState(false);
+  const [downloadingCsv, setDownloadingCsv] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -516,6 +558,19 @@ function YourData({ onSignedOut }: { onSignedOut: () => void }) {
       setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not download. Try again." });
     } finally {
       setDownloading(false);
+    }
+  }
+
+  async function downloadCsv() {
+    setNote(null);
+    setDownloadingCsv(true);
+    try {
+      await downloadMyTransactionsCsv();
+      setNote({ tone: "success", text: "Your spreadsheet is ready." });
+    } catch (e) {
+      setNote({ tone: "danger", text: e instanceof Error ? e.message : "Could not download. Try again." });
+    } finally {
+      setDownloadingCsv(false);
     }
   }
 
@@ -535,7 +590,8 @@ function YourData({ onSignedOut }: { onSignedOut: () => void }) {
     <Card className="p-4 space-y-3">
       <ProfileHeading en="Your data" />
       <p className="text-[14px] leading-[1.45] text-ink-muted">
-        Your money records belong to you. Download a copy any time, or delete everything. Read our{" "}
+        Your money records belong to you and are saved to your account, so a new phone gets them back when you
+        sign in. Keep your own copy any time, or delete everything. Read our{" "}
         <Link to="/privacy" className="font-semibold text-brand-700 underline">Privacy Policy</Link> and{" "}
         <Link to="/terms" className="font-semibold text-brand-700 underline">Terms</Link>.
       </p>
@@ -545,7 +601,15 @@ function YourData({ onSignedOut }: { onSignedOut: () => void }) {
         disabled={downloading}
         className="w-full min-h-[48px] rounded-[16px] bg-brand-50 border-[1.5px] border-brand-700/25 text-[15px] font-semibold text-brand-800 disabled:opacity-60"
       >
-        {downloading ? "Preparing your file…" : "Download my data"}
+        {downloading ? "Preparing your file…" : "Download full backup (JSON)"}
+      </button>
+      <button
+        type="button"
+        onClick={downloadCsv}
+        disabled={downloadingCsv}
+        className="w-full min-h-[48px] rounded-[16px] bg-white border-[1.5px] border-line text-[15px] font-semibold text-ink disabled:opacity-60"
+      >
+        {downloadingCsv ? "Preparing your spreadsheet…" : "Download entries as a spreadsheet (CSV)"}
       </button>
       {!confirming ? (
         <button

@@ -1,10 +1,12 @@
 // Activity — every income, expense, check-in and expected payout, newest first.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ActivityRow } from "../app/ActivityRow";
 import { paiseToInput } from "../app/moneyText";
 import { TransactionForm, type TxSubmit } from "../app/TransactionForm";
 import { useActivity } from "../app/useActivity";
+import { UndoableDeletes } from "../app/undoDelete";
+import { haptic } from "../native/haptics";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
 import { deleteTransaction, updateTransaction } from "../services/data";
@@ -25,7 +27,44 @@ export function ActivityScreen() {
   const [filter, setFilter] = useState<Filter>("all");
   const [flash] = useState<string | null>(() => (location.state as { flash?: string } | null)?.flash ?? null);
   const [editing, setEditing] = useState<ActivityItem | null>(null);
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => new Set());
+  const [undoItem, setUndoItem] = useState<ActivityItem | null>(null);
+  const [deleteErr, setDeleteErr] = useState<string | null>(null);
   const today = todayLocalISO();
+
+  // Deleting waits a few seconds so "Undo" can bring the entry back (see app/undoDelete.ts).
+  const deletesRef = useRef<UndoableDeletes<ActivityItem> | null>(null);
+  if (!deletesRef.current) {
+    deletesRef.current = new UndoableDeletes<ActivityItem>(
+      (hidden, latest) => {
+        setHiddenIds(hidden);
+        setUndoItem((prev) => latest ?? (prev && hidden.has(prev.id) ? prev : null));
+        if (!latest) bump();
+      },
+      () => setDeleteErr("Could not delete that entry, so it is back in your list. Check your internet and try again.")
+    );
+  }
+  useEffect(() => {
+    const deletes = deletesRef.current!;
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void deletes.flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      void deletes.flush();
+    };
+  }, []);
+
+  function scheduleDelete(item: ActivityItem, receiptPath: string | null) {
+    setDeleteErr(null);
+    setEditing(null);
+    haptic("heavy");
+    deletesRef.current!.schedule(item, async () => {
+      await deleteTransaction(item.id);
+      if (receiptPath) await deleteReceiptObjectQuietly(receiptPath);
+    });
+  }
 
   // Drop the one-time "saved" message from history so back/refresh doesn't show it again.
   useEffect(() => {
@@ -35,12 +74,13 @@ export function ActivityScreen() {
 
   const filteredItems = useMemo(() => {
     return (items ?? []).filter((it) => {
+      if (hiddenIds.has(it.id)) return false;
       // Balance check-ins are snapshots, not money moving: they stay out of the list.
       if (it.kind === "checkin") return false;
       if (filter === "all") return true;
       return (it.kind === "transaction" || it.kind === "payout_receipt") && it.type === filter;
     });
-  }, [items, filter]);
+  }, [items, filter, hiddenIds]);
 
   const groups = useMemo(() => {
     const map = new Map<string, ActivityItem[]>();
@@ -82,6 +122,7 @@ export function ActivityScreen() {
     >
       {flash ? <Notice tone="success">{flash}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
+      {deleteErr ? <Notice tone="danger">{deleteErr}</Notice> : null}
 
       <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
         {(
@@ -182,17 +223,41 @@ export function ActivityScreen() {
               setEditing(null);
               bump();
             }}
+            onDelete={(receiptPath) => scheduleDelete(editing, receiptPath)}
           />
         ) : null}
       </Sheet>
+
+      {undoItem ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[452px] bottom-[calc(96px+var(--sab))] md:bottom-6 animate-sheetUp"
+        >
+          <div className="flex items-center gap-3 rounded-[18px] bg-ink text-white pl-4 pr-2 py-2 shadow-pill">
+            <p className="flex-1 min-w-0 truncate text-[14.5px]">
+              Deleted <b className="tabular-nums">{formatINR(undoItem.amountPaise ?? 0)}</b>
+              {undoItem.title ? <span className="text-white/70"> · {undoItem.title}</span> : null}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (deletesRef.current!.undo(undoItem.id)) haptic("success");
+              }}
+              className="min-h-[44px] px-4 rounded-xl text-[15px] font-bold text-haldi-300 hover:bg-white/10"
+            >
+              Undo
+            </button>
+          </div>
+        </div>
+      ) : null}
     </Screen>
   );
 }
 
-function EditBody({ item, onDone }: { item: ActivityItem; onDone: () => void }) {
+function EditBody({ item, onDone, onDelete }: { item: ActivityItem; onDone: () => void; onDelete: (receiptPath: string | null) => void }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
   const [receiptPath, setReceiptPath] = useState<string | null>(item.receiptPath ?? null);
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [receiptBusy, setReceiptBusy] = useState(false);
@@ -254,18 +319,9 @@ function EditBody({ item, onDone }: { item: ActivityItem; onDone: () => void }) 
     }
   }
 
-  async function remove() {
+  function remove() {
     setDeleting(true);
-    setErr(null);
-    try {
-      const oldPath = receiptPath;
-      await deleteTransaction(item.id);
-      if (oldPath) await deleteReceiptObjectQuietly(oldPath);
-      onDone();
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not delete");
-      setDeleting(false);
-    }
+    onDelete(receiptPath);
   }
 
   return (
@@ -347,15 +403,21 @@ function EditBody({ item, onDone }: { item: ActivityItem; onDone: () => void }) 
         submitLabel="Save changes"
         onSubmit={save}
       />
-      {err ? <Notice tone="danger">{err}</Notice> : null}
       {confirmDelete ? (
+        <div className="space-y-2">
+        <p className="text-[14px] leading-[1.45] text-ink-muted px-1">
+          Delete <b className="text-ink tabular-nums">{formatINR(item.amountPaise ?? 0)}</b>
+          {item.title ? <> · {item.title}</> : null}? Your balance and today&apos;s limit update straight away.
+          You can undo for a few seconds.
+        </p>
         <div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={() => setConfirmDelete(false)} disabled={deleting}>
             Keep it
           </Button>
-          <Button variant="danger" onClick={remove} loading={deleting}>
-            Delete for good
+          <Button variant="danger" onClick={remove} loading={deleting} data-haptic="none">
+            Delete
           </Button>
+        </div>
         </div>
       ) : (
         <Button variant="danger" icon={<IconTrash size={18} />} onClick={() => setConfirmDelete(true)}>

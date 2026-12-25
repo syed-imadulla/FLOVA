@@ -728,5 +728,25 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// ---------- complete export + private crash reports ----------
+{
+  await as(A, `insert into public.app_errors (kind, message, route, platform) values ('render', 'Cannot read x of undefined', '/activity', 'android')`);
+  ok((await as(A, `select count(*)::int c from public.app_errors`)).rows[0].c === 1, "app_errors: a person can save a crash report");
+  ok((await as(B, `select count(*)::int c from public.app_errors`)).rows[0].c === 0, "app_errors: another person cannot read it");
+  await asError(B, `insert into public.app_errors (user_id, kind, message) values ('${A}', 'error', 'x')`, "app_errors: cannot write a report for someone else");
+  await asError(A, `insert into public.app_errors (kind, message) values ('error', '${"x".repeat(501)}')`, "app_errors: message capped at 500 characters");
+  await asError(A, `insert into public.app_errors (kind, message) values ('weird', 'x')`, "app_errors: unknown kind rejected");
+  for (let i = 0; i < 40; i++) await as(A, `insert into public.app_errors (kind, message) values ('error', 'loop ${i}')`);
+  const capped = (await as(A, `select count(*)::int c from public.app_errors`)).rows[0].c;
+  ok(capped === 30, `app_errors: at most 30 per hour (got ${capped})`);
+  await expectError(`set role anon; insert into public.app_errors (kind, message) values ('error', 'x')`, "app_errors: anon cannot write");
+  await db.exec(`reset role;`);
+  const exp = (await as(A, `select public.export_my_data() d`)).rows[0].d;
+  ok(["invoices", "invoice_items", "invoice_settlements", "wish_goals", "wish_contributions", "wish_withdrawals", "app_errors"].every((k) => Array.isArray(exp[k])),
+    "export: includes invoices, wish goals and crash reports");
+  ok(exp.app_errors.length === 30 && exp.format === 2, "export: crash reports are in the person's own download");
+  await db.exec(`reset role;`);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -4,6 +4,7 @@ import React, { useEffect, useId } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { resolveBackNavigation } from "../app/navigation";
 import { IconBack, IconClose, IconInfo, IconAlert, IconCheckCircle } from "./icons";
+import { haptic } from "../native/haptics";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -349,6 +350,10 @@ export function Notice({ tone = "info", title, children, action }: { tone?: "inf
     danger: { box: "bg-terra-50 border-terra-100 text-terra-950", icon: <IconAlert size={18} className="text-terra-600" /> },
     success: { box: "bg-brand-50 border-brand-100 text-brand-900", icon: <IconCheckCircle size={18} className="text-brand-700" /> },
   }[tone];
+  // A problem shown to the person gets a short "no" buzz, once, when it appears.
+  React.useEffect(() => {
+    if (tone === "danger") haptic("error");
+  }, [tone]);
   return (
     <div role={tone === "danger" ? "alert" : "status"} className={cx("rounded-[18px] border-[1.5px] p-3.5 flex gap-3", map.box)}>
       <div className="pt-0.5 shrink-0">{map.icon}</div>

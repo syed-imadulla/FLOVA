@@ -27,24 +27,31 @@
             android:clickable="true"
             android:contentDescription="Speak, say what you spent"
             android:focusable="true"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="12dp">
 
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:clipChildren="false">
 
+                <!-- 52dp box = 40dp raised face + its soft shadow; negative margins keep the face
+                     where the flat circle was, the shadow falls into the tile padding. -->
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:layout_gravity="top|start"
-                    android:background="@drawable/widget_circle_mic_bg">
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginTop="-4dp"
+                    android:background="@drawable/widget_mic_button_small">
 
                     <ImageView
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:layout_gravity="center"
+                        android:layout_marginBottom="1dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_widget_mic"
                         android:tint="@color/widget_on_accent" />

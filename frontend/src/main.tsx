@@ -15,9 +15,15 @@ import "./styles.css";
 import { initSocialLogin } from "./services/socialAuth";
 import { IS_NATIVE_APP } from "./native/platform";
 import { initFitViewport } from "./native/fitViewport";
+import { installTapHaptics } from "./native/haptics";
+import { installErrorReporting } from "./services/errorReporter";
 
 // Android app: lay screens out at one design width and scale to the phone, so every phone looks alike.
 if (IS_NATIVE_APP) initFitViewport();
+// Android app: a light system tick on every tap (Profile → Touch feedback turns it off).
+if (IS_NATIVE_APP) installTapHaptics();
+// Private crash reports (signed-in people only; see services/errorReporter.ts).
+installErrorReporting();
 
 // FLOVA is no longer a web app: remove any service worker and cache left by an older visit.
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {

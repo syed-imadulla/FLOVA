@@ -39,6 +39,60 @@ export async function downloadMyData(): Promise<void> {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+type TxRow = {
+  transaction_date?: string; type?: string; amount?: string | number; category?: string; description?: string | null;
+  expense_type?: string | null; inflow_category?: string | null; payment_method?: string | null; ownership?: string; source?: string;
+};
+
+function csvCell(v: unknown): string {
+  let s = v === null || v === undefined ? "" : String(v);
+  // A cell starting with = + - @ would run as a formula in Excel or Sheets; prefix it so it stays text.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Every income and expense as a spreadsheet (opens in Excel, Google Sheets or WPS), oldest first. */
+export function transactionsToCsv(rows: TxRow[]): string {
+  const header = ["Date", "Type", "Amount (Rs)", "Category", "Note", "Living or work", "Income kind", "Paid by", "Whose money", "Added by"];
+  const sorted = [...rows].sort((a, b) => String(a.transaction_date ?? "").localeCompare(String(b.transaction_date ?? "")));
+  const lines = sorted.map((r) =>
+    [
+      r.transaction_date,
+      r.type === "income" ? "Money in" : r.type === "expense" ? "Money out" : r.type,
+      r.amount === undefined || r.amount === null ? "" : Number(r.amount).toFixed(2),
+      r.category,
+      r.description,
+      r.expense_type,
+      r.inflow_category,
+      r.payment_method,
+      r.ownership === "not_mine" ? "Someone else's" : "Mine",
+      r.source,
+    ].map(csvCell).join(",")
+  );
+  // BOM so Excel reads ₹ and Indian-language notes correctly.
+  return "\uFEFF" + [header.join(","), ...lines].join("\r\n") + "\r\n";
+}
+
+/** Saves a spreadsheet of all entries: a file download on the web, the share sheet in the app. */
+export async function downloadMyTransactionsCsv(): Promise<void> {
+  const data = (await fetchMyData()) as { transactions?: TxRow[] };
+  const csv = transactionsToCsv(data.transactions ?? []);
+  const name = `flova-entries-${new Date().toISOString().slice(0, 10)}.csv`;
+  const bridge = (window as { FlovaSystemUI?: NativeShare }).FlovaSystemUI;
+  if (IS_NATIVE_APP && bridge?.shareFile) {
+    if (!bridge.shareFile(name, "text/csv", csv)) throw new Error("Could not save the file. Try again.");
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** Removes the person's receipt photos, then their account and every row that belongs to it. */
 export async function deleteMyAccount(): Promise<void> {
   const { data: auth } = await supabase.auth.getUser();

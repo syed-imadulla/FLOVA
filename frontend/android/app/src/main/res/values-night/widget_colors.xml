@@ -10,6 +10,12 @@
     <color name="widget_pill_text">#E5E5EA</color>
     <color name="widget_on_accent">#3B2A06</color>
     <color name="widget_on_accent_secondary">#B33B2A06</color>
-    <color name="widget_ripple">#24FFFFFF</color>
+    <color name="widget_ripple">#33FFFFFF</color>
     <color name="widget_accent_ink">#F5BC3A</color>
+    <!-- Raised mic button (Speak 2x2): light-to-deep gold face, soft drop shadow, thin top rim. -->
+    <color name="widget_mic_face_top">#FAD06A</color>
+    <color name="widget_mic_face_bottom">#E0A21F</color>
+    <color name="widget_mic_shadow_near">#2EF5BC3A</color>
+    <color name="widget_mic_shadow_mid">#14F5BC3A</color>
+    <color name="widget_mic_rim">#4DFFFFFF</color>
 </resources>

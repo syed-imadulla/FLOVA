@@ -7,7 +7,7 @@
 
 .PHONY: all help dev frontend stt backend supabase tunnel dev-status stop \
         install install-frontend install-stt install-backend \
-        test test-frontend test-backend test-stt build lint clean
+        test test-frontend test-backend test-stt build lint clean backup
 
 # Default shell
 SHELL := /bin/bash
@@ -75,6 +75,7 @@ help:
 	@echo -e "  $(CLR_MAGENTA)make test-backend$(CLR_RESET)   Run database schema RLS and demo seed tests"
 	@echo -e "  $(CLR_MAGENTA)make test-stt$(CLR_RESET)       Run Python IndicConformer and engine unit tests"
 	@echo -e "  $(CLR_MAGENTA)make build$(CLR_RESET)          Compile production frontend bundle (tsc + vite build)"
+	@echo -e "  $(CLR_MAGENTA)make backup$(CLR_RESET)         Save a dated copy of the production database to backups/"
 	@echo -e "  $(CLR_MAGENTA)make lint$(CLR_RESET)           Run TypeScript type checking across frontend"
 	@echo ""
 	@echo -e "$(CLR_BOLD)Maintenance Targets:$(CLR_RESET)"
@@ -127,6 +128,16 @@ supabase:
 		echo "  To use local Supabase, install the Supabase CLI:"; \
 		echo "  See https://supabase.com/docs/guides/cli"; \
 	fi
+
+# Back up the production database (schema + data) into backups/ (git-ignored). Needs the
+# Supabase CLI linked to the project; set SUPABASE_DB_PASSWORD to skip the password prompt.
+backup:
+	@mkdir -p $(ROOT_DIR)/backups
+	@stamp=$$(date +%Y-%m-%d-%H%M); \
+	cd $(BACKEND_DIR) && \
+	supabase db dump --remote -f $(ROOT_DIR)/backups/$$stamp-schema.sql && \
+	supabase db dump --remote --data-only --use-copy -f $(ROOT_DIR)/backups/$$stamp-data.sql && \
+	echo "Saved backups/$$stamp-schema.sql and backups/$$stamp-data.sql (keep a copy off this laptop too)"
 
 # Check status and ports of all development services
 dev-status:
