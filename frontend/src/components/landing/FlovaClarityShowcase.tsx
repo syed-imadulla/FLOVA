@@ -40,7 +40,7 @@ export const FlovaClarityShowcase: React.FC = () => {
             className="text-2xl sm:text-3xl lg:text-[2rem] font-black text-[#1F1A14] tracking-tight leading-tight"
           />
           <p className="mt-2 text-sm sm:text-base text-[#3D352B]">
-            See how FLOVA handles the subtle financial edge cases that trip up mechanics, plumbers, tailors, drivers and freelancers every week.
+            See how FLOVA prevents the everyday money traps that catch mechanics, plumbers, tailors, drivers, and freelancers every week.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4 lg:mt-5" role="tablist" aria-label="Financial traps prevented by FLOVA">
@@ -74,7 +74,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                   <div className="flex items-start justify-between flex-wrap gap-3">
                     <div>
                       <span className="text-xs font-bold text-haldi-800 block mb-0.5">
-                        ₹2,000 cash in pocket — ₹1,500 is a customer&apos;s money
+                        Scenario: ₹2,000 in pocket (₹1,500 belongs to a customer)
                       </span>
                       <h3 className="text-xl lg:text-2xl font-black text-[#1F1A14]">
                         Never Spend a Customer&apos;s Money by Mistake
@@ -112,7 +112,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                       </div>
                       <div className="text-xl font-black text-brand-950 font-mono tabular-nums">Available: ₹500</div>
                       <p className="text-xs text-brand-800 mt-2">
-                        ₹1,500 is ringfenced as <strong>Not Yours</strong>. Your runway only spends the true ₹500.
+                        ₹1,500 is set aside for the customer. Your available balance shows only your actual ₹500.
                       </p>
                     </div>
                   </div>

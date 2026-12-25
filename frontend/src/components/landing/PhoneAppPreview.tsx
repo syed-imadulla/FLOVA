@@ -276,7 +276,7 @@ const BillsScreenMock: React.FC = () => (
         </div>
         <span className="font-display text-[13px] font-extrabold tabular-nums text-ink">₹5,000</span>
       </div>
-      <div className="mt-2 rounded-[14px] bg-brand-700 py-2 text-center font-display text-[11.5px] font-bold text-white">✓ Yes, save</div>
+      <div className="mt-2 rounded-[14px] bg-brand-700 py-2 text-center font-display text-[11.5px] font-bold text-white">Yes, save</div>
       <div className="mt-1 text-center text-[8.5px] text-ink-muted">Or tap the mic and say &ldquo;yes, save&rdquo;</div>
     </div>
   </div>
@@ -321,7 +321,7 @@ const CheckinScreenMock: React.FC = () => (
     </div>
 
     <div className="flex flex-col items-center gap-1.5">
-      <div className="w-full rounded-[14px] bg-brand-700 py-2 text-center font-display text-[11.5px] font-bold text-white">✓ Yes, save</div>
+      <div className="w-full rounded-[14px] bg-brand-700 py-2 text-center font-display text-[11.5px] font-bold text-white">Yes, save</div>
       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-haldi-500 text-ink shadow-[0_0_0_6px_rgba(242,183,5,0.25)]">
         <Mic className="w-5 h-5" />
       </div>
