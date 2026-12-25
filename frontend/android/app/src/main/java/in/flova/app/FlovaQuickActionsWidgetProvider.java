@@ -73,6 +73,7 @@ public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
         Intent voiceIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://voice?autoRecord=true"));
         voiceIntent.setPackage(context.getPackageName());
         voiceIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        voiceIntent.putExtra(MainActivity.EXTRA_WIDGET_TAP, true);
         PendingIntent voicePending = PendingIntent.getActivity(
             context, 2001, voiceIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
@@ -82,6 +83,7 @@ public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
         Intent addIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://add"));
         addIntent.setPackage(context.getPackageName());
         addIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        addIntent.putExtra(MainActivity.EXTRA_WIDGET_TAP, true);
         PendingIntent addPending = PendingIntent.getActivity(
             context, 2002, addIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
@@ -91,6 +93,7 @@ public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
         Intent receiptIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://catch"));
         receiptIntent.setPackage(context.getPackageName());
         receiptIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        receiptIntent.putExtra(MainActivity.EXTRA_WIDGET_TAP, true);
         PendingIntent receiptPending = PendingIntent.getActivity(
             context, 2003, receiptIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
@@ -100,6 +103,7 @@ public class FlovaQuickActionsWidgetProvider extends AppWidgetProvider {
         Intent historyIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://activity"));
         historyIntent.setPackage(context.getPackageName());
         historyIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        historyIntent.putExtra(MainActivity.EXTRA_WIDGET_TAP, true);
         PendingIntent historyPending = PendingIntent.getActivity(
             context, 2004, historyIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );

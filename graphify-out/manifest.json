@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/MainActivity.java": {
-    "mtime": 1798213158.8004296,
-    "seen": 1798213285.1284537,
-    "ast_hash": "7fe039820b14fee7ca0fb5faef1b1514",
+    "mtime": 1798213650.8617766,
+    "seen": 1798213924.5750608,
+    "ast_hash": "bdc4a3c51d638e4509f2d658e0b26aca",
     "semantic_hash": ""
   },
   "frontend/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
@@ -2568,15 +2568,15 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaMicWidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129850.8144321,
-    "ast_hash": "8e1507b1fe159a0a9170322caecfcb9a",
+    "mtime": 1798213642.3836644,
+    "seen": 1798213924.5746481,
+    "ast_hash": "f28ab025f2937bd336fcc6c0c7faaa55",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaQuickActionsWidgetProvider.java": {
-    "mtime": 1798128519.1903358,
-    "seen": 1798129850.814446,
-    "ast_hash": "566b4a31868ff22f821e0a30dbe90b9b",
+    "mtime": 1798213642.3838406,
+    "seen": 1798213924.5748212,
+    "ast_hash": "ef4628b48b8c6afeae95337aae6cf172",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaSharePlugin.java": {
@@ -4584,9 +4584,9 @@
     "semantic_hash": ""
   },
   "frontend/src/native/haptics.ts": {
-    "mtime": 1798212486.550463,
-    "seen": 1798213285.1329331,
-    "ast_hash": "97b154e8e00f77a966440d4d94a11238",
+    "mtime": 1798213650.8671637,
+    "seen": 1798213924.5800827,
+    "ast_hash": "addfbbb82d7104d4a0bc1317888a79a3",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/errorReporter.test.ts": {

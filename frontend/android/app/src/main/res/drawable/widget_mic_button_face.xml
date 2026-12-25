@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raised gold mic button for the Speak widget, drawn in a 64dp box. RemoteViews cannot use
+     elevation, so the shadow is a soft radial fade (dark in light mode, a faint gold glow in dark
+     mode) set 3dp low; the 48dp face sits on top with light falling from above. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="3dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="50%"
+                android:centerX="0.5"
+                android:centerY="0.5"
+                android:startColor="@color/widget_mic_shadow_near"
+                android:centerColor="@color/widget_mic_shadow_near"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <!-- face: lighter gold at the top, deeper at the bottom, like light on a dome -->
+    <item android:left="8dp" android:right="8dp" android:top="5dp" android:bottom="11dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:type="linear"
+                android:startColor="@color/widget_mic_face_top"
+                android:centerColor="@color/widget_accent"
+                android:endColor="@color/widget_mic_face_bottom" />
+        </shape>
+    </item>
+    <!-- thin bright rim on the face edge -->
+    <item android:left="8dp" android:right="8dp" android:top="5dp" android:bottom="11dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="@color/widget_mic_rim" />
+        </shape>
+    </item>
+</layer-list>

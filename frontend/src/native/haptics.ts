@@ -3,7 +3,7 @@
 // FLOVA's feedback off in Profile. The website never vibrates.
 import { IS_NATIVE_APP } from "./platform";
 
-export type HapticKind = "tap" | "select" | "toggleOn" | "toggleOff" | "success" | "error" | "start" | "end" | "heavy";
+export type HapticKind = "tap" | "select" | "toggleOn" | "toggleOff" | "success" | "error" | "start" | "end" | "heavy" | "press";
 
 const PREF_KEY = "flova.haptics";
 const MIN_GAP_MS = 35;

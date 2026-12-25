@@ -17,25 +17,34 @@
         android:clipToOutline="true"
         android:contentDescription="Speak to add a spend"
         android:focusable="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Not clipped: the mic's shadow may fall into the empty space right of "Speak". -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:clipChildren="false">
 
+            <!-- 64dp box = 48dp gold face + room for its soft shadow. The negative margins put the
+                 face where the old flat circle was; the shadow may spill into the padding. -->
             <FrameLayout
                 android:id="@+id/btn_widget_mic_action"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:layout_gravity="top|end"
-                android:background="@drawable/widget_circle_mic_bg">
+                android:layout_marginTop="-5dp"
+                android:layout_marginEnd="-8dp"
+                android:background="@drawable/widget_mic_button">
 
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"
+                    android:layout_marginBottom="6dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_mic"
                     android:tint="@color/widget_on_accent" />

@@ -30,11 +30,15 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
     private static final String TAG = "MainActivity";
+    /** Set on every home screen widget tap, so the app answers with the "du-duk" press feel. */
+    static final String EXTRA_WIDGET_TAP = "in.flova.app.WIDGET_TAP";
+    private long lastWidgetPressAt = 0L;
     private static final long MAX_IMAGE_BYTES = 15 * 1024 * 1024L; // 15MB
     private final ExecutorService backgroundExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        pressFeedbackIfFromWidget(getIntent());
         registerPlugin(FlovaSharePlugin.class);
         registerPlugin(FlovaTtsPlugin.class);
         super.onCreate(savedInstanceState);
@@ -89,6 +93,7 @@ public class MainActivity extends BridgeActivity {
             final String k = kind == null ? "" : kind;
             runOnUiThread(() -> {
                 try {
+                    if ("start".equals(k) && System.currentTimeMillis() - lastWidgetPressAt < 2500) return;
                     if (vibrateEffect(k)) return;
                     View view = getBridge() != null ? getBridge().getWebView() : null;
                     if (view == null) view = getWindow().getDecorView();
@@ -128,6 +133,38 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /** Widget tap: play the press feel as early as possible (once per tap). */
+    private void pressFeedbackIfFromWidget(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_WIDGET_TAP, false)) return;
+        intent.removeExtra(EXTRA_WIDGET_TAP); // not again on rotation or when the activity is recreated
+        lastWidgetPressAt = System.currentTimeMillis();
+        try {
+            if (!vibrateEffect("press")) getWindow().getDecorView().performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        } catch (Exception e) {
+            Log.w(TAG, "widget press feedback failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * "Du-duk": a firm first beat and a lighter echo 48 ms later, like pressing a real button and
+     * feeling it settle. Uses the motor's own click primitives where available, a shaped waveform on
+     * motors with strength control, and two timed pulses on simple motors.
+     */
+    static VibrationEffect pressEffect(Vibrator vibrator) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            && vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK)) {
+            return VibrationEffect.startComposition()
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.55f, 48)
+                .compose();
+        }
+        long[] timings = { 0, 14, 48, 9 };
+        if (vibrator.hasAmplitudeControl()) {
+            return VibrationEffect.createWaveform(timings, new int[] { 0, 255, 0, 140 }, -1);
+        }
+        return VibrationEffect.createWaveform(timings, -1);
+    }
+
     /**
      * Plays the phone's own predefined effect (tuned by the maker for its motor) as a touch vibration,
      * so the phone's "touch vibration" strength applies. Returns false where this is not available
@@ -153,6 +190,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private static VibrationEffect effectFor(String kind, Vibrator vibrator) {
+        if ("press".equals(kind) || "start".equals(kind)) return pressEffect(vibrator);
         // Richer two-beat patterns where the motor supports composed primitives (most phones from 2020 on).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             boolean click = vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK);
@@ -168,10 +206,6 @@ public class MainActivity extends BridgeActivity {
                         return VibrationEffect.startComposition()
                             .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f)
                             .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f, 90)
-                            .compose();
-                    case "start":
-                        return VibrationEffect.startComposition()
-                            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f)
                             .compose();
                     case "end":
                         return VibrationEffect.startComposition()
@@ -189,7 +223,6 @@ public class MainActivity extends BridgeActivity {
             case "error":
                 return VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK);
             case "success":
-            case "start":
             case "toggleOn":
                 return VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
             case "select":
@@ -231,6 +264,7 @@ public class MainActivity extends BridgeActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        pressFeedbackIfFromWidget(intent);
         handleSendIntent(intent);
     }
 

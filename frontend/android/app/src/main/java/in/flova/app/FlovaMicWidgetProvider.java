@@ -37,6 +37,7 @@ public class FlovaMicWidgetProvider extends AppWidgetProvider {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("in.flova.app://voice?autoRecord=true"));
         intent.setPackage(context.getPackageName());
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra(MainActivity.EXTRA_WIDGET_TAP, true);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(
             context,

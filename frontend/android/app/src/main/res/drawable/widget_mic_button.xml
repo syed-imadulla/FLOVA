@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pressable version: the ripple is masked to the round face only. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/widget_ripple">
+    <item android:drawable="@drawable/widget_mic_button_face" />
+    <item android:id="@android:id/mask" android:left="8dp" android:right="8dp" android:top="5dp" android:bottom="11dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</ripple>
