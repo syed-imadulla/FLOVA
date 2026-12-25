@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/useSpeechToText.ts": {
-    "mtime": 1796527977.0297983,
-    "seen": 1796741161.315813,
-    "ast_hash": "788e043ddc3da5e7abbb599cf1ebc200",
+    "mtime": 1798214711.2659514,
+    "seen": 1798214854.9313903,
+    "ast_hash": "c8beeb7fcca70443e1a354b217c06697",
     "semantic_hash": ""
   },
   ".planning/phases/10.2-app-ui-shell/10.2-01-SUMMARY.md": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798213069.8528073,
-    "seen": 1798213285.1279933,
+    "mtime": 1798214747.9265084,
+    "seen": 1798214854.9200573,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/MainActivity.java": {
-    "mtime": 1798213650.8617766,
-    "seen": 1798213924.5750608,
-    "ast_hash": "bdc4a3c51d638e4509f2d658e0b26aca",
+    "mtime": 1798214610.70778,
+    "seen": 1798214854.9205089,
+    "ast_hash": "51f7b900a2b033a13c7dacc845bef606",
     "semantic_hash": ""
   },
   "frontend/android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java": {
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798213069.8518074,
-    "seen": 1798213285.1285267,
+    "mtime": 1798214747.9255085,
+    "seen": 1798214854.920581,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -4617,6 +4617,18 @@
     "mtime": 1798213272.0858464,
     "seen": 1798213285.1441462,
     "ast_hash": "46770c1826ef037d685bb716d22ec572",
+    "semantic_hash": ""
+  },
+  "frontend/src/native/systemSounds.ts": {
+    "mtime": 1798214610.720839,
+    "seen": 1798214854.9254258,
+    "ast_hash": "184fba10d22511d9491f92711fe8d3f5",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/earcons.ts": {
+    "mtime": 1798214610.7158391,
+    "seen": 1798214854.931149,
+    "ast_hash": "c81110745ad63d3c4378c37dcbf304a3",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

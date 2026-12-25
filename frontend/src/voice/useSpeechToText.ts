@@ -2,6 +2,8 @@
 // (Chrome / Android / Edge / iOS Safari 14.5+). Gives a live transcript while speaking and works
 // even when the AI Edge Function is unavailable. The transcript is then sent for understanding.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { playEarcon } from "./earcons";
+import { quietSystemSounds } from "../native/systemSounds";
 
 /** App language code → BCP-47 locale used by the recogniser. */
 export const SPEECH_LOCALES: Record<string, string> = {
@@ -65,6 +67,7 @@ export function useSpeechToText() {
     () => () => {
       clearTimer();
       recRef.current?.abort();
+      quietSystemSounds(false, 800);
     },
     []
   );
@@ -91,6 +94,7 @@ export function useSpeechToText() {
       rec.maxAlternatives = 1;
 
       rec.onstart = () => {
+        listening = true;
         setStatus("listening");
         const t0 = Date.now();
         clearTimer();
@@ -153,6 +157,10 @@ export function useSpeechToText() {
         setError(msg);
       };
       rec.onend = () => {
+        // A session replaced by a newer one (start() aborts the old) must not touch the new one.
+        if (recRef.current !== rec) return;
+        if (listening) playEarcon("end");
+        quietSystemSounds(false, 800);
         clearTimer();
         setInterim("");
         recRef.current = null;
@@ -167,9 +175,14 @@ export function useSpeechToText() {
       };
 
       recRef.current = rec;
+      // FLOVA's own sound, and the stock beeps silenced for the session.
+      let listening = false;
+      quietSystemSounds(true);
+      playEarcon("start");
       try {
         rec.start();
       } catch {
+        quietSystemSounds(false);
         setError("Couldn't start the microphone. Please try again.");
         setStatus("error");
       }

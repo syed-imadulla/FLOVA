@@ -1,6 +1,8 @@
 package in.flova.app;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -107,6 +109,24 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        /**
+         * While FLOVA listens, Google's speech service plays its own start/stop beeps on the
+         * notification channel. FLOVA mutes only that channel for the listening session (and plays
+         * its own sounds on the media channel), then restores it. Never touches a channel the person
+         * had already muted. Returns false if the phone does not allow it (the beeps then stay).
+         */
+        @JavascriptInterface
+        public boolean quietSystemSounds(boolean quiet) {
+            try {
+                if (quiet) return muteNotificationSounds();
+                restoreNotificationSounds();
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, "quietSystemSounds failed: " + e.getMessage());
+                return false;
+            }
+        }
+
         /** "Download my data": save a text file the person can keep, via the Android share sheet. */
         @JavascriptInterface
         public boolean shareFile(String fileName, String mimeType, String content) {
@@ -143,9 +163,43 @@ public class MainActivity extends BridgeActivity {
         widgetPressPending = true;
     }
 
+    private static final String AUDIO_PREFS = "flova_audio";
+    private static final String KEY_MUTED_BY_FLOVA = "notification_muted_by_flova";
+
+    private boolean muteNotificationSounds() {
+        AudioManager am = getSystemService(AudioManager.class);
+        if (am == null) return false;
+        if (am.isStreamMute(AudioManager.STREAM_NOTIFICATION)) return true; // already silent by the person's choice
+        // Remember first, so a crash mid-session is undone on the next launch.
+        getSharedPreferences(AUDIO_PREFS, MODE_PRIVATE).edit().putBoolean(KEY_MUTED_BY_FLOVA, true).commit();
+        am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0);
+        return true;
+    }
+
+    /** Undo FLOVA's own mute only (safe to call any time). */
+    private void restoreNotificationSounds() {
+        SharedPreferences prefs = getSharedPreferences(AUDIO_PREFS, MODE_PRIVATE);
+        if (!prefs.getBoolean(KEY_MUTED_BY_FLOVA, false)) return;
+        try {
+            AudioManager am = getSystemService(AudioManager.class);
+            if (am != null) am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0);
+        } catch (Exception e) {
+            Log.w(TAG, "restore notification sounds failed: " + e.getMessage());
+        }
+        prefs.edit().putBoolean(KEY_MUTED_BY_FLOVA, false).apply();
+    }
+
+    @Override
+    public void onPause() {
+        // Leaving the app mid-listening must never leave notifications silent.
+        restoreNotificationSounds();
+        super.onPause();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        restoreNotificationSounds(); // recovers from a crash while listening
         if (!widgetPressPending) return;
         widgetPressPending = false;
         try {
