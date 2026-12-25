@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Touch feedback.** A soft system tick on taps, a click when an entry is saved, a buzz when something goes wrong, and start/stop feedback on the mic. Uses the phone's own effects and follows its touch-vibration setting; Profile → Touch feedback turns it off.
+- **Undo after deleting an entry.** The confirm step shows the amount; after Delete the entry leaves the list and an Undo bar shows for 6 seconds before anything is removed.
+- **Download entries as a spreadsheet (CSV)**, next to the full JSON backup.
+- **Private crash reports** saved to your own account (no outside tracker, personal details stripped, kept 90 days).
+- **Cookie Policy** and **Delete your account** pages; a one-time "no tracking" notice on the website.
+- `make backup` saves a dated copy of the production database.
+
+### Changed
+- "Download my data" now includes invoices, Wish goals and crash reports.
+- Widget cards and the mic circle ripple when pressed; the press colour is a little stronger.
+- The "screen could not load" page matches the app's light design.
+- The 404 page is hidden from search engines.
+
 ## [2.10.0] - 2026-12-24
 
 ### Added

@@ -31,7 +31,8 @@ describe("privacy and consent", () => {
   });
   it("Profile offers download and delete of all data", () => {
     const s = read("../../screens/ProfileScreen.tsx");
-    assert.match(s, /Download my data/);
+    assert.match(s, /Download full backup/);
+    assert.match(s, /spreadsheet \(CSV\)/);
     assert.match(s, /Type DELETE to confirm/);
   });
   it("the APK never ships ad-tracking permissions or the Facebook SDK", () => {

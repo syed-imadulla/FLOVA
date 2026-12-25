@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "../auth/useSession";
 import { IS_NATIVE_APP } from "../native/platform";
@@ -7,6 +8,20 @@ export function NotFoundScreen() {
   const navigate = useNavigate();
   const { session } = useSession();
   const home = session || IS_NATIVE_APP ? "/app" : "/";
+
+  // The website answers every path with the app shell, so tell search engines this one is not a page.
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Page not found · FLOVA";
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => {
+      document.title = prevTitle;
+      meta.remove();
+    };
+  }, []);
 
   return (
     <div className="flova-app min-h-[calc(100dvh-var(--sat))] bg-canvas text-ink font-body flex items-center justify-center px-5 pb-[var(--sab)]">

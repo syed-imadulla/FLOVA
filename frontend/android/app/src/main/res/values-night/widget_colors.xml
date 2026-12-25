@@ -10,6 +10,6 @@
     <color name="widget_pill_text">#E5E5EA</color>
     <color name="widget_on_accent">#3B2A06</color>
     <color name="widget_on_accent_secondary">#B33B2A06</color>
-    <color name="widget_ripple">#24FFFFFF</color>
+    <color name="widget_ripple">#33FFFFFF</color>
     <color name="widget_accent_ink">#F5BC3A</color>
 </resources>

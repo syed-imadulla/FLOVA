@@ -109,9 +109,11 @@ export const FlovaFooter: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-3">
           <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
-          <nav aria-label="Legal" className="flex items-center gap-4">
+          <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link to="/privacy" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Terms of Use</Link>
+            <Link to="/cookies" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Cookie Policy</Link>
+            <Link to="/delete-account" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Delete account</Link>
             <a href={CONTACT_EMAIL ? `mailto:${CONTACT_EMAIL}` : CONTACT_URL} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Contact</a>
           </nav>
           <p className="text-[11px] text-zinc-500 text-center sm:text-right">

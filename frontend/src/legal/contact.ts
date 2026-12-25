@@ -3,4 +3,4 @@
 export const CONTACT_EMAIL = "";
 export const CONTACT_URL = "https://github.com/syed-imadulla/FLOVA/issues";
 export const OPERATOR = "FLOVA (an independent project by Syed Imadulla)";
-export const LEGAL_UPDATED = "13 December 2026";
+export const LEGAL_UPDATED = "25 December 2026";

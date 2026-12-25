@@ -1,6 +1,7 @@
 // Data services (owner: M1). Every call runs as the signed-in user; RLS on the
 // database guarantees users only ever touch their own rows. Inputs are in paise.
 import { supabase, unwrap } from "../lib/supabase";
+import { haptic } from "../native/haptics";
 import { assertPaise, paiseToRupeeString, toPaise, toPaiseOrNull } from "../lib/money";
 import { LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE } from "../lib/limits";
 import { isoTimestampToLocalDate, todayLocalISO } from "../data/dates";
@@ -35,10 +36,12 @@ export async function updateMyProfile(userId: string, patch: ProfileUpdate): Pro
 
 // ---------- balance check-ins ----------
 export async function addCheckin(c: NewBalanceCheckin): Promise<BalanceCheckin> {
-  return unwrap(await supabase.from("balance_checkins").insert({
+  const saved = unwrap<BalanceCheckin>(await supabase.from("balance_checkins").insert({
     cash_amount: money(c.cash), bank_amount: money(c.bank), not_mine_amount: money(c.notMine ?? 0),
     note: c.note ?? null, ...(c.checkedAt ? { checked_at: c.checkedAt } : {}),
   }).select().single(), "Save balance check-in");
+  haptic("success");
+  return saved;
 }
 
 export async function getLatestCheckin(): Promise<BalanceCheckin | null> {
@@ -109,7 +112,9 @@ export async function addTransaction(t: NewTransaction): Promise<Transaction> {
     }
   }
 
-  return unwrap(insertRes, "Save transaction");
+  const saved = unwrap(insertRes, "Save transaction");
+  haptic("success");
+  return saved;
 }
 
 export async function listTransactions(opts: { from?: string; to?: string; limit?: number } = {}): Promise<Transaction[]> {

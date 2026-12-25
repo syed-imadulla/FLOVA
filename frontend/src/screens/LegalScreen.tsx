@@ -39,7 +39,8 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
           {children}
         </div>
         <p className="mt-10 text-[14px] text-ink-muted">
-          <Link to="/privacy" className="underline">Privacy Policy</Link> · <Link to="/terms" className="underline">Terms of Use</Link>
+          <Link to="/privacy" className="underline">Privacy Policy</Link> · <Link to="/terms" className="underline">Terms of Use</Link> ·{" "}
+          <Link to="/cookies" className="underline">Cookie Policy</Link> · <Link to="/delete-account" className="underline">Delete your account</Link>
         </p>
       </div>
     </div>
@@ -61,6 +62,7 @@ export function PrivacyScreen() {
         <li><b>What you tell FLOVA:</b> the income, spending, bills, cash counts, udhaar (and whether its money moved through cash or bank), loans and EMIs (with the loan details you choose to add), moves between your own cash and bank, and wishes you confirm, and your work profile, plus the daily costs FLOVA learns from those entries.</li>
         <li><b>Voice and photos:</b> when you speak or add a bill photo, it is sent to be turned into text. Voice recordings are not kept after that. Bill photos are kept only if you attach them to a record.</li>
         <li><b>Technical:</b> basic logs needed to keep the service safe (for example, limits that stop misuse).</li>
+        <li><b>Crash reports:</b> if a screen in the app breaks, a short report of what failed (the error, the screen, the app version and phone type) is saved to your account so we can fix it. Amounts, notes, emails and phone numbers are removed first. No outside crash-tracking company is used.</li>
       </ul>
       <p>We do <b>not</b> ask for bank logins, UPI PINs, card numbers or Aadhaar. We do not read your SMS, contacts or other apps.</p>
 
@@ -87,21 +89,24 @@ export function PrivacyScreen() {
 
       <H>Cookies</H>
       <p>
-        FLOVA does not use advertising or tracking cookies. It keeps your sign-in and settings on your own device so you stay
-        logged in. That is why there is no cookie banner.
+        FLOVA does not use advertising, analytics or tracking cookies. It keeps your sign-in and settings on your own device so you
+        stay logged in. The website shows a short notice saying so; there is nothing to opt into. Details are in our{" "}
+        <Link to="/cookies" className="font-semibold text-brand-700 underline">Cookie Policy</Link>.
       </p>
 
       <H>How long we keep it</H>
       <p>
-        We keep your records while you have an account. When you delete your account, your records, bill photos and history are
-        deleted straight away. Backups held by our database provider are cleared on their normal cycle.
+        We keep your records while you have an account. Crash reports are kept for 90 days. When you delete your account, your
+        records, bill photos, crash reports and history are deleted straight away. Backups held by our database provider are
+        cleared on their normal cycle. A deleted entry is removed for good once its few-second "Undo" has passed.
       </p>
 
       <H>Your rights</H>
       <ul>
-        <li><b>See and download your data:</b> Profile → Your data → Download my data.</li>
+        <li><b>See and download your data:</b> Profile → Your data → Download full backup, or download your entries as a spreadsheet.</li>
         <li><b>Correct it:</b> edit or delete any entry in the app, or change your profile.</li>
-        <li><b>Delete everything:</b> Profile → Your data → Delete my account.</li>
+        <li><b>Delete everything:</b> Profile → Your data → Delete my account. If you can no longer open the app, see{" "}
+          <Link to="/delete-account" className="font-semibold text-brand-700 underline">Delete your account</Link>.</li>
         <li><b>Withdraw consent</b> at any time by deleting your account.</li>
         <li><b>Complain:</b> contact us below. If you are not satisfied, you can approach the Data Protection Board of India.</li>
       </ul>
@@ -139,6 +144,13 @@ export function TermsScreen() {
         <li>AI can misunderstand speech or photos. Always check a suggested entry before you confirm it.</li>
       </ul>
 
+      <H>Price and payments</H>
+      <p>
+        FLOVA is free. There are no purchases, subscriptions or in-app payments, so no payment details are ever asked for and no
+        payment company or merchant of record is involved. If that ever changes, we will update these terms and show it in the
+        app before anything is charged.
+      </p>
+
       <H>Fair use</H>
       <p>
         Do not misuse FLOVA: no attempts to access other people's data, break security, overload the service, or record unlawful
@@ -167,6 +179,91 @@ export function TermsScreen() {
       <H>Contact</H>
       <p>
         Questions about these terms: <Contact />.
+      </p>
+    </Shell>
+  );
+}
+
+export function CookiePolicyScreen() {
+  return (
+    <Shell title="Cookie Policy">
+      <p>
+        Short version: FLOVA uses <b>no advertising, analytics or tracking cookies</b>, and nothing follows you to other websites.
+        The only things saved in your browser or phone are the ones FLOVA needs to work.
+      </p>
+
+      <H>What is saved on your device</H>
+      <ul>
+        <li><b>Your sign-in</b> (from Supabase, which runs our accounts), so you stay logged in. Removed when you sign out.</li>
+        <li><b>Your settings</b>, such as language, reminders, touch feedback and whether you have seen the website's cookie notice.</li>
+        <li><b>Google sign-in</b>, only if you choose it: Google sets its own cookies on its own sign-in page, under Google's policy.</li>
+      </ul>
+      <p>
+        These are kept in your browser's or app's own storage, not in cookies sent to other companies. They are "strictly
+        necessary": FLOVA cannot keep you signed in without them, so the law does not require asking for consent, and there is no
+        setting to switch them on or off.
+      </p>
+
+      <H>What we do not use</H>
+      <ul>
+        <li>No Google Analytics, Meta Pixel or any other tracker.</li>
+        <li>No advertising cookies and no selling or sharing of browsing data.</li>
+        <li>No fingerprinting or tracking across sites.</li>
+      </ul>
+
+      <H>How to clear them</H>
+      <p>
+        Sign out of FLOVA, or clear this site's data in your browser settings. In the Android app, signing out or clearing the
+        app's storage in phone Settings removes them.
+      </p>
+
+      <H>Changes</H>
+      <p>
+        If FLOVA ever adds anything that is not strictly necessary, we will ask for your consent first and update this page.
+      </p>
+
+      <H>Contact</H>
+      <p>Questions: <Contact />.</p>
+    </Shell>
+  );
+}
+
+export function DeleteAccountScreen() {
+  return (
+    <Shell title="Delete your FLOVA account">
+      <p>You can delete your account and everything in it at any time. It is free and takes effect straight away.</p>
+
+      <H>In the app (fastest)</H>
+      <ul>
+        <li>Open FLOVA and go to <b>More → Profile</b>.</li>
+        <li>Under <b>Your data</b>, tap <b>Download full backup</b> first if you want a copy.</li>
+        <li>Tap <b>Delete my account</b>, type DELETE to confirm, and tap the button.</li>
+      </ul>
+
+      <H>If you can no longer open the app</H>
+      {CONTACT_EMAIL ? (
+        <p>
+          Write to us at <Contact /> from the email address of your FLOVA account and ask for your account to be deleted. Do not
+          include any money details or passwords. We will confirm the request and delete the account within 30 days, usually much
+          sooner.
+        </p>
+      ) : (
+        <p>
+          Open a request at <Contact /> titled "Delete my account". Do not post your email address, money details or passwords
+          there, since that page is public; we will reply with a private way to confirm it is your account, then delete it within
+          30 days, usually much sooner.
+        </p>
+      )}
+
+      <H>What is deleted</H>
+      <ul>
+        <li>Your account, profile and sign-in.</li>
+        <li>Every income, expense, bill, cash count, udhaar, loan, group, invoice and wish entry.</li>
+        <li>Bill photos and crash reports.</li>
+      </ul>
+      <p>
+        Nothing is kept afterwards, except copies in our database provider's own backups, which are cleared on their normal
+        cycle. Deletion cannot be undone.
       </p>
     </Shell>
   );
