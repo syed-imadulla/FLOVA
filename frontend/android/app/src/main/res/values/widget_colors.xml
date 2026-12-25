@@ -16,6 +16,7 @@
     <!-- Raised mic button (Speak 2x2): light-to-deep gold face, soft drop shadow, thin top rim. -->
     <color name="widget_mic_face_top">#FAD06A</color>
     <color name="widget_mic_face_bottom">#D99A12</color>
-    <color name="widget_mic_shadow_near">#38000000</color>
+    <color name="widget_mic_shadow_near">#1F000000</color>
+    <color name="widget_mic_shadow_mid">#0F000000</color>
     <color name="widget_mic_rim">#59FFFFFF</color>
 </resources>

@@ -11,7 +11,7 @@
                 android:centerX="0.5"
                 android:centerY="0.5"
                 android:startColor="@color/widget_mic_shadow_near"
-                android:centerColor="@color/widget_mic_shadow_near"
+                android:centerColor="@color/widget_mic_shadow_mid"
                 android:endColor="#00000000" />
         </shape>
     </item>

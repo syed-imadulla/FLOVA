@@ -44,7 +44,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="6dp"
+                    android:layout_marginBottom="2dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_widget_mic"
                     android:tint="@color/widget_on_accent" />
