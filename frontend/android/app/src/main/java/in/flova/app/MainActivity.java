@@ -30,9 +30,11 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
     private static final String TAG = "MainActivity";
-    /** Set on every home screen widget tap, so the app answers with the "du-duk" press feel. */
+    /** Set on every home screen widget tap, so the app answers with one light press pulse. */
     static final String EXTRA_WIDGET_TAP = "in.flova.app.WIDGET_TAP";
     private long lastWidgetPressAt = 0L;
+    /** A widget tap waiting for the app to be on screen (Android drops vibrations from apps in the background). */
+    private boolean widgetPressPending = false;
     private static final long MAX_IMAGE_BYTES = 15 * 1024 * 1024L; // 15MB
     private final ExecutorService backgroundExecutor = Executors.newSingleThreadExecutor();
 
@@ -133,11 +135,19 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Widget tap: play the press feel as early as possible (once per tap). */
+    /** Widget tap: remember it; the gentle press pulse plays in onResume, once FLOVA is on screen. */
     private void pressFeedbackIfFromWidget(Intent intent) {
         if (intent == null || !intent.getBooleanExtra(EXTRA_WIDGET_TAP, false)) return;
         intent.removeExtra(EXTRA_WIDGET_TAP); // not again on rotation or when the activity is recreated
         lastWidgetPressAt = System.currentTimeMillis();
+        widgetPressPending = true;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!widgetPressPending) return;
+        widgetPressPending = false;
         try {
             if (!vibrateEffect("press")) getWindow().getDecorView().performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         } catch (Exception e) {
@@ -146,23 +156,21 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * "Du-duk": a firm first beat and a lighter echo 48 ms later, like pressing a real button and
-     * feeling it settle. Uses the motor's own click primitives where available, a shaped waveform on
-     * motors with strength control, and two timed pulses on simple motors.
+     * Press: one short, gentle pulse, just enough to feel the tap. Uses the motor's own light click
+     * where available, a soft 20 ms pulse on motors with strength control, and a 22 ms pulse otherwise
+     * (shorter than that and simple motors do not spin up at all).
      */
     static VibrationEffect pressEffect(Vibrator vibrator) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-            && vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_TICK)) {
+            && vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) {
             return VibrationEffect.startComposition()
-                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f)
-                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.55f, 48)
+                .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.6f)
                 .compose();
         }
-        long[] timings = { 0, 14, 48, 9 };
         if (vibrator.hasAmplitudeControl()) {
-            return VibrationEffect.createWaveform(timings, new int[] { 0, 255, 0, 140 }, -1);
+            return VibrationEffect.createOneShot(20, 120);
         }
-        return VibrationEffect.createWaveform(timings, -1);
+        return VibrationEffect.createOneShot(22, VibrationEffect.DEFAULT_AMPLITUDE);
     }
 
     /**
