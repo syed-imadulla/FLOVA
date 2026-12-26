@@ -1,17 +1,17 @@
-# Graph Report - FLOVA  (2026-12-25)
+# Graph Report - FLOVA  (2026-12-26)
 
 ## Corpus Check
-- 705 files · ~624,662 words
+- 706 files · ~625,330 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 61 file(s) not represented in the graph (top: .xml 36, (none) 7, .woff2 6)
 
 ## Summary
-- 5361 nodes · 13971 edges · 308 communities (259 shown, 49 thin omitted)
+- 5363 nodes · 13974 edges · 324 communities (278 shown, 46 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 576 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f99cc2c8`
+- Built from commit: `3a2217e5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,9 +20,9 @@
 - voiceActions.ts
 - VERDICT — pick-f1-irregular-income
 - batchFollowUp.ts
-- frontend/package.json
+- dependencies
 - dev-runner.py
-- mockSupabase.ts
+- CommitmentsScreen.tsx
 - backend/package.json
 - STATEMENTS — The Big Hack 2.0
 - Scenario B: Live Date Browser Checks (Interactive / Manual)
@@ -46,13 +46,13 @@
 - billSetup.ts
 - FLOVA Financial Engine (M3)
 - FlovaPulseLandingPage.tsx
-- learnedEssentials.test.ts
+- toPaise
 - Tests
 - Paise
 - 3. Section 1: Complete Migration Equivalence Matrix
 - Technology Stack
 - Testing Patterns
-- testUtils.ts
+- financialTools.ts
 - kit.tsx
 - Tests
 - 01-01-PLAN.md
@@ -67,7 +67,7 @@
 - v1 Requirements
 - IndicConformerEngine
 - parse_cors_origins
-- csvTransactionClassifier.ts
+- csvStatementParser.ts
 - ref_node_assert
 - test_stt_service.py
 - agents.ts
@@ -79,22 +79,22 @@
 - ProfileScreen.tsx
 - prompt.ts
 - FlovaLandingPage.tsx
-- receiptStorage.ts
-- VoiceScreen
+- CatchScreen.tsx
+- VoiceScreen.tsx
 - feature_request.yml
 - react
 - ExampleInstrumentedTest.java
-- VoiceScreen.tsx
-- CommitmentsScreen.tsx
+- billPayment.ts
+- AddScreen.tsx
 - test_engine.py
-- SignupPage.tsx
+- LoginPage.tsx
 - Tasks
 - 2. Band-by-Band Cadence in Video 2
-- peerDebts.ts
+- MoneyScreen.tsx
 - addTransaction
 - bug_report.yml
 - financialAdvisor.ts
-- smartCaptureReceiptUpi.test.ts
+- mockSupabase.ts
 - MockQueryBuilder
 - FLOVA Hero Section Blueprint: Video 1 Deep Analysis
 - Phase 16 Verification: Complete Receipt & UPI Extraction Pipeline Repair
@@ -104,15 +104,15 @@
 - Phase 7 Verification Report: Financial Data Contracts
 - Phase 8 Verification Report: Secure FLOVA Catch
 - Phase 10 User Acceptance Testing (UAT)
-- FLOVA 2.0 — Phase 7: Implementation Plan (Workstreams 7A–7I)
+- phase3Proactive.test.ts
 - Phase 6 Verification Report: Realistic Demo Data
 - Phase 6: Support Realistic Demo Data - Context & Invariants
 - Phase 9.1 Verification Report
-- engine/index.ts
+- RunwayInput
 - Architecture & Work Breakdown
-- numberGuard.ts
-- udhaarTilesRepayVoice.test.ts
-- LegalScreen.tsx
+- Phase E2 Plan: Follow-up conversations and reply language by voice
+- csvImport.ts
+- csvTransactionClassifier.ts
 - OneRupeeCoin
 - wishIntelligence.ts
 - 1. Architecture & Design Decisions
@@ -120,42 +120,42 @@
 - documentation.yml
 - schemaConformance.test.ts
 - name
-- Transaction
+- useFinancialIntelligence.ts
 - nativeShell.test.ts
 - 1. Requirements & Acceptance Criteria Verification
 - compilerOptions
 - test-db.mjs
 - Anti-gravity task: phone reminders + website Download section fit
-- candidateAdapter.ts
+- engine/index.ts
 - FLOVA 2.0 — Agile Product Backlog
 - parseRupees.test.ts
 - 2. Work Breakdown & Execution Waves
 - todayLocalISO
 - 4. Plan
-- loanSetup.ts
+- devDependencies
 - Phase 17 Verification: AI4Bharat IndicConformer Primary STT Migration
 - Changelog
 - 2. Work Breakdown
 - MockQueryBuilder
 - Key Architectural & Design Decisions
-- fixedDayAndBillPots.test.ts
+- AuthProvider.tsx
 - Step-by-Step Guide for First-Time Contributors
 - seed-demo.mjs
-- weekPattern.ts
+- safeToSpend.ts
 - .transcribe
 - sessionContext.ts
 - Detailed Task Breakdown
 - Tasks
 - FLOVA: Deployment & Operations Guide
 - Key Architectural & Design Decisions
-- 4. Android home screen widgets
+- FLOVA: High-Level Architecture & System Boundaries
 - Phase 19 Context: FLOVA App Icon & Favicon Integration
 - understand-work/index.ts
 - Contributing to FLOVA
 - 2. Database Schema & Entities
 - FLOVA: Speech-to-Text & Conversational Voice Architecture
 - with
-- Codebase Structure
+- resolveFinancialQuery
 - phase22jVoiceCheckin.test.ts
 - FLOVA: Deterministic Financial Engine & Invariants
 - FLOVA: Security, Authentication & Database RLS Architecture
@@ -169,7 +169,7 @@
 - FLOVA Production Readiness Audit Report
 - FLOVA: Adaptive Safety Buffer & Runway Engine
 - FLOVA: Environment Variables & Secrets Reference
-- extractionAdapter.ts
+- 2. Findings Grouped by Severity
 - main.py
 - FLOVA Production Readiness Fix Log
 - Technical Decisions & Architecture
@@ -181,7 +181,7 @@
 - useWish.ts
 - FLOVA Android Implementation Report
 - FLOVA | COMPLETE PROJECT PROGRESS AUDIT & HANDOFF REPORT
-- monthSummary.ts
+- reminderPlan.ts
 - android.content.Context
 - 3.3 Worked Numerical Examples (Integer Paise & INR)
 - vercel.json
@@ -209,43 +209,43 @@
 - 3. Component-by-Component Recovery Procedures
 - FLOVA: Production Rollout Checklist & Deployment Guide
 - FLOVA 2.0 — Multi-Agent Intelligence & Voice Architecture
-- useVoiceRecorder.ts
+- Voice Capture Integration
 - FlovaShareStore
 - FLOVA 2.0 — Target Technical Architecture Specification
 - FLOVA Phase 3.1: Google Play Launch-Readiness Audit Report
 - 3. Architecture Decisions
 - MainActivity
-- listActivityTimeline
+- Tasks
 - FlovaTtsPlugin.java
 - FLOVA 2.0 — Production Release, Database Migration & Reliability Strategy
 - 2. Epic-by-Epic Feature Status Matrix
-- voiceActionText.ts
+- frontend/package.json
 - FLOVA 2.0 — Master Delivery Roadmap & Sprint 1 Technical Specification
 - FLOVA | PHASE 1 FINAL COMPLETION REPORT
-- safetyAndNextWeek.test.ts
+- socialAuth.ts
 - Phase 1: Auth Flow Summary
 - auth.ts
 - Phase 1: Core Financial Correctness, Navigation and Account Management Verification Report
 - useAudioRecorder.ts
 - test-rate-limit.mjs
-- Requirements: FLOVA (M1 Backend & Database)
+- v1 Requirements
 - FLOVA 2.0 — Phase 7: Azure Cost Assessment
 - FLOVA 2.0 — Sprint 1 Test Matrix & Verification Protocols
 - FLOVA | PHASE 2 INTERIM COMPLETION & VERIFICATION REPORT
 - UndoableDeletes
 - Verification Results
 - FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)
-- errorReporter.ts
+- nativeShell.test.ts
 - Implementation Decisions
 - phase23FitAndPrivacy.test.ts
 - FLOVA 2.0 — Sprint 1 Implementation Plan
 - FLOVA 2.0 — Agile Sprint Plan
 - Tasks
 - extract-receipt/index.ts
-- sharePlugin.ts
+- AppLayout.tsx
 - Phase E3 Plan: Voice commands that work in any language, and a mic that keeps listening for "confirm" or "discard"
 - slowWeekCommand.ts
-- wish.ts
+- weekPattern.ts
 - contact_links
 - PULL_REQUEST_TEMPLATE.md
 - on
@@ -258,46 +258,63 @@
 - FLOVA reel: three storylines (pick one)
 - Phase 18 Context: Final Project Consolidation, Documentation & Main Branch Release
 - Tasks
-- voiceMessages.ts
+- SignupPage.tsx
 - steps
 - extractTransaction.ts
-- ravi.test.ts
+- processRunwayFeed
 - scripts
 - 5. Tasks (in this order)
 - GroupsScreen.tsx
+- parseOptionalRupees
 - [2.10.0] - 2026-12-24
-- onAuthChange
+- Implementation Decisions
 - ref_node_url
 - edge-smoke.mjs
-- Plan 10-01: Financial Activity, Money Overview & Deterministic Insights
+- External Integrations
 - Plan: udhaar due dates by voice, and a spend number that protects bills and udhaar
 - ci-security-scan.mjs
 - Phase 8 Plan 01 Summary: Secure FLOVA Catch (Receipt Extraction)
-- dates.test.ts
-- Phase 7 Plan 01 Summary: Financial Data Contracts & Timeline Helpers
+- Locked Architectural Decisions (From Discussion)
+- weekChartModel.ts
 - Phase 10.2 Plan 01: Summary
 - Technical Decisions & Architecture
 - [2.4.0] - 2026-12-09
 - FLOVA 2.0 — Phase 7: Risk Register & Cost Governance
-- UtteranceProgressListener
+- FLOVA 2.0: connecting what people say to the numbers on Home
 - FLOVA (Udaan 2.0)
-- Plan 06-01: Realistic Demo Data Seeding & Isolation
+- Implementation Tasks
 - _stt_key
-- Key Accomplishments
+- Plan 09-01: Secure Voice Transcription and Financial Intent Integration
 - useSpeechToText.ts
 - Implementation Tasks
 - Phase 7 UAT: Financial Data Contracts & Timeline Helpers
+- FLOVA — M1 Edge Function Integration Contract (Owner: M3 / AI Engine)
 - data.ts
+- 10. Recommended Fixes
 - SCRIPT.md
+- 7. Deployment Readiness
+- vite.config.ts
 - CDPClient
 - [1.0.0] - 2026-11-24
 - FinancialExtractionDTO
+- scripts
+- csvStatementImport.test.ts
 - Phase 6 Plan 01 Summary: Realistic Demo Data Seeding & Isolation
+- FlovaSharePluginInterface
 - [2.8.0] - 2026-12-12
+- Phase 5: Payout Synchronization Hardening & Idempotency Verification Report
 - Phase 6 UAT: Realistic Demo Data Seeding & Isolation
-- [2.8.2] - 2026-12-13
-- [2.6.0] - 2026-12-10
+- Phase 9 User Acceptance Testing (UAT) Report: Voice Transcription & Intent Integration
+- Phase 9 Verification Report: Secure Voice Transcription & Intent Integration
 - Publishing checklist (Google Play and the website)
+- Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release
+- 4. Next steps
+- 9. Critical Issues (P0 / P1 / P2)
+- @capacitor/cli
+- overrides
+- Phase 9.1 Context: Multilingual Voice Support & Language-Specific Financial Extraction
+- Phase 10 Verification Report
+- [Unreleased]
 - ttsConfig.ts
 - Plan 08-01: Secure FLOVA Catch (Receipt Extraction)
 - 2. Locked Implementation Decisions
@@ -315,49 +332,49 @@
 10. `routeResult()` - 66 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `5.2 Speech-to-Text Fallback & Mock Transcription Guard` --references--> `test_transcribe_missing_model_returns_503()`  [INFERRED]
-  docs/production-readiness-fix-log.md → ai-engine/tests/test_stt_service.py
-- `Speech Recognition: Truthful Uncertainty & Missing Model Handling` --references--> `test_transcribe_missing_model_returns_503()`  [INFERRED]
-  docs/production-readiness-fix-log.md → ai-engine/tests/test_stt_service.py
-- `Key Implementation Details` --references--> `seedDemoUser()`  [INFERRED]
-  .planning/phases/06-demo-data/06-01-SUMMARY.md → backend/scripts/seed-demo.mjs
-- `User Acceptance Criteria & Results` --references--> `seedDemoUser()`  [INFERRED]
-  .planning/phases/06-demo-data/06-UAT.md → backend/scripts/seed-demo.mjs
-- `Workstreams & Exact Files` --references--> `sanitizeVoiceExtraction()`  [INFERRED]
-  .planning/phases/PHASE7-IMPLEMENTATION-PLAN.md → backend/supabase/functions/process-voice/intentSchema.ts
+- `Technical Audit & Safety Bounds` --references--> `addTransaction()`  [INFERRED]
+  .planning/phases/05-payout-synchronization-hardening/05-VERIFICATION.md → frontend/src/services/data.ts
+- `Fragile Areas` --references--> `loadRunwayInput()`  [INFERRED]
+  .planning/codebase/CONCERNS.md → frontend/src/services/data.ts
+- `3. Build Financial Activity Screen (`/activity`)` --references--> `listActivityTimeline()`  [INFERRED]
+  .planning/phases/10-activity-money-overview/10-01-PLAN.md → frontend/src/services/data.ts
+- `6. Automated Verification & Regression Testing` --references--> `listActivityTimeline()`  [INFERRED]
+  .planning/phases/10-activity-money-overview/10-01-PLAN.md → frontend/src/services/data.ts
+- `2. Timeline Item Distinction & Expected Payouts` --references--> `listActivityTimeline()`  [INFERRED]
+  .planning/phases/10-activity-money-overview/10-CONTEXT.md → frontend/src/services/data.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (308 total, 49 thin omitted)
+## Communities (324 total, 46 thin omitted)
 
 ### Community 0 - "formatINR"
-Cohesion: 0.06
-Nodes (72): ActivityRow(), INFLOW_LABELS, PAYMENT_LABELS, RowShell(), AppLayout(), MORE_PATHS, SidebarTab(), Tab() (+64 more)
+Cohesion: 0.09
+Nodes (43): ActivityRow(), INFLOW_LABELS, PAYMENT_LABELS, RowShell(), COVERAGE_BADGE, coverageSentence(), UpcomingExpensesCard(), windowLabel() (+35 more)
 
 ### Community 1 - "voiceActions.ts"
-Cohesion: 0.08
-Nodes (46): answer(), ctx, loanFrom(), NO_GOAL, talk(), ctx, udhaars(), kinds() (+38 more)
+Cohesion: 0.05
+Nodes (73): Fix, Problem 1: "within 3 days" is ignored and FLOVA asks for the due date, normalizeDigits(), dueBadge(), DueItem, nextDueForTiles(), nextOf(), answer() (+65 more)
 
 ### Community 2 - "VERDICT — pick-f1-irregular-income"
 Cohesion: 0.05
 Nodes (40): An alternative approach (same problem, same user), Contradictions between jurors, If I were your team…, Next experiment (30 min), Ranked improvements, Ratings /10, VERDICT — pick-f1-irregular-income, Votes (+32 more)
 
 ### Community 3 - "batchFollowUp.ts"
-Cohesion: 0.10
-Nodes (29): SRC, CTX, BatchAsk, BatchField, countMissingPaymentMethod(), FollowUpCandidate, isVagueNote(), needsCategory() (+21 more)
+Cohesion: 0.11
+Nodes (27): CTX, BatchAsk, BatchField, countMissingPaymentMethod(), fillStatedDetails(), FollowUpCandidate, isVagueNote(), needsCategory() (+19 more)
 
-### Community 4 - "frontend/package.json"
-Cohesion: 0.04
-Nodes (55): config, dependencies, @capacitor/android@8.6.2, @capacitor/app@8.1.2, @capacitor/local-notifications@^8.3.1, @capgo/capacitor-social-login@^8.7.13, @fontsource/baloo-2@^5.3.1, @fontsource/hind@^5.3.1 (+47 more)
+### Community 4 - "dependencies"
+Cohesion: 0.13
+Nodes (15): dependencies, @capacitor/android@8.6.2, @capacitor/local-notifications@^8.3.1, @capgo/capacitor-social-login@^8.7.13, @fontsource/baloo-2@^5.3.1, @fontsource/hind@^5.3.1, react@18.3.1, react-router-dom@^7.18.6 (+7 more)
 
 ### Community 5 - "dev-runner.py"
 Cohesion: 0.09
 Nodes (16): detect_python_binary(), detect_tunnel_tool(), get_pid_on_port(), is_port_in_use(), kill_process_on_port(), print_banner(), print_tunnel_banner(), run_dev() (+8 more)
 
-### Community 6 - "mockSupabase.ts"
-Cohesion: 0.11
-Nodes (30): generateFinancialInsights(), save(), updateTransaction(), assertStrictEqual(), assertTrue(), it(), runTests(), assertStrictEqual() (+22 more)
+### Community 6 - "CommitmentsScreen.tsx"
+Cohesion: 0.08
+Nodes (53): Rules everyone follows, 1. Phase 1: Production Infrastructure Audit, paiseToInput(), openDetailsEditor(), rateField(), paiseToRupeeString(), hasAskedBillReminderPrompt(), markAskedBillReminderPrompt() (+45 more)
 
 ### Community 7 - "backend/package.json"
 Cohesion: 0.20
@@ -404,8 +421,8 @@ Cohesion: 0.10
 Nodes (20): 10. Form state preservation on tab switch, 1. Balance check-in and COD bounds, 1. Currency parser unit tests, 2. Add income and expense transactions, 2. Local date formatting unit tests, 3. Expense Living/Work validation, 3. M3 Engine tests regression suite, 4. COD not-mine transaction (+12 more)
 
 ### Community 34 - "billSetup.ts"
-Cohesion: 0.17
-Nodes (22): Fix, Problem 1: "within 3 days" is ignored and FLOVA asks for the due date, countAmounts(), daysInMonth(), detectBillSetup(), detectBillTitle(), detectDueDate(), detectPaidRepeatingBill() (+14 more)
+Cohesion: 0.14
+Nodes (28): Bill, countAmounts(), daysInMonth(), detectBillSetup(), detectBillTitle(), detectDueDate(), detectPaidRepeatingBill(), detectRepeatRule() (+20 more)
 
 ### Community 35 - "FLOVA Financial Engine (M3)"
 Cohesion: 0.20
@@ -415,9 +432,9 @@ Nodes (9): Architectural Principles, Calculation Semantics (Option A), FLOVA Fin
 Cohesion: 0.10
 Nodes (19): FlovaBillsAndUtilities(), FlovaBrandOrbitalFooter(), FlovaConcentricShowcase(), FlovaDeviceGrid(), FlovaFeaturePillars(), FlovaFeaturePillarsProps, FlovaHeroSlider(), FlovaHeroSliderProps (+11 more)
 
-### Community 37 - "learnedEssentials.test.ts"
-Cohesion: 0.11
-Nodes (18): Decisions, Deploy notes, FLOVA 2.0: connecting what people say to the numbers on Home, Left as is, on purpose, Phases and status, Root causes found, Rules kept throughout, cappedDailyAverage() (+10 more)
+### Community 37 - "toPaise"
+Cohesion: 0.06
+Nodes (45): Service functions (`frontend/src/services/`), 9.2c Bug found: typed payment amount silently truncated (financial correctness), isoTimestampToLocalDate(), EssentialsTx, learnedEssentialsChanged(), resolveDailyEssentials(), toPaise(), toPaiseOrNull() (+37 more)
 
 ### Community 38 - "Tests"
 Cohesion: 0.13
@@ -425,7 +442,7 @@ Nodes (14): 1. Logged out redirect to /login (B1), 2. Sign up with new email and
 
 ### Community 39 - "Paise"
 Cohesion: 0.04
-Nodes (83): PeriodTotals, Fact, AllocationPlannerContext, CommitmentsStatusToolData, CompoundQueryCategory, CompoundToolExecutionResult, DebtOverviewToolData, detectBucketFromText() (+75 more)
+Nodes (90): PeriodTotals, AGENT_IDS, AgentContext, Fact, FactKind, CompoundToolExecutionResult, BuildDebtPlannerModelParams, DebtPlannerViewModel (+82 more)
 
 ### Community 40 - "3. Section 1: Complete Migration Equivalence Matrix"
 Cohesion: 0.06
@@ -439,13 +456,13 @@ Nodes (7): Configuration, Frameworks, Key Dependencies, Languages, Platform Requ
 Cohesion: 0.29
 Nodes (6): Mocking & Isolation, Required Pre-Shipping Checks, Test File Organization, Test Framework, Test Structure, Testing Patterns
 
-### Community 43 - "testUtils.ts"
-Cohesion: 0.21
-Nodes (13): RunwayProjectionInput, baseProfile, baseProfile, baseRunwayInput, assertMatch(), assertStrictEqual(), assertThrows(), describe() (+5 more)
+### Community 43 - "financialTools.ts"
+Cohesion: 0.08
+Nodes (40): AllocationPlannerContext, CommitmentsStatusToolData, CompoundQueryCategory, DebtOverviewToolData, detectBucketFromText(), detectMoneySourceFromText(), extractRupeesPaise(), FINANCIAL_TOOL_NAMES (+32 more)
 
 ### Community 44 - "kit.tsx"
 Cohesion: 0.07
-Nodes (67): categoriesFor(), CoverageStatus, RedirectIfAuthed(), CONFIDENCE_LABEL, MoneyAllocationCard(), COVERAGE_BADGE, coverageSentence(), UpcomingExpensesCard() (+59 more)
+Nodes (65): categoriesFor(), emptyDraft(), INFLOW_OPTIONS, PAYMENT_METHOD_OPTIONS, readLastPaymentMethod(), TransactionForm(), submit(), writeLastPaymentMethod() (+57 more)
 
 ### Community 45 - "Tests"
 Cohesion: 0.12
@@ -460,12 +477,12 @@ Cohesion: 0.33
 Nodes (5): Goal Achievement, Investigation Findings: Previous Aggregate Test Command Failures, M1 Data Layer & M3 Engine Integration Audit, Observable Truths, Phase 4: Runway Feed Verification Report
 
 ### Community 50 - "main"
-Cohesion: 0.05
-Nodes (36): 10. IndicConformer Step 0 (2026-11-23), 1. Status by stage, 2. Repository state, 3. Automated verification (2026-11-23), 4. Remote Supabase (read-only inspection), 5.1 Migration, 5.2 ACL impact, 5.3 Trigger safety (verified, not assumed) (+28 more)
+Cohesion: 0.06
+Nodes (35): 10. IndicConformer Step 0 (2026-11-23), 1. Status by stage, 2. Repository state, 3. Automated verification (2026-11-23), 4. Remote Supabase (read-only inspection), 5.1 Migration, 5.2 ACL impact, 5.3 Trigger safety (verified, not assumed) (+27 more)
 
 ### Community 52 - "OnboardingScreen.tsx"
-Cohesion: 0.12
-Nodes (31): PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS, isOptionalStep(), Lines, lines(), localValue(), OnbAnswers (+23 more)
+Cohesion: 0.11
+Nodes (34): PAYOUT_LABELS, VARIABILITY_LABELS, WORK_LABELS, isOptionalStep(), lines(), localValue(), ONB_LANGS, OnbAnswers (+26 more)
 
 ### Community 54 - "FLOVA (Udaan 2.0)"
 Cohesion: 0.25
@@ -487,85 +504,85 @@ Nodes (4): generate_test_audio(), run_benchmarks(), IndicConformerEngine, health
 Cohesion: 0.17
 Nodes (8): parse_cors_origins(), Settings, test_cors_env_parsing_and_wildcard_rejection(), 1. Isolation & Blast-Radius Boundaries, 2. Identity & Registry Access, 4. Network & CORS Hardening, 5. Audio Privacy & Logging, FLOVA 2.0 — Phase 7: Azure Security Plan
 
-### Community 59 - "csvTransactionClassifier.ts"
-Cohesion: 0.06
-Nodes (56): RFC-4180, applyColumnMapping(), CsvColumnMapping, CsvParseResult, detectHeaderRow(), formatYMD(), HEADER_SYNONYMS, inferColumnMapping() (+48 more)
+### Community 59 - "csvStatementParser.ts"
+Cohesion: 0.16
+Nodes (20): RFC-4180, applyColumnMapping(), CsvColumnMapping, detectHeaderRow(), formatYMD(), HEADER_SYNONYMS, inferColumnMapping(), isValidYMD() (+12 more)
 
 ### Community 60 - "ref_node_assert"
-Cohesion: 0.05
-Nodes (38): FinancialToolName, extractAllocationStateFromTurns(), resolveConversationalQuery(), buildDebtPlannerModel(), composeFinancialIntelligence(), ComposeFinancialIntelligenceParams, deriveDebtPressureLevel(), normalizeGoals() (+30 more)
+Cohesion: 0.06
+Nodes (24): resolveConversationalQuery(), composeFinancialIntelligence(), deriveDebtPressureLevel(), buildHomeDashboardModel(), healthBadgeLabel(), HomeHealthSummary, HomeSafetySummary, allocateIncomingMoney() (+16 more)
 
 ### Community 61 - "test_stt_service.py"
 Cohesion: 0.07
 Nodes (17): convert_audio_to_16k_mono_wav(), load_wav_as_numpy(), create_synthetic_wav(), test_audio_preprocessing_pipeline(), test_cors_allowed_origin_get(), test_cors_allowed_production_origin(), test_cors_missing_origin_header(), test_cors_preflight_options_allowed() (+9 more)
 
 ### Community 62 - "agents.ts"
-Cohesion: 0.07
-Nodes (58): AGENTS, captureAgent(), compact(), date(), daysBetween(), debtPeopleAgent(), futureAgent(), money() (+50 more)
+Cohesion: 0.18
+Nodes (26): AGENTS, captureAgent(), compact(), date(), daysBetween(), debtPeopleAgent(), futureAgent(), money() (+18 more)
 
 ### Community 63 - "3. Comprehensive Domain-by-Domain Audit"
 Cohesion: 0.06
 Nodes (35): 1. Executive Summary, 2. Key Audit Findings Summary, 3. Comprehensive Domain-by-Domain Audit, 4. Detailed Finding Registry, 5. Security Verification Test Log, 6. Prioritized Remediation Plan, 7. Safety & Compliance Sign-Off, Domain 10: GitHub and Repository Security (+27 more)
 
 ### Community 64 - "MoneyScreen.tsx"
-Cohesion: 0.17
-Nodes (27): interestLines(), LENDER_KINDS, LoansSection(), handleNext(), openAdd(), pay(), rateField(), resetForm() (+19 more)
+Cohesion: 0.14
+Nodes (32): interestLines(), LENDER_KINDS, LoansSection(), handleNext(), openAdd(), pay(), resetForm(), run() (+24 more)
 
 ### Community 65 - "FLOVA 2.0 — Phase 7: Azure Infrastructure Audit"
 Cohesion: 0.18
 Nodes (10): 1. Azure CLI & Subscription Verification, 2. Resource Provider Registration Status, 3. Existing Resource Inventory (Isolated — Untouched), 4. Dedicated FLOVA 2.0 Resource Group (Created), 5. Local Voice Stack Readiness & Prerequisites, A. IndicConformer STT (`ai-engine/stt_service/`), B. Indic-Speak TTS, Billing & Credits Source Note (+2 more)
 
 ### Community 66 - "FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)"
-Cohesion: 0.15
-Nodes (12): 1. Overview & Architectural Boundaries, 2. Existing FLOVA Contract Enum Alignment, 3. TypeScript DTO Definitions, 4. Strict JSON Schema (Draft 2020-12 Compatible), 5. Concrete Extraction Examples, 6. M1 Backend & Edge Function Integration, Architectural Rules, Example 1: Multi-Transaction Sentence (Income + Expense) (+4 more)
+Cohesion: 0.18
+Nodes (10): 2. Existing FLOVA Contract Enum Alignment, 3. TypeScript DTO Definitions, 4. Strict JSON Schema (Draft 2020-12 Compatible), 5. Concrete Extraction Examples, 6. M1 Backend & Edge Function Integration, Example 1: Multi-Transaction Sentence (Income + Expense), Example 2: Today's Spending Voice Query, Example 3: Pending Payments Voice Query (+2 more)
 
 ### Community 67 - "updates"
 Cohesion: 0.09
 Nodes (21): update-types, update-types, update-types, patterns, ai-engine-minor-and-patch, backend-minor-and-patch, frontend-minor-and-patch, github-actions-updates (+13 more)
 
 ### Community 68 - "ProfileScreen.tsx"
-Cohesion: 0.03
-Nodes (100): Hard rules (stop and report instead of working around them), FLOVA data contract (v1 · owner: M1), How to record each money situation, Rules for M3's runway engine (from the master plan), Service functions (`frontend/src/services/`), Bridge, haptic(), hapticForElement() (+92 more)
+Cohesion: 0.07
+Nodes (52): Bridge, haptic(), hapticForElement(), HapticKind, hapticsEnabled(), installTapHaptics(), setHapticsEnabled(), APP_START_PATH (+44 more)
 
 ### Community 69 - "prompt.ts"
 Cohesion: 0.12
 Nodes (20): corsHeaders, listModels(), MODEL_PREFS, modelCandidates(), answerInLanguage(), AskInput, AskReply, buildSystemPrompt() (+12 more)
 
 ### Community 70 - "FlovaLandingPage.tsx"
-Cohesion: 0.09
-Nodes (48): FlovaBottomCTA(), FlovaClarityShowcase(), DOWNLOAD_LINKS, EXPLORE_LINKS, FlovaFooter(), SECURITY_ITEMS, FlovaHero(), HERO_SLOTS (+40 more)
+Cohesion: 0.07
+Nodes (59): FlovaBottomCTA(), FlovaClarityShowcase(), DOWNLOAD_LINKS, EXPLORE_LINKS, FlovaFooter(), SECURITY_ITEMS, FlovaHero(), HERO_SLOTS (+51 more)
 
-### Community 71 - "receiptStorage.ts"
-Cohesion: 0.14
-Nodes (18): supabase, url, viewReceipt(), assertUserOwnsReceiptPath(), buildUserReceiptPath(), dataUrlToBlob(), extensionForMime(), getReceiptSignedUrl() (+10 more)
+### Community 71 - "CatchScreen.tsx"
+Cohesion: 0.10
+Nodes (29): @capacitor/core@8.6.2, AcknowledgeResult, acknowledgeShare(), claimAndResolveShare(), ClaimPayloadResult, FlovaShareNative, RenewLeaseResult, renewShareLease() (+21 more)
 
-### Community 72 - "VoiceScreen"
-Cohesion: 0.09
-Nodes (67): formatSlowWeekAnswer(), slowWeekDebtSentence(), rupeeStringToInput(), persistCandidate(), batchItemLabel(), batchItemProblem(), batchTotals(), isFreshStatement() (+59 more)
+### Community 72 - "VoiceScreen.tsx"
+Cohesion: 0.04
+Nodes (130): Epic B: Two-Way Voice, recentExchanges(), getAssistantSession(), isExplicitConfirmationUtterance(), rupeeStringToInput(), persistCandidate(), BatchCandidate, batchItemLabel() (+122 more)
 
 ### Community 73 - "feature_request.yml"
 Cohesion: 0.12
 Nodes (16): description, label, options, value, body, attributes, id, type (+8 more)
 
 ### Community 74 - "react"
-Cohesion: 0.13
-Nodes (27): Frontend data hooks (`frontend/src/data/`), useActivity(), useMonthSummary(), RequireAuth(), useSession(), FlovaAppShowcaseProps, DataVersionContext, DataVersionContextType (+19 more)
+Cohesion: 0.09
+Nodes (40): Frontend data hooks (`frontend/src/data/`), useActivity(), useFinancialIntelligence(), useMonthSummary(), useSession(), FlovaAppShowcaseProps, DataVersionContext, DataVersionContextType (+32 more)
 
-### Community 76 - "VoiceScreen.tsx"
-Cohesion: 0.06
-Nodes (40): BatchCandidate, EXAMPLES, LANGS, PendingBatch, QUICK_CATEGORIES, readLang(), confirmDebtRepayment(), DebtNameMatchResult (+32 more)
+### Community 76 - "billPayment.ts"
+Cohesion: 0.23
+Nodes (8): bills, addDaysISO(), BILL_MATCH_DAYS_AHEAD, closeAmount(), Commitment, findOpenBillForPayment(), STOP, words()
 
-### Community 77 - "CommitmentsScreen.tsx"
-Cohesion: 0.08
-Nodes (44): EXPENSE_CATEGORIES, INCOME_CATEGORIES, PROFILE_INCOME_PRIORITY, formatFinancialAmount(), paiseToInput(), emptyDraft(), INFLOW_OPTIONS, PAYMENT_METHOD_OPTIONS (+36 more)
+### Community 77 - "AddScreen.tsx"
+Cohesion: 0.16
+Nodes (11): categoryLabel(), EXPENSE_CATEGORIES, INCOME_CATEGORIES, PROFILE_INCOME_PRIORITY, calculateBatchSummary(), AddScreen(), confirmAllBatch(), save() (+3 more)
 
 ### Community 78 - "test_engine.py"
 Cohesion: 0.07
 Nodes (36): test_backtest_shape(), test_buffer_never_negative_and_money_is_conserved(), test_estimate_ignores_one_big_week(), test_estimate_with_little_history_is_cautious(), test_generate_year_is_reproducible(), test_lean_week_is_covered_by_buffer(), test_low_income_is_not_called_a_timing_problem(), test_negative_income_week_handled() (+28 more)
 
-### Community 79 - "SignupPage.tsx"
-Cohesion: 0.13
-Nodes (26): Domain 2: Authentication and Authorization, friendlyLoginError(), LoginPage(), handleGoogleSignIn(), handleSubmit(), consentRecord(), friendlySignupError(), recordConsent() (+18 more)
+### Community 79 - "LoginPage.tsx"
+Cohesion: 0.32
+Nodes (9): friendlyLoginError(), LoginPage(), handleGoogleSignIn(), handleSubmit(), signIn(), ProfileLoader, resolvePostLoginDestination(), setProfileLoaderForTesting() (+1 more)
 
 ### Community 80 - "Tasks"
 Cohesion: 0.20
@@ -575,25 +592,25 @@ Nodes (9): ProcessVoiceRequest, VoiceProcessInput, Goal, Plan 09.1-01: Multiling
 Cohesion: 0.13
 Nodes (14): 1. Hero-to-Followup 1-Rupee Indian Coin Morph Transition, 2. Band-by-Band Cadence in Video 2, 3. Currency & Data Rules Mapping (FLOVA Contract Compliance), 4. Master Build Roadmap (Step 3 Preview), Band 1: Dark Feature Showcase Card (`#111214` / `#141517`), Band 2: 4-Column Feature & Value Strip (Light Paper Surface), Band 3: Fine-Grid Testimonial & Real Worker Stories Band, Band 4: Vibrant Cyan/Aqua Callout Banner (`#25DCF5` / `#00D2F0`) (+6 more)
 
-### Community 82 - "peerDebts.ts"
-Cohesion: 0.10
-Nodes (50): MoneyScreen(), handleConfirmRecord(), handleConfirmSettlement(), handlePreviewRecord(), openNewRecord(), MoneyTab, parseRupees(), PeopleScreen() (+42 more)
+### Community 82 - "MoneyScreen.tsx"
+Cohesion: 0.08
+Nodes (53): 2. Sprint 1 Implementation Workstreams, AgentStabilityContext, FinancialToolContext, buildDebtPlannerModel(), summarizeLoan(), summarizeLoans(), OwedTotals, owedTotals() (+45 more)
 
 ### Community 83 - "addTransaction"
-Cohesion: 0.09
-Nodes (25): addTransaction(), receivePayout(), assertStrictEqual(), assertTrue(), it(), runTests(), NewTransaction, Task 1: Client-Side Idempotency (+17 more)
+Cohesion: 0.12
+Nodes (21): addTransaction(), receivePayout(), assertStrictEqual(), assertTrue(), it(), runTests(), NewTransaction, Task 1: Client-Side Idempotency (+13 more)
 
 ### Community 84 - "bug_report.yml"
 Cohesion: 0.12
 Nodes (15): description, label, options, placeholder, value, body, attributes, id (+7 more)
 
 ### Community 85 - "financialAdvisor.ts"
-Cohesion: 0.17
-Nodes (15): AdvisorConfidence, AdvisorContextOptions, AdvisorPriorityCategory, AdvisorRiskLevel, assessStabilityTrend(), buildAdvisorBriefing(), buildSupportingFacts(), deriveDataConfidence() (+7 more)
+Cohesion: 0.12
+Nodes (20): addDailyCostAsk(), DailyCostProfile, MissingDailyCost, missingDailyCost(), missingDailyCostFromInputs(), AdvisorConfidence, AdvisorContextOptions, AdvisorPriorityCategory (+12 more)
 
-### Community 86 - "smartCaptureReceiptUpi.test.ts"
-Cohesion: 0.08
-Nodes (37): listTransactions(), fallbackFileRead(), MAX_IMAGE_DIMENSION_PX, MAX_IMAGE_FILE_SIZE_BYTES, OPTIMIZATION_QUALITY, OptimizedImageResult, SUPPORTED_IMAGE_MIME_TYPES, validateAndOptimizeImage() (+29 more)
+### Community 86 - "mockSupabase.ts"
+Cohesion: 0.05
+Nodes (63): generateFinancialInsights(), supabase, url, listActivityTimeline(), fallbackFileRead(), MAX_IMAGE_DIMENSION_PX, MAX_IMAGE_FILE_SIZE_BYTES, OPTIMIZATION_QUALITY (+55 more)
 
 ### Community 87 - "MockQueryBuilder"
 Cohesion: 0.11
@@ -608,7 +625,7 @@ Cohesion: 0.33
 Nodes (5): 1. Problem Resolved & Root Cause, 2. Test Verification Matrix, 3. Live Edge Function Verification, Phase 16 Verification: Complete Receipt & UPI Extraction Pipeline Repair, Phase Overview
 
 ### Community 90 - "VoiceCheckinScreen.tsx"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (29): CheckinAnswers, CheckinLines, checkinLines(), checkinQuestion(), CheckinRead, CheckinReason, checkinReason(), CheckinStep (+21 more)
 
 ### Community 91 - "Phase 9.1 User Acceptance Testing (UAT)"
@@ -631,9 +648,9 @@ Nodes (5): Automated Test Log (`receiptExtraction.test.ts`), Execution Context, 
 Cohesion: 0.33
 Nodes (5): Phase 10 User Acceptance Testing (UAT), Scenario 1: Money Overview 10-Pillar Inspection, Scenario 2: Deterministic Insights Evaluation, Scenario 3: Financial Activity Filtering & Badging, Scenario 4: Truthful Uncertainty Handling
 
-### Community 96 - "FLOVA 2.0 — Phase 7: Implementation Plan (Workstreams 7A–7I)"
-Cohesion: 0.33
-Nodes (5): FLOVA 2.0 — Phase 7: Implementation Plan (Workstreams 7A–7I), Testing Strategy, Unresolved Decisions (Requiring User Approval), Workstream Execution Order, Workstreams & Exact Files
+### Community 96 - "phase3Proactive.test.ts"
+Cohesion: 0.11
+Nodes (17): ALLOWED_ACTION_INTENTS, ALLOWED_ENTRY_INTENTS, ALLOWED_QUERY_TYPES, isExplicitConfirmUtterance(), SanitizedTurnAction, sanitizeVoiceExtraction(), SlowWeekStatusToolData, DEFAULT_REMINDER_PREFS (+9 more)
 
 ### Community 97 - "Phase 6 Verification Report: Realistic Demo Data"
 Cohesion: 0.40
@@ -647,33 +664,33 @@ Nodes (3): 1. Safety & Isolation Invariants, 2. Canonical Scenario (Ravi - Deliv
 Cohesion: 0.50
 Nodes (3): Phase 9.1 Verification Report, Test Summary, Verification Checklist
 
-### Community 100 - "engine/index.ts"
-Cohesion: 0.07
-Nodes (78): Invariant 1: Integer-Paise Precision, 5. Financial Engine Integrity, executeFinancialTool(), BuildDebtPlannerModelParams, DebtPlannerViewModel, HomeHealthSummary, AdaptiveBufferInput, AdaptiveBufferRecommendation (+70 more)
+### Community 100 - "RunwayInput"
+Cohesion: 0.08
+Nodes (58): Invariant 1: Integer-Paise Precision, d1, d2, iso1, iso2, calculateConfirmedBalance(), toLocalISODateFromTimestamp(), FinancialHealthIndicator (+50 more)
 
 ### Community 101 - "Architecture & Work Breakdown"
 Cohesion: 0.22
 Nodes (8): Architecture & Work Breakdown, Invariants & Guardrails, Objective, Phase 17 Plan: AI4Bharat IndicConformer Primary STT Migration, Task 1: Build FastAPI IndicConformer STT Service (`ai-engine/stt_service/`), Task 2: Update Edge Function `process-voice` with Primary/Fallback Routing, Task 3: STT Benchmarking Suite, Task 4: Automated Testing & Invariant Verification
 
-### Community 102 - "numberGuard.ts"
+### Community 102 - "Phase E2 Plan: Follow-up conversations and reply language by voice"
 Cohesion: 0.15
-Nodes (15): allowedMoney(), allowedNumbers(), checkAnswerNumbers(), extractMoneyNumbers(), extractNumbers(), INDIC_DIGIT_BLOCKS, NumberCheck, 0. Read this first (handoff prompt) (+7 more)
+Nodes (12): 0. Read this first (handoff prompt), 1. Goal, 2. Files, 3. Rules you must not break, 5. Tasks (in this order), 6. Commands to run when done (from the repo root), 7. Not in this phase, 8. Reviewer checklist (Claude, after the executor finishes) (+4 more)
 
-### Community 103 - "udhaarTilesRepayVoice.test.ts"
-Cohesion: 0.15
-Nodes (16): normalizeDigits(), DueItem, nextDueForTiles(), nextOf(), G, CTX, amountsSaid(), looksLikeDate() (+8 more)
+### Community 103 - "csvImport.ts"
+Cohesion: 0.18
+Nodes (16): CsvParseResult, ClassifiedStatementRow, formatImportedDescription(), StatementSummary, handleConfirmImport(), handleRetryFailedRows(), confirmAndImportCsvRows(), CsvImportFailure (+8 more)
 
-### Community 107 - "LegalScreen.tsx"
-Cohesion: 0.36
-Nodes (11): CONTACT_EMAIL, CONTACT_URL, LEGAL_UPDATED, OPERATOR, Contact(), CookiePolicyScreen(), DeleteAccountScreen(), H() (+3 more)
+### Community 107 - "csvTransactionClassifier.ts"
+Cohesion: 0.17
+Nodes (15): BORROWED_OR_REPAYMENT_PATTERNS, buildFallbackFingerprint(), buildWeakFingerprint(), classifyAndDeduplicateRows(), classifyParsedRow(), detectPaymentMethod(), DuplicateConfidence, EXCLUDED_STATUS_PATTERNS (+7 more)
 
 ### Community 108 - "OneRupeeCoin"
 Cohesion: 0.21
 Nodes (8): HeroSection(), HeroSectionProps, LandingSections(), LandingSectionsProps, OneRupeeCoin(), OneRupeeCoinProps, MorphBridgeProps, OneRupeeMorphBridge()
 
 ### Community 109 - "wishIntelligence.ts"
-Cohesion: 0.22
-Nodes (16): buildWishIntelligenceModel(), diffCalendarDays(), simulateWishWithSafeToSpend(), WishIntelligenceViewModel, WishSimulationResult, analyzeWishGoals(), diffCalendarDays(), normalizeWishGoalForEngine() (+8 more)
+Cohesion: 0.19
+Nodes (18): normalizeGoals(), buildWishIntelligenceModel(), diffCalendarDays(), simulateWishWithSafeToSpend(), WishIntelligenceViewModel, WishSimulationResult, analyzeWishGoals(), diffCalendarDays() (+10 more)
 
 ### Community 110 - "1. Architecture & Design Decisions"
 Cohesion: 0.25
@@ -695,13 +712,13 @@ Nodes (7): findWrites(), here, listTs(), migrationsDir, schema, srcDir, writes
 Cohesion: 0.23
 Nodes (14): steps, steps, steps, python-stt, security-audit, name, runs-on, steps (+6 more)
 
-### Community 115 - "Transaction"
-Cohesion: 0.09
-Nodes (41): 2. Sprint 1 Implementation Workstreams, AGENT_IDS, AgentContext, AgentStabilityContext, FactKind, FinancialToolContext, FinancialIntelligenceSnapshot, LoadedIntelligenceState (+33 more)
+### Community 115 - "useFinancialIntelligence.ts"
+Cohesion: 0.15
+Nodes (19): FinancialIntelligenceStatus, FINANCIAL_TERMS, FinancialTermDefinition, FinancialTermKey, formatFinancialAmount(), buildCreditorNameMap(), LoadedIntelligenceState, UseFinancialIntelligenceOptions (+11 more)
 
 ### Community 116 - "nativeShell.test.ts"
-Cohesion: 0.14
-Nodes (14): BackNavigationInput, BackNavigationTarget, DEFAULT_PARENT_ROUTES, resolveBackNavigation(), resolveFallbackParent(), AndroidBackButton(), backAction(), EXIT_PATHS (+6 more)
+Cohesion: 0.30
+Nodes (8): BackNavigationInput, BackNavigationTarget, DEFAULT_PARENT_ROUTES, resolveBackNavigation(), resolveFallbackParent(), AndroidBackButton(), backAction(), goBack()
 
 ### Community 117 - "1. Requirements & Acceptance Criteria Verification"
 Cohesion: 0.20
@@ -719,9 +736,9 @@ Nodes (13): allProfiles, allVariabilities, anonFuncs, as(), asError(), authBlock
 Cohesion: 0.25
 Nodes (7): A. Local reminders, Anti-gravity task: phone reminders + website Download section fit, B. Website: Download section must fit one screen, Final report (what to send back), How it works, Tests (must pass), What to send (four types, each with its own on/off switch, all on by default)
 
-### Community 121 - "candidateAdapter.ts"
-Cohesion: 0.16
-Nodes (20): 1. Overview & Ownership Boundaries, candidateToNewTransaction(), confirmCandidateTransaction(), deriveDeterministicUUID(), fnv1a32(), generateUUID(), getTransactionsFromDto(), isValidUUID() (+12 more)
+### Community 121 - "engine/index.ts"
+Cohesion: 0.06
+Nodes (60): 1. Overview & Architectural Boundaries, Architectural Rules, 1. Overview & Ownership Boundaries, BatchCandidateValidationResult, validateBatchCandidate(), candidateToNewTransaction(), confirmCandidateTransaction(), deriveDeterministicUUID() (+52 more)
 
 ### Community 122 - "FLOVA 2.0 — Agile Product Backlog"
 Cohesion: 0.06
@@ -736,24 +753,24 @@ Cohesion: 0.20
 Nodes (9): 1. Overview & Objectives, 2. Work Breakdown & Execution Waves, Owner: M1 Backend & Integration, Phase: 15-conversational-adaptive-financial-intelligence, Plan 15-01: Conversational & Adaptive Financial Intelligence, Wave 2: Deterministic Intelligence Engines (M3 Integration), Wave 3: Invoice Intelligence & Voice Session Services, Wave 4: UI/UX Integration (+1 more)
 
 ### Community 125 - "todayLocalISO"
-Cohesion: 0.14
-Nodes (31): todayLocalISO(), parseRequiredRupees(), save(), InvoicesScreen(), handleCreateInvoice(), handleLinkToRunway(), handleRecordSettlement(), loadData() (+23 more)
+Cohesion: 0.18
+Nodes (24): todayLocalISO(), InvoicesScreen(), handleCreateInvoice(), handleLinkToRunway(), handleRecordSettlement(), loadData(), resetNewForm(), openNewRecord() (+16 more)
 
 ### Community 126 - "4. Plan"
 Cohesion: 0.15
 Nodes (12): 1. What actually exists today (verified), 2. What the real model needs (external, verify before building), 3. Hosting options (prices change; confirm on the live pages), 4. Plan, 5. Recommendation, IndicConformer Production Plan, Step 0. Make the stub safe (local, small, recommended now), Step 1. Real inference, locally (needs your approval to download ~0.6–2.4 GB and accept the HF terms) (+4 more)
 
-### Community 127 - "loanSetup.ts"
-Cohesion: 0.18
-Nodes (17): Props, estimateKisht(), impliedPeriodRate(), LoanInterest, loanInterest(), periodsPerYear(), presentValue(), RateType (+9 more)
+### Community 127 - "devDependencies"
+Cohesion: 0.15
+Nodes (13): devDependencies, autoprefixer@^10.7.0, postcss@^8.5.33, tailwindcss@^3.4.19, @types/react@18.3.12, @types/react-dom@18.3.1, typescript@5.6.3, autoprefixer (+5 more)
 
 ### Community 128 - "Phase 17 Verification: AI4Bharat IndicConformer Primary STT Migration"
 Cohesion: 0.33
 Nodes (5): 1. Migration & Implementation Summary, 2. Invariants & Financial Guardrails, 3. Test Results, Completed Milestones, Phase 17 Verification: AI4Bharat IndicConformer Primary STT Migration
 
 ### Community 129 - "Changelog"
-Cohesion: 0.06
-Nodes (30): [1.0.1] - 2026-11-24, [2.0.0] - 2026-12-05, [2.11.0] - 2026-12-25, [2.2.0] - 2026-12-08, [2.2.1] - 2026-12-08, [2.3.0] - 2026-12-09, [2.5.0] - 2026-12-09, [2.7.0] - 2026-12-10 (+22 more)
+Cohesion: 0.05
+Nodes (36): [1.0.1] - 2026-11-24, [2.0.0] - 2026-12-05, [2.11.0] - 2026-12-25, [2.2.0] - 2026-12-08, [2.2.1] - 2026-12-08, [2.3.0] - 2026-12-09, [2.5.0] - 2026-12-09, [2.6.0] - 2026-12-10 (+28 more)
 
 ### Community 130 - "2. Work Breakdown"
 Cohesion: 0.20
@@ -763,9 +780,9 @@ Nodes (9): 1. Plan Overview, 2. Work Breakdown, Owner: M1 Backend & Integration,
 Cohesion: 0.17
 Nodes (11): 1. Security Boundary & Server-Side Credentials, 2. Dual-Stage Groq AI Pipeline (Whisper + Llama 3.3), 3. Canonical Data Contracts: FinancialExtractionDTO & VoiceTransactionCandidate, 4. Truthful Uncertainty & Anti-Hallucination, 5. Mandatory User Confirmation & Read-Only Inference, 6. Fallback Input, Context, Key Architectural & Design Decisions (+3 more)
 
-### Community 133 - "fixedDayAndBillPots.test.ts"
-Cohesion: 0.13
-Nodes (13): buildSpendExplanation(), dayMonth(), joinWords(), MONTHS, slowDaysSentence(), SpendExplanation, SpendExplanationRow, bill() (+5 more)
+### Community 133 - "AuthProvider.tsx"
+Cohesion: 0.24
+Nodes (11): AuthContext, AuthContextValue, AuthProvider(), getSession(), onAuthChange(), APIs & External Services, Authentication & Routing Infrastructure, Canonical References (+3 more)
 
 ### Community 134 - "Step-by-Step Guide for First-Time Contributors"
 Cohesion: 0.18
@@ -775,17 +792,17 @@ Nodes (11): 10. Push and open a Pull Request, 1. Fork the repository, 2. Clone y
 Cohesion: 0.36
 Nodes (7): setupPgliteSupabaseStubs(), RAVI_FIXTURE, runLiveSeeding(), runTestVerification(), seedDemoUser(), assert(), runTestSuite()
 
-### Community 136 - "weekPattern.ts"
-Cohesion: 0.04
-Nodes (87): SlowWeekStatusToolData, usualDailyCostPaise(), FinancialIntelligenceStatus, FINANCIAL_TERMS, FinancialTermDefinition, FinancialTermKey, buildSpendPlanInputs(), SpendPlanInputs (+79 more)
+### Community 136 - "safeToSpend.ts"
+Cohesion: 0.07
+Nodes (45): buildSpendExplanation(), dayMonth(), joinWords(), MONTHS, slowDaysSentence(), SpendExplanation, SpendExplanationRow, buildSpendPlanInputs() (+37 more)
 
 ### Community 137 - ".transcribe"
 Cohesion: 0.09
 Nodes (13): 6. Voice and AI Infrastructure, 1. Target Isolation Architecture, 2. Resource Naming & Specification Table, 3. Stage D: Future Provisioning Commands (DO NOT RUN IN PHASE 7), FLOVA 2.0 — Phase 7: Azure Resource Plan, Future Container App Creation (after image push to `acrflovav2`), Current Position, FLOVA 2.0 — Phase 7: Dedicated Azure Environment Initialization (2026-11-28) (+5 more)
 
 ### Community 138 - "sessionContext.ts"
-Cohesion: 0.09
-Nodes (46): ALLOWED_ACTION_INTENTS, ALLOWED_ENTRY_INTENTS, ALLOWED_QUERY_TYPES, isExplicitConfirmUtterance(), SanitizedTurnAction, sanitizeVoiceExtraction(), MoneyAllocationToolData, appendTurn() (+38 more)
+Cohesion: 0.10
+Nodes (38): FinancialToolName, MoneyAllocationToolData, appendTurn(), applyCancelTransition(), applyClarifyTransition(), applyConfirmTransition(), applyCorrectionTransition(), applyLanguageContinuity() (+30 more)
 
 ### Community 140 - "Detailed Task Breakdown"
 Cohesion: 0.17
@@ -803,16 +820,16 @@ Nodes (10): 1. Overview, 2. Frontend Deployment (Vercel / Static Hosting), 3. Su
 Cohesion: 0.18
 Nodes (10): 1. Security Boundary & API Key Protection, 2. AI Provider: Groq (Verified Model Identifiers), 3. Truthful Uncertainty & Contract Alignment, 4. Mandatory User Confirmation, 5. Input Modes: Dual Image & Pasted-Text, 6. Idempotency & Retries, Context, Key Architectural & Design Decisions (+2 more)
 
-### Community 145 - "4. Android home screen widgets"
-Cohesion: 0.14
-Nodes (8): 1. System Philosophy & Core Invariants, 2. High-Level Architecture Diagram, 3. Component Directory Layout, 4. Android home screen widgets, FLOVA: High-Level Architecture & System Boundaries, FlovaQuickActions3x2WidgetProvider, FlovaQuickActions4x2WidgetProvider, FlovaQuickActionsFixedProvider
+### Community 145 - "FLOVA: High-Level Architecture & System Boundaries"
+Cohesion: 0.40
+Nodes (4): 1. System Philosophy & Core Invariants, 2. High-Level Architecture Diagram, 3. Component Directory Layout, FLOVA: High-Level Architecture & System Boundaries
 
 ### Community 146 - "Phase 19 Context: FLOVA App Icon & Favicon Integration"
 Cohesion: 0.22
 Nodes (8): 1. Objective, 2. Master Brand Asset Specification, 3. Asset Specification & Delivery Requirements, 4. Integration Touchpoints, 5. Verification & Acceptance Criteria, A. App Icon (PWA / Mobile / Home Screen), B. Favicon (Browser Tabs & Bookmarks), Phase 19 Context: FLOVA App Icon & Favicon Integration
 
 ### Community 147 - "understand-work/index.ts"
-Cohesion: 0.18
+Cohesion: 0.19
 Nodes (8): corsHeaders, LANG_NAMES, cleanResult(), modelOptions(), pickModels(), PREFERRED_MODELS, WORK_TYPES, WorkType
 
 ### Community 148 - "Contributing to FLOVA"
@@ -831,12 +848,12 @@ Nodes (7): 1. Overview, 2. Model Checkpoints & Priority Routing, 3. Audio Proces
 Cohesion: 0.25
 Nodes (8): with, cache, cache-dependency-path, deno-version, distribution, java-version, node-version, python-version
 
-### Community 152 - "Codebase Structure"
-Cohesion: 0.29
-Nodes (6): Codebase Structure, Directory Layout, Directory Purposes, Key File Locations, Naming Conventions, Where to Add New Code
+### Community 152 - "resolveFinancialQuery"
+Cohesion: 0.26
+Nodes (10): ExtractedQueryData, makeAuthoritativeContext(), assertStrictEqual(), assertTrue(), it(), runTests(), resolveFinancialQuery(), 1. Current AI Architecture Audit (+2 more)
 
 ### Community 153 - "phase22jVoiceCheckin.test.ts"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (12): AdaptiveStatusBar(), applyStatusBar(), DEFAULT_STATUS_BAR, firstGradientColor(), isDarkColor(), parseCssColor(), RGBA, sampleTopColor() (+4 more)
 
 ### Community 154 - "FLOVA: Deterministic Financial Engine & Invariants"
@@ -876,8 +893,8 @@ Cohesion: 0.29
 Nodes (6): Codebase Context, Docs Context, Onboarding Summary, Project State, Recommended Next Step, Workstream & Rules
 
 ### Community 163 - "FLOVA Production Readiness Audit Report"
-Cohesion: 0.07
-Nodes (27): 10. Recommended Fixes, 11. Proposed Deployment Architecture, 12. Phase 1 Implementation Plan, 13. Audit Sign-off Checklist, 1. Executive Summary, 2. Current Architecture, 3. Repository and Dependency Health, 4. Authentication and Security Findings (+19 more)
+Cohesion: 0.18
+Nodes (10): 11. Proposed Deployment Architecture, 12. Phase 1 Implementation Plan, 13. Audit Sign-off Checklist, 1. Executive Summary, 2. Current Architecture, 3. Repository and Dependency Health, 4. Authentication and Security Findings, Component Breakdown (+2 more)
 
 ### Community 164 - "FLOVA: Adaptive Safety Buffer & Runway Engine"
 Cohesion: 0.29
@@ -887,9 +904,9 @@ Nodes (6): 1. The Irregular Income Challenge, 2. Adaptive Safety Cushion Formula
 Cohesion: 0.33
 Nodes (5): 1. Classification & Security Rules, 2. Frontend Environment (`frontend/.env.local`), 3. Supabase Edge Functions Secrets, 4. IndicConformer Python Service (`ai-engine/.env`), FLOVA: Environment Variables & Secrets Reference
 
-### Community 166 - "extractionAdapter.ts"
-Cohesion: 0.22
-Nodes (12): adaptExtractedCheckin(), adaptExtractedPayout(), adaptExtractedTransactions(), CategoryMappingResult, CheckinAdaptationResult, CorrectionResolutionResult, mapCanonicalCategory(), resolveCorrectionIntent() (+4 more)
+### Community 166 - "2. Findings Grouped by Severity"
+Cohesion: 0.20
+Nodes (10): 2. Findings Grouped by Severity, Critical Severity (P0), High Severity (P1), Informational (P4), Low Severity (P3), Medium Severity (P2), SEC-FINDING-01: Static Project URL in Vercel Content-Security-Policy, SEC-FINDING-02: Wildcard Google User Avatar Subdomains in `img-src` (+2 more)
 
 ### Community 167 - "main.py"
 Cohesion: 0.15
@@ -900,12 +917,12 @@ Cohesion: 0.10
 Nodes (20): 1. Summary of Changes Implemented, 2. Detailed Breakdown of Changes, 3. Automated Test Results, 4. Proposed Database Migration (Pending User Approval), 5.1 Receipt & Voice Authentication: Fail-Closed Verification, 5.2 Speech-to-Text Fallback & Mock Transcription Guard, 5.3 Database Permission Claims (Local vs Remote Distinction), 5.4 Review of Existing Phase 1.2A Changes (+12 more)
 
 ### Community 170 - "Technical Decisions & Architecture"
-Cohesion: 0.18
-Nodes (10): 1. Requirements & Acceptance Criteria Verification, 2. Test Execution Results, 3. Edge Function Deployment, Phase 14 Verification: Smart Capture, Receipt Intelligence & UPI Share Integration, Phase Overview, Task 1: Improved Receipt Scanning and Extraction, Task 2: Support for UPI Payment Screenshots, Task 3: Camera, Gallery & File Uploads (+2 more)
+Cohesion: 0.20
+Nodes (9): 1. Requirements & Acceptance Criteria Verification, 2. Test Execution Results, 3. Edge Function Deployment, Phase 14 Verification: Smart Capture, Receipt Intelligence & UPI Share Integration, Phase Overview, Task 1: Improved Receipt Scanning and Extraction, Task 2: Support for UPI Payment Screenshots, Task 3: Camera, Gallery & File Uploads (+1 more)
 
 ### Community 171 - "askFlova.ts"
-Cohesion: 0.07
-Nodes (51): runAgents(), detectPeriod(), buildEffectiveQuestion(), Exchange, FOLLOW_UP_WINDOW_MS, INDIC_FOLLOW_UP_PREFIXES, isFollowUp(), MAX_HISTORY (+43 more)
+Cohesion: 0.06
+Nodes (64): runAgents(), askedPot(), byId(), captureSentences(), composeFallbackAnswer(), debtSentences(), detectPeriod(), futureSentences() (+56 more)
 
 ### Community 172 - "Plan 19-01: FLOVA App Icon and Favicon Generation & Integration"
 Cohesion: 0.25
@@ -920,28 +937,28 @@ Cohesion: 0.06
 Nodes (67): api, BacktestRow, FALLBACK_PROFILES, OutlookWeek, Plan, Profile, Rider, rs() (+59 more)
 
 ### Community 175 - "spendingIntelligence.ts"
-Cohesion: 0.09
-Nodes (26): DebtPressureIntelligence, EarningsIntelligence, MoneyFlowIntelligenceInput, MoneyFlowIntelligenceReport, MoneyFlowStory, MoneyFlowSuggestion, MoneyFlowSummary, ANOMALY_THRESHOLDS (+18 more)
+Cohesion: 0.08
+Nodes (31): Phases and status, DebtPressureIntelligence, EarningsIntelligence, MoneyFlowIntelligenceInput, MoneyFlowIntelligenceReport, MoneyFlowStory, MoneyFlowSuggestion, MoneyFlowSummary (+23 more)
 
 ### Community 177 - "useWish.ts"
-Cohesion: 0.07
-Nodes (39): L, calculateWish(), CreateWishInput, formatDateISO(), formatMonthYear(), useWish(), addSavingsToWish(), archiveWish() (+31 more)
+Cohesion: 0.09
+Nodes (35): L, calculateWish(), ContributionCadence, CreateWishInput, formatDateISO(), formatMonthYear(), WishCalculation, WishStatus (+27 more)
 
 ### Community 178 - "FLOVA Android Implementation Report"
-Cohesion: 0.13
-Nodes (14): 10. Physical Hardware Device Verification (2026-11-23), 1. Decisions, 2.1 (remaining): build environment (done, see §6), 2.2: native behaviour (code done, device test pending), 2.3–2.4: UX pass, icons/splash, signing, AAB, 2. Phase 2.1: Capacitor integration (done, local), 3. Toolchain on this machine, 4. Next steps (+6 more)
+Cohesion: 0.20
+Nodes (9): 10. Physical Hardware Device Verification (2026-11-23), 1. Decisions, 2. Phase 2.1: Capacitor integration (done, local), 3. Toolchain on this machine, 6. First debug build and install (2026-11-23), 7. Device feedback fixes (2026-11-23), 8. Logo sharpness, app entry and Install app (2026-11-23), 9. Portrait-Only Orientation Lock (2026-11-23) (+1 more)
 
 ### Community 179 - "FLOVA | COMPLETE PROJECT PROGRESS AUDIT & HANDOFF REPORT"
 Cohesion: 0.05
-Nodes (39): 1. Overall Project State, 1. Passed Automated Tests, 1. Phase 1: Production Infrastructure Audit, 1. Supabase PostgreSQL Database & Migrations, 2. Edge Functions, 2. Failed Tests, 2. Phase 2: Android Application Audit, 2. What Claude Code Actually Completed (Verified vs. Claimed) (+31 more)
+Nodes (38): 1. Overall Project State, 1. Passed Automated Tests, 1. Supabase PostgreSQL Database & Migrations, 2. Edge Functions, 2. Failed Tests, 2. Phase 2: Android Application Audit, 2. What Claude Code Actually Completed (Verified vs. Claimed), 3. Phase 3: Google Play Store Release Audit (+30 more)
 
-### Community 180 - "monthSummary.ts"
-Cohesion: 0.22
-Nodes (10): diffDaysInclusive(), generateIncomeForecast(), IncomeForecastInput, IncomeForecastResult, monthRange(), MonthSummary, pad(), summarise() (+2 more)
+### Community 180 - "reminderPlan.ts"
+Cohesion: 0.07
+Nodes (40): 5. Financial Engine Integrity, usualDailyCostPaise(), calculateAdaptiveBuffer(), deriveProtectionHorizon(), buildDebtRepaymentPlan(), assessFinancialHealth(), diffDaysInclusive(), generateIncomeForecast() (+32 more)
 
 ### Community 182 - "android.content.Context"
-Cohesion: 0.13
-Nodes (3): FlovaMicWidgetProvider, FlovaQuickActionsWidgetProvider, FlovaWidgetInsets
+Cohesion: 0.11
+Nodes (7): 4. Android home screen widgets, FlovaMicWidgetProvider, FlovaQuickActions3x2WidgetProvider, FlovaQuickActions4x2WidgetProvider, FlovaQuickActionsFixedProvider, FlovaQuickActionsWidgetProvider, FlovaWidgetInsets
 
 ### Community 185 - "3.3 Worked Numerical Examples (Integer Paise & INR)"
 Cohesion: 0.09
@@ -957,7 +974,7 @@ Nodes (9): 1. API Keys, Secrets, and Credentials, 2. Database & Supabase Row Lev
 
 ### Community 190 - "voiceOnboarding.ts"
 Cohesion: 0.17
-Nodes (22): asksCod(), isSkip(), isZeroAmount(), LINES, nextStep(), normalizeSpoken(), ONB_LANGS, OnbStep (+14 more)
+Nodes (20): asksCod(), isSkip(), isZeroAmount(), Lines, LINES, nextStep(), normalizeSpoken(), readAnswer() (+12 more)
 
 ### Community 191 - "FLOVA 2.0 | Phase 4: Flexible Savings Builder — Verification Record"
 Cohesion: 0.40
@@ -968,40 +985,40 @@ Cohesion: 0.10
 Nodes (20): 1. Executive Summary, 2. Physical-Device Test Results (User-Confirmed Pass), 3.1 Explanation of Metric Reconciliation, 3.2 Executed Regression Table, 3. Reconciled Automated Regression Results, 4.1 Root Cause of Exit Code 1, 4.2 Independent Multi-Pattern Python Audit, 4.3 Verification of the `eyJ` Match (+12 more)
 
 ### Community 193 - "tts.ts"
-Cohesion: 0.15
-Nodes (10): resolveSpeechLocale(), createTtsController(), speak(), stop(), isSupportedTtsLanguage(), SUPPORTED_TTS_LANGUAGES, TtsDeps, TtsProvider (+2 more)
+Cohesion: 0.13
+Nodes (9): createTtsController(), speak(), stop(), isSupportedTtsLanguage(), SUPPORTED_TTS_LANGUAGES, TtsDeps, TtsProvider, TtsSpeakResult (+1 more)
 
 ### Community 194 - "Contributor Covenant Code of Conduct"
 Cohesion: 0.25
 Nodes (8): Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines, Enforcement Responsibilities, Our Pledge, Our Standards, Scope
 
 ### Community 195 - "Phase E Plan: "Tell me your day" and setting up bills by voice"
-Cohesion: 0.10
-Nodes (21): CommitmentPrefillState, PayoutPrefillState, Bill, CommitmentKind, PayoutKind, RepeatRule, BillSetupDraft, 0. Read this first (handoff prompt) (+13 more)
+Cohesion: 0.22
+Nodes (8): 0. Read this first (handoff prompt), 1. Goal, 2. Rules you must not break, 5. Things that are NOT in this phase, 6. Commands to run when done (all from the repo root), 7. Phone checklist (for the human or the reviewer, after review), 8. Done means, Phase E Plan: "Tell me your day" and setting up bills by voice
 
 ### Community 196 - "coreFinancialCorrectness.test.ts"
-Cohesion: 0.27
-Nodes (8): DAILY_AGGREGATE_LIMIT_ERROR_MESSAGE, DAILY_ESTIMATE_LIMIT_ERROR_MESSAGE, LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE, MAX_TRANSACTION_LIMIT_RUPEES, assertTrue(), it(), runTests()
+Cohesion: 0.23
+Nodes (10): DAILY_AGGREGATE_LIMIT_ERROR_MESSAGE, DAILY_ESTIMATE_LIMIT_ERROR_MESSAGE, LIMIT_ERROR_MESSAGE, MAX_TRANSACTION_LIMIT_PAISE, MAX_TRANSACTION_LIMIT_RUPEES, ParseRequiredRupeesResult, ParseRupeesResult, assertTrue() (+2 more)
 
 ### Community 197 - "ExpenseType"
-Cohesion: 0.13
-Nodes (21): PendingAction, CategoryOption, TxDraft, TxSubmit, ExtractedReceiptCandidate, VoiceTransactionCandidate, ExtractedQueryScenarioParams, ExtractionInputSource (+13 more)
+Cohesion: 0.19
+Nodes (12): PendingAction, CategoryOption, TxDraft, TxSubmit, QueuedReviewCandidate, ExpenseType, InflowCategory, PaymentMethod (+4 more)
 
 ### Community 198 - "FLOVA 2.0 | Phase 6: AI Agent Architecture — Audit & Implementation Plan"
-Cohesion: 0.17
-Nodes (11): 10. Testing & Evaluation Strategy, 12. Risks, Unresolved Questions & Recommended Priorities, 2. Capability Matrix (Baseline vs. Phase 6 Implemented), 3. Proposed Target Architecture Diagram, 4. Agent & Tool Responsibility Matrix, 5. LangGraph vs. Simpler Orchestrator Comparison, 6. Conversation State & Memory Design, 7. Financial Tool Contracts & Permission Model (+3 more)
+Cohesion: 0.14
+Nodes (13): cancel(), 10. Testing & Evaluation Strategy, 12. Risks, Unresolved Questions & Recommended Priorities, 2. Capability Matrix (Baseline vs. Phase 6 Implemented), 3. Proposed Target Architecture Diagram, 4. Agent & Tool Responsibility Matrix, 5. LangGraph vs. Simpler Orchestrator Comparison, 6. Conversation State & Memory Design (+5 more)
 
 ### Community 199 - "validate-csp-browser.mjs"
 Cohesion: 0.15
 Nodes (10): chrome, client, __dirname, distDir, globalHeaderRule, mimeTypes, securityHeaders, server (+2 more)
 
 ### Community 200 - "App.tsx"
-Cohesion: 0.08
-Nodes (39): ActivityScreen, AddScreen, App(), CatchScreen, CheckinScreen, CommitmentsScreen, CookiePolicyScreen, DeleteAccountScreen (+31 more)
+Cohesion: 0.07
+Nodes (46): ActivityScreen, AddScreen, App(), CatchScreen, CheckinScreen, CommitmentsScreen, CookiePolicyScreen, DeleteAccountScreen (+38 more)
 
 ### Community 201 - "process-voice/index.ts"
-Cohesion: 0.25
-Nodes (10): corsHeaders, GROQ_PIN, GROQ_PREFS, groqCandidates(), groqListModels(), groqModelUnavailable(), groqWithModelFallback(), todayContext() (+2 more)
+Cohesion: 0.23
+Nodes (11): corsHeaders, GROQ_PIN, GROQ_PREFS, groqCandidates(), groqListModels(), groqModelUnavailable(), groqWithModelFallback(), todayContext() (+3 more)
 
 ### Community 203 - "frontend"
 Cohesion: 0.32
@@ -1039,9 +1056,9 @@ Nodes (13): 1. Environment & Verification Status Classification, 2. Pre-Deployme
 Cohesion: 0.15
 Nodes (12): 1. Multi-Agent System Overview, 2.1 Central Agent Router, 2.2 Domain Sub-Agents, 2. Central Agent Router & Domain Sub-Agents, 3. Dialogue Turn-Taking State Machine, 4.1 Production Speech-to-Text (STT), 4.2 IndicConformer Status: Strictly Dormant, 4.3 Text-to-Speech (TTS) Pipeline (+4 more)
 
-### Community 213 - "useVoiceRecorder.ts"
-Cohesion: 0.50
-Nodes (3): RecorderState, useVoiceRecorder(), VoiceRecorderResult
+### Community 213 - "Voice Capture Integration"
+Cohesion: 0.17
+Nodes (10): RecorderState, useVoiceRecorder(), VoiceRecorderResult, 1. M4 Commits Identified on `origin/dev`, 2. Integration & Architectural Alignment, 3. Test & Verification Results (166 Passed, 0 Failed), FLOVA Catch Integration, FLOVA Integration Report: M4 Voice Capture, Catch & Wish Integration (+2 more)
 
 ### Community 215 - "FLOVA 2.0 — Target Technical Architecture Specification"
 Cohesion: 0.17
@@ -1052,16 +1069,20 @@ Cohesion: 0.17
 Nodes (11): 1. Executive Summary, 2. Launch Readiness Inventory & Classification, 3. Critical Blockers & Policy Vulnerabilities, 4. Google Play Data Safety Matrix (Self-Declaration Ready), 5. Recommended Execution Roadmap, 6. Files Involved in Upcoming Phases, 7. Current Project Status & Boundaries Preserved, Blocker 1: Missing Public Privacy Policy (Mandatory Google Play Rejection) (+3 more)
 
 ### Community 217 - "3. Architecture Decisions"
-Cohesion: 0.40
-Nodes (5): 3. Architecture Decisions, A. Conversation Orchestration & LangGraph Evaluation, B. Persistent vs. Ephemeral Multi-Turn Conversation State, C. Clarification, Correction, Cancellation & Confirmation, D. STT & TTS Engine Strategy
+Cohesion: 0.22
+Nodes (8): 1. Current Baseline (Verified), 2. Target End-to-End Voice Flow, 3. Architecture Decisions, A. Conversation Orchestration & LangGraph Evaluation, B. Persistent vs. Ephemeral Multi-Turn Conversation State, C. Clarification, Correction, Cancellation & Confirmation, D. STT & TTS Engine Strategy, FLOVA 2.0 — Phase 7: Complete Multilingual Voice Agent Architecture
 
 ### Community 218 - "MainActivity"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (3): Native Implementation Architecture, MainActivity, FlovaSystemUIBridge
 
-### Community 219 - "listActivityTimeline"
-Cohesion: 0.08
-Nodes (26): listActivityTimeline(), ActivityItemKind, Objectives, Plan 07-01: Financial Data Contracts & Timeline Helpers, Tasks, 1. Extend Contracts & Timeline Service, 2. Implement Deterministic Financial Insights Engine, 3. Build Financial Activity Screen (`/activity`) (+18 more)
+### Community 219 - "Tasks"
+Cohesion: 0.11
+Nodes (17): ActivityItemKind, 1. Extend Contracts & Timeline Service, 2. Implement Deterministic Financial Insights Engine, 3. Build Financial Activity Screen (`/activity`), 4. Build Money Overview Screen (`/overview`), 5. Wire App Routes & Launcher, 6. Automated Verification & Regression Testing, Objective (+9 more)
+
+### Community 220 - "FlovaTtsPlugin.java"
+Cohesion: 0.14
+Nodes (3): FlovaSharePlugin, FlovaTtsPlugin, UtteranceProgressListener
 
 ### Community 221 - "FLOVA 2.0 — Production Release, Database Migration & Reliability Strategy"
 Cohesion: 0.18
@@ -1071,9 +1092,9 @@ Nodes (10): 1.1 Direct GitHub Releases Distribution, 1.2 Permanent Android Relea
 Cohesion: 0.11
 Nodes (17): 1. Executive Summary, 2. Epic-by-Epic Feature Status Matrix, 3. Backlog Feature Count Summary, 4. Architectural Gaps & Recommendations, Classification Taxonomy, Epic A: Assistant-Centered Experience, Epic C: Multi-Agent Intelligence, Epic D: Complete Financial Engine (+9 more)
 
-### Community 223 - "voiceActionText.ts"
-Cohesion: 0.27
-Nodes (8): ActionField, amt(), Ask, keyFor(), localActionQuestion(), nameOf(), Table, TEXT
+### Community 223 - "frontend/package.json"
+Cohesion: 0.20
+Nodes (9): @capacitor/app@8.1.2, react-dom@18.3.1, license, name, private, type, version, @capacitor/app (+1 more)
 
 ### Community 224 - "FLOVA 2.0 — Master Delivery Roadmap & Sprint 1 Technical Specification"
 Cohesion: 0.22
@@ -1083,33 +1104,33 @@ Nodes (8): 1. Executive Summary & Core Product Directives, 2. Release Milestones
 Cohesion: 0.22
 Nodes (8): 1. Executive Summary, 2. Phase 1 Deliverables & Evidence Matrix, 3. Automated Test Verification (133 Tests Passed), 4. Formal Speech Architecture Decision, 5. Phase 1 Sign-Off, Acceptance Criteria for Activating IndicConformer in Future, Architectural Sign-Off, FLOVA | PHASE 1 FINAL COMPLETION REPORT
 
-### Community 226 - "safetyAndNextWeek.test.ts"
-Cohesion: 0.27
-Nodes (10): earn(), steadyWeeks, week(), buildNextWeekOutlook(), buildSafetyMoneyPlan(), ceilTo(), floorTo(), nextWeekLines() (+2 more)
+### Community 226 - "socialAuth.ts"
+Cohesion: 0.44
+Nodes (7): Domain 2: Authentication and Authorization, generateRawNonce(), GOOGLE_WEB_CLIENT_ID, initSocialLogin(), sha256Hex(), signInWithGoogle(), signOutAll()
 
 ### Community 227 - "Phase 1: Auth Flow Summary"
 Cohesion: 0.22
 Nodes (8): 1. Executive Summary, 2. Key Deliverables & Changes, 3. Verification & Quality Gates, 4. Note for M2 (Frontend/UI), 5. Next Steps, Database & Backend Hygiene, Pages & App Wiring, Phase 1: Auth Flow Summary
 
 ### Community 228 - "auth.ts"
-Cohesion: 0.32
-Nodes (9): ForgotPasswordPage(), handleSubmit(), ResetPasswordPage(), handleSubmit(), ALLOWED_REDIRECT_ORIGINS, getSafePasswordResetRedirectUrl(), isAllowedRedirectOrigin(), requestPasswordReset() (+1 more)
+Cohesion: 0.47
+Nodes (6): ForgotPasswordPage(), handleSubmit(), ALLOWED_REDIRECT_ORIGINS, getSafePasswordResetRedirectUrl(), isAllowedRedirectOrigin(), requestPasswordReset()
 
 ### Community 229 - "Phase 1: Core Financial Correctness, Navigation and Account Management Verification Report"
 Cohesion: 0.50
 Nodes (3): Financial Integrity Audit, Phase 1: Core Financial Correctness, Navigation and Account Management Verification Report, Test Execution Summary
 
 ### Community 230 - "useAudioRecorder.ts"
-Cohesion: 0.14
-Nodes (15): cancel(), resolveFinancialQuery(), AudioRecorderResult, createVadTracker(), detectSupportedMimeType(), RecorderStatus, SUPPORTED_MIME_CANDIDATES, useAudioRecorder() (+7 more)
+Cohesion: 0.18
+Nodes (11): 5. Phase 2.2: native behaviour (2026-11-23, local), 8. Android and Play Store Readiness, AudioRecorderResult, createVadTracker(), detectSupportedMimeType(), RecorderStatus, SUPPORTED_MIME_CANDIDATES, useAudioRecorder() (+3 more)
 
 ### Community 231 - "test-rate-limit.mjs"
 Cohesion: 0.22
 Nodes (9): aiProviderCallCount, allowedResults, asUser(), blockedResults, concurrentPromises, db, files, handleEdgeFunctionRequest() (+1 more)
 
-### Community 232 - "Requirements: FLOVA (M1 Backend & Database)"
-Cohesion: 0.50
-Nodes (3): Out of Scope, Requirements: FLOVA (M1 Backend & Database), Traceability Matrix
+### Community 232 - "v1 Requirements"
+Cohesion: 0.17
+Nodes (11): Out of Scope, Phase 1: Authentication Flow, Phase 2: Profile & Onboarding Data, Phase 4: Runway Feed & Engine Integration, Phase 5: Secure AI Function (Stretch), Phase 6: Demo Data Seed & Test Fixtures, Phase 7: Deployment & Production Smoke Test, Phase 8: Verify & Release Freeze (+3 more)
 
 ### Community 233 - "FLOVA 2.0 — Phase 7: Azure Cost Assessment"
 Cohesion: 0.40
@@ -1132,20 +1153,20 @@ Cohesion: 0.29
 Nodes (6): 1. License Verification, 2. Documentation Accuracy, 3. Automated Quality Assurance & Build Checks, 4. Git Invariants, Phase 20: Documentation Recovery and Open-Source Polish — Verification, Verification Results
 
 ### Community 238 - "FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)"
-Cohesion: 0.15
-Nodes (12): 1. Overview & Architectural Boundaries, 2. Existing FLOVA Contract Enum Alignment, 3. TypeScript DTO Definitions, 4. Strict JSON Schema (Draft 2020-12 Compatible), 5. Concrete Extraction Examples, 6. M1 Backend & Edge Function Integration, Architectural Rules, Example 1: Multi-Transaction Sentence (Income + Expense) (+4 more)
+Cohesion: 0.18
+Nodes (10): 2. Existing FLOVA Contract Enum Alignment, 3. TypeScript DTO Definitions, 4. Strict JSON Schema (Draft 2020-12 Compatible), 5. Concrete Extraction Examples, 6. M1 Backend & Edge Function Integration, Example 1: Multi-Transaction Sentence (Income + Expense), Example 2: Today's Spending Voice Query, Example 3: Pending Payments Voice Query (+2 more)
 
-### Community 239 - "errorReporter.ts"
-Cohesion: 0.16
-Nodes (12): APP_START_PATH, IS_NATIVE_APP, ReminderListener(), Bridge, registerReminderListeners(), reminderTapRoute(), buildReport(), ErrorKind (+4 more)
+### Community 239 - "nativeShell.test.ts"
+Cohesion: 0.25
+Nodes (4): EXIT_PATHS, KEYBOARD_MIN_PX, manifest, root
 
 ### Community 240 - "Implementation Decisions"
-Cohesion: 0.25
-Nodes (7): 1. Voice Transaction Amount Duplication, 2. Income Categories, 3. Navigation and Redirects, 5. Application Daily Limit (₹10 Lakh), Implementation Decisions, Phase 13 Context: Core Financial Correctness, Navigation and Account Management, Purpose & Scope
+Cohesion: 0.17
+Nodes (11): ReviewState, Task 1: Fix Voice Transaction Amount Duplication, 1. Voice Transaction Amount Duplication, 2. Income Categories, 3. Navigation and Redirects, 5. Application Daily Limit (₹10 Lakh), Implementation Decisions, Phase 13 Context: Core Financial Correctness, Navigation and Account Management (+3 more)
 
 ### Community 241 - "phase23FitAndPrivacy.test.ts"
-Cohesion: 0.31
-Nodes (7): applyFitViewport(), DESIGN_WIDTH, deviceWidth(), fitScale(), initFitViewport(), EMPTY_ANSWERS, parseWorkUnderstanding()
+Cohesion: 0.17
+Nodes (12): applyFitViewport(), DESIGN_WIDTH, deviceWidth(), fitScale(), initFitViewport(), EMPTY_ANSWERS, Codebase Structure, Directory Layout (+4 more)
 
 ### Community 242 - "FLOVA 2.0 — Sprint 1 Implementation Plan"
 Cohesion: 0.40
@@ -1160,24 +1181,24 @@ Cohesion: 0.29
 Nodes (6): Objectives, Plan 05-01: Payout Synchronization Hardening & Idempotency, Task 0: Database Migration (`20261121000100_harden_payout_sync.sql`), Task 2: PGlite Comprehensive Regression Suite, Task 3: Real Multi-Connection PostgreSQL Concurrency Test, Tasks
 
 ### Community 245 - "extract-receipt/index.ts"
-Cohesion: 0.21
-Nodes (11): corsHeaders, ExtractReceiptRequest, GROQ_PIN, GROQ_PREFS, groqCandidates(), groqListModels(), groqModelUnavailable(), groqWithModelFallback() (+3 more)
+Cohesion: 0.24
+Nodes (10): corsHeaders, ExtractReceiptRequest, GROQ_PIN, GROQ_PREFS, groqCandidates(), groqListModels(), groqModelUnavailable(), groqWithModelFallback() (+2 more)
 
-### Community 246 - "sharePlugin.ts"
-Cohesion: 0.15
-Nodes (11): @capacitor/core@8.6.2, AppUrlListener(), routeFromAppUrl(), setPendingDeepLink(), AcknowledgeResult, ClaimPayloadResult, FlovaShareNative, FlovaSharePluginInterface (+3 more)
+### Community 246 - "AppLayout.tsx"
+Cohesion: 0.13
+Nodes (20): AppLayout(), MORE_PATHS, SidebarTab(), Tab(), RedirectIfAuthed(), AppUrlListener(), routeFromAppUrl(), isKeyboardOpen() (+12 more)
 
 ### Community 247 - "Phase E3 Plan: Voice commands that work in any language, and a mic that keeps listening for "confirm" or "discard""
-Cohesion: 0.15
-Nodes (12): 0. Read this first (handoff prompt), 1. What went wrong on the phone (verified by the reviewer), 2. Files, 5. Tasks (in this order), 6. Commands to run when done (from the repo root), 7. Not in this phase, 8. Reviewer checklist (Claude, after the executor finishes), Phase E3 Plan: Voice commands that work in any language, and a mic that keeps listening for "confirm" or "discard" (+4 more)
+Cohesion: 0.17
+Nodes (11): 0. Read this first (handoff prompt), 1. What went wrong on the phone (verified by the reviewer), 5. Tasks (in this order), 6. Commands to run when done (from the repo root), 7. Not in this phase, 8. Reviewer checklist (Claude, after the executor finishes), Phase E3 Plan: Voice commands that work in any language, and a mic that keeps listening for "confirm" or "discard", Task 2: `frontend/src/voice/voiceMessages.ts` (+3 more)
 
 ### Community 248 - "slowWeekCommand.ts"
-Cohesion: 0.10
-Nodes (19): Epic B: Two-Way Voice, blobToBase64(), describeEdgeFailure(), processVoice(), slowWeekExtraction(), amountFrom(), GAP, KEEP_PATTERNS (+11 more)
+Cohesion: 0.18
+Nodes (11): slowWeekExtraction(), amountFrom(), GAP, KEEP_PATTERNS, KEEP_VERB, NUM, parseSlowWeekCommand(), POT (+3 more)
 
-### Community 249 - "wish.ts"
-Cohesion: 0.07
-Nodes (56): Rules everyone follows, dismissKey(), isDismissed(), mondayKeyForDate(), StabilityCard(), handleKeep(), handleRecordDebt(), handleSafety() (+48 more)
+### Community 249 - "weekPattern.ts"
+Cohesion: 0.05
+Nodes (72): dismissKey(), isDismissed(), mondayKeyForDate(), StabilityCard(), handleKeep(), handleRecordDebt(), handleSafety(), handleUse() (+64 more)
 
 ### Community 250 - "contact_links"
 Cohesion: 0.33
@@ -1192,12 +1213,12 @@ Cohesion: 0.40
 Nodes (5): on, pull_request, push, branches, branches
 
 ### Community 253 - "FLOVA data contract (v1 · owner: M1)"
-Cohesion: 0.33
-Nodes (6): `balance_checkins` (actual cash + bank at a moment), `commitments` (bills and debts), `payouts` (money expected, **not cash until received**), `profiles` (one per user, created automatically at sign-up), Tables, `transactions` (money that actually moved)
+Cohesion: 0.20
+Nodes (9): `balance_checkins` (actual cash + bank at a moment), `commitments` (bills and debts), FLOVA data contract (v1 · owner: M1), How to record each money situation, `payouts` (money expected, **not cash until received**), `profiles` (one per user, created automatically at sign-up), Rules for M3's runway engine (from the master plan), Tables (+1 more)
 
 ### Community 254 - "FLOVA: Final Production Readiness Assessment Report"
-Cohesion: 0.10
-Nodes (19): 1. Executive Summary & Verification Classification, 2. Findings Grouped by Severity, 3. SEC-01 through SEC-11 Verification Matrix, 4. Local Automated Test Counts, 5. Android Release Readiness & Google Play Policy, 6. Infrastructure Status & Architectural Notes, 7. Current Git Working-Tree Status, Critical Severity (P0) (+11 more)
+Cohesion: 0.20
+Nodes (9): 1. Executive Summary & Verification Classification, 3. SEC-01 through SEC-11 Verification Matrix, 4. Local Automated Test Counts, 5. Android Release Readiness & Google Play Policy, 6. Infrastructure Status & Architectural Notes, 7. Current Git Working-Tree Status, FLOVA: Final Production Readiness Assessment Report, Verification Status Classification: (+1 more)
 
 ### Community 255 - "1. Locked Decisions & Core Architecture"
 Cohesion: 0.22
@@ -1209,7 +1230,7 @@ Nodes (4): 1. Overview, 2. Automated Jobs & Security Checks, 3. Recommended GitH
 
 ### Community 257 - "contracts.ts"
 Cohesion: 0.05
-Nodes (44): CATEGORY_RANK, DetectedFinancialRisk, diffDays(), FinancialRiskAssessment, OverallRiskLevel, RiskCategory, RiskConfidence, RiskDetectionOptions (+36 more)
+Nodes (46): buildCommitmentsIntelligenceModel(), buildStructuredInsights(), StructuredInsight, updateMyProfile(), assertStrictEqual(), assertTrue(), it(), runTests() (+38 more)
 
 ### Community 258 - "FLOVA 2.0 — Phase 7: Risk & Cost Assessment"
 Cohesion: 0.40
@@ -1227,53 +1248,57 @@ Nodes (4): 1. Objective, 2. Baseline Architecture, 3. Scope of Final Consolidati
 Cohesion: 0.18
 Nodes (10): Goal, Plan 16-01: Complete Receipt & UPI Extraction Pipeline Repair, Task 1: Client-Side Image Optimizer & 20MB Validation, Task 2: Supabase Edge Function Upgrade (`extract-receipt`), Task 3: Frontend Receipt Extraction Service Upgrade, Task 4: Catch Screen Progress UI & Error Resilience, Task 5: Review & Add Screen Enhancement, Task 6: Comprehensive Automated Test Suite (+2 more)
 
-### Community 262 - "voiceMessages.ts"
-Cohesion: 0.24
-Nodes (9): batchAskLine(), batchConfirmLine(), batchSavedLine(), BYE_LINES, CANCELLED_LINES, DraftKind, fmtAmount(), OK_LINES (+1 more)
+### Community 262 - "SignupPage.tsx"
+Cohesion: 0.46
+Nodes (7): consentRecord(), friendlySignupError(), recordConsent(), SignupPage(), handleGoogleSignIn(), handleSubmit(), signUp()
 
 ### Community 263 - "steps"
 Cohesion: 0.50
 Nodes (4): name, runs-on, steps, database-rls
 
 ### Community 264 - "extractTransaction.ts"
-Cohesion: 0.11
-Nodes (31): txs(), CATEGORY_MAP, detectMoneyMovements(), EXPENSE_KEYWORDS, extractAmount(), extractClauseDate(), extractTransaction(), extractTransactionClause() (+23 more)
+Cohesion: 0.09
+Nodes (37): txs(), CATEGORY_MAP, detectMoneyMovements(), EXPENSE_KEYWORDS, extractClauseDate(), extractTransaction(), extractTransactionClause(), guessCategory() (+29 more)
 
-### Community 265 - "ravi.test.ts"
-Cohesion: 0.33
-Nodes (5): fridayEntry, mondayEntry, raviInput, result, saturdayEntry
+### Community 265 - "processRunwayFeed"
+Cohesion: 0.14
+Nodes (11): processRunwayFeed(), fridayEntry, mondayEntry, raviInput, result, saturdayEntry, Key Accomplishments, Phase 4: Runway Feed Summary (+3 more)
 
 ### Community 266 - "scripts"
 Cohesion: 0.25
 Nodes (8): scripts, seed:demo, test:db, test:deno, test:edge-smoke, test:rate-limit, test:rls-live, test:seed
 
 ### Community 267 - "5. Tasks (in this order)"
-Cohesion: 0.09
-Nodes (24): [2.1.0] - 2026-12-06, Added, Fixed, buildVoiceAdvisorGreeting(), 0. Read this first (handoff prompt), 1. What the reviewer checked, 2. Files, 3. Rules you must not break (+16 more)
+Cohesion: 0.10
+Nodes (25): [2.1.0] - 2026-12-06, Added, Fixed, buildVoiceAdvisorGreeting(), draftSummary(), 0. Read this first (handoff prompt), 1. What the reviewer checked, 2. Files (+17 more)
 
 ### Community 268 - "GroupsScreen.tsx"
-Cohesion: 0.11
-Nodes (46): ComputedSplitShare, computeGroupExpenseAccounting(), GroupAccountingSplit, splitCustom(), splitEqual(), SplitParticipant, splitPercentage(), assertPaise() (+38 more)
+Cohesion: 0.15
+Nodes (37): splitEqual(), splitPercentage(), assertPaise(), toPaiseStrict(), unwrap(), GroupsScreen(), computeCurrentShares(), handleCreateGroup() (+29 more)
+
+### Community 269 - "parseOptionalRupees"
+Cohesion: 0.25
+Nodes (7): parseOptionalRupees(), p(), save(), submit(), Goal Achievement, Observable Truths, Phase 2: Profile & Onboarding Data Verification Report
 
 ### Community 270 - "[2.10.0] - 2026-12-24"
 Cohesion: 0.50
 Nodes (4): [2.10.0] - 2026-12-24, Added, Docs, Fixed
 
-### Community 271 - "onAuthChange"
-Cohesion: 0.07
-Nodes (31): AuthContext, AuthContextValue, AuthProvider(), getSession(), onAuthChange(), APIs & External Services, Authentication & Identity, CI/CD & Deployment (+23 more)
+### Community 271 - "Implementation Decisions"
+Cohesion: 0.14
+Nodes (13): 1. Routing & Dependencies, 2. Auth Context & Session Management, 3. Pages & UI Presentation, 4. Authentication Workflows & Form Behavior, 5. Architectural Boundaries, 6. Backend Hygiene & Explicit Permissions, Established Patterns, Existing Code Insights (+5 more)
 
 ### Community 272 - "ref_node_url"
-Cohesion: 0.18
-Nodes (4): root, __dirname, __filename, mockSupabasePath
+Cohesion: 0.33
+Nodes (3): __dirname, __filename, mockSupabasePath
 
 ### Community 273 - "edge-smoke.mjs"
 Cohesion: 0.13
 Nodes (5): env, supabase, client(), login(), https://esm.sh/@supabase/supabase-js*
 
-### Community 274 - "Plan 10-01: Financial Activity, Money Overview & Deterministic Insights"
-Cohesion: 0.33
-Nodes (5): Objective, Owner: M1 (Backend/Contracts) & M2/M3 (Frontend & Insights Engine), Phase: 10, Plan: 01, Plan 10-01: Financial Activity, Money Overview & Deterministic Insights
+### Community 274 - "External Integrations"
+Cohesion: 0.25
+Nodes (7): Authentication & Identity, CI/CD & Deployment, Data Storage, Environment Configuration, External Integrations, Monitoring & Observability, Webhooks & Callbacks
 
 ### Community 275 - "Plan: udhaar due dates by voice, and a spend number that protects bills and udhaar"
 Cohesion: 0.25
@@ -1287,13 +1312,13 @@ Nodes (9): checkLockfile(), __dirname, exemptPaths, fail(), pass(), rootDir, sec
 Cohesion: 0.50
 Nodes (3): Key Implementation Details, Outcome, Phase 8 Plan 01 Summary: Secure FLOVA Catch (Receipt Extraction)
 
-### Community 278 - "dates.test.ts"
-Cohesion: 0.40
-Nodes (4): d1, d2, iso1, iso2
+### Community 278 - "Locked Architectural Decisions (From Discussion)"
+Cohesion: 0.25
+Nodes (7): 1. Routing & Screen Anchoring, 2. Timeline Item Distinction & Expected Payouts, 3. Four Deterministic Financial Insights, 4. Financial Safety & Truthful Uncertainty, Locked Architectural Decisions (From Discussion), Phase 10 Context: Financial Activity, Money Overview & Insights, Phase Goal
 
-### Community 279 - "Phase 7 Plan 01 Summary: Financial Data Contracts & Timeline Helpers"
-Cohesion: 0.50
-Nodes (3): Key Implementation Details, Outcome, Phase 7 Plan 01 Summary: Financial Data Contracts & Timeline Helpers
+### Community 279 - "weekChartModel.ts"
+Cohesion: 0.14
+Nodes (15): buildWeekChart(), isEarnedIncome(), isPersonalTransaction(), parseISODate(), shiftISODate(), WEEKDAY_LETTERS, WEEKDAY_NAMES, SRC (+7 more)
 
 ### Community 280 - "Phase 10.2 Plan 01: Summary"
 Cohesion: 0.40
@@ -1311,33 +1336,65 @@ Nodes (4): [2.4.0] - 2026-12-09, Added, Fixed, Removed
 Cohesion: 0.50
 Nodes (3): 1. Technical & Product Risks, 2. Cost Governance (`Azure for Students`), FLOVA 2.0 — Phase 7: Risk Register & Cost Governance
 
-### Community 285 - "FLOVA (Udaan 2.0)"
-Cohesion: 0.22
-Nodes (8): Business & Problem Context, Constraints & Rules for Every Phase, Core Value, FLOVA (Udaan 2.0), Key Decisions Log, Team Ownership & Boundaries, Technical Environment & Architecture, What This Is
+### Community 284 - "FLOVA 2.0: connecting what people say to the numbers on Home"
+Cohesion: 0.29
+Nodes (6): Decisions, Deploy notes, FLOVA 2.0: connecting what people say to the numbers on Home, Left as is, on purpose, Root causes found, Rules kept throughout
 
-### Community 286 - "Plan 06-01: Realistic Demo Data Seeding & Isolation"
-Cohesion: 0.50
-Nodes (3): Objectives, Plan 06-01: Realistic Demo Data Seeding & Isolation, Tasks
+### Community 285 - "FLOVA (Udaan 2.0)"
+Cohesion: 0.18
+Nodes (10): Business & Problem Context, Constraints & Rules for Every Phase, Core Value, FLOVA (Udaan 2.0), Key Decisions Log, Out of Scope, Requirements, Team Ownership & Boundaries (+2 more)
+
+### Community 286 - "Implementation Tasks"
+Cohesion: 0.29
+Nodes (7): FinancialQueryType, Implementation Tasks, Task 0: Contracts Extension (`frontend/src/types/contracts.ts`), Task 1: Supabase Edge Function (`backend/supabase/functions/process-voice/index.ts`), Task 2: Frontend Voice Service & Audio Capture Hook, Task 3: Voice UI Page (`frontend/src/pages/VoicePage.tsx` & Route), Task 4: Automated Test Suite (`frontend/src/services/__tests__/voiceIntent.test.ts`)
+
+### Community 288 - "Plan 09-01: Secure Voice Transcription and Financial Intent Integration"
+Cohesion: 0.29
+Nodes (6): Edge Function Contract (`process-voice`), Objectives, Plan 09-01: Secure Voice Transcription and Financial Intent Integration, Security Boundaries & Guardrails, Team Coordination Roles, Time Estimate
 
 ### Community 289 - "useSpeechToText.ts"
-Cohesion: 0.14
-Nodes (13): quietSystemSounds(), audio(), Ctx, Earcon, playEarcon(), tone(), getCtor(), Recognition (+5 more)
+Cohesion: 0.12
+Nodes (14): Bridge, quietSystemSounds(), audio(), Ctx, Earcon, playEarcon(), tone(), getCtor() (+6 more)
 
 ### Community 290 - "Implementation Tasks"
 Cohesion: 0.25
-Nodes (7): Implementation Tasks, Objective, Plan 13-01: Core Financial Correctness, Navigation and Account Management, Task 1: Fix Voice Transaction Amount Duplication, Task 2: Add Income Categories & Profile Adaptation, Task 3: Fix Navigation and Redirects, Verification Plan
+Nodes (7): Implementation Tasks, Objective, Plan 13-01: Core Financial Correctness, Navigation and Account Management, Task 2: Add Income Categories & Profile Adaptation, Task 3: Fix Navigation and Redirects, Task 5: Centralize and Increase Daily Payment Limit to ₹10 Lakh, Verification Plan
+
+### Community 292 - "FLOVA — M1 Edge Function Integration Contract (Owner: M3 / AI Engine)"
+Cohesion: 0.33
+Nodes (5): 3. Dedicated Receipt Extraction Endpoint: `extract-receipt`, 4. Groq API Implementation Details for M1, 5. End-to-End Sequence Flow, Endpoint, FLOVA — M1 Edge Function Integration Contract (Owner: M3 / AI Engine)
 
 ### Community 293 - "data.ts"
-Cohesion: 0.11
-Nodes (33): addCheckin(), addCommitment(), addMoneyTransfer(), addPayout(), LearnedEssentialsValue, listIncomeSince(), listMoneyTransfersSince(), money() (+25 more)
+Cohesion: 0.09
+Nodes (40): Hard rules (stop and report instead of working around them), useCommitments(), usePayouts(), useTransactions(), checkReminderPermission(), runLoop(), runRefreshReminders(), addCheckin() (+32 more)
+
+### Community 294 - "10. Recommended Fixes"
+Cohesion: 0.33
+Nodes (6): 10. Recommended Fixes, Fix 1: Add `frontend/vercel.json`, Fix 2: Harmonize Authentication in `extract-receipt`, Fix 3: Add Explicit Anon Revocation Migration, Fix 4: Add `viewport-fit=cover` to `frontend/index.html`, Fix 5: Optimize Vite Code Splitting in `frontend/vite.config.ts`
+
+### Community 297 - "7. Deployment Readiness"
+Cohesion: 0.33
+Nodes (6): 7. Deployment Readiness, A. Vercel Frontend Deployment, B. Supabase Cloud Configuration, C. Environment Variables, D. CORS and Networking, E. Observability, Logging, and Error Reporting
+
+### Community 298 - "vite.config.ts"
+Cohesion: 0.33
+Nodes (5): vite@^6.4.6, @vitejs/plugin-react@4.3.4, pkg, vite, @vitejs/plugin-react
 
 ### Community 300 - "[1.0.0] - 2026-11-24"
 Cohesion: 0.50
 Nodes (4): [1.0.0] - 2026-11-24, Added, Changed, Security
 
 ### Community 301 - "FinancialExtractionDTO"
-Cohesion: 0.05
-Nodes (38): 2. Canonical Edge Function Endpoint Specification: `process-voice`, 3. Dedicated Receipt Extraction Endpoint: `extract-receipt`, 4. Groq API Implementation Details for M1, 5. End-to-End Sequence Flow, Endpoint, Endpoint, FLOVA — M1 Edge Function Integration Contract (Owner: M3 / AI Engine), Mode 1: Audio Input (Microphone Recording) (+30 more)
+Cohesion: 0.24
+Nodes (9): 2. Canonical Edge Function Endpoint Specification: `process-voice`, Endpoint, Mode 1: Audio Input (Microphone Recording), Mode 2: Typed Text / Transcript Input (Direct Extraction), Response Body, FinancialExtractionDTO, VoiceProcessResult, Outcome (+1 more)
+
+### Community 302 - "scripts"
+Cohesion: 0.33
+Nodes (6): scripts, android:sync, build, dev, preview, test
+
+### Community 303 - "csvStatementImport.test.ts"
+Cohesion: 0.47
+Nodes (5): validateCsvFileMeta(), summarizeClassifiedRows(), handleApplyManualMapping(), handleFileSelect(), analyzeCsvStatement()
 
 ### Community 304 - "Phase 6 Plan 01 Summary: Realistic Demo Data Seeding & Isolation"
 Cohesion: 0.50
@@ -1347,16 +1404,52 @@ Nodes (3): Key Implementation Details, Outcome, Phase 6 Plan 01 Summary: Realist
 Cohesion: 0.50
 Nodes (4): [2.8.0] - 2026-12-12, Added, Changed, Fixed
 
-### Community 309 - "[2.8.2] - 2026-12-13"
-Cohesion: 0.50
-Nodes (4): [2.8.2] - 2026-12-13, Changed, Docs, Fixed
+### Community 307 - "Phase 5: Payout Synchronization Hardening & Idempotency Verification Report"
+Cohesion: 0.40
+Nodes (4): Goal Achievement, Observable Truths, Phase 5: Payout Synchronization Hardening & Idempotency Verification Report, Technical Audit & Safety Bounds
 
-### Community 311 - "[2.6.0] - 2026-12-10"
+### Community 309 - "Phase 9 User Acceptance Testing (UAT) Report: Voice Transcription & Intent Integration"
+Cohesion: 0.40
+Nodes (4): Phase 9 User Acceptance Testing (UAT) Report: Voice Transcription & Intent Integration, Scope of Verification, Test Results Summary, Verdict
+
+### Community 311 - "Phase 9 Verification Report: Secure Voice Transcription & Intent Integration"
+Cohesion: 0.40
+Nodes (4): Automated Test Log (`voiceIntent.test.ts`), Execution Context, Phase 9 Verification Report: Secure Voice Transcription & Intent Integration, Verification Verdict
+
+### Community 313 - "Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release"
+Cohesion: 0.40
+Nodes (4): 1. Scope & Execution Verification, 2. Invariants & Financial Integrity Checklist, 3. Git Release Verification, Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release
+
+### Community 314 - "4. Next steps"
+Cohesion: 0.50
+Nodes (4): 2.1 (remaining): build environment (done, see §6), 2.2: native behaviour (code done, device test pending), 2.3–2.4: UX pass, icons/splash, signing, AAB, 4. Next steps
+
+### Community 315 - "9. Critical Issues (P0 / P1 / P2)"
+Cohesion: 0.50
+Nodes (4): 9. Critical Issues (P0 / P1 / P2), Priority 0 (P0) — Immediate Launch Blockers, Priority 1 (P1) — High Priority Architecture & Security Refinements, Priority 2 (P2) — Performance, UX & Android Polish
+
+### Community 316 - "@capacitor/cli"
+Cohesion: 0.50
+Nodes (3): config, @capacitor/cli@8.6.2, @capacitor/cli
+
+### Community 317 - "overrides"
+Cohesion: 0.50
+Nodes (4): overrides, esbuild, plist, tar
+
+### Community 318 - "Phase 9.1 Context: Multilingual Voice Support & Language-Specific Financial Extraction"
+Cohesion: 0.50
+Nodes (3): Core Requirements & Boundaries, Goal, Phase 9.1 Context: Multilingual Voice Support & Language-Specific Financial Extraction
+
+### Community 319 - "Phase 10 Verification Report"
+Cohesion: 0.50
+Nodes (3): Phase 10 Verification Report, Test Summary Across Codebase, Verification Checklist
+
+### Community 320 - "[Unreleased]"
 Cohesion: 0.67
-Nodes (3): [2.6.0] - 2026-12-10, Added, Fixed
+Nodes (3): Added, Changed, [Unreleased]
 
 ### Community 437 - "ttsConfig.ts"
-Cohesion: 0.32
+Cohesion: 0.31
 Nodes (5): corsHeaders, resolveSarvamTtsRoute(), SARVAM_TTS_ROUTES, SarvamTtsRoute, SarvamTtsUnsupported
 
 ### Community 631 - "Plan 08-01: Secure FLOVA Catch (Receipt Extraction)"
@@ -1368,24 +1461,24 @@ Cohesion: 0.20
 Nodes (9): 1. File Size & Client-Side Image Optimization, 1. Root Cause Analysis of Previous Failure, 2. Edge Function Model Management (`extract-receipt`), 2. Locked Implementation Decisions, 3. Receipt & Line Item Extraction Invariants, 4. UPI Screenshot Extraction Invariants, 5. Multi-Step User Experience (`CatchScreen.tsx`), Objective (+1 more)
 
 ## Knowledge Gaps
-- **11 isolated node(s):** `udaan-engine`, `PGPASSWORD`, `PGHOST`, `PGPORT`, `PGUSER` (+6 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2272 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **49 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **11 isolated node(s):** `RFC-4122`, `RFC-4122`, `RFC-4122`, `udaan-engine`, `PGDATABASE` (+6 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2273 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **46 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `toPaise()` connect `wish.ts` to `formatINR`, `voiceActions.ts`, `mockSupabase.ts`, `weekPattern.ts`, `extractTransaction.ts`, `sessionContext.ts`, `5. Tasks (in this order)`, `GroupsScreen.tsx`, `CLAUDE.md — FLOVA Engineering Guide`, `data.ts`, `extractionAdapter.ts`, `Paise`, `learnedEssentials.test.ts`, `kit.tsx`, `spendingIntelligence.ts`, `useWish.ts`, `main`, `FLOVA | COMPLETE PROJECT PROGRESS AUDIT & HANDOFF REPORT`, `monthSummary.ts`, `csvTransactionClassifier.ts`, `ref_node_assert`, `agents.ts`, `voiceOnboarding.ts`, `MoneyScreen.tsx`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `ProfileScreen.tsx`, `VoiceScreen`, `VoiceScreen.tsx`, `CommitmentsScreen.tsx`, `peerDebts.ts`, `addTransaction`, `smartCaptureReceiptUpi.test.ts`, `VoiceCheckinScreen.tsx`, `listActivityTimeline`, `engine/index.ts`, `wishIntelligence.ts`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `1. Locked Architecture Decisions`, `Transaction`, `1. Requirements & Acceptance Criteria Verification`, `slowWeekCommand.ts`, `candidateAdapter.ts`, `todayLocalISO`?**
-  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **Why does `toPaise()` connect `toPaise` to `contracts.ts`, `voiceActions.ts`, `CommitmentsScreen.tsx`, `extractTransaction.ts`, `sessionContext.ts`, `5. Tasks (in this order)`, `GroupsScreen.tsx`, `parseOptionalRupees`, `CLAUDE.md — FLOVA Engineering Guide`, `data.ts`, `Paise`, `financialTools.ts`, `kit.tsx`, `spendingIntelligence.ts`, `useWish.ts`, `reminderPlan.ts`, `Phase 18 Verification: Final Project Consolidation, Documentation & Main Branch Release`, `ref_node_assert`, `voiceOnboarding.ts`, `agents.ts`, `MoneyScreen.tsx`, `coreFinancialCorrectness.test.ts`, `VoiceScreen.tsx`, `react`, `MoneyScreen.tsx`, `addTransaction`, `mockSupabase.ts`, `VoiceCheckinScreen.tsx`, `RunwayInput`, `weekPattern.ts`, `csvTransactionClassifier.ts`, `wishIntelligence.ts`, `1. Locked Architecture Decisions`, `useFinancialIntelligence.ts`, `1. Requirements & Acceptance Criteria Verification`, `engine/index.ts`, `todayLocalISO`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Paise` (e.g. with `Architectural Rules` and `Architectural Rules`) actually correct?**
   _`Paise` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `udaan-engine`, `PGPASSWORD`, `PGHOST` to the rest of the system?**
+- **What connects `RFC-4122`, `RFC-4122`, `RFC-4122` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `formatINR` be split into smaller, more focused modules?**
-  _Cohesion score 0.05948399426660296 - nodes in this community are weakly interconnected._
-- **Why does `IndicConformerEngine` connect `IndicConformerEngine` to `.transcribe`, `test_stt_service.py`, `main.py`?**
-  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+  _Cohesion score 0.09276018099547512 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `formatINR`, `dependencies`, `AuthProvider.tsx`, `SignupPage.tsx`, `CommitmentsScreen.tsx`, `GroupsScreen.tsx`, `phase22jVoiceCheckin.test.ts`, `useSpeechToText.ts`, `FlovaPulseLandingPage.tsx`, `data.ts`, `kit.tsx`, `Icons.tsx`, `useWish.ts`, `OnboardingScreen.tsx`, `MoneyScreen.tsx`, `ProfileScreen.tsx`, `FlovaLandingPage.tsx`, `CatchScreen.tsx`, `App.tsx`, `VoiceScreen.tsx`, `AddScreen.tsx`, `LoginPage.tsx`, `MoneyScreen.tsx`, `Voice Capture Integration`, `VoiceCheckinScreen.tsx`, `frontend/package.json`, `auth.ts`, `useAudioRecorder.ts`, `OneRupeeCoin`, `useFinancialIntelligence.ts`, `nativeShell.test.ts`, `AppLayout.tsx`, `weekPattern.ts`, `todayLocalISO`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `VoiceScreen()` (e.g. with `readLang()` and `readKeepListening()`) actually correct?**
   _`VoiceScreen()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `voiceActions.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08055152394775036 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05034199726402189 - nodes in this community are weakly interconnected._

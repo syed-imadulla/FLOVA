@@ -58,6 +58,7 @@ function defaultIsAndroidNative(): boolean {
 async function defaultInvokeSarvam(text: string, language: string) {
   const { data, error } = await supabase.functions.invoke("speak-tts", {
     body: { text, language },
+    timeout: 15_000, // a late voice is worse than the phone's own: fall back
   });
   if (error || !data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
     return null;

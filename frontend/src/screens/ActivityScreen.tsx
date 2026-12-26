@@ -18,12 +18,28 @@ import { Button, Card, EmptyState, Notice, Screen, Sheet, Skeleton, cx, relative
 import { IconActivity, IconTrash, IconWallet } from "../ui/icons";
 
 type Filter = "all" | "income" | "expense";
+const ACTIVITY_PAGE = 200;
 
 export function ActivityScreen() {
   const location = useLocation();
   const navigate = useNavigate();
   const { bump } = useDataVersion();
-  const { items, loading, error } = useActivity({ limit: 200 });
+  // Newest first, a page at a time: "Show older entries" asks for the next page.
+  const [limit, setLimit] = useState(ACTIVITY_PAGE);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const { items, loading, error } = useActivity({ limit });
+  useEffect(() => setLoadingMore(false), [items, error]);
+  // Each list (entries, cash counts, coming money) is cut at `limit`; one full list means more exist.
+  const hasMore = useMemo(() => {
+    if (!items) return false;
+    let entries = 0, checkins = 0, payouts = 0;
+    for (const it of items) {
+      if (it.kind === "checkin") checkins++;
+      else if (it.kind === "expected_payout") payouts++;
+      else entries++;
+    }
+    return entries >= limit || checkins >= limit || payouts >= limit;
+  }, [items, limit]);
   const [filter, setFilter] = useState<Filter>("all");
   const [flash] = useState<string | null>(() => (location.state as { flash?: string } | null)?.flash ?? null);
   const [editing, setEditing] = useState<ActivityItem | null>(null);
@@ -202,6 +218,19 @@ export function ActivityScreen() {
           );
         })
       )}
+
+      {!loading && hasMore ? (
+        <Button
+          variant="secondary"
+          loading={loadingMore}
+          onClick={() => {
+            setLoadingMore(true);
+            setLimit((l) => l + ACTIVITY_PAGE);
+          }}
+        >
+          Show older entries
+        </Button>
+      ) : null}
 
       {notMinePaise > 0 ? (
         <div className="bg-indigo-50 rounded-[18px] px-3.5 py-3 flex items-center gap-3">
