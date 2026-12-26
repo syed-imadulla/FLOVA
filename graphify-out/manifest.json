@@ -102,8 +102,8 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1798251836.514725,
-    "seen": 1798251943.775834,
+    "mtime": 1798252258.0033567,
+    "seen": 1798252693.7610369,
     "ast_hash": "51b0a4b96d53c22fec3243e63c6c8ac5",
     "semantic_hash": ""
   },
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "frontend/src/main.tsx": {
-    "mtime": 1798215634.2288482,
-    "seen": 1798250370.3815384,
-    "ast_hash": "38b69bcd28c5955ee8af817c34461f3f",
+    "mtime": 1798252588.0893679,
+    "seen": 1798252693.7652724,
+    "ast_hash": "7050e8d873c10da7a4741a86ee3ddd72",
     "semantic_hash": ""
   },
   "frontend/src/services/auth.ts": {
-    "mtime": 1796825470.582967,
-    "seen": 1796826603.4692924,
-    "ast_hash": "de4c3a7e271844409ee458843847baaf",
+    "mtime": 1798252588.0893521,
+    "seen": 1798252693.770287,
+    "ast_hash": "8c247a5bf846a57ec827e264cfa0f31d",
     "semantic_hash": ""
   },
   "frontend/src/services/data.ts": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "frontend/src/auth/AuthProvider.tsx": {
-    "mtime": 1798251730.4497838,
-    "seen": 1798251943.7768679,
-    "ast_hash": "0c1056b59a4a45d89cadf88ac7626e9e",
+    "mtime": 1798252519.0194092,
+    "seen": 1798252693.7620535,
+    "ast_hash": "20f44e35170816e44608a391e78cd101",
     "semantic_hash": ""
   },
   "frontend/src/auth/RedirectIfAuthed.tsx": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798251905.0238557,
-    "seen": 1798251943.7750921,
+    "mtime": 1798252658.30139,
+    "seen": 1798252693.7602751,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798251905.0238557,
-    "seen": 1798251943.7756615,
+    "mtime": 1798252658.30139,
+    "seen": 1798252693.7608361,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2982,8 +2982,8 @@
     "semantic_hash": ""
   },
   "frontend/src/services/socialAuth.ts": {
-    "mtime": 1798251730.4491417,
-    "seen": 1798251943.7853584,
+    "mtime": 1798252258.0033567,
+    "seen": 1798252693.7706368,
     "ast_hash": "7f0322c0fef3900cc29ee7fb7636c4c3",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798251939.8853707,
-    "seen": 1798251943.7908578,
-    "ast_hash": "b6ada75117321b16518df087f221c469",
+    "mtime": 1798252689.9069498,
+    "seen": 1798252693.7758543,
+    "ast_hash": "e2077de41ddadaa429dd5e64ed1b7d59",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3426,8 +3426,8 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase105HomeAndBundle.test.ts": {
-    "mtime": 1798251836.5154467,
-    "seen": 1798251943.7826102,
+    "mtime": 1798252258.0033567,
+    "seen": 1798252693.7678454,
     "ast_hash": "97002efebaa2b68e20ff387568da3928",
     "semantic_hash": ""
   },
@@ -3870,8 +3870,8 @@
     "semantic_hash": ""
   },
   "frontend/src/native/ReminderListener.tsx": {
-    "mtime": 1798251730.450531,
-    "seen": 1798251943.78014,
+    "mtime": 1798252258.0033567,
+    "seen": 1798252693.7653294,
     "ast_hash": "9d74b01f1d29406a2d471f3346608ee9",
     "semantic_hash": ""
   },

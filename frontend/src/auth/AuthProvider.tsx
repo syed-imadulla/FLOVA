@@ -17,11 +17,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
+    let hadSession = false;
 
     // Fetch active session on mount
     getSession()
       .then((initialSession) => {
         if (!mounted) return;
+        if (initialSession) hadSession = true;
         setSession(initialSession);
         setUser(initialSession?.user ?? null);
         setLoading(false);
@@ -36,8 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Subscribe to session changes (login, logout, token refresh)
     const unsubscribe = onAuthChange((newSession) => {
       if (!mounted) return;
-      if (!newSession) {
-        // Loaded on demand: the assistant (and its engine) is not part of the first download.
+      if (newSession) {
+        hadSession = true;
+      } else if (hadSession) {
+        // A real sign-out (not the "no session yet" event at page load). Loaded on demand: the
+        // assistant and its engine are not part of the website's first download.
+        hadSession = false;
         void import("../ai/sessionContext").then((m) => m.clearAssistantSession());
       }
       setSession(newSession);

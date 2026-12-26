@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- The website's first download is about 60% smaller (155 KB → 58 KB compressed): Home, the money engine, reminders and the phone's Google sign-in now load only when needed. In the app, or when already signed in, Home starts loading at once.
+- The website's first download is about 75% smaller (155 KB → 38 KB compressed): Home, the money engine, reminders and the phone's Google sign-in now load only when needed. In the app, or when already signed in, Home starts loading at once.
 
 ## [2.11.1] - 2026-12-26
 
