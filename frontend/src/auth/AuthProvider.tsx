@@ -1,6 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { clearAssistantSession } from "../ai/sessionContext";
 import { getSession, onAuthChange } from "../services/auth";
 
 export interface AuthContextValue {
@@ -38,7 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthChange((newSession) => {
       if (!mounted) return;
       if (!newSession) {
-        clearAssistantSession();
+        // Loaded on demand: the assistant (and its engine) is not part of the first download.
+        void import("../ai/sessionContext").then((m) => m.clearAssistantSession());
       }
       setSession(newSession);
       setUser(newSession?.user ?? null);

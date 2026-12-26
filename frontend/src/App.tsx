@@ -9,7 +9,6 @@ import { ProfileProvider } from "./profile/ProfileProvider";
 import { RequireOnboarded } from "./profile/RequireOnboarded";
 import { AppLayout } from "./app/AppLayout";
 import { hubPathFromLegacyMoney } from "./owed/udhaarPaths";
-import { HomeScreen } from "./screens/HomeScreen";
 import { AdaptiveStatusBar } from "./app/statusBar";
 import { AndroidBackButton } from "./native/AndroidBackButton";
 import { AppUrlListener } from "./native/AppUrlListener";
@@ -20,6 +19,19 @@ import { CookieNotice } from "./components/CookieNotice";
 import { Splash } from "./ui/kit";
 
 // Lazy-loaded secondary, public, and feature routes to keep the initial Home/Login bundle lean.
+// Home is lazy too, so website visitors do not download the app before signing in. In the app, or
+// when a sign-in is already saved, it starts loading right away so Home still opens without a wait.
+const loadHome = () => import("./screens/HomeScreen");
+const HomeScreen = lazy(() => loadHome().then((m) => ({ default: m.HomeScreen })));
+if (IS_NATIVE_APP || hasSavedSignIn()) void loadHome();
+
+function hasSavedSignIn(): boolean {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith("sb-") && k.endsWith("-auth-token"));
+  } catch {
+    return false;
+  }
+}
 const FlovaLandingPage = lazy(() =>
   import("./components/landing/FlovaLandingPage").then((m) => ({ default: m.FlovaLandingPage }))
 );
