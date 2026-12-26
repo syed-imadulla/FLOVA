@@ -14,8 +14,8 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Download-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Download"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.11.0-0B5D4F.svg?style=flat" alt="Release v2.11.0"></a>
-  <a href="docs/manual/FLOVA-User-Manual-v2.11.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.11.1-0B5D4F.svg?style=flat" alt="Release v2.11.1"></a>
+  <a href="docs/manual/FLOVA-User-Manual-v2.11.1.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B5D4F.svg?style=flat" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React">
@@ -140,7 +140,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money, money you will get and money you have to give back; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
-New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11.0.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.11.0.pdf)**.
+New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11.1.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.11.1.pdf)**.
 
 ## System Architecture
 
@@ -271,8 +271,8 @@ FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub R
 
 | | |
 |---|---|
-| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.11.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.11.0/FLOVA-v2.11.0-android.apk) |
-| **Package** | `in.flova.app` · version 2.11.0 |
+| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.11.1 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.11.1/FLOVA-v2.11.1-android.apk) |
+| **Package** | `in.flova.app` · version 2.11.1 |
 | **Android** | 7.0 (API 24) or newer · targets API 36 |
 
 1. Download the APK on your phone.
@@ -284,10 +284,10 @@ FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub R
 <summary><b>Verify the signing certificate</b></summary>
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.11.0-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.11.1-android.apk
 ```
 
-- **APK SHA-256:** `9ee781e60dbca7af68de13d7f57926eca3031ec4e2996619771729459f14298e`
+- **APK SHA-256:** `1e32695abcce5447b20e6c92aa2fac6f64026dd083701cb93e26b015e57eee5e`
 - **Certificate SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
 - **Certificate SHA-1:** `32:D2:5D:C8:86:6E:26:C5:0F:12:13:6A:25:16:53:C0:35:A5:B3:4E`
 
@@ -349,6 +349,6 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 
 - **Website & APK download:** [myflova.vercel.app](https://myflova.vercel.app)
 - **GitHub Releases:** [github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [FLOVA v2.11.0](https://github.com/syed-imadulla/FLOVA/releases/download/v2.11.0/FLOVA-v2.11.0-android.apk)
-- **User Manual:** [FLOVA-User-Manual-v2.11.0.pdf](docs/manual/FLOVA-User-Manual-v2.11.0.pdf)
+- **Latest Android APK:** [FLOVA v2.11.1](https://github.com/syed-imadulla/FLOVA/releases/download/v2.11.1/FLOVA-v2.11.1-android.apk)
+- **User Manual:** [FLOVA-User-Manual-v2.11.1.pdf](docs/manual/FLOVA-User-Manual-v2.11.1.pdf)
 - **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/FLOVA/issues)

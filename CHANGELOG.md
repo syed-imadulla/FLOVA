@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.1] - 2026-12-26
+
 ### Added
 - **Show older entries** at the end of Activity (it stopped at the newest 200 before).
 - Spoken replies (Sarvam, a paid API) have a per-person limit: 40 per 10 minutes, 300 a day. Past it, FLOVA speaks with the phone's own voice.
