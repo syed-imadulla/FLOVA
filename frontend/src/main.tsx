@@ -30,7 +30,8 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
   void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister())).catch(() => {});
   if (typeof caches !== "undefined") void caches.keys().then((keys) => keys.forEach((k) => void caches.delete(k))).catch(() => {});
 }
-void initSocialLogin();
+// Google sign-in through the phone (the website signs in through Supabase's own page).
+if (IS_NATIVE_APP) void initSocialLogin();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
