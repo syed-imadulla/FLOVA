@@ -69,6 +69,22 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Sarvam is a paid API: each person gets a bounded number of spoken replies. When the limit is
+    // reached the app speaks with the phone's own voice instead (services/tts.ts falls back).
+    const { data: rate, error: rateErr } = await supabase.rpc("check_and_consume_rate_limit", { p_function_name: "speak-tts" });
+    if (rateErr) {
+      return new Response(JSON.stringify({ error: "Rate limit check unavailable.", code: "RATE_LIMIT_UNAVAILABLE" }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60" },
+      });
+    }
+    if (!rate || rate.allowed === false) {
+      return new Response(JSON.stringify({ error: "Too many spoken replies. Try again later.", code: "RATE_LIMITED" }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(Number(rate?.retry_after) || 60) },
+      });
+    }
+
     const route = resolveSarvamTtsRoute(language);
     if (!route.supported) {
       return new Response(JSON.stringify({ error: route.error, code: "UNSUPPORTED_LANGUAGE" }), {

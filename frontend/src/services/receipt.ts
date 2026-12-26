@@ -46,7 +46,7 @@ export async function checkDuplicateUpiReference(upiReference: string): Promise<
     const { data, error } = await supabase
       .from("transactions")
       .select("id, description")
-      .ilike("description", `%${refClean}%`)
+      .ilike("description", `%${refClean.replace(/[\\%_]/g, "\\$&")}%`) // % and _ match literally
       .limit(1);
 
     if (!error && data && data.length > 0) {
@@ -253,6 +253,8 @@ export async function extractReceipt(input: ExtractReceiptInput): Promise<Extrac
       recoverable?: boolean;
     }>("extract-receipt", {
       body: { imageBase64, mimeType, text },
+      // The server gives each vision model 30 s and may try two.
+      timeout: 70_000,
     });
 
     if (error) {

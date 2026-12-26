@@ -573,19 +573,20 @@ export async function listActivityTimeline(opts: {
   if (opts.to) checkinQuery = checkinQuery.lte("checked_at", opts.to);
   if (opts.limit) checkinQuery = checkinQuery.limit(opts.limit);
 
-  const txRes = await txQuery;
-  const checkinRes = await checkinQuery;
-  let payoutRes: { data: any; error: any } = { data: [], error: null };
+  let payoutQuery = supabase.from("payouts").select("*")
+    .order("expected_date", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+  if (opts.from) payoutQuery = payoutQuery.gte("expected_date", opts.from);
+  if (opts.to) payoutQuery = payoutQuery.lte("expected_date", opts.to);
+  if (opts.limit) payoutQuery = payoutQuery.limit(opts.limit);
 
-  if (includeExpectedPayouts) {
-    let payoutQuery = supabase.from("payouts").select("*")
-      .order("expected_date", { ascending: false, nullsFirst: false })
-      .order("created_at", { ascending: false });
-    if (opts.from) payoutQuery = payoutQuery.gte("expected_date", opts.from);
-    if (opts.to) payoutQuery = payoutQuery.lte("expected_date", opts.to);
-    if (opts.limit) payoutQuery = payoutQuery.limit(opts.limit);
-    payoutRes = await payoutQuery;
-  }
+  // The three lists are independent: ask for them together (one round trip, not three).
+  const noPayouts: { data: any; error: any } = { data: [], error: null };
+  const [txRes, checkinRes, payoutRes] = await Promise.all([
+    txQuery,
+    checkinQuery,
+    includeExpectedPayouts ? payoutQuery : Promise.resolve(noPayouts),
+  ]);
 
   const transactions = unwrap(txRes, "Load activity transactions") as Transaction[];
   const checkins = unwrap(checkinRes, "Load activity checkins") as BalanceCheckin[];

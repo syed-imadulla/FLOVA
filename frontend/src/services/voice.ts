@@ -171,6 +171,8 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
           conversationId: input.conversationId,
           pendingAction: input.pendingAction,
         },
+        // Transcribe (≤25 s) + understand (≤20 s) on the server; past that, fall back to the phone's parser.
+        timeout: 50_000,
       });
 
       const validGateway =

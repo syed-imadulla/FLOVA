@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.1] - 2026-12-26
+
+### Added
+- **Show older entries** at the end of Activity (it stopped at the newest 200 before).
+- Spoken replies (Sarvam, a paid API) have a per-person limit: 40 per 10 minutes, 300 a day. Past it, FLOVA speaks with the phone's own voice.
+- A database test fails if any table is ever left without row-level security.
+
+### Changed
+- Activity asks for entries, cash counts and coming money at once instead of one after another.
+- Voice, receipt and spoken-reply requests give up after a set time (50 s, 70 s, 15 s) and fall back, instead of waiting forever; the voice server also limits its own calls to Groq.
+- The UPI duplicate check matches `%` and `_` literally.
+
 ## [2.11.0] - 2026-12-25
 
 ### Added

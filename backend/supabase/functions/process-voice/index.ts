@@ -67,7 +67,10 @@ let groqModelCache: { at: number; ids: string[] } | null = null;
 async function groqListModels(apiKey: string): Promise<string[]> {
   if (groqModelCache && Date.now() - groqModelCache.at < 10 * 60_000) return groqModelCache.ids;
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${apiKey}` } });
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(3_000),
+    });
     if (!res.ok) return [];
     const body = await res.json();
     const ids: string[] = (body?.data ?? []).filter((m: { active?: boolean }) => m?.active !== false).map((m: { id: string }) => m.id);
@@ -364,6 +367,8 @@ Deno.serve(async (req: Request) => {
             method: "POST",
             headers: { "Authorization": `Bearer ${groqApiKey}` },
             body: formData,
+            // A 90 s note transcribes in a few seconds; a stuck call must not hold the person.
+            signal: AbortSignal.timeout(25_000),
           });
         });
 
@@ -542,6 +547,7 @@ Follow these strict rules:
           response_format: { type: "json_object" },
           temperature: 0.1,
         }),
+        signal: AbortSignal.timeout(20_000),
       })
     );
 
