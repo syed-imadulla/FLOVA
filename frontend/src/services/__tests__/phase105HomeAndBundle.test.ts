@@ -17,12 +17,14 @@ describe("Phase 10.5: Home Refinement & Route Code-Splitting", () => {
     assert.match(homeSrc, /model\.advisorBriefing/);
   });
 
-  it("2. App.tsx lazy-loads secondary routes with Suspense while keeping Home/Login eager and preserving auth guards", () => {
+  it("2. App.tsx lazy-loads routes with Suspense (Home preloaded when signed in, Login eager) and preserving auth guards", () => {
     const appSrc = fs.readFileSync(path.resolve("src/App.tsx"), "utf8");
 
     assert.match(appSrc, /import \{.*lazy, Suspense.*\} from "react"/);
     assert.match(appSrc, /<Suspense fallback=\{<Splash \/>\}>/);
-    assert.match(appSrc, /import \{ HomeScreen \} from "\.\/screens\/HomeScreen"/);
+    // Home is lazy for website visitors but starts loading at once in the app or when signed in.
+    assert.match(appSrc, /const HomeScreen = lazy\(/);
+    assert.match(appSrc, /if \(IS_NATIVE_APP \|\| hasSavedSignIn\(\)\) void loadHome\(\);/);
     assert.match(appSrc, /import \{ LoginPage \} from "\.\/pages\/auth\/LoginPage"/);
 
     // Secondary heavy routes are lazy-loaded

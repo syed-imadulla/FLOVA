@@ -1,4 +1,5 @@
-import { SocialLogin } from "@capgo/capacitor-social-login";
+// The native Google plugin loads only when it is used, so the website does not download it.
+const socialLogin = () => import("@capgo/capacitor-social-login").then((m) => m.SocialLogin);
 import { Capacitor } from "@capacitor/core";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
@@ -25,7 +26,7 @@ export async function initSocialLogin(): Promise<void> {
   }
 
   try {
-    await SocialLogin.initialize({
+    await (await socialLogin()).initialize({
       google: {
         webClientId: GOOGLE_WEB_CLIENT_ID,
         mode: "online",
@@ -80,7 +81,7 @@ export async function signInWithGoogle(): Promise<Session> {
     // 2. Invoke Android Credential Manager account chooser
     let res;
     try {
-      res = await SocialLogin.login({
+      res = await (await socialLogin()).login({
         provider: "google",
         options: {
           nonce: hashedNonce,
@@ -146,7 +147,7 @@ export async function signInWithGoogle(): Promise<Session> {
 export async function signOutAll(): Promise<void> {
   if (Capacitor.isNativePlatform() && isInitialized) {
     try {
-      await SocialLogin.logout({ provider: "google" });
+      await (await socialLogin()).logout({ provider: "google" });
     } catch (err) {
       console.warn("Native Google logout notice:", err);
     }
