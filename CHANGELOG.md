@@ -6,17 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.2] - 2026-12-31
+
 ### Added
 - **Settle group shares from Udhaar.** Each person you owe (or who owes you) for group expenses gets one row with **I paid back** / **Got it back**: one amount, one question, one **Yes, save** settles all their shares, oldest first.
 - Paying back or getting back money (udhaar or group share) asks **Cash, UPI or bank**. Cash moves your cash; UPI and bank move your bank balance.
+- **Split a shared bill by voice:** "Lunch 900 with Ravi and Asha, I paid, split equally" saves one group expense with everyone's share. FLOVA asks who shared it and who paid when you don't say.
+- More money talk on the big mic: "I gave Ravi 500, he will return" (lent), "Ravi gave back 200" (money in), "I settled my group share with Ravi" (settles group shares), "Put 200 in my phone wish" (saves into that wish), and questions about your next kisht.
+- Ask what happens if you spend more than today's safe money: FLOVA explains that the extra is shared over the days until your next money (each of those days gets a little less), nothing is blocked, expected money is not touched, and the limit is worked out fresh every morning.
 
 ### Changed
-- **Spoken replies now use Bhashini** (Government of India) instead of Sarvam. Each language speaks with a voice trained for it (AI4Bharat Indic-TTS: Dravidian voice for Kannada, Tamil, Telugu, Malayalam; Indo-Aryan voice for Hindi, Marathi, Gujarati, Punjabi; Indian English), with IIT Madras's Bhashini voice as backup and the phone's voice after that.
+- **New listening sound:** a soft breath with a low hum when the mic starts and stops, instead of the two clicks.
+- **Spoken replies:** Sarvam's voice first, Bhashini (Government of India, a voice trained for each language) as its backup, then the phone's own voice.
+- Questions asked in plain English are answered in English, whatever voice language is set.
 - The repayment card scrolls into view when opened, instead of opening above the list.
 - When the voice service refuses for a lasting reason (out of credit, or the per-person limit), FLOVA uses the phone's voice straight away for 10 minutes instead of waiting on each reply.
+- The website's first download is about 75% smaller (155 KB → 38 KB compressed): Home, the money engine, reminders and the phone's Google sign-in now load only when needed.
 
-### Changed
-- The website's first download is about 75% smaller (155 KB → 38 KB compressed): Home, the money engine, reminders and the phone's Google sign-in now load only when needed. In the app, or when already signed in, Home starts loading at once.
+### Fixed
+- "Ravi gave back 200" was saved as you paying Ravi.
+- "When is my next kisht?" answered with a bill.
 
 ## [2.11.1] - 2026-12-26
 

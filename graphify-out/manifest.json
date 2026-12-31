@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "frontend/package.json": {
-    "mtime": 1798251062.9654005,
-    "seen": 1798251943.7757568,
-    "ast_hash": "7b55802bc2dce557f37fef770f90e512",
+    "mtime": 1798724900.8332138,
+    "seen": 1798725096.0201762,
+    "ast_hash": "0d5d2199fb13420226ebfba59ee3c6ae",
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798722090.7684858,
-    "seen": 1798722134.9869678,
-    "ast_hash": "18ee3ca1cbd67a79d8fea43cd150e417",
+    "mtime": 1798725087.6435118,
+    "seen": 1798725096.0349247,
+    "ast_hash": "3670e2c9e072c5831ce4ecc1b06c563b",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -1266,15 +1266,15 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaFooter.tsx": {
-    "mtime": 1798251062.981756,
-    "seen": 1798251943.777405,
-    "ast_hash": "47cae99044e9887edeb938dca9da7ffb",
+    "mtime": 1798724900.698105,
+    "seen": 1798725096.0218496,
+    "ast_hash": "83c0675557e65a5716aa11606f54b650",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHero.tsx": {
-    "mtime": 1798251062.981756,
-    "seen": 1798251943.7774067,
-    "ast_hash": "72c89188d5b5d1b370ce7a60f47d06bd",
+    "mtime": 1798724900.6979198,
+    "seen": 1798725096.021851,
+    "ast_hash": "ff82a32cc39109290db3f3665ba75f7f",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaHowItWorks.tsx": {
@@ -2202,14 +2202,14 @@
     "semantic_hash": ""
   },
   "frontend/android/app/build.gradle": {
-    "mtime": 1798251062.964883,
-    "seen": 1798251943.7750902,
-    "ast_hash": "6a45da08715da74aff9125ba5659f307",
+    "mtime": 1798724900.7010531,
+    "seen": 1798725096.0195081,
+    "ast_hash": "c54defbf1f1fdb9c2b6e3c7168e284db",
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798724753.12602,
-    "seen": 1798724829.3688178,
+    "mtime": 1798725004.1219506,
+    "seen": 1798725096.0195107,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798724753.12602,
-    "seen": 1798724829.369384,
+    "mtime": 1798725004.1219506,
+    "seen": 1798725096.0200782,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2448,9 +2448,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/FlovaInstallApp.tsx": {
-    "mtime": 1798251062.982756,
-    "seen": 1798251943.7774677,
-    "ast_hash": "ba0de1f61ab3590b4eafa840157230e6",
+    "mtime": 1798724900.698237,
+    "seen": 1798725096.0219107,
+    "ast_hash": "c3424d466876a7715e4aeecf3a1725a5",
     "semantic_hash": ""
   },
   "frontend/src/native/keyboard.ts": {
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798722086.252888,
-    "seen": 1798722134.9869082,
-    "ast_hash": "bd761a91218934bec846f0d3e1348c64",
+    "mtime": 1798724910.5607889,
+    "seen": 1798725096.034866,
+    "ast_hash": "77dcc31a7d997f27bad75dc30034ee12",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3906,9 +3906,9 @@
     "semantic_hash": ""
   },
   "docs/manual/manual.html": {
-    "mtime": 1798251062.964883,
-    "seen": 1798251943.7919002,
-    "ast_hash": "c5fdb0032090a071669f5acb3c3d0491",
+    "mtime": 1798724938.596752,
+    "seen": 1798725096.0358477,
+    "ast_hash": "05313fe7c87174535b3ea1128fe7c911",
     "semantic_hash": ""
   },
   "docs/manual/img/app-icon.png": {
@@ -4344,9 +4344,9 @@
     "semantic_hash": ""
   },
   "docs/manual/tester-guide.html": {
-    "mtime": 1798251062.964883,
-    "seen": 1798251943.7919028,
-    "ast_hash": "4c74b0b4153ff3309c556fb88637fc0d",
+    "mtime": 1798724900.6977832,
+    "seen": 1798725096.0358493,
+    "ast_hash": "53b2f14e994f427d4920db9e244b3042",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -4619,18 +4619,6 @@
     "ast_hash": "6c354e355afe90393195d8c308100f6c",
     "semantic_hash": ""
   },
-  "docs/manual/FLOVA-Tester-Guide-v2.11.1.pdf": {
-    "mtime": 1798251062.9487565,
-    "seen": 1798251943.792362,
-    "ast_hash": "8e7771e4d5ff818906a09a64901875ca",
-    "semantic_hash": ""
-  },
-  "docs/manual/FLOVA-User-Manual-v2.11.1.pdf": {
-    "mtime": 1798251062.963756,
-    "seen": 1798251943.7923641,
-    "ast_hash": "2e6820a8762f9ca7fe2593cc773addf5",
-    "semantic_hash": ""
-  },
   ".codex/hooks.json": {
     "mtime": 1798463668.0054274,
     "seen": 1798721546.7042866,
@@ -4661,6 +4649,18 @@
     "ast_hash": "9920c5b1697630d098f24bdd5d6eae5f",
     "semantic_hash": ""
   },
+  "docs/manual/FLOVA-Tester-Guide-v2.11.2.pdf": {
+    "mtime": 1798724924.596923,
+    "seen": 1798725096.0362744,
+    "ast_hash": "28ca27241b9104c991fc6f810b167f5d",
+    "semantic_hash": ""
+  },
+  "docs/manual/FLOVA-User-Manual-v2.11.2.pdf": {
+    "mtime": 1798724940.551728,
+    "seen": 1798725096.0362759,
+    "ast_hash": "af8a1f4b6b5e5243f773b8e05b68c6f7",
+    "semantic_hash": ""
+  },
   "backend/package-lock.json": {
     "mtime": 1795251471.994583,
     "seen": 1797947591.9559944,
@@ -4668,9 +4668,9 @@
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
-    "mtime": 1798251062.9654005,
-    "seen": 1798251943.7949698,
-    "ast_hash": "7098d86924d79127ffd22a8b55f3da68",
+    "mtime": 1798724900.8362138,
+    "seen": 1798725096.0388284,
+    "ast_hash": "3e33fc3ce939e17a5ede3e8cf5649d43",
     "semantic_hash": ""
   }
 }
