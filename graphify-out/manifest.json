@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798725444.2106724,
-    "seen": 1798727530.1745632,
+    "mtime": 1798727551.6344378,
+    "seen": 1798727688.8602512,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798725444.2106724,
-    "seen": 1798727530.175146,
+    "mtime": 1798727551.6344378,
+    "seen": 1798727688.860824,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3300,9 +3300,9 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/index.ts": {
-    "mtime": 1798727316.6007528,
-    "seen": 1798727530.1743734,
-    "ast_hash": "584f646da824f40a3a2e836bffe63ef9",
+    "mtime": 1798727649.6194801,
+    "seen": 1798727688.8599846,
+    "ast_hash": "ed5ae40cf4718b2ec22c2453658a8ded",
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {

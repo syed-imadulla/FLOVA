@@ -172,7 +172,9 @@ Deno.serve(async (req: Request) => {
     const sarvamKey = Deno.env.get("SARVAM_API_KEY");
     const sarvamRoute = SARVAM_TTS_ROUTES[route.languageKey];
     let sarvamNote = "";
-    if (tier === "answer" && sarvamKey && sarvamRoute && !askedModel && Date.now() >= sarvamOffUntil && (await limit("speak-tts")).ok) {
+    const paidOk = tier === "answer" && sarvamKey && sarvamRoute && !askedModel && Date.now() >= sarvamOffUntil && (await limit("speak-tts")).ok;
+    if (tier === "answer" && !paidOk) sarvamNote = !sarvamKey ? "Sarvam not configured." : Date.now() < sarvamOffUntil ? "Sarvam paused." : "Paid voice limit reached.";
+    if (paidOk && sarvamRoute) {
       try {
         const res = await fetch("https://api.sarvam.ai/text-to-speech", {
           method: "POST",
@@ -256,6 +258,7 @@ Deno.serve(async (req: Request) => {
           mimeType: "audio/wav",
           provider: "bhashini",
           service_id: serviceId,
+          note: sarvamNote || undefined,
           language: route.sourceLanguage,
           gender,
         }),

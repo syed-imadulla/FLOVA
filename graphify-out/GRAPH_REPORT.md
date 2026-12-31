@@ -1,7 +1,7 @@
 # Graph Report - FLOVA  (2026-12-31)
 
 ## Corpus Check
-- 713 files · ~633,533 words
+- 713 files · ~633,568 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 66 file(s) not represented in the graph (top: .xml 36, (none) 7, .woff2 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9eeeb54a`
+- Built from commit: `5bc3abd4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -324,16 +324,16 @@
 10. `routeResult()` - 67 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `5.2 Speech-to-Text Fallback & Mock Transcription Guard` --references--> `test_transcribe_missing_model_returns_503()`  [INFERRED]
-  docs/production-readiness-fix-log.md → ai-engine/tests/test_stt_service.py
-- `Speech Recognition: Truthful Uncertainty & Missing Model Handling` --references--> `test_transcribe_missing_model_returns_503()`  [INFERRED]
-  docs/production-readiness-fix-log.md → ai-engine/tests/test_stt_service.py
-- `Key Implementation Details` --references--> `seedDemoUser()`  [INFERRED]
-  .planning/phases/06-demo-data/06-01-SUMMARY.md → backend/scripts/seed-demo.mjs
-- `User Acceptance Criteria & Results` --references--> `seedDemoUser()`  [INFERRED]
-  .planning/phases/06-demo-data/06-UAT.md → backend/scripts/seed-demo.mjs
-- `Workstreams & Exact Files` --references--> `sanitizeVoiceExtraction()`  [INFERRED]
-  .planning/phases/PHASE7-IMPLEMENTATION-PLAN.md → backend/supabase/functions/process-voice/intentSchema.ts
+- `Added` --references--> `MainActivity`  [INFERRED]
+  CHANGELOG.md → frontend/android/app/src/main/java/in/flova/app/MainActivity.java
+- `2. Phase 2.1: Capacitor integration (done, local)` --references--> `MainActivity`  [INFERRED]
+  docs/android-implementation-report.md → frontend/android/app/src/main/java/in/flova/app/MainActivity.java
+- `Native Implementation Architecture` --references--> `MainActivity`  [INFERRED]
+  docs/FLOVA_2.0_ARCHITECTURE.md → frontend/android/app/src/main/java/in/flova/app/MainActivity.java
+- `Endpoint` --references--> `FinancialExtractionDTO`  [INFERRED]
+  ai-engine/M1_GROQ_INTEGRATION.md → frontend/src/engine/extractionTypes.ts
+- `Core Requirements & Boundaries` --references--> `FinancialExtractionDTO`  [INFERRED]
+  .planning/phases/09.1-multilingual-voice/09.1-CONTEXT.md → frontend/src/engine/extractionTypes.ts
 
 ## Import Cycles
 - None detected.
@@ -1409,23 +1409,23 @@ Cohesion: 0.20
 Nodes (9): 1. File Size & Client-Side Image Optimization, 1. Root Cause Analysis of Previous Failure, 2. Edge Function Model Management (`extract-receipt`), 2. Locked Implementation Decisions, 3. Receipt & Line Item Extraction Invariants, 4. UPI Screenshot Extraction Invariants, 5. Multi-Step User Experience (`CatchScreen.tsx`), Objective (+1 more)
 
 ## Knowledge Gaps
-- **11 isolated node(s):** `udaan-engine`, `PGPASSWORD`, `PGHOST`, `PGPORT`, `PGUSER` (+6 more)
+- **11 isolated node(s):** `RFC-4122`, `udaan-engine`, `RFC-4122`, `RFC-4122`, `RFC-4122` (+6 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2298 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **50 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `toPaise()` connect `formatINR` to `HomeScreen.tsx`, `voiceActions.ts`, `batchFollowUp.ts`, `Notice`, `sessionContext.ts`, `5. Tasks (in this order)`, `engine/index.ts`, `ref_node_assert`, `kit.tsx`, `recurrence.ts`, `extractTransaction.ts`, `useWish.ts`, `LoansSection.tsx`, `phaseAAskFlova.test.ts`, `voiceOnboarding.ts`, `GroupsScreen.tsx`, `confirmCandidateTransaction`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `addTransaction`, `Paise`, `VoiceScreen.tsx`, `reminderPlan.ts`, `data.ts`, `csvTransactionClassifier.ts`, `VoiceCheckinScreen.tsx`, `wishIntelligence.ts`, `RunwayInput`, `loadRunwayInput`, `weekPattern.ts`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `1. Locked Architecture Decisions`, `contracts.ts`, `1. Requirements & Acceptance Criteria Verification`, `react`, `listActivityTimeline`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `HomeScreen.tsx`, `auth.ts`, `frontend/package.json`, `Notice`, `phase22jVoiceCheckin.test.ts`, `sharePlugin.ts`, `useSpeechToText.ts`, `FlovaPulseLandingPage.tsx`, `kit.tsx`, `Icons.tsx`, `useWish.ts`, `LoansSection.tsx`, `OnboardingScreen.tsx`, `GroupsScreen.tsx`, `ProfileScreen.tsx`, `FlovaLandingPage.tsx`, `App.tsx`, `VoiceScreen.tsx`, `todayLocalISO`, `data.ts`, `VoiceCheckinScreen.tsx`, `supabase.ts`, `useAudioRecorder.ts`, `weekPattern.ts`, `OneRupeeCoin`, `contracts.ts`, `nativeShell.test.ts`, `LegalScreen.tsx`, `ForgotPasswordPage.tsx`, `formatINR`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Paise` (e.g. with `Architectural Rules` and `Architectural Rules`) actually correct?**
   _`Paise` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `udaan-engine`, `PGPASSWORD`, `PGHOST` to the rest of the system?**
+- **What connects `RFC-4122`, `udaan-engine`, `RFC-4122` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `HomeScreen.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06596035543403965 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `HomeScreen.tsx`, `auth.ts`, `frontend/package.json`, `Notice`, `phase22jVoiceCheckin.test.ts`, `sharePlugin.ts`, `useSpeechToText.ts`, `FlovaPulseLandingPage.tsx`, `kit.tsx`, `Icons.tsx`, `useWish.ts`, `LoansSection.tsx`, `OnboardingScreen.tsx`, `GroupsScreen.tsx`, `ProfileScreen.tsx`, `FlovaLandingPage.tsx`, `App.tsx`, `VoiceScreen.tsx`, `todayLocalISO`, `data.ts`, `VoiceCheckinScreen.tsx`, `supabase.ts`, `useAudioRecorder.ts`, `weekPattern.ts`, `OneRupeeCoin`, `contracts.ts`, `nativeShell.test.ts`, `LegalScreen.tsx`, `ForgotPasswordPage.tsx`, `formatINR`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `toPaise()` connect `formatINR` to `HomeScreen.tsx`, `voiceActions.ts`, `batchFollowUp.ts`, `Notice`, `sessionContext.ts`, `5. Tasks (in this order)`, `engine/index.ts`, `ref_node_assert`, `kit.tsx`, `recurrence.ts`, `extractTransaction.ts`, `useWish.ts`, `LoansSection.tsx`, `phaseAAskFlova.test.ts`, `voiceOnboarding.ts`, `GroupsScreen.tsx`, `confirmCandidateTransaction`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `addTransaction`, `Paise`, `VoiceScreen.tsx`, `reminderPlan.ts`, `data.ts`, `csvTransactionClassifier.ts`, `VoiceCheckinScreen.tsx`, `wishIntelligence.ts`, `RunwayInput`, `loadRunwayInput`, `weekPattern.ts`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `1. Locked Architecture Decisions`, `contracts.ts`, `1. Requirements & Acceptance Criteria Verification`, `react`, `listActivityTimeline`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `VoiceScreen()` (e.g. with `readLang()` and `readKeepListening()`) actually correct?**
   _`VoiceScreen()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `voiceActions.ts` be split into smaller, more focused modules?**
