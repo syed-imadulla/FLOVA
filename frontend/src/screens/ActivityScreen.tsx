@@ -261,7 +261,7 @@ export function ActivityScreen() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[452px] bottom-[calc(96px+var(--sab))] md:bottom-6 animate-sheetUp"
+          className="fixed inset-x-0 mx-auto z-40 w-[calc(100%-28px)] max-w-[452px] bottom-[calc(128px+var(--sab))] md:bottom-6 animate-sheetUp"
         >
           <div className="flex items-center gap-3 rounded-[18px] bg-ink text-white pl-4 pr-2 py-2 shadow-pill">
             <p className="flex-1 min-w-0 truncate text-[14.5px]">

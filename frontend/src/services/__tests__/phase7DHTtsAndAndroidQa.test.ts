@@ -227,3 +227,21 @@ test("tts: English text is spoken by an English voice even when Hindi or Kannada
     assert.equal(f("Hello there", "en"), "en");
   }
 });
+
+test("tts: FLOVA is spoken as one word in each language, never spelt out", async () => {
+  const { speakableBrand } = await import("../tts");
+  const server = await import("../../../../backend/supabase/functions/speak-tts/ttsConfig");
+  for (const f of [speakableBrand, server.speakableBrand]) {
+    assert.equal(f("FLOVA counts ₹119 with you.", "en"), "Flova counts ₹119 with you.");
+    assert.equal(f("FLOVA के हिसाब से ₹119 है।", "hi"), "फ्लोवा के हिसाब से ₹119 है।");
+    assert.equal(f("FLOVA's view", "kn"), "ಫ್ಲೋವಾ's view");
+    assert.equal(f("FLOVAX", "en"), "FLOVAX");
+  }
+});
+
+test("tts: the server voice and the phone voice both get the one-word name", async () => {
+  const sent: string[] = [];
+  const c = createTtsController({ invokeServerVoice: async (t) => { sent.push(t); return null; }, androidSpeak: async (t) => { sent.push(t); }, isAndroidNative: () => true, playAudioDataUrl: async () => {} });
+  await c.speak("FLOVA के हिसाब से", "hi");
+  assert.deepEqual(sent, ["फ्लोवा के हिसाब से", "फ्लोवा के हिसाब से"]);
+});

@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/ActivityScreen.tsx": {
-    "mtime": 1798251062.983209,
-    "seen": 1798251943.7809188,
-    "ast_hash": "b6fa831d5ae092b2d8c83cccdd061813",
+    "mtime": 1798730348.5026493,
+    "seen": 1798730555.196808,
+    "ast_hash": "ea536ef68d1ceb6643e469b714b4bdb3",
     "semantic_hash": ""
   },
   "frontend/src/screens/AddScreen.tsx": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798730006.746445,
-    "seen": 1798730045.92066,
+    "mtime": 1798730509.5270069,
+    "seen": 1798730555.1906304,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798730006.746445,
-    "seen": 1798730045.9212544,
+    "mtime": 1798730509.5270069,
+    "seen": 1798730555.1912136,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798730042.0697463,
-    "seen": 1798730045.9364507,
-    "ast_hash": "604c804a3ab3cab046844d84ba55258f",
+    "mtime": 1798730550.247477,
+    "seen": 1798730555.2069666,
+    "ast_hash": "a05d11642400b789d48e9691bebcf29e",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3300,15 +3300,15 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/index.ts": {
-    "mtime": 1798728354.6206782,
-    "seen": 1798728560.7367234,
-    "ast_hash": "330c98cf68316ed73907d1753bd21702",
+    "mtime": 1798730377.750951,
+    "seen": 1798730555.1903732,
+    "ast_hash": "fd88b06d579f5e5a18887e26d8c8b7e1",
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {
-    "mtime": 1798728201.388613,
-    "seen": 1798728560.736725,
-    "ast_hash": "473c9d3c27f676efeadfd63c3ae36812",
+    "mtime": 1798730367.1920166,
+    "seen": 1798730555.190376,
+    "ast_hash": "08d6781c5ea0d4c1dd3d55a93175768d",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaTtsPlugin.java": {
@@ -3318,15 +3318,15 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
-    "mtime": 1798728213.1654706,
-    "seen": 1798728560.7449198,
-    "ast_hash": "ed46b7e80693ab0958baf73ee17e6763",
+    "mtime": 1798730389.9125626,
+    "seen": 1798730555.1990879,
+    "ast_hash": "b65b1f91acd048604d764bbb2e942f25",
     "semantic_hash": ""
   },
   "frontend/src/services/tts.ts": {
-    "mtime": 1798729360.127671,
-    "seen": 1798729497.6751888,
-    "ast_hash": "4fdf20f5bb186c86dac560fdbe4ff4f5",
+    "mtime": 1798730377.7537208,
+    "seen": 1798730555.2015295,
+    "ast_hash": "b93c04108ecb714ad5ce338f219a5397",
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {

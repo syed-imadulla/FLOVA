@@ -34,6 +34,18 @@ export function spokenLanguage(text: string, chosen: string): string {
   return base === "hi" && hinglish >= 2 ? "hinglish" : "en";
 }
 
+// "FLOVA" in capitals is spelt out letter by letter by the voices. Say it as one word, in the text's script.
+const BRAND_SPOKEN: Record<string, string> = {
+  hi: "फ्लोवा", mr: "फ्लोवा", kn: "ಫ್ಲೋವಾ", te: "ఫ్లోవా", ta: "ஃப்ளோவா", ml: "ഫ്ലോവ", gu: "ફ્લોવા", pa: "ਫਲੋਵਾ",
+};
+
+/** Writes FLOVA so it is spoken as one word ("Flova", "फ्लोवा"), never as letters. */
+export function speakableBrand(text: string, language: string): string {
+  const base = language.trim().toLowerCase().split(/[-_]/)[0];
+  const word = BRAND_SPOKEN[base] ?? "Flova";
+  return text.replace(/(?<![A-Za-z])FLOVA(?![A-Za-z])/gi, word);
+}
+
 export interface TtsDeps {
   /** tier "answer" may use the paid voice (Sarvam); "prompt" (FLOVA's own questions) uses the free one (Bhashini). */
   invokeServerVoice?: (text: string, language: string, tier?: TtsTier) => Promise<{ audioBase64: string; mimeType?: string } | null>;
@@ -287,6 +299,9 @@ export function createTtsController(deps: TtsDeps = {}) {
     const controller = new AbortController();
     activeAbort = controller;
 
+    // Speak FLOVA's name as one word in the language the text is written in.
+    const said = speakableBrand(clean, spokenLanguage(clean, language));
+
     if (!isSupportedTtsLanguage(language)) {
       return {
         played: false,
@@ -303,7 +318,7 @@ export function createTtsController(deps: TtsDeps = {}) {
 
     // 1. Primary: server voice for the language (Sarvam Bulbul, Bhashini as its backup)
     try {
-      const voice = await invokeServerVoice(clean, language, tier);
+      const voice = await invokeServerVoice(said, language, tier);
       if (mySeq !== seq || controller.signal.aborted) {
         return { played: false, provider: "server_voice", locale, interrupted: true };
       }
@@ -321,7 +336,7 @@ export function createTtsController(deps: TtsDeps = {}) {
     // 2. Fallback: Android Native TextToSpeech
     if (isAndroidNative()) {
       try {
-        await androidSpeak(clean, locale);
+        await androidSpeak(said, locale);
         if (mySeq !== seq || controller.signal.aborted) {
           return { played: false, provider: "android_native", locale, interrupted: true };
         }
@@ -335,7 +350,7 @@ export function createTtsController(deps: TtsDeps = {}) {
 
     // 3. Secondary Fallback: Browser Web Speech API
     try {
-      await browserSpeak(clean, locale, controller.signal);
+      await browserSpeak(said, locale, controller.signal);
       if (mySeq !== seq || controller.signal.aborted) {
         return { played: false, provider: "browser_speech", locale, interrupted: true };
       }

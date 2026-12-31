@@ -181,3 +181,15 @@ export function spokenLanguage(text: string, chosen: string): string {
   const hinglish = (text.match(HINGLISH_WORD) ?? []).length;
   return base === "hi" && hinglish >= 2 ? "hinglish" : "en";
 }
+
+// "FLOVA" in capitals is spelt out letter by letter by the voices. Say it as one word, in the text's script.
+const BRAND_SPOKEN: Record<string, string> = {
+  hi: "फ्लोवा", mr: "फ्लोवा", kn: "ಫ್ಲೋವಾ", te: "ఫ్లోవా", ta: "ஃப்ளோவா", ml: "ഫ്ലോവ", gu: "ફ્લોવા", pa: "ਫਲੋਵਾ",
+};
+
+/** Writes FLOVA so it is spoken as one word ("Flova", "फ्लोवा"), never as letters. */
+export function speakableBrand(text: string, language: string): string {
+  const base = language.trim().toLowerCase().split(/[-_]/)[0];
+  const word = BRAND_SPOKEN[base] ?? "Flova";
+  return text.replace(/(?<![A-Za-z])FLOVA(?![A-Za-z])/gi, word);
+}

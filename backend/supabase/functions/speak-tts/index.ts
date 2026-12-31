@@ -16,6 +16,7 @@ import {
   promptCachePath,
   resolveTtsRoute,
   SARVAM_TTS_ROUTES,
+  speakableBrand,
   spokenLanguage,
   ttsTier,
   voiceGender,
@@ -145,23 +146,26 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json().catch(() => null);
-    const text = typeof body?.text === "string" ? body.text.trim() : "";
+    const rawText = typeof body?.text === "string" ? body.text.trim() : "";
     const language = typeof body?.language === "string" ? body.language : "en";
 
-    if (!text) {
+    if (!rawText) {
       return new Response(JSON.stringify({ error: "Text is required for TTS." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (text.length > MAX_TTS_CHARS) {
+    if (rawText.length > MAX_TTS_CHARS) {
       return new Response(JSON.stringify({ error: `Text exceeds ${MAX_TTS_CHARS} characters.` }), {
         status: 413,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const route = resolveTtsRoute(spokenLanguage(text, language));
+    const spokenLang = spokenLanguage(rawText, language);
+    // Apps before 2.11.3 send "FLOVA" in capitals: say it as one word.
+    const text = speakableBrand(rawText, spokenLang);
+    const route = resolveTtsRoute(spokenLang);
     if (!route.supported) {
       return json({ error: route.error, code: "UNSUPPORTED_LANGUAGE" }, 400);
     }
