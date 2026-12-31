@@ -123,6 +123,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | Feature | What it does |
 |---|---|
 | 💰 **You can spend today** *(v2.9.0)* | A limit for the day (Home, Ask FLOVA, reminders): each spend comes off it rupee for rupee, money coming in raises it, paying a bill does not count, and going over says so ("₹37 over today's ₹56"). Worked out over the days until money usually comes: udhaar and bills due before then are kept in full; udhaar due later keeps a daily share; **bills fill up a pot** from the day they are added; plus goals and learned slow days. **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
+| 🗣️ **Voice that asks clearly** *(v2.11.3)* | FLOVA asks what money was for, home or work, and cash or UPI, out loud even when you type; says sorry and asks again when it did not catch you; saves only on "हाँ / yes". Reads डेढ़, ढाई, साढ़े, सवा and पौने amounts and English said in Hindi. Short questions are kept as audio, so voice stays cheap. |
 | 🛟 **Safe by default** *(v2.11.0)* | Undo after deleting an entry, a full backup or a spreadsheet (CSV) of your entries, private crash reports in your own account, a light buzz on taps and FLOVA's own listening sounds. |
 | 📱 **Home screen widgets** *(v2.10.0)* | **Speak** (2×2) and **Quick actions** in 2×2, 3×2 or 4×2: one tap to speak, add, scan a receipt or open history, even when the app is closed. They follow light and dark mode. |
 | 🔁 **Own-money moves** *(v2.8.0)* | Bank → cash and cash → bank are transfers, never income or spending ("ATM se 500 nikale"). FLOVA learns your daily costs from real entries after 14 days. |
@@ -181,7 +182,8 @@ New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11
        │ • Groq: Whisper large-v3 (speech to text),   │
        │   gpt-oss (understanding and answers),       │
        │   Qwen vision (receipts)                     │
-       │ • Bhashini Indic TTS: a voice per language   │
+       │ • Sarvam Bulbul: answers and saved questions │
+       │ • Bhashini Indic TTS: other prompts, backup  │
        └──────────────────────────────────────────────┘
 ```
 
@@ -195,7 +197,7 @@ New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11
 | **Authentication** | Supabase Auth, Android Credential Manager | Native Google sign-in and email |
 | **Database** | Supabase PostgreSQL 17 (Mumbai) | Ledger with RLS, triggers and idempotent saves |
 | **Edge compute** | Supabase Edge Functions (Deno) | AI proxy with per-user rate limits |
-| **AI** | Groq (Whisper, gpt-oss, Qwen vision), Bhashini (AI4Bharat Indic TTS) | Speech, understanding, receipts, voice replies |
+| **AI** | Groq (Whisper, gpt-oss, Qwen vision), Sarvam Bulbul and Bhashini (AI4Bharat Indic TTS) | Speech, understanding, receipts, voice replies |
 | **Hosting** | Vercel | Website, APK download, Android App Links |
 
 ### Repository Structure
@@ -256,7 +258,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_GOOGLE_WEB_CLIENT_ID=your-google-web-client-id.apps.googleusercontent.com
 ```
 
-Server keys (Groq, Bhashini, service role) are stored only in Supabase secrets, never in the app.
+Server keys (Groq, Sarvam, Bhashini, service role) are stored only in Supabase secrets, never in the app.
 
 **3. Run** (from the project root)
 
