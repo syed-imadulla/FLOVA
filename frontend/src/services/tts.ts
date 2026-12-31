@@ -105,7 +105,62 @@ async function defaultInvokeServerVoice(text: string, language: string, tier: Tt
   return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/wav" };
 }
 
-function defaultPlayAudioDataUrl(dataUrl: string, signal: AbortSignal): Promise<void> {
+let ttsAudioContext: AudioContext | null = null;
+
+/**
+ * Plays the server voice through Web Audio. On some Android WebViews an <audio> element "ends" at 0.00 s
+ * without a sound (seen on a phone on 2027-01-01) while Web Audio, which the listening sound uses, plays fine.
+ */
+async function playWithWebAudio(dataUrl: string, signal: AbortSignal): Promise<void> {
+  const Ctx = (globalThis as any).AudioContext ?? (globalThis as any).webkitAudioContext;
+  if (!Ctx) throw new Error("Web Audio unavailable.");
+  if (!ttsAudioContext || ttsAudioContext.state === "closed") ttsAudioContext = new Ctx() as AudioContext;
+  const ctx = ttsAudioContext;
+  if (ctx.state !== "running") {
+    // Without a recent tap the context may stay suspended: give up quickly and let the caller fall back.
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))]);
+    if ((ctx.state as string) !== "running") throw new Error("Audio is not allowed to start yet.");
+  }
+  const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const buffer = await ctx.decodeAudioData(bytes.buffer);
+  if (signal.aborted) throw new Error("INTERRUPTED");
+  await new Promise<void>((resolve, reject) => {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    const onAbort = () => {
+      try {
+        src.stop();
+      } catch {
+        /* already stopped */
+      }
+      reject(new Error("INTERRUPTED"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    src.onended = () => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    src.start();
+  });
+}
+
+async function defaultPlayAudioDataUrl(dataUrl: string, signal: AbortSignal): Promise<void> {
+  try {
+    await playWithWebAudio(dataUrl, signal);
+    return;
+  } catch (err) {
+    if (err instanceof Error && err.message === "INTERRUPTED") throw err;
+    // In the app the <audio> element can end silently, so fall back to the phone's own voice instead.
+    if (Capacitor.isNativePlatform()) throw err;
+  }
+  return playWithAudioElement(dataUrl, signal);
+}
+
+function playWithAudioElement(dataUrl: string, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (typeof Audio === "undefined") {
       reject(new Error("HTMLAudioElement unavailable."));

@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798729056.7662678,
-    "seen": 1798729148.57265,
+    "mtime": 1798729418.6667922,
+    "seen": 1798729497.664418,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798729056.7662678,
-    "seen": 1798729148.5732253,
+    "mtime": 1798729418.6667922,
+    "seen": 1798729497.6650841,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798729143.9992797,
-    "seen": 1798729148.5888162,
-    "ast_hash": "dba28aff19e8c94ac8ebd794310dd14b",
+    "mtime": 1798729493.5211926,
+    "seen": 1798729497.6804404,
+    "ast_hash": "f322a2f978e41c196962ef33a87119cf",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/tts.ts": {
-    "mtime": 1798728213.1603248,
-    "seen": 1798728560.7473834,
-    "ast_hash": "360801f7228dfb578d9ce6c430ca055d",
+    "mtime": 1798729360.127671,
+    "seen": 1798729497.6751888,
+    "ast_hash": "4fdf20f5bb186c86dac560fdbe4ff4f5",
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {

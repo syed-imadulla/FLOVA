@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voice greeting is in Hindi, Kannada, Telugu, Tamil or Malayalam when that is your voice language.
 
 ### Fixed
+- **Spoken replies were silent on some phones:** the phone's audio player stopped every reply at 0 seconds while FLOVA thought it had spoken. Replies now play through Web Audio (like the listening sound), and fall back to the phone's own voice if that ever fails.
 - An answer that reuses words from FLOVA's question ("यह काम के लिए था" to "घर के लिए या काम के लिए?") was taken for FLOVA's own voice and ignored.
 - When FLOVA does not understand an answer, it now always says sorry and asks the same question again in your language, for every question (cash or bank, home or work, who paid, the amount, and the rest), instead of going quiet or asking in English.
 - Sarvam replies are limited to 15 per 10 minutes and 40 a day per person; after that answers use Bhashini instead of the phone's voice.
