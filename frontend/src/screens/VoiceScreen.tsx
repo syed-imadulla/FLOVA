@@ -296,7 +296,7 @@ export function VoiceScreen() {
   const spokenRef = useRef<SpokenLine[]>([]);
   const ttsRef = useRef<ReturnType<typeof createTtsController> | null>(null);
   if (!ttsRef.current) ttsRef.current = createTtsController();
-  const advisorGreeting = buildVoiceAdvisorGreeting(intel?.advisorBriefing ?? null);
+  const advisorGreeting = buildVoiceAdvisorGreeting(intel?.advisorBriefing ?? null, lang);
 
   // Sync ephemeral session with user identity & cancel TTS on unmount / background
   useEffect(() => {

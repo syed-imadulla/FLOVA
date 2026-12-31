@@ -1,7 +1,7 @@
 // =====================================================================
 // Supabase Edge Function: speak-tts
 // Server-side voice. Answers to questions: Sarvam Bulbul (paid) first, Bhashini as the backup.
-// FLOVA's own prompts: Bhashini only (free). Keys live only in Supabase secrets.
+// FLOVA's short prompts with no numbers: Sarvam once, then saved for everyone. Other prompts: Bhashini (free). Keys live only in Supabase secrets.
 // Never stores text. Saves audio only for short prompts with no numbers, under a hash of the text,
 // in the private "tts-cache" bucket, so the same prompt is not made twice.
 // =====================================================================
@@ -16,6 +16,7 @@ import {
   promptCachePath,
   resolveTtsRoute,
   SARVAM_TTS_ROUTES,
+  spokenLanguage,
   ttsTier,
   voiceGender,
 } from "./ttsConfig.ts";
@@ -37,6 +38,26 @@ function fromBase64(b64: string): Uint8Array {
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
+}
+
+/** One Sarvam call: the audio, or why there is none. */
+async function sarvamSpeak(key: string, text: string, route: { targetLanguageCode: string; model: string; speaker: string }): Promise<{ audio?: string; note: string; lasting?: boolean }> {
+  try {
+    const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+      method: "POST",
+      headers: { "api-subscription-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ inputs: [text], target_language_code: route.targetLanguageCode, model: route.model, speaker: route.speaker }),
+      signal: AbortSignal.timeout(SARVAM_TIMEOUT_MS),
+    });
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      const audio = Array.isArray(data?.audios) ? data.audios[0] : null;
+      return typeof audio === "string" && audio ? { audio, note: "" } : { note: "Sarvam returned no audio." };
+    }
+    return { note: `Sarvam ${res.status}: ${(await res.text().catch(() => "")).slice(0, 120)}`, lasting: isLastingSarvamFailure(res.status) };
+  } catch {
+    return { note: "Sarvam timed out." };
+  }
 }
 
 // deno-lint-ignore no-explicit-any
@@ -140,7 +161,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const route = resolveTtsRoute(language);
+    const route = resolveTtsRoute(spokenLanguage(text, language));
     if (!route.supported) {
       return json({ error: route.error, code: "UNSUPPORTED_LANGUAGE" }, 400);
     }
@@ -151,9 +172,36 @@ Deno.serve(async (req: Request) => {
     // A request may name one listed Bhashini model and a voice (used to compare voices); else the language's route.
     const gender = voiceGender(typeof body?.gender === "string" ? body.gender : Deno.env.get("BHASHINI_TTS_GENDER"));
 
-    // 0. A prompt already made once: play the saved audio (costs nothing, counts against no limit).
+    const sarvamKey = Deno.env.get("SARVAM_API_KEY");
+    const sarvamRoute = SARVAM_TTS_ROUTES[route.languageKey];
+    const sarvamUsable = Boolean(sarvamKey && sarvamRoute && !askedModel && Date.now() >= sarvamOffUntil);
+    let sarvamNote = "";
+
+    // Each person gets a bounded number of calls per bucket (see the speak-tts limits migrations).
+    const limit = async (bucket: string) => {
+      const { data, error } = await supabase.rpc("check_and_consume_rate_limit", { p_function_name: bucket });
+      if (error) return { ok: false, unavailable: true, retryAfter: 60 };
+      return { ok: Boolean(data && data.allowed !== false), unavailable: false, retryAfter: Number(data?.retry_after) || 60 };
+    };
+
+    // 0. A short prompt with no numbers: Sarvam makes it once and it is saved for everyone, so each line is
+    //    paid for once ever. Saved audio costs nothing and counts against no limit.
     const admin = !askedModel && isCacheablePrompt(tier, text) ? cacheClient() : null;
     const cachePath = admin ? await promptCachePath(route.sourceLanguage, route.serviceId, gender, text) : null;
+    if (admin && sarvamRoute) {
+      const sarvamPath = await promptCachePath(route.sourceLanguage, `sarvam:${sarvamRoute.speaker}`, "-", text);
+      const saved = await readCached(admin, sarvamPath);
+      if (saved) return json({ audioBase64: saved, mimeType: "audio/wav", provider: "sarvam_bulbul", speaker: sarvamRoute.speaker, cached: true });
+      if (sarvamUsable && (await limit("speak-tts-cachefill")).ok) {
+        const made = await sarvamSpeak(sarvamKey!, text, sarvamRoute);
+        if (made.audio) {
+          await saveCached(admin, sarvamPath, made.audio);
+          return json({ audioBase64: made.audio, mimeType: "audio/wav", provider: "sarvam_bulbul", speaker: sarvamRoute.speaker });
+        }
+        if (made.lasting) sarvamOffUntil = Date.now() + SARVAM_PAUSE_MS;
+        sarvamNote = made.note;
+      }
+    }
     if (admin && cachePath) {
       const saved = await readCached(admin, cachePath);
       if (saved) {
@@ -161,46 +209,14 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Each person gets a bounded number of replies in the paid voice. Past it, answers use Bhashini.
-    const limit = async (bucket: string) => {
-      const { data, error } = await supabase.rpc("check_and_consume_rate_limit", { p_function_name: bucket });
-      if (error) return { ok: false, unavailable: true, retryAfter: 60 };
-      return { ok: Boolean(data && data.allowed !== false), unavailable: false, retryAfter: Number(data?.retry_after) || 60 };
-    };
-
-    // 1. Sarvam Bulbul: the most natural voice, only for answers to questions.
-    const sarvamKey = Deno.env.get("SARVAM_API_KEY");
-    const sarvamRoute = SARVAM_TTS_ROUTES[route.languageKey];
-    let sarvamNote = "";
-    const paidOk = tier === "answer" && sarvamKey && sarvamRoute && !askedModel && Date.now() >= sarvamOffUntil && (await limit("speak-tts")).ok;
+    // 1. Sarvam Bulbul for answers to questions, within the person's paid limit.
+    const paidOk = tier === "answer" && sarvamUsable && (await limit("speak-tts")).ok;
     if (tier === "answer" && !paidOk) sarvamNote = !sarvamKey ? "Sarvam not configured." : Date.now() < sarvamOffUntil ? "Sarvam paused." : "Paid voice limit reached.";
     if (paidOk && sarvamRoute) {
-      try {
-        const res = await fetch("https://api.sarvam.ai/text-to-speech", {
-          method: "POST",
-          headers: { "api-subscription-key": sarvamKey, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            inputs: [text],
-            target_language_code: sarvamRoute.targetLanguageCode,
-            model: sarvamRoute.model,
-            speaker: sarvamRoute.speaker,
-          }),
-          signal: AbortSignal.timeout(SARVAM_TIMEOUT_MS),
-        });
-        if (res.ok) {
-          const data = await res.json().catch(() => null);
-          const audioBase64 = Array.isArray(data?.audios) ? data.audios[0] : null;
-          if (typeof audioBase64 === "string" && audioBase64) {
-            return json({ audioBase64, mimeType: "audio/wav", provider: "sarvam_bulbul", model: sarvamRoute.model, speaker: sarvamRoute.speaker });
-          }
-          sarvamNote = "Sarvam returned no audio.";
-        } else {
-          sarvamNote = `Sarvam ${res.status}: ${(await res.text().catch(() => "")).slice(0, 120)}`;
-          if (isLastingSarvamFailure(res.status)) sarvamOffUntil = Date.now() + SARVAM_PAUSE_MS;
-        }
-      } catch {
-        sarvamNote = "Sarvam timed out.";
-      }
+      const made = await sarvamSpeak(sarvamKey!, text, sarvamRoute);
+      if (made.audio) return json({ audioBase64: made.audio, mimeType: "audio/wav", provider: "sarvam_bulbul", model: sarvamRoute.model, speaker: sarvamRoute.speaker });
+      if (made.lasting) sarvamOffUntil = Date.now() + SARVAM_PAUSE_MS;
+      sarvamNote = made.note;
     }
 
     // 2. Bhashini: FLOVA's prompts, and the backup for answers. Free, but bounded per person.

@@ -20,6 +20,20 @@ export interface TtsSpeakResult {
 
 export type TtsTier = "answer" | "prompt";
 
+const INDIC_LETTER = /[\u0900-\u0D7F]/;
+const LATIN_LETTER = /[A-Za-z]/;
+const HINGLISH_WORD = /\b(hai|hain|kya|aap|aapne|aapka|mein|main|maine|ka|ki|ke|ko|nahi|nahin|kar|karo|diya|diye|liya|rupaye|rupay|paisa|paise|aaj|kal|bacha|kharch|wapas|bolo|bataiye)\b/gi;
+
+/** Speak in the script the text is written in: plain English text gets an English voice even when Hindi is chosen.
+ *  Same rule as speak-tts (spokenLanguage in ttsConfig.ts). */
+export function spokenLanguage(text: string, chosen: string): string {
+  const base = chosen.trim().toLowerCase().split(/[-_]/)[0];
+  if (base === "en" || base === "hinglish" || base === "auto") return chosen;
+  if (INDIC_LETTER.test(text) || !LATIN_LETTER.test(text)) return chosen;
+  const hinglish = (text.match(HINGLISH_WORD) ?? []).length;
+  return base === "hi" && hinglish >= 2 ? "hinglish" : "en";
+}
+
 export interface TtsDeps {
   /** tier "answer" may use the paid voice (Sarvam); "prompt" (FLOVA's own questions) uses the free one (Bhashini). */
   invokeServerVoice?: (text: string, language: string, tier?: TtsTier) => Promise<{ audioBase64: string; mimeType?: string } | null>;
@@ -228,7 +242,7 @@ export function createTtsController(deps: TtsDeps = {}) {
     }
 
     const locale = resolveSpeechLocale(
-      language,
+      spokenLanguage(clean, language),
       typeof navigator !== "undefined" ? navigator.language : undefined
     );
 

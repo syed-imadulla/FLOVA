@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1798727273.6614025,
-    "seen": 1798727530.1741164,
-    "ast_hash": "bbe0f22c8cf50f86d6d6a8a3aa56c2f6",
+    "mtime": 1798728370.8742545,
+    "seen": 1798728560.7364674,
+    "ast_hash": "fdf45792a35755a30088ee586a6fbf50",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1798727340.62824,
-    "seen": 1798727530.1807988,
-    "ast_hash": "c9ead2f968a00e0e4ec7747769affab1",
+    "mtime": 1798728314.5471022,
+    "seen": 1798728560.7433815,
+    "ast_hash": "f780d1692f51dac02c563fd3e6f0f32c",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798727551.6344378,
-    "seen": 1798727688.8602512,
+    "mtime": 1798728544.4904635,
+    "seen": 1798728560.7369645,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798727551.6344378,
-    "seen": 1798727688.860824,
+    "mtime": 1798728544.4904635,
+    "seen": 1798728560.7375174,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798727522.4787865,
-    "seen": 1798727530.1896868,
-    "ast_hash": "0d6689f45c50f5ac2cda5baf393888e2",
+    "mtime": 1798728555.8596518,
+    "seen": 1798728560.7525427,
+    "ast_hash": "51f860110a86183faad27167f495b3df",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3300,15 +3300,15 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/index.ts": {
-    "mtime": 1798727649.6194801,
-    "seen": 1798727688.8599846,
-    "ast_hash": "ed5ae40cf4718b2ec22c2453658a8ded",
+    "mtime": 1798728354.6206782,
+    "seen": 1798728560.7367234,
+    "ast_hash": "330c98cf68316ed73907d1753bd21702",
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {
-    "mtime": 1798727486.4313433,
-    "seen": 1798727530.174375,
-    "ast_hash": "4963be0fc64d9bae8f13e70d53fe33a1",
+    "mtime": 1798728201.388613,
+    "seen": 1798728560.736725,
+    "ast_hash": "473c9d3c27f676efeadfd63c3ae36812",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaTtsPlugin.java": {
@@ -3318,15 +3318,15 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
-    "mtime": 1798727366.6596642,
-    "seen": 1798727530.1823683,
-    "ast_hash": "3193351fce185cb4b10b7f74bd042eef",
+    "mtime": 1798728213.1654706,
+    "seen": 1798728560.7449198,
+    "ast_hash": "ed46b7e80693ab0958baf73ee17e6763",
     "semantic_hash": ""
   },
   "frontend/src/services/tts.ts": {
-    "mtime": 1798727340.6270201,
-    "seen": 1798727530.184708,
-    "ast_hash": "8a79632ef21d6eb36db056b585789c69",
+    "mtime": 1798728213.1603248,
+    "seen": 1798728560.7473834,
+    "ast_hash": "360801f7228dfb578d9ce6c430ca055d",
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {
@@ -3342,9 +3342,9 @@
     "semantic_hash": ""
   },
   "frontend/src/app/financialAdvisor.ts": {
-    "mtime": 1797143265.0379875,
-    "seen": 1797947591.9364655,
-    "ast_hash": "ad7c4fc3b6a268683834faf506149912",
+    "mtime": 1798728314.5457368,
+    "seen": 1798728560.7382133,
+    "ast_hash": "55c441c8dea12649c33ca7b168170d3c",
     "semantic_hash": ""
   },
   "frontend/src/app/moneyAllocation.ts": {
@@ -3654,9 +3654,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/qaBugFixes.test.ts": {
-    "mtime": 1797098720.2396133,
-    "seen": 1797099682.9024546,
-    "ast_hash": "b8d4785b1d7a743784bbce0e076a2db3",
+    "mtime": 1798728370.879563,
+    "seen": 1798728560.7454636,
+    "ast_hash": "9649377dfc5bd0b0e3c7198a62b15c34",
     "semantic_hash": ""
   },
   ".planning/phases/21-qa-bug-fixes/21-01-PLAN.md": {

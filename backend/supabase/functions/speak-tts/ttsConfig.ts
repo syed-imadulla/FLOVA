@@ -164,3 +164,20 @@ export async function promptCachePath(language: string, serviceId: string, gende
   const hex = Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("");
   return `${language}/${hex}.wav`;
 }
+
+// ---------------------------------------------------------------------
+// The voice must match the script the text is written in: English text
+// sent with "hi" was read by a Hindi voice and sounded like no language.
+// ---------------------------------------------------------------------
+const INDIC_LETTER = /[\u0900-\u0D7F]/;
+const LATIN_LETTER = /[A-Za-z]/;
+const HINGLISH_WORD = /\b(hai|hain|kya|aap|aapne|aapka|mein|main|maine|ka|ki|ke|ko|nahi|nahin|kar|karo|diya|diye|liya|rupaye|rupay|paisa|paise|aaj|kal|bacha|kharch|wapas|bolo|bataiye)\b/gi;
+
+/** The language to speak `text` in: the chosen one, unless the text is plain Latin script (then English, or Hinglish). */
+export function spokenLanguage(text: string, chosen: string): string {
+  const base = chosen.trim().toLowerCase().split(/[-_]/)[0];
+  if (base === "en" || base === "hinglish") return chosen;
+  if (INDIC_LETTER.test(text) || !LATIN_LETTER.test(text)) return chosen;
+  const hinglish = (text.match(HINGLISH_WORD) ?? []).length;
+  return base === "hi" && hinglish >= 2 ? "hinglish" : "en";
+}

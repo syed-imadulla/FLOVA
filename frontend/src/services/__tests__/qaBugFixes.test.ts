@@ -140,3 +140,15 @@ describe("QA-1: NotFoundScreen route", () => {
     assert.doesNotMatch(src, /path="\*"\s+element=\{<Navigate\s+to="\/"/);
   });
 });
+
+describe("Voice greeting speaks the chosen language", () => {
+  it("Hindi and Kannada greetings are written in their own script; unknown languages fall back to English", () => {
+    const b = { overallStatus: "watch", priorityCategory: "low_income_protection", nextBestAction: "Start safety money", safetyGoalPaise: 140000 } as unknown as AdvisorBriefing;
+    const hi = buildVoiceAdvisorGreeting(b, "hi")!;
+    assert.match(hi, /[\u0900-\u097F]/);
+    assert.match(hi, /1,400/);
+    assert.match(buildVoiceAdvisorGreeting(b, "kn")!, /[\u0C80-\u0CFF]/);
+    assert.match(buildVoiceAdvisorGreeting(b, "gu")!, /^Your bills are fine/);
+    assert.match(buildVoiceAdvisorGreeting(b)!, /^Your bills are fine/);
+  });
+});

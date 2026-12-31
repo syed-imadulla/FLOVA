@@ -214,3 +214,16 @@ test("tts: answers ask for the paid voice, prompts (the default) for the free on
   await c.speak("You can spend ₹300 today.", "en", "answer");
   assert.deepEqual(tiers, ["prompt", "answer"]);
 });
+
+test("tts: English text is spoken by an English voice even when Hindi or Kannada is chosen", async () => {
+  const { spokenLanguage } = await import("../tts");
+  const server = await import("../../../../backend/supabase/functions/speak-tts/ttsConfig");
+  for (const f of [spokenLanguage, server.spokenLanguage]) {
+    assert.equal(f("Your bills are fine, but you have no safety money for slow days yet.", "hi"), "en");
+    assert.equal(f("Your bills are fine.", "kn"), "en");
+    assert.equal(f("आपके बिल ठीक हैं।", "hi"), "hi");
+    assert.equal(f("Aaj aapne 200 kharch kiye, 300 bacha hai", "hi"), "hinglish");
+    assert.equal(f("₹500", "kn"), "kn");
+    assert.equal(f("Hello there", "en"), "en");
+  }
+});

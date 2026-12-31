@@ -8,7 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Lower voice costs.** Answers to your questions use Sarvam's newer Bulbul V4 Flash voice (a third cheaper, faster), with a voice made for each language. FLOVA's own questions and prompts ("Cash or bank?", "Say yes to save") use Bhashini, which is free.
-- Short prompts with no amounts are made once and replayed, so they play at once and cost nothing.
+- Short prompts with no amounts are spoken by Sarvam once and saved for everyone, so they sound human, play at once and cost nothing after the first time. Prompts with amounts use Bhashini (male voice, to match).
+- English text is read by an English voice even when another language is chosen (it sounded like no language before).
+- The voice greeting is in Hindi, Kannada, Telugu, Tamil or Malayalam when that is your voice language.
 - Sarvam replies are limited to 15 per 10 minutes and 40 a day per person; after that answers use Bhashini instead of the phone's voice.
 
 ## [2.11.2] - 2026-12-31
