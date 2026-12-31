@@ -31,7 +31,10 @@ export function isEchoOfAssistant(heard: string, spoken: SpokenLine[], now = Dat
     const said = new Set(words(line.text));
     if (said.size === 0) continue;
     const shared = heardWords.filter((w) => said.has(w)).length;
-    if (shared / heardWords.length >= ECHO_OVERLAP) return true;
+    // An echo repeats most of FLOVA's sentence. An answer reuses only part of it: "यह काम के लिए था" to
+    // "घर के लिए या काम के लिए?" shares most of its own words but covers little of the question.
+    const covered = new Set(heardWords.filter((w) => said.has(w))).size / said.size;
+    if (shared / heardWords.length >= ECHO_OVERLAP && covered >= ECHO_OVERLAP) return true;
   }
   return false;
 }

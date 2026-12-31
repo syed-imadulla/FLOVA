@@ -16,6 +16,7 @@ import {
   setAssistantSession,
   stagePendingTransaction,
   type AssistantSessionState,
+  type PendingAction,
 } from "../ai/sessionContext";
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
 import { closeCommitmentOccurrence, confirmCandidateTransaction } from "../services/data";
@@ -81,7 +82,7 @@ import {
   type VoiceAction,
   readCashOrBank,
 } from "../voice/voiceActions";
-import { localConfirmLine, localRetryPrefix } from "../voice/voiceActionText";
+import { localAmountQuestion, localConfirmLine, localRetryPrefix } from "../voice/voiceActionText";
 import { saveVoiceAction } from "../voice/voiceActionSave";
 import { listWishGoals } from "../services/wish";
 import { detectPaidRepeatingBill } from "../voice/billSetup";
@@ -655,7 +656,7 @@ export function VoiceScreen() {
           answerFunds(ans, spoken, l);
           return true;
         }
-        const again = batchPromptLine(cur, l);
+        const again = localRetryPrefix(l) + batchPromptLine(cur, l);
         setUnclear(again);
         void speakAndListen(again, spoken, l);
         return true;
@@ -700,7 +701,8 @@ export function VoiceScreen() {
         );
         return true;
       }
-      const again = batchPromptLine(cur, l);
+      // Not understood: say sorry and ask the same question again, in the person's language.
+      const again = localRetryPrefix(l) + batchPromptLine(cur, l);
       setUnclear(again);
       void speakAndListen(again, spoken, l);
       return true;
@@ -714,7 +716,7 @@ export function VoiceScreen() {
       }
       return true;
     }
-    const msg = batchPromptLine(cur, l);
+    const msg = localRetryPrefix(l) + batchPromptLine(cur, l);
     setUnclear(msg);
     void speakAndListen(msg, spoken, l);
     return true;
@@ -796,6 +798,19 @@ export function VoiceScreen() {
 
   function messageLang(said: string): string {
     return resolveAnswerLanguage(lang, said, replyLang);
+  }
+
+  /** A missing detail asked again, with "sorry", in the person's language (never an English-only prompt). */
+  function missingAgainLine(pa: PendingAction | null | undefined, l: string): string {
+    if (!pa) return localRetryPrefix(l) + localAmountQuestion(l);
+    if (pa.missingFields.includes("amount")) return localRetryPrefix(l) + localAmountQuestion(l);
+    let amount = 0;
+    try {
+      amount = toPaise(pa.draft.amount);
+    } catch {
+      amount = 0;
+    }
+    return localRetryPrefix(l) + batchAskLine(l, "expenseType", amount, pa.draft.category || "", false);
   }
 
   function draftSummary(draft: { type: string; amount: string }): { kind: DraftKind; amount: Paise } {
@@ -934,7 +949,15 @@ export function VoiceScreen() {
           lastSpeechEndedAt: lastSpeechEndedAtRef.current,
         })
       ) {
-        setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+        // With a question open, say sorry and ask it again (never go quiet); otherwise only show the note.
+        if (batchRef.current) {
+          const l = messageLang(trimmedText);
+          const again = localRetryPrefix(l) + batchPromptLine(batchRef.current, l);
+          setUnclear(again);
+          void speakAndListen(again, true, l);
+        } else {
+          setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+        }
         return;
       }
 
@@ -1020,9 +1043,10 @@ export function VoiceScreen() {
           if (clar.status === "still_missing") {
             const updated = appendTurn(clar.state, { role: "user", text: trimmedText, intent: "clarification" });
             updateSession(updated);
-            const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
+            const l = messageLang(trimmedText);
+            const prompt = missingAgainLine(clar.state.pending_action, l);
             setUnclear(prompt);
-            void speakAndListen(prompt, Boolean(input.spoken));
+            void speakAndListen(prompt, Boolean(input.spoken), l);
             return;
           }
           // new_intent: replace stale clarification
@@ -1197,7 +1221,14 @@ export function VoiceScreen() {
         lastSpeechEndedAt: lastSpeechEndedAtRef.current,
       })
     ) {
-      setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+      if (batchRef.current) {
+        const l = messageLang(said);
+        const again = localRetryPrefix(l) + batchPromptLine(batchRef.current, l);
+        setUnclear(again);
+        void speakAndListen(again, true, l);
+      } else {
+        setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+      }
       return;
     }
     // Recorded audio (no browser speech): replies to the open sheet arrive here.
@@ -1242,9 +1273,10 @@ export function VoiceScreen() {
         }
         if (clar.status === "still_missing") {
           updateSession(appendTurn(clar.state, { role: "user", text: said, intent: "clarification" }));
-          const prompt = clar.state.pending_action?.prompt ?? "Please share the missing details.";
+          const l = messageLang(said);
+          const prompt = missingAgainLine(clar.state.pending_action, l);
           setUnclear(prompt);
-          void speakAndListen(prompt, spoken);
+          void speakAndListen(prompt, spoken, l);
           return;
         }
       } else if (liveSession.confirmation_status === "awaiting_confirmation") {

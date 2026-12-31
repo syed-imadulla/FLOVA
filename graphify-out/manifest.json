@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1798728314.5471022,
-    "seen": 1798728560.7433815,
-    "ast_hash": "f780d1692f51dac02c563fd3e6f0f32c",
+    "mtime": 1798728983.3906016,
+    "seen": 1798729148.5796287,
+    "ast_hash": "6ff36f9fd58d9b07cd1e92904309f85e",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798728544.4904635,
-    "seen": 1798728560.7369645,
+    "mtime": 1798729056.7662678,
+    "seen": 1798729148.57265,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798728544.4904635,
-    "seen": 1798728560.7375174,
+    "mtime": 1798729056.7662678,
+    "seen": 1798729148.5732253,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798728555.8596518,
-    "seen": 1798728560.7525427,
-    "ast_hash": "51f860110a86183faad27167f495b3df",
+    "mtime": 1798729143.9992797,
+    "seen": 1798729148.5888162,
+    "ast_hash": "dba28aff19e8c94ac8ebd794310dd14b",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3528,15 +3528,15 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/voiceSelfConfirmGuard.test.ts": {
-    "mtime": 1796480881.9430132,
-    "seen": 1796521987.920423,
-    "ast_hash": "f82af738d34fc4c549375b988aa48d21",
+    "mtime": 1798728790.6094868,
+    "seen": 1798729148.5831242,
+    "ast_hash": "ceea7bfdebf33f41bc746495be2f105d",
     "semantic_hash": ""
   },
   "frontend/src/voice/echoGuard.ts": {
-    "mtime": 1796480881.944013,
-    "seen": 1796521987.920695,
-    "ast_hash": "2039ec7021e36d42a532c3f810b932fe",
+    "mtime": 1798728779.0572863,
+    "seen": 1798729148.5844126,
+    "ast_hash": "982794fead214203dbac535401c96510",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phaseCRepeatingBills.test.ts": {
@@ -3762,9 +3762,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22hVoiceLanguages.test.ts": {
-    "mtime": 1796782764.954236,
-    "seen": 1796818349.1319838,
-    "ast_hash": "a8b4297a9a274200988d829faa4a80fc",
+    "mtime": 1798729037.1437173,
+    "seen": 1798729148.5808904,
+    "ast_hash": "5e507525050116ac9dd2adad8ef56059",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22iVoiceOnboarding.test.ts": {
@@ -3780,9 +3780,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceActionText.ts": {
-    "mtime": 1797143265.0409875,
-    "seen": 1797947591.946769,
-    "ast_hash": "c8e88694352c7cc107a76801acd29699",
+    "mtime": 1798728963.6472795,
+    "seen": 1798729148.5847077,
+    "ast_hash": "e38a17573cbb5e221a79e968271ef757",
     "semantic_hash": ""
   },
   "frontend/src/app/statusBar.ts": {

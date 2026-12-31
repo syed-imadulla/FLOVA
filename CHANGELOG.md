@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Short prompts with no amounts are spoken by Sarvam once and saved for everyone, so they sound human, play at once and cost nothing after the first time. Prompts with amounts use Bhashini (male voice, to match).
 - English text is read by an English voice even when another language is chosen (it sounded like no language before).
 - The voice greeting is in Hindi, Kannada, Telugu, Tamil or Malayalam when that is your voice language.
+
+### Fixed
+- An answer that reuses words from FLOVA's question ("यह काम के लिए था" to "घर के लिए या काम के लिए?") was taken for FLOVA's own voice and ignored.
+- When FLOVA does not understand an answer, it now always says sorry and asks the same question again in your language, for every question (cash or bank, home or work, who paid, the amount, and the rest), instead of going quiet or asking in English.
 - Sarvam replies are limited to 15 per 10 minutes and 40 a day per person; after that answers use Bhashini instead of the phone's voice.
 
 ## [2.11.2] - 2026-12-31

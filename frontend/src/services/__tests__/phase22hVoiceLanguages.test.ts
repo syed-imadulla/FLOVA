@@ -109,3 +109,11 @@ describe("Phase 22h: coming money and cash count work without the online helper"
     assert.equal(detectVoiceActions("spent 200 cash on tea", T, G).actions.length, 0);
   });
 });
+
+it("an answer FLOVA did not understand gets 'sorry' and the question again, in the person's language", async () => {
+  const { localRetryPrefix, localAmountQuestion } = await import("../../voice/voiceActionText");
+  assert.match(localRetryPrefix("hi"), /^माफ़ कीजिए/);
+  assert.match(localRetryPrefix("en"), /^Sorry/);
+  assert.match(localRetryPrefix("ml"), /ക്ഷമിക്കണം/);
+  assert.match(localAmountQuestion("kn"), /ರೂಪಾಯಿ/);
+});
