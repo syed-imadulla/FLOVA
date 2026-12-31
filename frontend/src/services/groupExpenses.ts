@@ -421,7 +421,7 @@ export function allocateGroupSettlement(
 
 export async function settleGroupShares(
   splits: GroupExpenseSplit[],
-  input: { amountPaise: Paise; paymentMode: SettlementPaymentMode; settledAt?: ISOTimestamp; notes?: string | null }
+  input: { amountPaise: Paise; paymentMode: SettlementPaymentMode | null; settledAt?: ISOTimestamp; notes?: string | null }
 ): Promise<GroupSettlement[]> {
   const parts = allocateGroupSettlement(splits, input.amountPaise);
   if (parts.length === 0) throw new Error("Nothing left to settle.");
@@ -430,7 +430,7 @@ export async function settleGroupShares(
     group_expense_split_id: split.id,
     direction: split.direction === "you_owe" ? "repayment_out" : "repayment_in",
     amount_paise: amountPaise,
-    payment_mode: input.paymentMode,
+    payment_mode: input.paymentMode ?? null,
     notes: input.notes?.trim() || null,
     ...(input.settledAt ? { settled_at: input.settledAt } : {}),
   }));

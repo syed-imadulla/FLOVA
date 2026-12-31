@@ -74,3 +74,32 @@ test("spoken replies stop asking Sarvam after a lasting failure, not after a pas
   assert.equal(isLastingTtsFailure(502, { error: "Sarvam TTS error (503).", retryable: true }), false);
   assert.equal(isLastingTtsFailure(503, { code: "RATE_LIMIT_UNAVAILABLE" }), false);
 });
+
+test("plain English questions get English answers; Hinglish and short phrases keep the chosen language", async () => {
+  const { resolveAnswerLanguage, looksEnglish } = await import("../askFlova");
+  assert.equal(resolveAnswerLanguage("hi", "How much can I spend today?"), "en");
+  assert.equal(resolveAnswerLanguage("hi", "I spent more than my limit today, what happens tomorrow?"), "en");
+  assert.equal(resolveAnswerLanguage("hi", "Aaj main kitna kharch kar sakta hoon?"), "hi");
+  assert.equal(resolveAnswerLanguage("ta", "How much?"), "ta");
+  assert.equal(resolveAnswerLanguage("hi", "How much can I spend today?", "kn"), "kn");
+  assert.equal(looksEnglish("ನಾನು how much spend today ಮಾಡಬಹುದು"), false);
+});
+
+test("over-limit questions go to the savings agent first", async () => {
+  const { routeQuestion } = await import("../../ai/agents/router");
+  assert.equal(routeQuestion("I spent more than my limit today, what happens tomorrow?")[0], "savings");
+  assert.equal(routeQuestion("What if I go over today's limit?")[0], "savings");
+});
+
+test("voice: lent on a promise, paybacks both ways, settling group shares, saving into a named wish", async () => {
+  const { detectVoiceActions } = await import("../../voice/voiceActions");
+  const ctx = { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null };
+  const one = (t: string) => detectVoiceActions(t, "2026-12-31", ctx).actions.map((a: any) => [a.kind, a.direction ?? null, a.person ?? null, a.amountPaise ?? null]);
+  assert.deepEqual(one("I gave Ravi 500 rupees, he will return next week"), [["udhaar", "they_owe", "Ravi", 50000]]);
+  assert.deepEqual(one("Ravi ko 500 diya, wapas dega"), [["udhaar", "they_owe", "Ravi", 50000]]);
+  assert.deepEqual(one("Ravi gave back 200"), [["repay", "repayment_in", "Ravi", 20000]]);
+  assert.deepEqual(one("I paid back Ravi 300 in cash"), [["repay", "repayment_out", "Ravi", 30000]]);
+  assert.deepEqual(one("I settled my group share with Ravi 420 by UPI"), [["repay", "repayment_out", "Ravi", 42000]]);
+  assert.deepEqual(one("Put 200 in my phone wish"), [["saving", null, null, 20000]]);
+  assert.deepEqual(one("I gave Ravi 500 for his bike"), []);
+});

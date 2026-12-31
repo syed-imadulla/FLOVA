@@ -39,8 +39,10 @@ const RULES: RouteRule[] = [
   },
   {
     agent: "savings",
-    en: /\b(sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|safety|slow (weeks?|days?)|low (weeks?|income)|bad (weeks?|days?)|next week|kids?|children|family|pots?|festival|diwali|deepavali|eid|pongal|onam|ugadi)\b/i,
+    en: /\b(limit|limits|over ?spen[dt]|overspending|spent (too much|more than)|more than (my|the|today)|cross(ed)? (my|the)|exceed(ed)?|go(ne)? over|tomorrow|sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|safety|slow (weeks?|days?)|low (weeks?|income)|bad (weeks?|days?)|next week|kids?|children|family|pots?|festival|diwali|deepavali|eid|pongal|onam|ugadi)\b/i,
     words: [
+      "लिमिट", "ज़्यादा खर्च", "ज्यादा खर्च", "कल", "zyada kharch", "jyada kharch", "limit",
+      "ಮಿತಿ", "ಲಿಮಿಟ್", "ಹೆಚ್ಚು ಖರ್ಚು", "ನಾಳೆ", "పరిమితి", "లిమిట్", "ఎక్కువ ఖర్చు", "రేపు", "வரம்பு", "அதிகம் செலவு", "நாளை", "പരിധി", "കൂടുതൽ ചെലവ്", "നാളെ",
       "बचत", "बचा", "बचाऊं", "बचाना", "सुरक्षा", "अगले हफ्ते", "bachana", "bachat", "खर्च कर सकता", "पैसे कितने", "बैलेंस", "आपात", "बच्चों", "त्योहार", "दिवाली",
       "ಉಳಿತಾಯ", "ಉಳಿಸ", "ಉಳಿದಿದೆ", "ಎಷ್ಟು ಹಣ", "ಎಷ್ಟು ದುಡ್ಡು", "ಬ್ಯಾಲೆನ್ಸ್", "ತುರ್ತು", "ಮಕ್ಕಳ", "ಹಬ್ಬ",
       "పొదుపు", "మిగిలి", "బ్యాలెన్స్", "అత్యవసర", "పిల్లల", "పండుగ",
@@ -51,7 +53,7 @@ const RULES: RouteRule[] = [
   },
   {
     agent: "debt_people",
-    en: /\b(owe[sd]?|owing|debt|debts|loan|loans|borrow(ed|ing)?|lent|lend|lending|repay|pay back|give back|who (owes|do i owe)|friend|friends|relative)\b/i,
+    en: /\b(kisht|kist|emi|instal+ments?|owe[sd]?|owing|debt|debts|loan|loans|borrow(ed|ing)?|lent|lend|lending|repay|pay back|give back|who (owes|do i owe)|friend|friends|relative)\b/i,
     words: [
       "उधार", "कर्ज", "कर्ज़", "लोन", "वापस", "देना है", "लेना है",
       "ಸಾಲ", "ವಾಪಸ್", "ಕೊಡಬೇಕು", "ಬರಬೇಕು",
@@ -65,7 +67,7 @@ const RULES: RouteRule[] = [
 
 const CAPTURE_RE = /\b(last entry|recorded|did i (add|record|save)|entries|check-?in)\b|दर्ज|ದಾಖಲ|నమోదు|பதிவு/i;
 
-const DECISION_RE = /\b(can i (spend|use|buy|afford)|how much can i|should i (save|keep|spend)|how (can|do|should) i save|save for|keep aside|set aside|put aside)\b/i;
+const DECISION_RE = /\b(limit|over ?spen[dt]|spent (too much|more than)|more than (my|the|today)|can i (spend|use|buy|afford)|how much can i|should i (save|keep|spend)|how (can|do|should) i save|save for|keep aside|set aside|put aside)\b/i;
 const DECISION_WORDS = ["बचाऊं", "बचाना", "खर्च कर सकता", "ಉಳಿಸ", "ಉಳಿತಾಯ", "పొదుపు", "சேமி", "സമ്പാദ്യം", "بچت"];
 const PAST_RE = /\b(did i|have i|i (earned|spent|kept)|went)\b/i;
 

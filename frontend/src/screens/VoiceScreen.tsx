@@ -20,6 +20,7 @@ import {
 import { isFollowUp, recentExchanges } from "../ai/agents/followUp";
 import { closeCommitmentOccurrence, confirmCandidateTransaction } from "../services/data";
 import { findOpenBillForPayment, readBillAnswer } from "../voice/billPayment";
+import { listGroupSplits } from "../services/groupExpenses";
 import { executeFinancialTool, formatSlowWeekAnswer, planFinancialQuery, type SlowWeekStatusToolData } from "../ai/financialTools";
 import { toPaise } from "../lib/money";
 import { buildVoiceAdvisorGreeting } from "../app/financialAdvisor";
@@ -1364,13 +1365,19 @@ export function VoiceScreen() {
         listPeople().catch(() => []),
       ]);
       const matchRes = matchOwedDebtByName(actionObj?.person_name, debts, people);
-      if (matchRes.status === "owes_nobody") {
+      // No plain udhaar, but open group shares (lunch, travel): let the normal confirm card settle them.
+      const groupOwed =
+        matchRes.status === "owes_nobody" &&
+        (await listGroupSplits().catch(() => [])).some((sp) => sp.direction === "you_owe" && sp.remaining_amount_paise > 0);
+      if (matchRes.status === "owes_nobody" && !groupOwed) {
         const msg = "You don't owe anyone right now.";
         setStatusNotice(msg);
         void speakAuto(msg, spoken);
         return;
       }
-      if (matchRes.status === "matched") {
+      if (groupOwed) {
+        // fall through to the voice actions below
+      } else if (matchRes.status === "matched") {
         const offer = {
           ...prepareDebtRepaymentOffer(requestedPaise, matchRes.match.debt, matchRes.match.personName),
           method: readCashOrBank(said),
@@ -1383,12 +1390,13 @@ export function VoiceScreen() {
             : `Record ${formatINR(offer.amountPaise)} paid back to ${offer.personName}? Only after you've paid.`;
         void speakAuto(prompt, spoken);
         return;
+      } else {
+        setDebtRepayOffer(null);
+        setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
+        const msg = "Which person did you pay back?";
+        void speakAuto(msg, spoken);
+        return;
       }
-      setDebtRepayOffer(null);
-      setDebtRepayPicker({ requestedPaise, candidates: matchRes.candidates });
-      const msg = "Which person did you pay back?";
-      void speakAuto(msg, spoken);
-      return;
     }
 
     // Lending, borrowing, paying back, savings, wishes and bills are never ordinary income or spending:
@@ -1402,7 +1410,13 @@ export function VoiceScreen() {
         // Savings go into the wish already running; with none, the person is asked what it is for.
         const goals = await listWishGoals().catch(() => []);
         // Plain savings go to the wish, not the slow-week pot (that has its own "keep for slow week").
+        // "put 200 in my phone wish": the wish whose name is said comes first.
+        const saidLower = said.toLowerCase();
+        const named = goals.find(
+          (g) => g.status === "active" && g.title.toLowerCase().split(/\s+/).some((w) => w.length >= 3 && saidLower.includes(w))
+        );
         const active =
+          named ??
           goals.find((g) => g.status === "active" && g.category !== "lean_week") ??
           goals.find((g) => g.status === "active") ??
           null;

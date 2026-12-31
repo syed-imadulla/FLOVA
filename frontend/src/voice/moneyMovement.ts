@@ -42,17 +42,19 @@ interface Rule {
 const RULES: Rule[] = [
   {
     kind: "repaid_to_me",
-    re: /\b(paid|gave|returned|sent)\s+(me\s+)?back\s+(to\s+)?me\b|\b(paid|gave|returned|sent)\s+me\s+back\b|\b(returned|repaid)\s+(me|my)\b|\bgot\s+(my\s+)?(money\s+)?back\b|\bwapas\s+(mile|mila)\b/i,
+    // "Ravi gave back 200" / "he returned the money": someone else is the one paying back.
+    re: /^\s*(?!(?:i|we)\b)[a-z][a-z'-]+\s+(?:has\s+|have\s+)?(?:paid|gave|returned|sent)\s+(?:it\s+|the\s+money\s+|my\s+money\s+)?back\b|^\s*(?!(?:i|we)\b)[a-z][a-z'-]+\s+(?:has\s+)?returned\b(?!.*\bto\b)|\b(paid|gave|returned|sent)\s+(me\s+)?back\s+(to\s+)?me\b|\b(paid|gave|returned|sent)\s+me\s+back\b|\b(returned|repaid)\s+(me|my)\b|\bgot\s+(my\s+)?(money\s+)?back\b|\bwapas\s+(mile|mila)\b/i,
     words: ["वापस मिले", "वापस मिला", "मुझे वापस", "ವಾಪಸ್ ಬಂತು", "ವಾಪಸ್ ಸಿಕ್ತು", "తిరిగి వచ్చింది", "திரும்ப கிடைத்தது", "واپس ملے", "واپس ملا"],
   },
   {
     kind: "repaid_by_me",
-    re: /\b(paid|gave|sent)\s+back\b|\b(paid|gave|sent|returned)\s+(?!me\b)[A-Za-z][A-Za-z'-]+\s+back\b|\brepaid\b|\breturned\b.*\bto\b|\bcleared\s+(the\s+|my\s+)?(loan|debt)\b|\bwapas\s+(kiye|kiya|diye|diya)\b/i,
+    re: /\bsettled?\s+(?:up\s+)?(?:my\s+|the\s+)?(?:group\s+)?(?:share|shares|split|dues?)\b|\bsettled?\s+up\s+with\b|\b(paid|gave|sent)\s+back\b|\b(paid|gave|sent|returned)\s+(?!me\b)[A-Za-z][A-Za-z'-]+\s+back\b|\brepaid\b|\breturned\b.*\bto\b|\bcleared\s+(the\s+|my\s+)?(loan|debt)\b|\bwapas\s+(kiye|kiya|diye|diya)\b/i,
     words: ["वापस किए", "वापस किया", "वापस दिए", "वापस दिया", "लौटाए", "लौटा दिए", "ವಾಪಸ್ ಕೊಟ್ಟೆ", "ಹಿಂದಿರುಗಿಸಿದೆ", "ಸಾಲ ತೀರಿಸಿದೆ", "అప్పు తీర్చాను", "తిరిగి ఇచ్చాను", "கடன் அடைத்தேன்", "திருப்பி கொடுத்தேன்", "واپس کیے", "واپس دیے"],
   },
   {
     kind: "lent",
-    re: /\blent\b|\blend\b|\bloaned\b|\bgave\s+(a\s+)?loan\b|\bas\s+(a\s+)?loan\s+to\b|\b(udhaar|udhar|karz|karza)\s+(diya|diye|di)\b/i,
+    // "gave Ravi 500, he will return it next week" / "diya, wapas dega": money given on a promise to return.
+    re: /\b(gave|given|give)\b.*\b(will|'ll|would|to|promised\s+to|said\s+(?:he|she|they)\s+will)\s+(return|give\s+(?:it\s+|me\s+|them\s+)?back|pay\s+(?:it\s+|me\s+)?back)\b|\b(diya|diye|di)\b.*\b(wapas|vapas)\s+(karega|karegi|karenge|dega|degi|denge|kar\s+dega)\b|\blent\b|\blend\b|\bloaned\b|\bgave\s+(a\s+)?loan\b|\bas\s+(a\s+)?loan\s+to\b|\b(udhaar|udhar|karz|karza)\s+(diya|diye|di)\b/i,
     words: ["उधार दिया", "उधार दिए", "उधार दी", "कर्ज दिया", "कर्ज़ दिया", "क़र्ज़ दिया", "ಸಾಲ ಕೊಟ್ಟೆ", "ಸಾಲ ಕೊಟ್ಟಿದ್ದೇನೆ", "అప్పు ఇచ్చాను", "கடன் கொடுத்தேன்", "കടം കൊടുത്തു", "ادھار دیا", "قرض دیا"],
   },
   {

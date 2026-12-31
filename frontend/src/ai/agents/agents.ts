@@ -232,6 +232,33 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
         text(A, "save.slow_days_why", "Which coming days are usually slow for you", slow.slowDayReasons.join(", ") || "some days ahead")
       );
     }
+    // Today's limit and going over it: the extra is shared over the coming days (engine/safeToSpend.ts).
+    const sts = ctx.snapshot?.safeToSpend;
+    const today = sts?.today;
+    const days = sts?.planningHorizonDays ?? null;
+    if (today) {
+      facts.push(
+        money(A, "save.today_limit", "Today's spending limit, set at the start of the day", today.limitPaise),
+        money(A, "save.today_spent", "Spent today from that limit (bill payments not counted)", today.spentPaise),
+        money(A, "save.today_left", "Still left of today's limit", today.leftPaise)
+      );
+      if (today.overPaise > 0) {
+        facts.push(
+          money(A, "save.today_over", "Spent past today's limit", today.overPaise),
+          money(A, "save.tomorrow_less", "About how much lower tomorrow's limit will be because of going over today", today.tomorrowLessPaise)
+        );
+      }
+    }
+    facts.push(
+      text(
+        A,
+        "save.over_limit_rule",
+        "What happens when you spend more than today's limit",
+        "Nothing is charged and nothing is blocked. The extra comes out of the coming days: it is shared over the days until your next expected money" +
+          (days ? ` (${days} days now)` : "") +
+          ", so each of those days gets a little less. Every morning FLOVA works out a fresh limit from the money you really have. Spending less than the limit does the opposite: the coming days get a little more."
+      )
+    );
   } else {
     missing.push("A balance check-in is needed only for how much you can spend today; saving advice below works without it.");
   }
@@ -379,6 +406,27 @@ export function debtPeopleAgent(ctx: AgentContext): AgentReport {
         money(A, `debt.owed${n}.amount`, `Still to get back from ${name} (not yours until received)`, paise, true)
       );
     });
+
+  // Loans with kisht, one by one, so "When is my next kisht?" is about a loan, never a bill.
+  if (ctx.stability) {
+    const loans = (ctx.stability.loans ?? []).filter((l) => l.status === "active");
+    if (loans.length === 0) {
+      facts.push(text(A, "debt.loans.none", "Loans with kisht", "No loan with kisht is recorded. Bills are separate from loans."));
+    }
+    loans.slice(0, MAX_LIST).forEach((l, i) => {
+      const n = i + 1;
+      const open = l.kisht.filter((k) => k.status === "upcoming").sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+      const next = open[0];
+      const name = l.title || l.lender_name;
+      facts.push(
+        text(A, `debt.loan${n}.name`, `Loan number ${n}`, `${name} (from ${l.lender_name})`),
+        num(A, `debt.loan${n}.kisht_left`, `Kisht still to pay on ${name}`, "count", open.length),
+        money(A, `debt.loan${n}.left`, `Total still to pay on ${name}`, open.reduce((t, k) => t + k.amountPaise, 0)),
+        next ? money(A, `debt.loan${n}.next_amount`, `Next kisht amount on ${name}`, next.amountPaise) : null,
+        next ? date(A, `debt.loan${n}.next_date`, `Next kisht date on ${name}`, next.dueDate) : null
+      );
+    });
+  }
 
   const repeated = ctx.snapshot?.moneyFlow?.debtPressure.repeatedBorrowingCount;
   if (repeated && repeated > 1) facts.push(num(A, "debt.repeat_borrow", "Times you borrowed recently", "count", repeated));

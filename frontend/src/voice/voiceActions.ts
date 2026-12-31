@@ -214,14 +214,14 @@ const GAVE_RE = /\b(gave|give|lent|lend|i\s+gave|diya|diye|di)\b|दिया|�
 const TOOK_RE = /\b(took|take|borrowed|got|received|liya|liye|li)\b|लिया|लिए|ತಗೊಂಡೆ|తీసుకున్నాను|வாங்கினேன்/i;
 
 const SAVING_RE =
-  /\b(saved|save|saving|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?))\b|\bbacha(?:ya|ye|yi|e)\b|\bgullak\b|बचाए|बचाया|बचत|गुल्लक/i;
+  /\b(saved|save|saving|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into|towards?)\s+(?:my\s+|the\s+)?(?:[A-Za-z]+\s+){0,3}?(?:gullak|wish|savings?|piggy|goal)|add(?:ed)?\s+.*\b(?:to|in|into|towards?)\s+(?:my\s+|the\s+)?(?:[A-Za-z]+\s+){0,3}?(?:gullak|wish|savings?|goal))\b|\bbacha(?:ya|ye|yi|e)\b|\bgullak\b|बचाए|बचाया|बचत|गुल्लक/i;
 const WISH_NEW_RE = /\b(want\s+to\s+(?:buy|save\s+for|get)|saving\s+for|save\s+for|need\s+to\s+buy|new\s+wish|my\s+wish\s+is)\b|खरीदना\s+है/i;
 /** A plan to save (a new goal), not money already put aside. */
 const SAVE_PLAN_RE =
   /\b(want(?:s)?\s+to\s+save|wanna\s+save|need\s+to\s+save|have\s+to\s+save|has\s+to\s+save|plan(?:ning)?\s+to\s+save|going\s+to\s+save|gonna\s+save|will\s+save|should\s+save|try(?:ing)?\s+to\s+save|would\s+like\s+to\s+save|like\s+to\s+save|my\s+goal|savings?\s+goal|target\s+(?:is|of)|bachana\s+(?:hai|chahta|chahti|chahiye)|bachane\s+(?:hai|hain|ka|ki))\b|बचाना\s+(है|चाहता|चाहती|चाहिए)|बचाने\s+(हैं|है|का|की)|ಉಳಿಸಬೇಕು|ಉಳಿಸ್ಬೇಕು|சேமிக்கணும்|சேமிக்க\s+வேண்டும்|దాచాలి|దాచుకోవాలి/iu;
 /** Money already put aside: a deposit into savings. */
 const SAVE_DONE_RE =
-  /\b(saved|have\s+saved|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into)\s+(?:my\s+)?(?:gullak|wish|savings?|piggy)|add(?:ed)?\s+.*\b(?:to|in|into)\s+(?:my\s+)?(?:gullak|wish|savings?)|bacha(?:ya|ye|yi)|daal(?:a|e|i|diya|diye))\b|बचाए|बचाया|बचाई|डाले|डाला|ಉಳಿಸಿದೆ|சேமித்தேன்|దాచాను/iu;
+  /\b(saved|have\s+saved|kept\s+aside|put\s+aside|set\s+aside|put\s+.*\b(?:in|into|towards?)\s+(?:my\s+|the\s+)?(?:[A-Za-z]+\s+){0,3}?(?:gullak|wish|savings?|piggy|goal)|add(?:ed)?\s+.*\b(?:to|in|into|towards?)\s+(?:my\s+|the\s+)?(?:[A-Za-z]+\s+){0,3}?(?:gullak|wish|savings?|goal)|bacha(?:ya|ye|yi)|daal(?:a|e|i|diya|diye))\b|बचाए|बचाया|बचाई|डाले|डाला|ಉಳಿಸಿದೆ|சேமித்தேன்|దాచాను/iu;
 /** A date ahead ("by month end", "before Diwali", "in 2 months", "tak") marks a plan. */
 /** Words that say when money is to be paid back or paid ("pay within 3 days", "wapas dena hai"). */
 const WHEN_TO_PAY_RE =
@@ -252,6 +252,15 @@ function readCashCount(clause: string): { cash: number | null; bank: number | nu
     else if (CASH_WORD.test(part) || cash === null) cash = p;
   }
   return cash !== null || bank !== null ? { cash, bank } : null;
+}
+
+/** "gave Ravi 500" / "lent Asha 300": the person right after the verb. */
+function givenTo(clause: string): string | null {
+  const m =
+    /\b(?:gave\s+back|paid\s+back|sent\s+back|gave|give|lent|lend|sent|returned|settled\s+(?:up\s+)?with|share\s+with|split\s+with)\s+([A-Za-z][A-Za-z'-]{1,30})\b/i.exec(clause) ??
+    /\bwith\s+([A-Z][a-z'-]{1,30})\b/.exec(clause);
+  if (!m || NAME_STOP.has(m[1].toLowerCase()) || /^(rs|rupees?|money|cash|back|it|him|her|them|my|a|an|the)$/i.test(m[1])) return null;
+  return titleCase(m[1]);
 }
 
 function readWishTitle(clause: string): string | null {
@@ -310,7 +319,12 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
     return { actions, usedAmounts };
   }
 
-  for (const clause of splitClauses(trimmed)) {
+  // "I gave Ravi 500, he will return next week": the promise to return belongs to the giving clause.
+  const joined = trimmed.replace(
+    /,\s*(?=(?:and\s+)?(?:(?:he|she|they|[A-Z][a-z]+)\s+(?:will|'ll|would|said\s+(?:he|she|they)\s+will|promised\s+to)\s+(?:return|give|pay)\b|(?:wo\s+|woh\s+)?(?:wapas|vapas)\s+(?:karega|karegi|karenge|dega|degi|denge)\b))/gi,
+    " "
+  );
+  for (const clause of splitClauses(joined)) {
     const amt = paiseOf(extractAmount(clause));
     // "…and I need to pay within 3 days" / "3 din mein wapas dena hai": a clause with no amount that
     // only says when to pay gives its date to the udhaar or bill just before it in this sentence.
@@ -352,7 +366,7 @@ export function detectVoiceActions(text: string, todayISO: string, ctx: ActionCo
             ? readPersonName(mv.counterparty.replace(/^your\s+/, ""))
             : subject && !NAME_STOP.has(subject.toLowerCase())
               ? titleCase(subject)
-              : hinglishPerson(clause);
+              : givenTo(clause) ?? hinglishPerson(clause);
       if (mv.kind === "lent" || mv.kind === "borrowed" || mv.kind === "debt_unclear") {
         const unclearDir = mv.kind === "debt_unclear" ? (GAVE_RE.test(clause) && !TOOK_RE.test(clause) ? "they_owe" : TOOK_RE.test(clause) && !GAVE_RE.test(clause) ? "you_owe" : null) : null;
         actions.push({

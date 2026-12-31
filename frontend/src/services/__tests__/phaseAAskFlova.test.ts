@@ -240,7 +240,7 @@ describe("Phase A: ask-flova client", () => {
   it("sends summaries only: labelled facts, no raw transactions", async () => {
     let sent: any = null;
     await askFlova(
-      { question: "Where did my money go this week?", language: "hi", ctx: makeCtx() },
+      { question: "इस हफ्ते मेरा पैसा कहाँ गया?", language: "hi", ctx: makeCtx() },
       { invoke: async (body) => ((sent = body), { data: { answer: "ok" }, error: null }) }
     );
     assert.deepEqual(Object.keys(sent).sort(), ["facts", "language", "missing", "question"]);
