@@ -74,7 +74,7 @@ const SCRIPT_LANGS: Array<[RegExp, string]> = [
  */
 // Plain English in Latin letters ("How much can I spend today?"). Hinglish is Latin too, so a
 // sentence with Hindi words ("kitna", "hai", "mera") is not counted as English.
-const ENGLISH_WORDS = /\b(the|is|are|was|what|how|much|many|my|me|i|can|do|does|did|will|when|which|who|have|has|today|tomorrow|left|spend|spent|owe|money|bill|bills|loan|wish)\b/gi;
+const ENGLISH_WORDS = /\b(the|is|are|was|what|how|much|many|my|me|i|can|do|does|did|will|when|which|who|have|has|today|tomorrow|yesterday|left|spend|spent|owe|money|bill|bills|loan|wish|with|and|for|on|to|from|in|of|he|she|they|it|will|would|paid|pay|gave|give|got|bought|put|return|back|split|equally|rupees|cash|lunch|dinner|travel|week|month)\b/gi;
 const HINGLISH_WORDS = /\b(hai|hain|kya|kitna|kitne|kitni|mera|meri|mere|mujhe|aaj|kal|paise|rupaye|kharch|kar|karu|karna|sakta|sakti|bacha|bache|nahi|nahin|aur|ko|ka|ki|ke|se|wala|udhaar|udhar|diya|liya)\b/gi;
 
 export function looksEnglish(question: string): boolean {

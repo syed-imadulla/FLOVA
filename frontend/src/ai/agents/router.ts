@@ -39,7 +39,7 @@ const RULES: RouteRule[] = [
   },
   {
     agent: "savings",
-    en: /\b(limit|limits|over ?spen[dt]|overspending|spent (too much|more than)|more than (my|the|today)|cross(ed)? (my|the)|exceed(ed)?|go(ne)? over|tomorrow|sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|safety|slow (weeks?|days?)|low (weeks?|income)|bad (weeks?|days?)|next week|kids?|children|family|pots?|festival|diwali|deepavali|eid|pongal|onam|ugadi)\b/i,
+    en: /\b(cut|cuts|reduce[sd]?|lower|affect|affects|impact|coming days|next days|upcoming days|safe money|limit|limits|over ?spen[dt]|overspending|spent (too much|more than)|more than (my|the|today)|cross(ed)? (my|the)|exceed(ed)?|go(ne)? over|tomorrow|sav(e|ed|ing|ings)|keep aside|set aside|put aside|safe(ly)?|can i (spend|use|buy|afford)|afford|how much can i|left to (spend|use)|balance|money (do i have|i have|in hand)|cash|bank|emergency|sudden|goal|goals|wish|reserve|buffer|cushion|safety|slow (weeks?|days?)|low (weeks?|income)|bad (weeks?|days?)|next week|kids?|children|family|pots?|festival|diwali|deepavali|eid|pongal|onam|ugadi)\b/i,
     words: [
       "लिमिट", "ज़्यादा खर्च", "ज्यादा खर्च", "कल", "zyada kharch", "jyada kharch", "limit",
       "ಮಿತಿ", "ಲಿಮಿಟ್", "ಹೆಚ್ಚು ಖರ್ಚು", "ನಾಳೆ", "పరిమితి", "లిమిట్", "ఎక్కువ ఖర్చు", "రేపు", "வரம்பு", "அதிகம் செலவு", "நாளை", "പരിധി", "കൂടുതൽ ചെലവ്", "നാളെ",

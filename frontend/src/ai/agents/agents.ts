@@ -218,10 +218,10 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
     const d = s.data as SafeToSpendToolData;
     facts.push(
       money(A, "save.cash_in_hand", "Your confirmed money in cash and bank", d.confirmedCashPaise),
-      money(A, "save.use_today", "Money you can use today without touching bills", d.dailyAllowancePaise),
+      money(A, "save.use_today", "Safe money for today (safe to spend): money you can use today without touching bills", d.dailyAllowancePaise),
       money(A, "save.use_week", "Money you can use this week without touching bills", d.safeToSpendThisWeekPaise),
       money(A, "save.use_total", "Money free to use after bills and safety money", d.safeToSpendPaise),
-      money(A, "save.safety_money", "Safety money kept aside for sudden needs", d.safetyCushionPaise),
+      money(A, "save.safety_money", "Emergency cushion kept aside for sudden needs (not the same as safe money for today)", d.safetyCushionPaise),
       money(A, "save.bills_before_pay", "Bills due before your next expected pay", d.upcomingCommitmentsUntilIncomePaise),
       date(A, "save.next_pay_date", "Date of your next expected pay", d.nextExpectedIncomeDate)
     );
@@ -242,6 +242,9 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
         money(A, "save.today_spent", "Spent today from that limit (bill payments not counted)", today.spentPaise),
         money(A, "save.today_left", "Still left of today's limit", today.leftPaise)
       );
+      if (today.overPaise === 0) {
+        facts.push(text(A, "save.today_status", "Today so far", "Within today's limit, not over it. Correct the person kindly if they think they went over."));
+      }
       if (today.overPaise > 0) {
         facts.push(
           money(A, "save.today_over", "Spent past today's limit", today.overPaise),
@@ -253,12 +256,24 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       text(
         A,
         "save.over_limit_rule",
-        "What happens when you spend more than today's limit",
-        "Nothing is charged and nothing is blocked. The extra comes out of the coming days: it is shared over the days until your next expected money" +
+        "How FLOVA plans the coming days when you spend more than today's limit (explain in your own words, never say \"the rule\")",
+        "YES, going over today makes the coming days' limits lower. NO, it does not touch or cut money you expect to get (income). " +
+          "Nothing is charged and nothing is blocked. The extra comes out of the coming days: it is shared over the days until your next expected money" +
           (days ? ` (${days} days now)` : "") +
-          ", so each of those days gets a little less. Every morning FLOVA works out a fresh limit from the money you really have. Spending less than the limit does the opposite: the coming days get a little more."
+          ", so each of those days gets a little less. Every morning FLOVA works out a fresh limit from the money you really have. " +
+          "If you keep to those smaller limits, the extra is made up by the time your next money comes. " +
+          "Spending less than the limit does the opposite: the coming days get a little more. " +
+          "Tomorrow's limit is not fixed at today's number: it is worked out fresh each morning from the money you have, the bills ahead and the days until your next money."
       )
     );
+    if (days) {
+      facts.push(num(A, "save.days_to_next_money", "Days the spending is planned over (until your next expected money)", "days", days));
+      // A worked example with the person's own numbers, for "what if I go over?" questions.
+      facts.push(
+        money(A, "save.example_over", "Only an example, not real spending: if you went over today by this much", 10000),
+        money(A, "save.example_less_per_day", "Only in that example: each coming day's limit would be about this much lower (always say it is an example)", Math.ceil(10000 / days / 100) * 100)
+      );
+    }
   } else {
     missing.push("A balance check-in is needed only for how much you can spend today; saving advice below works without it.");
   }

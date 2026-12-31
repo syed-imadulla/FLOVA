@@ -78,6 +78,18 @@ export type VoiceAction = (
       nextDue: string | null;
       heard: string;
     }
+  /** A shared expense split equally: "lunch 900 with Ravi and Asha, I paid, split equally". */
+  | {
+      kind: "split";
+      id: string;
+      title: string;
+      amountPaise: number | null;
+      /** Everyone else in the split (FLOVA adds you). */
+      people: string[];
+      /** "me" when you paid, a name when someone else did, null when not said yet. */
+      payer: string | null;
+      heard: string;
+    }
 ) & Skips;
 
 export type ActionField =
@@ -101,7 +113,9 @@ export type ActionField =
   | "saveIntent"
   | "transferDirection"
   | "udhaarMethod"
-  | "udhaarAgain";
+  | "udhaarAgain"
+  | "splitPeople"
+  | "splitPayer";
 
 /** Questions that may be answered "no date" / "only once" / "skip". */
 const OPTIONAL_FIELDS: ActionField[] = ["wishDate", "repeat", "payBackDate", "source", "expectedDate", "rateType", "udhaarMethod"];
@@ -271,6 +285,35 @@ function readWishTitle(clause: string): string | null {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+const SPLIT_RE = /\b(split|splitting|divided|divide|share(?:d)?\s+(?:it\s+)?(?:equally|between|among)|equally\s+between|go(?:ing)?\s+dutch|baant(?:a|e|i|na)?|bant\s*(?:liya|diya)?)\b|बांट|बाँट|ಹಂಚ|పంచు|பிரி|പങ്കിട്ട/iu;
+const SPLIT_TITLE_RE = /\b(lunch|dinner|breakfast|food|snacks|tea|coffee|travel|trip|cab|taxi|auto|bus|train|petrol|fuel|movie|hotel|room|rent|groceries|party|tickets?)\b/i;
+const NOT_A_NAME = new Set(["me", "myself", "i", "you", "everyone", "all", "us", "him", "her", "them", "friends", "equally", "ways", "three", "two", "four", "five", "rs", "rupees"]);
+
+function readNameList(raw: string): string[] {
+  return raw
+    .split(/\s*(?:,|&|\band\b|\baur\b)\s*/i)
+    .map((w) => w.trim().split(/\s+/)[0] ?? "")
+    .filter((w) => /^[A-Za-z][A-Za-z'-]{1,30}$/.test(w) && !NOT_A_NAME.has(w.toLowerCase()))
+    .map(titleCase);
+}
+
+/** "lunch 900 with Ravi and Asha, I paid, split equally" / "Ravi paid 600 for travel for me and Asha, split". */
+export function detectSplit(text: string): Extract<VoiceAction, { kind: "split" }> | null {
+  if (!SPLIT_RE.test(text)) return null;
+  const amt = paiseOf(extractAmount(text));
+  const listM = /\b(?:with|between|among|for\s+me\s+and|me\s+and)\s+([A-Za-z][A-Za-z ,&'-]*?)(?=\s*(?:[,.;!?]|\bi\s+paid\b|\bpaid\b|\bsplit|\bequally|\b\d|$))/i.exec(text);
+  const people = listM ? readNameList(listM[1]) : [];
+  let payer: string | null = null;
+  if (/\b(i|we)\s+paid\b|\bpaid\s+by\s+me\b|\bmaine\s+(?:diya|diye|pay\s+kiya)\b|मैंने\s+(?:दिया|दिए)/i.test(text)) payer = "me";
+  else {
+    const pm = /\b([A-Za-z][A-Za-z'-]{1,30})\s+(?:paid|has\s+paid|ne\s+(?:diya|diye))\b/i.exec(text) ?? /\bpaid\s+by\s+([A-Za-z][A-Za-z'-]{1,30})\b/i.exec(text);
+    if (pm && !NOT_A_NAME.has(pm[1].toLowerCase())) payer = titleCase(pm[1]);
+  }
+  if (payer && payer !== "me" && !people.includes(payer)) people.push(payer);
+  const t = SPLIT_TITLE_RE.exec(text)?.[1];
+  return { kind: "split", id: newId(), title: t ? titleCase(t.toLowerCase()) : "Shared expense", amountPaise: amt, people, payer, heard: text };
+}
+
 /**
  * Finds feature actions in one utterance. Ordinary income / spending is left to the transaction flow.
  * Returns the actions and the clauses they used, so those amounts are not also staged as spending.
@@ -278,6 +321,10 @@ function readWishTitle(clause: string): string | null {
 export function detectVoiceActions(text: string, todayISO: string, ctx: ActionContext): { actions: VoiceAction[]; usedAmounts: number[] } {
   const trimmed = wordsToDigits(text.trim()).replace(/(?<=\d),(?=\d)/g, "");
   if (!trimmed || isQuestionUtterance(trimmed)) return { actions: [], usedAmounts: [] };
+  // A shared expense split with others is one group expense, never also plain spending.
+  const split = detectSplit(trimmed);
+  if (split) return { actions: [split], usedAmounts: split.amountPaise ? [split.amountPaise] : [] };
+
   const actions: VoiceAction[] = [];
   const usedAmounts: number[] = [];
 
@@ -520,6 +567,11 @@ export function nextActionAsk(actions: VoiceAction[], saved: SavedUdhaar[] = [],
         if (!loanKishtPaise(a)) return { index: i, field: "kisht" };
         if (!a.nextDue) return { index: i, field: "nextKisht" };
         break;
+      case "split":
+        if (!a.amountPaise) return { index: i, field: "amount" };
+        if (a.people.length === 0) return { index: i, field: "splitPeople" };
+        if (!a.payer) return { index: i, field: "splitPayer" };
+        break;
     }
   }
   return null;
@@ -549,6 +601,10 @@ export function actionQuestion(a: VoiceAction, field: ActionField, lang = "en"):
   if (local) return local;
   const amt = "amountPaise" in a ? fmt(a.amountPaise) : "";
   switch (field) {
+    case "splitPeople":
+      return `Who did you split ${amt || "it"} with? Say their names.`;
+    case "splitPayer":
+      return `Who paid the ${amt || "bill"}: you, or someone else?`;
     case "direction":
       return `${amt ? `${amt}: ` : ""}did you give it, or take it?`;
     case "udhaarAgain":
@@ -620,6 +676,7 @@ export function actionTakesText(field: ActionField): boolean {
 export function actionQuickAnswers(field: ActionField): Array<{ label: string; value: string }> {
   if (field === "direction") return [{ label: "I gave", value: "gave" }, { label: "I took", value: "took" }];
   if (field === "transferDirection") return [{ label: "Bank → cash", value: "from bank to cash" }, { label: "Cash → bank", value: "from cash to bank" }];
+  if (field === "splitPayer") return [{ label: "I paid", value: "me" }];
   if (field === "udhaarAgain") return [{ label: "Yes, a new one", value: "new" }, { label: "No, the same one", value: "same" }];
   if (field === "udhaarMethod")
     return [{ label: "Cash", value: "cash" }, { label: "Bank / UPI", value: "bank" }, { label: "Not sure", value: "skip" }];
@@ -707,6 +764,20 @@ export function applyActionAnswer(a: VoiceAction, field: ActionField, reply: str
 
 function fillField(a: VoiceAction, field: ActionField, text: string, todayISO: string): VoiceAction | null {
   switch (field) {
+    case "splitPeople": {
+      if (a.kind !== "split") return null;
+      const people = readNameList(text.replace(/^\s*(?:with|between|among)\s+/i, ""));
+      if (people.length === 0) return null;
+      const all = [...new Set([...people, ...(a.payer && a.payer !== "me" ? [a.payer] : [])])];
+      return { ...a, people: all };
+    }
+    case "splitPayer": {
+      if (a.kind !== "split") return null;
+      if (/^\s*(me|i|i did|i paid|myself|main|maine|mai|naanu|nanu|nenu|naan)\b/i.test(text) || /मैंने|मैं|ನಾನು|నేను|நான்/u.test(text)) return { ...a, payer: "me" };
+      const name = readNameList(text.replace(/\b(paid|did|ne|diya)\b/gi, ""))[0];
+      if (!name) return null;
+      return { ...a, payer: name, people: a.people.includes(name) ? a.people : [...a.people, name] };
+    }
     case "transferDirection": {
       if (a.kind !== "transfer") return null;
       const dir = readTransferDirection(text);
@@ -858,6 +929,19 @@ function shortDate(iso: string): string {
 /** One line for the sheet row: what will be saved. */
 export function describeAction(a: VoiceAction): { title: string; detail: string; amountPaise: number | null; tone: "in" | "out" | "neutral" } {
   switch (a.kind) {
+    case "split": {
+      const n = a.people.length + 1;
+      const share = a.amountPaise ? Math.floor(a.amountPaise / n) : null;
+      return {
+        title: `${a.title} · split ${n} ways`,
+        detail:
+          (a.people.length ? `With ${a.people.join(", ")}` : "With who?") +
+          (a.payer === "me" ? " · you paid" : a.payer ? ` · ${a.payer} paid` : " · who paid?") +
+          (share ? ` · your share ${fmt(share)}` : ""),
+        amountPaise: a.amountPaise,
+        tone: a.payer === "me" ? "out" : "neutral",
+      };
+    }
     case "udhaar":
       return {
         title: a.person ?? "Someone",

@@ -103,3 +103,29 @@ test("voice: lent on a promise, paybacks both ways, settling group shares, savin
   assert.deepEqual(one("Put 200 in my phone wish"), [["saving", null, null, 20000]]);
   assert.deepEqual(one("I gave Ravi 500 for his bike"), []);
 });
+
+test("English statements also get English prompts; Hinglish statements keep the chosen language", async () => {
+  const { resolveAnswerLanguage } = await import("../askFlova");
+  assert.equal(resolveAnswerLanguage("hi", "Lunch 900 with Ravi and Asha, I paid, split equally"), "en");
+  assert.equal(resolveAnswerLanguage("hi", "I gave Ravi 500 rupees, he will return next week"), "en");
+  assert.equal(resolveAnswerLanguage("hi", "Ravi ko 500 diya, wapas dega"), "hi");
+  assert.equal(resolveAnswerLanguage("hi", "Aaj maine lunch pe 200 kharch kiye"), "hi");
+});
+
+test("voice splits: people, payer and title; missing details are asked one at a time", async () => {
+  const { detectVoiceActions, nextActionAsk, applyActionAnswer } = await import("../../voice/voiceActions");
+  const ctx = { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null };
+  const first = (t: string) => detectVoiceActions(t, "2026-12-31", ctx).actions[0] as any;
+  const a = first("Lunch 900 with Ravi and Asha, I paid, split equally");
+  assert.deepEqual([a.kind, a.title, a.amountPaise, a.people, a.payer], ["split", "Lunch", 90000, ["Ravi", "Asha"], "me"]);
+  const b = first("Ravi paid 600 for travel for me and Asha, split three ways");
+  assert.deepEqual([b.people, b.payer], [["Asha", "Ravi"], "Ravi"]);
+  let c = first("Split the 1200 dinner bill");
+  assert.equal(c.kind, "split");
+  assert.equal(nextActionAsk([c])?.field, "splitPeople");
+  c = applyActionAnswer(c, "splitPeople", "Ravi, Asha and Kiran", "2026-12-31");
+  assert.equal(nextActionAsk([c])?.field, "splitPayer");
+  c = applyActionAnswer(c, "splitPayer", "I paid", "2026-12-31");
+  assert.deepEqual([c.people, c.payer, nextActionAsk([c])], [["Ravi", "Asha", "Kiran"], "me", null]);
+  assert.equal(first("Spent 200 on lunch"), undefined);
+});
