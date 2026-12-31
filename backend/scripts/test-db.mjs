@@ -275,7 +275,7 @@ await expectError(`insert into public.transactions (type, amount, category) valu
 const configs = await db.query(`select function_name, short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs order by function_name`);
 {
   const names = configs.rows.map((r) => r.function_name).join(",");
-  ok(names === "ask-flova,extract-receipt,process-voice,speak-tts,understand-work", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt, process-voice, speak-tts and understand-work");
+  ok(names === "ask-flova,extract-receipt,process-voice,speak-tts,speak-tts-free,understand-work", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt, process-voice, speak-tts, speak-tts-free and understand-work");
 }
 ok(configs.rows[0].short_max_calls === 30 && configs.rows[0].daily_max_calls === 200, "SEC-03: ask-flova has its own bucket (30 per 10 min, 200 per day)");
 ok(configs.rows[2].short_max_calls === 40 && configs.rows[2].daily_max_calls === 400, "SEC-03: process-voice limits raised (40 per 10 min, 400 per day; 20261209000100)");
@@ -776,7 +776,9 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   const open = (await db.query(`select tablename from pg_tables where schemaname = 'public' and not rowsecurity order by 1`)).rows.map((r) => r.tablename);
   ok(open.length === 0, `rls: every public table has row-level security on${open.length ? ` (missing: ${open.join(", ")})` : ""}`);
   const tts = (await db.query(`select short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs where function_name = 'speak-tts'`)).rows[0];
-  ok(tts && tts.short_max_calls === 40 && tts.daily_max_calls === 300, "rate limit: speak-tts has a bucket (40 per 10 min, 300 a day)");
+  ok(tts && tts.short_max_calls === 15 && tts.daily_max_calls === 40, "rate limit: speak-tts (paid voice) has a bucket (15 per 10 min, 40 a day)");
+  const free = (await db.query(`select short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs where function_name = 'speak-tts-free'`)).rows[0];
+  ok(free && free.short_max_calls === 60 && free.daily_max_calls === 600, "rate limit: speak-tts-free (Bhashini) has a bucket (60 per 10 min, 600 a day)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

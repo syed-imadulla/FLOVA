@@ -18,8 +18,11 @@ export interface TtsSpeakResult {
   error?: string;
 }
 
+export type TtsTier = "answer" | "prompt";
+
 export interface TtsDeps {
-  invokeServerVoice?: (text: string, language: string) => Promise<{ audioBase64: string; mimeType?: string } | null>;
+  /** tier "answer" may use the paid voice (Sarvam); "prompt" (FLOVA's own questions) uses the free one (Bhashini). */
+  invokeServerVoice?: (text: string, language: string, tier?: TtsTier) => Promise<{ audioBase64: string; mimeType?: string } | null>;
   playAudioDataUrl?: (dataUrl: string, signal: AbortSignal) => Promise<void>;
   androidSpeak?: (text: string, locale: string) => Promise<void>;
   androidStop?: () => Promise<void>;
@@ -68,10 +71,10 @@ export function isLastingTtsFailure(status: number | undefined, body: unknown): 
   return b.retryable === false;
 }
 
-async function defaultInvokeServerVoice(text: string, language: string) {
+async function defaultInvokeServerVoice(text: string, language: string, tier: TtsTier = "prompt") {
   if (Date.now() < serverVoicePausedUntil) return null;
   const { data, error } = await supabase.functions.invoke("speak-tts", {
-    body: { text, language },
+    body: { text, language, tier },
     timeout: 15_000, // a late voice is worse than the phone's own: fall back
   });
   if (error) {
@@ -204,7 +207,7 @@ export function createTtsController(deps: TtsDeps = {}) {
     void androidStop();
   }
 
-  async function speak(text: string, language = "auto"): Promise<TtsSpeakResult> {
+  async function speak(text: string, language = "auto", tier: TtsTier = "prompt"): Promise<TtsSpeakResult> {
     const clean = text.trim();
     if (!clean) {
       return { played: false, provider: "text_only", locale: "en-IN", error: "Empty text." };
@@ -231,7 +234,7 @@ export function createTtsController(deps: TtsDeps = {}) {
 
     // 1. Primary: server voice for the language (Sarvam Bulbul, Bhashini as its backup)
     try {
-      const voice = await invokeServerVoice(clean, language);
+      const voice = await invokeServerVoice(clean, language, tier);
       if (mySeq !== seq || controller.signal.aborted) {
         return { played: false, provider: "server_voice", locale, interrupted: true };
       }

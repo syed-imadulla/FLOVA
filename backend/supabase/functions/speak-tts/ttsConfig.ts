@@ -110,24 +110,56 @@ export function bhashiniAudio(data: unknown): string | null {
 // ---------------------------------------------------------------------
 export interface SarvamRoute {
   targetLanguageCode: string;
-  model: "bulbul:v3" | "bulbul:v4-flash";
+  model: "bulbul:v4-flash";
   speaker: string;
 }
 
+// Bulbul V4 Flash costs a third less than v3 and answers faster. Its voices belong to one language each
+// (v3 names such as "shubh" are refused), so each language gets a male voice of its own.
 export const SARVAM_TTS_ROUTES: Record<string, SarvamRoute> = {
-  kn: { targetLanguageCode: "kn-IN", model: "bulbul:v3", speaker: "shubh" },
-  hi: { targetLanguageCode: "hi-IN", model: "bulbul:v3", speaker: "shubh" },
-  te: { targetLanguageCode: "te-IN", model: "bulbul:v3", speaker: "shubh" },
-  ta: { targetLanguageCode: "ta-IN", model: "bulbul:v3", speaker: "shubh" },
-  ml: { targetLanguageCode: "ml-IN", model: "bulbul:v3", speaker: "shubh" },
-  en: { targetLanguageCode: "en-IN", model: "bulbul:v3", speaker: "shubh" },
-  mr: { targetLanguageCode: "mr-IN", model: "bulbul:v3", speaker: "shubh" },
-  gu: { targetLanguageCode: "gu-IN", model: "bulbul:v3", speaker: "shubh" },
-  pa: { targetLanguageCode: "pa-IN", model: "bulbul:v3", speaker: "shubh" },
+  kn: { targetLanguageCode: "kn-IN", model: "bulbul:v4-flash", speaker: "chetan_kn_conversation" },
+  hi: { targetLanguageCode: "hi-IN", model: "bulbul:v4-flash", speaker: "shubh_hi_customer" },
+  te: { targetLanguageCode: "te-IN", model: "bulbul:v4-flash", speaker: "srinath_te_customer" },
+  ta: { targetLanguageCode: "ta-IN", model: "bulbul:v4-flash", speaker: "arun_ta_customer" },
+  ml: { targetLanguageCode: "ml-IN", model: "bulbul:v4-flash", speaker: "sreejith_ml_customer" },
+  en: { targetLanguageCode: "en-IN", model: "bulbul:v4-flash", speaker: "shubh_en_numbers" },
+  mr: { targetLanguageCode: "mr-IN", model: "bulbul:v4-flash", speaker: "nilesh_mr_conversation" },
+  gu: { targetLanguageCode: "gu-IN", model: "bulbul:v4-flash", speaker: "bhavik_gu_conversation" },
+  pa: { targetLanguageCode: "pa-IN", model: "bulbul:v4-flash", speaker: "anand_pa_conversation" },
   hinglish: { targetLanguageCode: "hi-IN", model: "bulbul:v4-flash", speaker: "shubh_enhi_ads" },
 };
 
 /** Sarvam statuses that will not fix themselves on the next reply (bad key, no credit). */
 export function isLastingSarvamFailure(status: number): boolean {
   return status === 401 || status === 402 || status === 403;
+}
+
+// ---------------------------------------------------------------------
+// Tiers: answers to the person's questions use the paid voice (Sarvam);
+// FLOVA's own questions and prompts use Bhashini, which is free.
+// ---------------------------------------------------------------------
+export type TtsTier = "answer" | "prompt";
+
+/** Apps before 2.11.3 send no tier: treat them as before (answers), so their voice does not change. */
+export function ttsTier(raw: unknown): TtsTier {
+  return raw === "prompt" ? "prompt" : "answer";
+}
+
+const ANY_DIGIT = /[0-9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/;
+export const MAX_CACHED_CHARS = 200;
+
+/**
+ * Prompt audio worth saving and replaying: short lines with no number in them ("Cash or bank?",
+ * "Say yes to save it"). Lines with amounts are personal and rarely repeat; answers are never saved.
+ */
+export function isCacheablePrompt(tier: TtsTier, text: string): boolean {
+  return tier === "prompt" && text.length > 0 && text.length <= MAX_CACHED_CHARS && !ANY_DIGIT.test(text);
+}
+
+/** Storage path for saved audio: a hash of everything that shapes the sound, never the text itself. */
+export async function promptCachePath(language: string, serviceId: string, gender: string, text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(`v1|${language}|${serviceId}|${gender}|${text}`);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hex = Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${language}/${hex}.wav`;
 }

@@ -837,7 +837,7 @@ export function VoiceScreen() {
 
   async function speakAnswer(txt: string, spoken: boolean, language?: string) {
     if (!spoken || !txt.trim()) return;
-    const played = await speakText(txt, language);
+    const played = await speakText(txt, language, "answer");
     const live = getAssistantSession(userId, lang);
     const go = shouldListenAgain({
       spoken,
@@ -1786,7 +1786,8 @@ export function VoiceScreen() {
     setSpeaking(true);
     setSpeakingWhat(what);
     spokenRef.current = rememberSpoken(spokenRef.current, txt);
-    const res = await ttsRef.current!.speak(txt, language ?? lang);
+    // Answers and the greeting get the paid voice; FLOVA's own questions and prompts use the free one.
+    const res = await ttsRef.current!.speak(txt, language ?? lang, what === "other" ? "prompt" : "answer");
     lastSpeechEndedAtRef.current = Date.now();
     setSpeaking(false);
     setSpeakingWhat(null);

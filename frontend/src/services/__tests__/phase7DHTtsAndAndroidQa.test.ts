@@ -198,3 +198,18 @@ test("7D + 7H: Language continuity preserves Marathi, Gujarati, Punjabi, and Hin
     assert.equal(resolveSpeechLocale(s.preferred_language), locale);
   }
 });
+
+test("tts: answers ask for the paid voice, prompts (the default) for the free one", async () => {
+  const tiers: Array<string | undefined> = [];
+  const c = createTtsController({
+    invokeServerVoice: async (_t, _l, tier) => {
+      tiers.push(tier);
+      return { audioBase64: "AAAA", mimeType: "audio/wav" };
+    },
+    playAudioDataUrl: async () => {},
+    isAndroidNative: () => false,
+  });
+  await c.speak("Cash or bank?", "en");
+  await c.speak("You can spend ₹300 today.", "en", "answer");
+  assert.deepEqual(tiers, ["prompt", "answer"]);
+});
