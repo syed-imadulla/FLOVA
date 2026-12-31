@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.3] - 2026-12-31
+
 ### Changed
 - **Lower voice costs.** Answers to your questions use Sarvam's newer Bulbul V4 Flash voice (a third cheaper, faster), with a voice made for each language. FLOVA's own questions and prompts ("Cash or bank?", "Say yes to save") use Bhashini, which is free.
 - Short prompts with no amounts are spoken by Sarvam once and saved for everyone, so they sound human, play at once and cost nothing after the first time. Prompts with amounts use Bhashini (male voice, to match).
