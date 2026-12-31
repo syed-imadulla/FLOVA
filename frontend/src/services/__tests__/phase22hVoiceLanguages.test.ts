@@ -150,3 +150,37 @@ it("Google's Hindi output: glued number words are split, 'हां' and 'हज
   assert.equal(wordsToDigits("हजारों लोग"), "हजारों लोग");
   assert.equal(needsCategory({ type: "expense", category: "other", description: "हां मैंने आज हजार रुपए खर्च किया" } as any), true);
 });
+
+it("English said with Hindi chosen ('आई स्पेंट ट्वेंटी रुपीस') is not a purpose: ask what it was for", async () => {
+  const { needsCategory } = await import("../../voice/batchFollowUp");
+  const c = (description: string) => ({ type: "expense", category: "other", description, amountPaise: 2000 }) as any;
+  assert.equal(needsCategory(c("आई स्पेंट ट्वेंटी रुपीस")), true);
+  assert.equal(needsCategory(c("I spent twenty rupees")), true);
+  assert.equal(needsCategory(c("maine bees rupaye kharch kiye")), true);
+  assert.equal(needsCategory(c("आई स्पेंट 20 रुपीस ऑन पेट्रोल")), false);
+});
+
+it("English numbers in Hindi letters are read ('ट्वेंटी रुपीस' = 20), so the AI's ₹20 is kept", async () => {
+  const { amountsSaid } = await import("../../voice/amountsSaid");
+  assert.deepEqual([...amountsSaid("आई स्पेंट ट्वेंटी रुपीस")], [2000]);
+  assert.deepEqual([...amountsSaid("फाइव हंड्रेड")], [50000]);
+});
+
+it("save question uses हाँ / नहीं and leaves out a zero side", async () => {
+  const { batchConfirmLine } = await import("../../voice/voiceMessages");
+  const hi = batchConfirmLine("hi", 1, 0, 2000);
+  assert.ok(hi.includes("हाँ या नहीं"));
+  assert.ok(!hi.includes("0 आए") && !hi.includes("कन्फर्म") && !hi.includes("रद्द"));
+  assert.ok(batchConfirmLine("en", 2, 10000, 2000).includes("Say yes or no"));
+});
+
+it("a note that only copies the sentence is never a purpose ('50 खर्च हुए' asks what it was for)", async () => {
+  const { needsCategory, dropCopiedNote } = await import("../../voice/batchFollowUp");
+  const c = (description: string, category: string | null = null) => ({ type: "expense", category, description, amountPaise: 5000 }) as any;
+  assert.equal(needsCategory(c("50 खर्च हुए")), true);
+  assert.equal(dropCopiedNote(c("50 खर्च हुए"), "50 खर्च हुए।").description, null);
+  assert.equal(dropCopiedNote(c("कुछ नया शब्द 50 वाला"), "कुछ नया शब्द 50 वाला").description, null);
+  assert.equal(dropCopiedNote(c("50 पेट्रोल"), "आज 50 पेट्रोल में गए").description, null);
+  assert.equal(dropCopiedNote(c("पेट्रोल"), "आज 50 पेट्रोल में गए").description, "पेट्रोल");
+  assert.equal(dropCopiedNote(c("50 खर्च हुए", "food"), "50 खर्च हुए").description, "50 खर्च हुए");
+});

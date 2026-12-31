@@ -160,21 +160,36 @@ export function goodbyeLine(lang: string, kind: "thanks" | "bye" | "stop" | "ok"
 
 /** Several entries heard in one sentence: read the totals back and ask once for all of them. */
 export function batchConfirmLine(lang: string, count: number, inPaise: Paise, outPaise: Paise): string {
-  const i = fmtAmount(inPaise);
-  const o = fmtAmount(outPaise);
+  // Short words the recogniser hears every time ("हाँ" / "नहीं"), and a zero side is left out:
+  // "₹20 खर्च हुए। सेव करूँ?" instead of "0 आए, 20 खर्च हुए … कन्फर्म … रद्द करो".
+  const i = inPaise > 0 ? fmtAmount(inPaise) : "";
+  const o = outPaise > 0 ? fmtAmount(outPaise) : "";
+  const many = count > 1;
   switch (lang) {
-    case "hinglish":
-      return `Maine ${count} entries suni: ${i} aaye, ${o} kharch hue. Sab save karne ke liye "confirm" boliye, nahi to "discard".`;
-    case "hi":
-      return `मैंने ${count} एंट्री सुनीं: ${i} आए, ${o} खर्च हुए। सब सेव करने के लिए "कन्फर्म" बोलिए, नहीं तो "रद्द करो"।`;
-    case "kn":
-      return `ನಾನು ${count} ಎಂಟ್ರಿ ಕೇಳಿದೆ: ${i} ಬಂತು, ${o} ಖರ್ಚು. ಎಲ್ಲಾ ಸೇವ್ ಮಾಡಲು "ಕನ್ಫರ್ಮ್" ಹೇಳಿ, ಇಲ್ಲದಿದ್ದರೆ "ಬೇಡ".`;
-    case "ta":
-      return `${count} பதிவுகள் கேட்டேன்: ${i} வந்தது, ${o} செலவு. அனைத்தையும் சேமிக்க "கன்ஃபர்ம்" சொல்லுங்கள், இல்லையெனில் "வேண்டாம்".`;
-    case "te":
-      return `${count} ఎంట్రీలు విన్నాను: ${i} వచ్చింది, ${o} ఖర్చు. అన్నీ సేవ్ చేయడానికి "కన్ఫర్మ్" చెప్పండి, లేకపోతే "వద్దు".`;
-    default:
-      return count === 1 ? `${o} out. Say "confirm" to save it, or "discard".` : `I heard ${count} entries: ${i} in and ${o} out. Say "confirm" to save all of them, or "discard".`;
+    case "hinglish": {
+      const parts = [i && `${i} aaye`, o && `${o} kharch hue`].filter(Boolean).join(", ");
+      return `${many ? `${count} entries: ` : ""}${parts}. Save karun? Haan ya nahi boliye.`;
+    }
+    case "hi": {
+      const parts = [i && `${i} आए`, o && `${o} खर्च हुए`].filter(Boolean).join(", ");
+      return `${many ? `${count} एंट्री: ` : ""}${parts}। सेव करूँ? हाँ या नहीं बोलिए।`;
+    }
+    case "kn": {
+      const parts = [i && `${i} ಬಂತು`, o && `${o} ಖರ್ಚು`].filter(Boolean).join(", ");
+      return `${many ? `${count} ಎಂಟ್ರಿ: ` : ""}${parts}. ಸೇವ್ ಮಾಡಲೇ? ಹೌದು ಅಥವಾ ಬೇಡ ಹೇಳಿ.`;
+    }
+    case "ta": {
+      const parts = [i && `${i} வந்தது`, o && `${o} செலவு`].filter(Boolean).join(", ");
+      return `${many ? `${count} பதிவுகள்: ` : ""}${parts}. சேமிக்கவா? ஆம் அல்லது வேண்டாம் சொல்லுங்கள்.`;
+    }
+    case "te": {
+      const parts = [i && `${i} వచ్చింది`, o && `${o} ఖర్చు`].filter(Boolean).join(", ");
+      return `${many ? `${count} ఎంట్రీలు: ` : ""}${parts}. సేవ్ చేయనా? అవును లేదా వద్దు చెప్పండి.`;
+    }
+    default: {
+      const parts = [i && `${i} in`, o && `${o} out`].filter(Boolean).join(", ");
+      return `${many ? `${count} entries: ` : ""}${parts}. Save ${many ? "them" : "it"}? Say yes or no.`;
+    }
   }
 }
 

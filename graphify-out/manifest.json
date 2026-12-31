@@ -1482,9 +1482,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1798728983.3906016,
-    "seen": 1798729148.5796287,
-    "ast_hash": "6ff36f9fd58d9b07cd1e92904309f85e",
+    "mtime": 1798732142.0672483,
+    "seen": 1798732241.1452672,
+    "ast_hash": "6845026ac46a1e58bbddbdbf008bde22",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -2208,8 +2208,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798730690.5206525,
-    "seen": 1798730807.3660762,
+    "mtime": 1798732200.655113,
+    "seen": 1798732241.1385283,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798730690.5206525,
-    "seen": 1798730807.3666358,
+    "mtime": 1798732200.654113,
+    "seen": 1798732241.1391363,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798730803.4541836,
-    "seen": 1798730807.3819118,
-    "ast_hash": "3b8f57a4cc83ce21ecdaaf2bdcfbb5d5",
+    "mtime": 1798732236.4525557,
+    "seen": 1798732241.1544752,
+    "ast_hash": "a8b037a8e36eb0be74636f46275d1d18",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3636,9 +3636,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceMessages.ts": {
-    "mtime": 1797098720.2416131,
-    "seen": 1797099682.904529,
-    "ast_hash": "41fc40f01821524ef378e4b3955df55a",
+    "mtime": 1798731551.5898132,
+    "seen": 1798732241.1503444,
+    "ast_hash": "f9caa0d7e3bcb026618c98960275a8d2",
     "semantic_hash": ""
   },
   ".planning/phases/20-phase-e3-voice-commands-in-any-script/20-01-PLAN.md": {
@@ -3732,9 +3732,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/batchFollowUp.ts": {
-    "mtime": 1798729947.6016777,
-    "seen": 1798730045.931943,
-    "ast_hash": "c74455c668c9eca89734cd0e8f420710",
+    "mtime": 1798731821.0729845,
+    "seen": 1798732241.1498826,
+    "ast_hash": "8cb24db410cd1d0d43292e392a4b8d71",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22eVoiceActions.test.ts": {
@@ -3762,9 +3762,9 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22hVoiceLanguages.test.ts": {
-    "mtime": 1798729947.614184,
-    "seen": 1798730045.9285986,
-    "ast_hash": "a673da223bcdb51c4604e16d6eb1d729",
+    "mtime": 1798731829.961831,
+    "seen": 1798732241.1465492,
+    "ast_hash": "80319e72694eaf8dad9c1002562f26a2",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22iVoiceOnboarding.test.ts": {
@@ -3774,9 +3774,9 @@
     "semantic_hash": ""
   },
   "frontend/src/voice/spokenNumbers.ts": {
-    "mtime": 1798729936.1047335,
-    "seen": 1798730045.9322393,
-    "ast_hash": "df91dc9b8626179dd4db46a890223002",
+    "mtime": 1798731551.5904396,
+    "seen": 1798732241.1501815,
+    "ast_hash": "02d80b1949f69b38303860a2e2adb8aa",
     "semantic_hash": ""
   },
   "frontend/src/voice/voiceActionText.ts": {

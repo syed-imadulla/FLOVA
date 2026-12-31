@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The voice greeting is in Hindi, Kannada, Telugu, Tamil or Malayalam when that is your voice language.
 
 ### Fixed
+- "50 खर्च हुए", "20 रुपए लग गए", "आई स्पेंट ट्वेंटी रुपीस": FLOVA asks what the money was for again. A note that only copies the sentence back is never taken as the purpose, and the odd "₹50 on 50 खर्च हुए" label is gone.
+- English numbers in Hindi letters ("ट्वेंटी", "फाइव हंड्रेड") are read, so their amount is kept.
+- Questions are spoken when you type too, and the first question is no longer swallowed by the greeting still playing.
+- Leaving the voice screen or switching to Type stops FLOVA talking; a late reply no longer speaks over another screen.
+- Tapping an answer button keeps FLOVA in your language (it switched to English).
+- The save question is now "₹20 खर्च हुए। सेव करूँ? हाँ या नहीं बोलिए।": short words the phone hears reliably, with no "0 आए".
 - FLOVA's name is spoken as one word ("Flova", फ्लोवा, ಫ್ಲೋವಾ…), not spelt out letter by letter.
 - The undo message after deleting an entry is now a white FLOVA card (what was deleted, a green Undo button and a thin bar showing the time left), centred above the bottom bar instead of a black strip that ran off the screen.
 - **Spoken replies were silent on some phones:** the phone's audio player stopped every reply at 0 seconds while FLOVA thought it had spoken. Replies now play through Web Audio (like the listening sound), and fall back to the phone's own voice if that ever fails.

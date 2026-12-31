@@ -34,13 +34,35 @@ const FILLER_WORDS = new Set(
   (
     "yes yeah ok okay haan han ha ji i me my we today yesterday spent spend spending paid pay expense expenses money entry other rupees rupee rs inr on for the a of was is " +
     "maine main mai mein aaj kal rupaye rupay rupee rupiya paise paisa kharch kharcha kharche kiye kiya kie diye diya hai tha the " +
-    "हां हाँ हा जी अच्छा ठीक मैंने मैं मेरे हमने आज कल रुपए रुपये रुपया रु पैसे पैसा खर्च खर्चा खर्चे किए किये किया की कर दिए दिये दिया है था थे हैं के का में पर " +
+    "हुए हुआ हुई हुये हो होगा गए गया गई गये दिए दिये दिया दी लगे लगा लगी लिए लिया ली करना करके कीजिए डाले डाला निकले निकला चले चला गवाए उड़ गए हां हाँ हा जी अच्छा ठीक मैंने मैं मेरे हमने आज कल रुपए रुपये रुपया रु पैसे पैसा खर्च खर्चा खर्चे किए किये किया की कर दिए दिये दिया है था थे हैं के का में पर " +
+    // English said with Hindi chosen comes back in Hindi letters ("आई स्पेंट ट्वेंटी रुपीस").
+    "आई मैं माय वी टुडे यस्टरडे स्पेंट स्पेंड स्पेंड्स स्पेंडिंग पेड पे एक्सपेंस मनी रुपीस रूपीस रुपी रूपी रुपीज़ ऑन फॉर द अ ऑफ वाज़ इज़ एंड यस येस ओके ओकै " +
+    "वन टू थ्री फोर फाइव सिक्स सेवन एट नाइन टेन इलेवन ट्वेल्व ट्वेंटी थर्टी फोर्टी फिफ्टी सिक्सटी सेवेंटी एटी नाइंटी हंड्रेड हन्ड्रेड थाउजेंड थाउज़ेंड थाउसेंड " +
+    "one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty sixty seventy eighty ninety hundred thousand lakh " +
+    "ek do teen char paanch panch das bees tees chalis pachas sau hazaar hazar " +
     "ನಾನು ಇವತ್ತು ಇಂದು ನಿನ್ನೆ ರೂಪಾಯಿ ರೂ ಖರ್ಚು ಮಾಡಿದೆ ಮಾಡಿದ್ದೇನೆ ಮಾಡಿದೆನು ಕೊಟ್ಟೆ " +
     "నేను ఈరోజు ఈ రోజు నిన్న రూపాయలు రూపాయి ఖర్చు చేశాను పెట్టాను " +
     "நான் இன்று நேற்று ரூபாய் செலவு செய்தேன் செலவழித்தேன் " +
     "ഞാൻ ഇന്ന് ഇന്നലെ രൂപ ചെലവാക്കി ചെലവഴിച്ചു"
   ).split(/\s+/)
 );
+
+/** Same text, ignoring case, punctuation and spaces: "50 खर्च हुए" = "50खर्च हुए।". */
+function squash(t: string): string {
+  return t.toLowerCase().replace(/[\s₹.,!?।:;'"()\-]/gu, "");
+}
+
+/**
+ * The online helper often copies the whole sentence into the note when it finds no purpose
+ * ("50 खर्च हुए" → note "50 खर्च हुए"). That copy is never a purpose, whatever words it has.
+ */
+export function dropCopiedNote<T extends FollowUpCandidate>(c: T, said: string): T {
+  const note = (c.description ?? "").trim();
+  if (!note || (c.category && c.category !== "other")) return c;
+  const n = squash(note);
+  const whole = squash(said);
+  return n && (n === whole || (whole.includes(n) && /\d/.test(wordsToDigits(note)))) ? { ...c, description: null } : c;
+}
 
 /** True for a note that says nothing about what the money was for ("spent", "रुपए खर्च किए", "1000"). */
 export function isVagueNote(note: string): boolean {

@@ -55,6 +55,7 @@ import {
   fillStatedDetails,
   isVagueNote,
   nextBatchAsk,
+  dropCopiedNote,
   readExpenseType,
   readInflowReply,
   readPaymentMethod,
@@ -303,6 +304,16 @@ export function VoiceScreen() {
   useEffect(() => {
     setSessionState(getAssistantSession(userId, lang));
   }, [userId, lang]);
+
+  // Replies arrive a second or two late. Once the person has left this screen, nothing more is said.
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      ttsRef.current?.stop();
+    };
+  }, []);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -553,9 +564,9 @@ export function VoiceScreen() {
   function openOrMergeBatch(rawItems: BatchCandidate[], actions: VoiceAction[], review: ReviewState, said: string, spoken: boolean) {
     // An expense that looks like an open bill ("paid rent 3000") is asked about before it is saved.
     const today = todayLocalISO();
-    const items = rawItems.map((c) =>
-      c.billMatch === undefined ? { ...c, billMatch: findOpenBillForPayment(c, said, rawInput?.commitments, today) } : c
-    );
+    const items = rawItems
+      .map((c) => dropCopiedNote(c, said))
+      .map((c) => (c.billMatch === undefined ? { ...c, billMatch: findOpenBillForPayment(c, said, rawInput?.commitments, today) } : c));
     const cur = batchRef.current;
     const next = cur
       ? withAsks({ items: [...cur.items, ...items], actions: [...cur.actions, ...actions], review: cur.review })
@@ -823,13 +834,15 @@ export function VoiceScreen() {
     return { kind: draft.type === "income" ? "income" : "expense", amount };
   }
 
-  function speakAuto(txt: string, shouldSpeak: boolean, language?: string) {
-    if (!shouldSpeak || !txt.trim()) return;
+  // Questions are said aloud whether the person spoke or typed ("किस चीज़ पर खर्च किया?"); the mic
+  // opens for the reply only after speaking (shouldListenForReply checks `spoken`).
+  function speakAuto(txt: string, _spoken: boolean, language?: string) {
+    if (!txt.trim()) return;
     void speakText(txt, language);
   }
 
   async function speakAndListen(txt: string, spoken: boolean, language?: string) {
-    if (!spoken || !txt.trim()) return;
+    if (!txt.trim()) return;
     const played = await speakText(txt, language);
     if (
       !shouldListenForReply({
@@ -1808,13 +1821,9 @@ export function VoiceScreen() {
     what: "greeting" | "answer" | "other" = "other"
   ): Promise<boolean> {
     // Never talk while the mic is open: the mic would hear FLOVA. The text stays on screen.
-    if (listeningRef.current) return false;
-    if (speaking) {
-      ttsRef.current?.stop();
-      setSpeaking(false);
-      setSpeakingWhat(null);
-      return false;
-    }
+    if (listeningRef.current || !aliveRef.current) return false;
+    // A new line replaces whatever is playing (the greeting must not swallow the first question).
+    if (speaking) ttsRef.current?.stop();
     setSpeaking(true);
     setSpeakingWhat(what);
     spokenRef.current = rememberSpoken(spokenRef.current, txt);
@@ -1827,6 +1836,17 @@ export function VoiceScreen() {
       setStatusNotice(res.error);
     }
     return Boolean(res.played && !res.interrupted);
+  }
+
+  /** Listen buttons: a second tap while FLOVA talks stops it. */
+  function toggleSpeak(txt: string, what: "greeting" | "answer") {
+    if (speaking) {
+      ttsRef.current?.stop();
+      setSpeaking(false);
+      setSpeakingWhat(null);
+      return;
+    }
+    void speakText(txt, undefined, what);
   }
 
   function startDayStory() {
@@ -1968,6 +1988,10 @@ export function VoiceScreen() {
             role="tab"
             aria-selected={mode === m}
             onClick={() => {
+              // Switching tabs stops what FLOVA is saying; the next question is said fresh.
+              ttsRef.current?.stop();
+              setSpeaking(false);
+              setSpeakingWhat(null);
               if (m === "type") {
                 // Typing: close the mic straight away and drop anything half-heard.
                 if (listeningRef.current) speech.reset();
@@ -1996,7 +2020,7 @@ export function VoiceScreen() {
               <p className="flex-1 text-[15px] leading-[1.4] text-white/95">{advisorGreeting}</p>
               <button
                 type="button"
-                onClick={() => void speakText(advisorGreeting, undefined, "greeting")}
+                onClick={() => toggleSpeak(advisorGreeting, "greeting")}
                 className="w-11 h-11 shrink-0 rounded-full bg-haldi-500 text-[#3B2A06] flex items-center justify-center"
                 aria-label={speaking && speakingWhat === "greeting" ? "Stop greeting" : "Listen to greeting"}
               >
@@ -2335,7 +2359,7 @@ export function VoiceScreen() {
             </div>
             <button
               type="button"
-              onClick={() => void speakText(`${answer.r.answer}. ${answer.r.details.join(". ")}`, undefined, "answer")}
+              onClick={() => toggleSpeak(`${answer.r.answer}. ${answer.r.details.join(". ")}`, "answer")}
               className="w-11 h-11 shrink-0 rounded-full bg-haldi-50 text-haldi-900 flex items-center justify-center"
               aria-label={speaking && speakingWhat === "answer" ? "Stop speaking" : "Listen to answer"}
             >
@@ -2441,7 +2465,7 @@ export function VoiceScreen() {
                               <button
                                 key={q.value}
                                 type="button"
-                                onClick={() => answerFunds(q.value, false, "en")}
+                                onClick={() => answerFunds(q.value, false, messageLang(""))}
                                 className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
                               >
                                 {q.label}
@@ -2471,14 +2495,14 @@ export function VoiceScreen() {
                           <div className="grid grid-cols-2 gap-2.5">
                             <button
                               type="button"
-                              onClick={() => answerBatch({ billConfirmed: true }, false, "en")}
+                              onClick={() => answerBatch({ billConfirmed: true }, false, messageLang(""))}
                               className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
                             >
                               Yes, mark it paid
                             </button>
                             <button
                               type="button"
-                              onClick={() => answerBatch({ billConfirmed: false }, false, "en")}
+                              onClick={() => answerBatch({ billConfirmed: false }, false, messageLang(""))}
                               className="min-h-[60px] rounded-[18px] bg-white border-2 border-line text-ink font-display text-[17px] font-bold active:scale-[0.98]"
                             >
                               No, something else
@@ -2491,7 +2515,7 @@ export function VoiceScreen() {
                                 <button
                                   key={m}
                                   type="button"
-                                  onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, "en")}
+                                  onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, messageLang(""))}
                                   className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
                                 >
                                   {m === "cash" ? "Cash" : m === "upi" ? "UPI" : "Bank"}
@@ -2504,7 +2528,7 @@ export function VoiceScreen() {
                                   <button
                                     key={m}
                                     type="button"
-                                    onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, "en", true)}
+                                    onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, messageLang(""), true)}
                                     className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
                                   >
                                     {m === "cash" ? "All by cash" : "All by UPI"}
@@ -2526,7 +2550,7 @@ export function VoiceScreen() {
                               <button
                                 key={v}
                                 type="button"
-                                onClick={() => answerBatch({ inflowCategory: v, inflow_category: v }, false, "en")}
+                                onClick={() => answerBatch({ inflowCategory: v, inflow_category: v }, false, messageLang(""))}
                                 className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
                               >
                                 {label}
@@ -2537,14 +2561,14 @@ export function VoiceScreen() {
                           <div className="grid grid-cols-2 gap-2.5">
                             <button
                               type="button"
-                              onClick={() => answerBatch({ expenseType: "living", expense_type: "living" }, false, "en")}
+                              onClick={() => answerBatch({ expenseType: "living", expense_type: "living" }, false, messageLang(""))}
                               className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
                             >
                               Home
                             </button>
                             <button
                               type="button"
-                              onClick={() => answerBatch({ expenseType: "work", expense_type: "work" }, false, "en")}
+                              onClick={() => answerBatch({ expenseType: "work", expense_type: "work" }, false, messageLang(""))}
                               className="min-h-[60px] rounded-[18px] bg-white border-2 border-terra-600 text-terra-700 font-display text-[19px] font-bold active:scale-[0.98]"
                             >
                               Work
@@ -2556,7 +2580,7 @@ export function VoiceScreen() {
                               <button
                                 key={q.value}
                                 type="button"
-                                onClick={() => answerBatch({ category: q.value, description: q.label }, false, "en")}
+                                onClick={() => answerBatch({ category: q.value, description: q.label }, false, messageLang(""))}
                                 className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
                               >
                                 {q.label}
@@ -2589,7 +2613,7 @@ export function VoiceScreen() {
                                 key={q.value}
                                 type="button"
                                 onClick={() => {
-                                  if (!answerAction(q.value, false, "en")) setError("Please answer the question.");
+                                  if (!answerAction(q.value, false, messageLang(""))) setError("Please answer the question.");
                                 }}
                                 className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
                               >
