@@ -63,8 +63,36 @@ function lookup(token: string): NumWord | null {
  * Replaces spoken numbers with digits: "five hundred" → "500", "पांच सौ" → "500",
  * "1.5 lakh" → "150000", "2 thousand" → "2000". Other words are kept as they are.
  */
+// Words Google's Hindi recogniser glues onto numbers ("आजहजार", "हजाररुपए").
+const GLUE_WORDS = new Set(["आज", "कल", "रुपए", "रुपये", "रुपया", "रु", "मैंने", "के", "का", "की", "में", "पर", "खर्च", "किए", "किया"]);
+
+/** Splits a word glued from number words and a few common words: "पांचसौ" → "पांच सौ", "आजहजार" → "आज हजार". */
+function unglue(token: string): string {
+  if (!/^[\u0900-\u097F]{3,}$/u.test(token) || lookup(token)) return token;
+  const known = (w: string): boolean => Boolean(lookup(w)) || GLUE_WORDS.has(w);
+  const split = (w: string, depth: number): string[] | null => {
+    if (known(w)) return [w];
+    if (depth === 0) return null;
+    const chars = Array.from(w);
+    for (let k = chars.length - 1; k >= 1; k--) {
+      const head = chars.slice(0, k).join("");
+      if (!known(head)) continue;
+      const rest = split(chars.slice(k).join(""), depth - 1);
+      if (rest) return [head, ...rest];
+    }
+    return null;
+  };
+  const parts = split(token, 3);
+  // Only when a number word is in it, so ordinary words are never cut up.
+  return parts && parts.length > 1 && parts.some((w) => lookup(w)) ? parts.join(" ") : token;
+}
+
 export function wordsToDigits(text: string): string {
-  const tokens = text.split(/(\s+)/);
+  const tokens = text
+    .split(/(\s+)/)
+    .map((t) => (/^\s+$/.test(t) ? t : unglue(t)))
+    .join("")
+    .split(/(\s+)/);
   const out: string[] = [];
   let i = 0;
   while (i < tokens.length) {

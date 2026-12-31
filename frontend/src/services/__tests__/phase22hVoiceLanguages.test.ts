@@ -139,3 +139,14 @@ it("'मैंने आज 1000 रुपए खर्च किए' asks what 
   assert.equal(needsCategory(c("ಊಟ")), false);
   assert.equal(nextBatchAsk([c("रुपए खर्च किए")])?.field, "category");
 });
+
+it("Google's Hindi output: glued number words are split, 'हां' and 'हजार' say nothing about the purpose", async () => {
+  const { wordsToDigits } = await import("../../voice/spokenNumbers");
+  const { needsCategory } = await import("../../voice/batchFollowUp");
+  assert.equal(wordsToDigits("मैंने आजहजार रुपए"), "मैंने आज 1000 रुपए");
+  assert.equal(wordsToDigits("हजाररुपए खर्च किया"), "1000 रुपए खर्च किया");
+  assert.equal(wordsToDigits("आज पांचसौ रुपए"), "आज 500 रुपए");
+  assert.equal(wordsToDigits("सौदा किया"), "सौदा किया");
+  assert.equal(wordsToDigits("हजारों लोग"), "हजारों लोग");
+  assert.equal(needsCategory({ type: "expense", category: "other", description: "हां मैंने आज हजार रुपए खर्च किया" } as any), true);
+});
