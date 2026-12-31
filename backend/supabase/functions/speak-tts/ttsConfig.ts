@@ -103,3 +103,31 @@ export function bhashiniAudio(data: unknown): string | null {
     ?.audio?.[0]?.audioContent;
   return typeof audio === "string" && audio.length > 0 ? audio : null;
 }
+
+// ---------------------------------------------------------------------
+// Sarvam Bulbul: the first choice (most natural voice). Bhashini is the
+// backup when Sarvam is out of credit, slow or down.
+// ---------------------------------------------------------------------
+export interface SarvamRoute {
+  targetLanguageCode: string;
+  model: "bulbul:v3" | "bulbul:v4-flash";
+  speaker: string;
+}
+
+export const SARVAM_TTS_ROUTES: Record<string, SarvamRoute> = {
+  kn: { targetLanguageCode: "kn-IN", model: "bulbul:v3", speaker: "shubh" },
+  hi: { targetLanguageCode: "hi-IN", model: "bulbul:v3", speaker: "shubh" },
+  te: { targetLanguageCode: "te-IN", model: "bulbul:v3", speaker: "shubh" },
+  ta: { targetLanguageCode: "ta-IN", model: "bulbul:v3", speaker: "shubh" },
+  ml: { targetLanguageCode: "ml-IN", model: "bulbul:v3", speaker: "shubh" },
+  en: { targetLanguageCode: "en-IN", model: "bulbul:v3", speaker: "shubh" },
+  mr: { targetLanguageCode: "mr-IN", model: "bulbul:v3", speaker: "shubh" },
+  gu: { targetLanguageCode: "gu-IN", model: "bulbul:v3", speaker: "shubh" },
+  pa: { targetLanguageCode: "pa-IN", model: "bulbul:v3", speaker: "shubh" },
+  hinglish: { targetLanguageCode: "hi-IN", model: "bulbul:v4-flash", speaker: "shubh_enhi_ads" },
+};
+
+/** Sarvam statuses that will not fix themselves on the next reply (bad key, no credit). */
+export function isLastingSarvamFailure(status: number): boolean {
+  return status === 401 || status === 402 || status === 403;
+}

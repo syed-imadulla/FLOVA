@@ -1,11 +1,19 @@
 // =====================================================================
 // Supabase Edge Function: speak-tts
-// Server-side Bhashini text-to-speech. The key lives only in Supabase secrets.
+// Server-side voice: Sarvam Bulbul first, Bhashini as the backup. Keys live only in Supabase secrets.
 // Never persists raw text or generated audio.
 // =====================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { allowedModel, bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "./ttsConfig.ts";
+import {
+  allowedModel,
+  bhashiniAudio,
+  bhashiniTtsBody,
+  isLastingSarvamFailure,
+  resolveTtsRoute,
+  SARVAM_TTS_ROUTES,
+  voiceGender,
+} from "./ttsConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,7 +24,11 @@ const corsHeaders = {
 const MAX_TTS_CHARS = 1000;
 const BHASHINI_COMPUTE_URL = "https://dhruva-api.bhashini.gov.in/services/inference/pipeline";
 // The app waits 15 s in all; leave room for the backup voice and the trip back.
+const SARVAM_TIMEOUT_MS = 6000;
 const ATTEMPT_TIMEOUT_MS = 8000;
+// After Sarvam says "no credit" or "bad key", skip it for a while: each reply goes straight to Bhashini.
+const SARVAM_PAUSE_MS = 10 * 60_000;
+let sarvamOffUntil = 0;
 const TOTAL_BUDGET_MS = 12000;
 
 Deno.serve(async (req: Request) => {
@@ -96,17 +108,56 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const askedModel = allowedModel(body?.model);
+    const deadline = Date.now() + TOTAL_BUDGET_MS;
+
+    // 1. Sarvam Bulbul: the most natural voice, when the account has credit.
+    const sarvamKey = Deno.env.get("SARVAM_API_KEY");
+    const sarvamRoute = SARVAM_TTS_ROUTES[route.languageKey];
+    let sarvamNote = "";
+    if (sarvamKey && sarvamRoute && !askedModel && Date.now() >= sarvamOffUntil) {
+      try {
+        const res = await fetch("https://api.sarvam.ai/text-to-speech", {
+          method: "POST",
+          headers: { "api-subscription-key": sarvamKey, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            inputs: [text],
+            target_language_code: sarvamRoute.targetLanguageCode,
+            model: sarvamRoute.model,
+            speaker: sarvamRoute.speaker,
+          }),
+          signal: AbortSignal.timeout(SARVAM_TIMEOUT_MS),
+        });
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          const audioBase64 = Array.isArray(data?.audios) ? data.audios[0] : null;
+          if (typeof audioBase64 === "string" && audioBase64) {
+            return new Response(
+              JSON.stringify({ audioBase64, mimeType: "audio/wav", provider: "sarvam_bulbul", model: sarvamRoute.model }),
+              { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+          }
+          sarvamNote = "Sarvam returned no audio.";
+        } else {
+          await res.body?.cancel();
+          if (isLastingSarvamFailure(res.status)) sarvamOffUntil = Date.now() + SARVAM_PAUSE_MS;
+          sarvamNote = `Sarvam ${res.status}.`;
+        }
+      } catch {
+        sarvamNote = "Sarvam timed out.";
+      }
+    }
+
+    // 2. Bhashini: the backup voice.
     const inferenceKey = Deno.env.get("BHASHINI_INFERENCE_KEY");
     if (!inferenceKey) {
-      return new Response(JSON.stringify({ error: "Voice provider not configured.", retryable: false }), {
+      return new Response(JSON.stringify({ error: sarvamNote || "Voice provider not configured.", retryable: false }), {
         status: 503,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     // A request may name one listed Bhashini model and a voice (used to compare voices); else the language's route.
-    const askedModel = allowedModel(body?.model);
     const gender = voiceGender(typeof body?.gender === "string" ? body.gender : Deno.env.get("BHASHINI_TTS_GENDER"));
-    const deadline = Date.now() + TOTAL_BUDGET_MS;
 
     // The voice trained for this language first; IIT Madras's voice if that one fails.
     let lastStatus = 0;
@@ -157,7 +208,7 @@ Deno.serve(async (req: Request) => {
     }
 
     return new Response(
-      JSON.stringify({ error: `Bhashini TTS error (${lastStatus || "timeout"}).`, detail: lastDetail || undefined, retryable: true }),
+      JSON.stringify({ error: `Bhashini TTS error (${lastStatus || "timeout"}).`, detail: [sarvamNote, lastDetail].filter(Boolean).join(" ") || undefined, retryable: true }),
       { status: lastStatus === 429 ? 429 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {

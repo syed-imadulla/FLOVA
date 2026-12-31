@@ -1,6 +1,6 @@
 // =====================================================================
 // FLOVA 2.0 | Phase 7D: Multilingual TTS Service & Fallback Hierarchy
-// Hierarchy: Bhashini voice (speak-tts Edge) -> Android Native TTS -> Browser Speech -> Text-only
+// Hierarchy: server voice (speak-tts Edge: Sarvam Bulbul, else Bhashini) -> Android Native TTS -> Browser Speech -> Text-only
 // Zero API keys in frontend. Prevents overlapping playback and silent language swaps.
 // =====================================================================
 
@@ -8,7 +8,7 @@ import { Capacitor } from "@capacitor/core";
 import { supabase } from "../lib/supabase";
 import { resolveSpeechLocale } from "../ai/sessionContext";
 
-export type TtsProvider = "bhashini" | "android_native" | "browser_speech" | "text_only";
+export type TtsProvider = "server_voice" | "android_native" | "browser_speech" | "text_only";
 
 export interface TtsSpeakResult {
   played: boolean;
@@ -229,20 +229,20 @@ export function createTtsController(deps: TtsDeps = {}) {
       typeof navigator !== "undefined" ? navigator.language : undefined
     );
 
-    // 1. Primary: Bhashini voice for the language (server-side)
+    // 1. Primary: server voice for the language (Sarvam Bulbul, Bhashini as its backup)
     try {
       const voice = await invokeServerVoice(clean, language);
       if (mySeq !== seq || controller.signal.aborted) {
-        return { played: false, provider: "bhashini", locale, interrupted: true };
+        return { played: false, provider: "server_voice", locale, interrupted: true };
       }
       if (voice?.audioBase64) {
         const mime = voice.mimeType || "audio/wav";
         await playAudioDataUrl(`data:${mime};base64,${voice.audioBase64}`, controller.signal);
-        return { played: true, provider: "bhashini", locale };
+        return { played: true, provider: "server_voice", locale };
       }
     } catch (err) {
       if (mySeq !== seq || controller.signal.aborted || (err instanceof Error && err.message === "INTERRUPTED")) {
-        return { played: false, provider: "bhashini", locale, interrupted: true };
+        return { played: false, provider: "server_voice", locale, interrupted: true };
       }
     }
 

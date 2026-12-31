@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "../../../../backend/supabase/functions/speak-tts/ttsConfig";
+import { bhashiniAudio, bhashiniTtsBody, isLastingSarvamFailure, resolveTtsRoute, SARVAM_TTS_ROUTES, voiceGender } from "../../../../backend/supabase/functions/speak-tts/ttsConfig";
 import { createTtsController, isSupportedTtsLanguage } from "../tts";
 import {
   applyLanguageContinuity,
@@ -33,6 +33,15 @@ test("7D: Bhashini route mapping gives every language its own family voice, and 
   assert.equal(bhashiniAudio({ pipelineResponse: [{ audio: [{ audioContent: "UklGRg==" }] }] }), "UklGRg==");
   assert.equal(bhashiniAudio({ pipelineResponse: [] }), null);
 
+  // Sarvam Bulbul stays first for every FLOVA language; out of credit (402) or a bad key skips it for a while.
+  for (const lang of ["kn", "hi", "te", "ta", "ml", "en", "mr", "gu", "pa", "hinglish"]) {
+    const r = resolveTtsRoute(lang);
+    assert.ok(r.supported && SARVAM_TTS_ROUTES[r.languageKey], `Sarvam route for ${lang}`);
+  }
+  assert.equal(SARVAM_TTS_ROUTES.hinglish.model, "bulbul:v4-flash");
+  assert.equal(isLastingSarvamFailure(402), true);
+  assert.equal(isLastingSarvamFailure(503), false);
+
   // Urdu explicitly excluded & unsupported languages never silently become English
   for (const bad of ["ur", "ur-IN", "fr", "es"]) {
     const r = resolveTtsRoute(bad);
@@ -52,7 +61,7 @@ test("7D: Fallback hierarchy Bhashini -> Android Native -> Browser Speech -> Tex
     },
   });
   const r1 = await c1.speak("ನಮಸ್ಕಾರ", "kn");
-  assert.deepEqual(r1, { played: true, provider: "bhashini", locale: "kn-IN" });
+  assert.deepEqual(r1, { played: true, provider: "server_voice", locale: "kn-IN" });
 
   // 2. Bhashini fails -> Android native succeeds
   const c2 = createTtsController({
