@@ -256,7 +256,11 @@ export function calculateConfirmedBalance(input: RunwayInput): ConfirmedBalanceR
     groupReceivablePaise = groupSummary.totalGroupReceivablePaise;
     peerLiabilityPaise = safeAdd(peerLiabilityPaise, groupLiabilityPaise);
     peerReceivablePaise = safeAdd(peerReceivablePaise, groupReceivablePaise);
-    unallocatedDelta = safeAdd(unallocatedDelta, groupSummary.netCashDeltaSinceCheckinPaise);
+    // Group repayments marked cash / UPI-bank move that balance; the rest stays "not marked".
+    const gSplit = groupSummary.cashDeltaByMethod ?? { cashPaise: 0, bankPaise: 0, unmarkedPaise: groupSummary.netCashDeltaSinceCheckinPaise };
+    cashDelta = safeAdd(cashDelta, gSplit.cashPaise);
+    bankDelta = safeAdd(bankDelta, gSplit.bankPaise);
+    unallocatedDelta = safeAdd(unallocatedDelta, gSplit.unmarkedPaise);
     runningPersonal = safeAdd(runningPersonal, groupSummary.netCashDeltaSinceCheckinPaise);
   }
 

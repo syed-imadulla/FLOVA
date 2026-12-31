@@ -1,5 +1,5 @@
 // Groups — Shared group expenses, equal/custom/percentage splits, and settlements.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { todayLocalISO } from "../data/dates";
 import { useDataVersion } from "../data/DataVersionProvider";
@@ -22,7 +22,9 @@ import {
   updateGroupExpense,
 } from "../services/groupExpenses";
 import { listPeople } from "../services/peerDebts";
+import { PaymentModeChoice } from "../app/PaymentModeChoice";
 import type {
+  SettlementPaymentMode,
   ExpenseGroup,
   ExpenseGroupMember,
   ExpenseType,
@@ -98,6 +100,12 @@ export function GroupsScreen() {
   const [settleNote, setSettleNote] = useState("");
   const [settleErr, setSettleErr] = useState<string | null>(null);
   const [savingSettle, setSavingSettle] = useState(false);
+  const [settleMode, setSettleMode] = useState<SettlementPaymentMode | null>(null);
+  // The settle panel sits above the expense list: bring it into view when a share's Settle is tapped.
+  const settlePanelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (settlingSplit) settlePanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [settlingSplit]);
   const [deleteErr, setDeleteErr] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -339,12 +347,17 @@ export function GroupsScreen() {
         setSettleErr("Enter a valid settlement amount.");
         return;
       }
+      if (!settleMode) {
+        setSettleErr("Choose cash, UPI or bank.");
+        return;
+      }
       setSavingSettle(true);
       try {
         await recordGroupSettlement(settlingSplit, {
           direction: settlingSplit.direction === "you_owe" ? "repayment_out" : "repayment_in",
           amountPaise: paise,
           notes: settleNote || null,
+          paymentMode: settleMode,
         });
         setSettlingSplit(null);
         bump();
@@ -568,6 +581,7 @@ export function GroupsScreen() {
 
         {/* Settlement Panel */}
         {settlingSplit ? (
+          <div ref={settlePanelRef}>
           <Card className="p-4 space-y-3 border-brand-200">
             <SectionTitle>
               {settlingSplit.direction === "they_owe"
@@ -582,13 +596,23 @@ export function GroupsScreen() {
               {(id) => <MoneyInput id={id} value={settleAmount} onChange={setSettleAmount} large />}
             </Field>
             <Field label="Note (optional)">
-              {(id) => <TextInput id={id} value={settleNote} onChange={(e) => setSettleNote(e.target.value)} placeholder="e.g. UPI" />}
+              {(id) => <TextInput id={id} value={settleNote} onChange={(e) => setSettleNote(e.target.value)} placeholder="Optional" />}
             </Field>
+            <PaymentModeChoice
+              label={settlingSplit.direction === "they_owe" ? "How did you get it?" : "How did you pay?"}
+              value={settleMode}
+              onChange={(m) => {
+                setSettleMode(m);
+                setSettleErr(null);
+              }}
+              invalid={settleErr === "Choose cash, UPI or bank."}
+            />
             <div className="grid grid-cols-2 gap-2">
               <Button variant="secondary" onClick={() => setSettlingSplit(null)}>Cancel</Button>
-              <Button loading={savingSettle} onClick={handleSettleSplit}>Confirm settlement</Button>
+              <Button loading={savingSettle} onClick={handleSettleSplit}>Yes, save</Button>
             </div>
           </Card>
+          </div>
         ) : null}
 
         {/* Group Member Balances */}
@@ -728,6 +752,7 @@ export function GroupsScreen() {
                                   setSettlingSplit({ ...sp, memberName: targetName });
                                   setSettleAmount((sp.remaining_amount_paise / 100).toString());
                                   setSettleNote("");
+                                  setSettleMode(null);
                                   setSettleErr(null);
                                 }}
                               >

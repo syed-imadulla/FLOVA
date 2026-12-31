@@ -55,12 +55,34 @@ function defaultIsAndroidNative(): boolean {
   }
 }
 
+// When Sarvam says no for a reason that will not fix itself in seconds (account out of credit,
+// FLOVA's own per-person limit), stop asking for a while: each reply then starts at once in the
+// phone's voice instead of waiting on a call that will fail again.
+export const SARVAM_PAUSE_MS = 10 * 60_000;
+let sarvamPausedUntil = 0;
+
+/** True when the speak-tts answer means "do not retry soon". */
+export function isLastingTtsFailure(status: number | undefined, body: unknown): boolean {
+  const b = (body ?? {}) as { retryable?: unknown; code?: unknown };
+  if (status === 429 || b.code === "RATE_LIMITED") return true;
+  return b.retryable === false;
+}
+
 async function defaultInvokeSarvam(text: string, language: string) {
+  if (Date.now() < sarvamPausedUntil) return null;
   const { data, error } = await supabase.functions.invoke("speak-tts", {
     body: { text, language },
     timeout: 15_000, // a late voice is worse than the phone's own: fall back
   });
-  if (error || !data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === "function") {
+      const body = await ctx.json().catch(() => null);
+      if (isLastingTtsFailure(ctx.status, body)) sarvamPausedUntil = Date.now() + SARVAM_PAUSE_MS;
+    }
+    return null;
+  }
+  if (!data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
     return null;
   }
   return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/wav" };

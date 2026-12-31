@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Settle group shares from Udhaar.** Each person you owe (or who owes you) for group expenses gets one row with **I paid back** / **Got it back**: one amount, one question, one **Yes, save** settles all their shares, oldest first.
+- Paying back or getting back money (udhaar or group share) asks **Cash, UPI or bank**. Cash moves your cash; UPI and bank move your bank balance.
+
+### Changed
+- The repayment card scrolls into view when opened, instead of opening above the list.
+- When the voice service refuses for a lasting reason (out of credit, or the per-person limit), FLOVA uses the phone's voice straight away for 10 minutes instead of waiting on each reply.
+
 ### Changed
 - The website's first download is about 75% smaller (155 KB → 38 KB compressed): Home, the money engine, reminders and the phone's Google sign-in now load only when needed. In the app, or when already signed in, Home starts loading at once.
 

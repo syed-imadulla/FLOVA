@@ -29,6 +29,8 @@ export interface GroupAccountingSplit extends ComputedSplitShare {
 
 export interface GroupCashAndBalanceSummary {
   netCashDeltaSinceCheckinPaise: number;
+  /** The same impact split by where it moved (repayments marked cash / UPI-bank; the rest not marked). */
+  cashDeltaByMethod?: { cashPaise: number; bankPaise: number; unmarkedPaise: number };
   totalGroupReceivablePaise: Paise;
   totalGroupLiabilityPaise: Paise;
 }
@@ -215,6 +217,14 @@ export function calculateGroupCashAndBalances(input: {
   let netCashDelta = 0;
   let totalReceivable: Paise = 0;
   let totalLiability: Paise = 0;
+  // The same impact split by where it moved: repayments marked cash / UPI-bank, the rest not marked.
+  const byMethod = { cashPaise: 0, bankPaise: 0, unmarkedPaise: 0 };
+  const addByMethod = (mode: string | null | undefined, delta: number) => {
+    const m = (mode ?? "").trim().toLowerCase();
+    if (m === "cash") byMethod.cashPaise = safeAdd(byMethod.cashPaise, delta);
+    else if (m === "bank" || m === "upi") byMethod.bankPaise = safeAdd(byMethod.bankPaise, delta);
+    else byMethod.unmarkedPaise = safeAdd(byMethod.unmarkedPaise, delta);
+  };
 
   const seenSplits = new Set<string>();
   const seenSettlements = new Set<string>();
@@ -228,9 +238,11 @@ export function calculateGroupCashAndBalances(input: {
         if (sp.direction === "they_owe") {
           // User paid for participant's share -> cash left wallet
           netCashDelta = safeSub(netCashDelta, sp.shareAmountPaise);
+          addByMethod(null, -sp.shareAmountPaise);
         } else if (sp.direction === "you_owe") {
           // Payer paid user's share -> offsets self_share expense in transactions so Day 1 cash impact is 0
           netCashDelta = safeAdd(netCashDelta, sp.shareAmountPaise);
+          addByMethod(null, sp.shareAmountPaise);
         }
       }
 
@@ -252,8 +264,10 @@ export function calculateGroupCashAndBalances(input: {
       if (isAfterTimestamp(gs.createdAt, input.checkedAt)) {
         if (gs.direction === "repayment_in") {
           netCashDelta = safeAdd(netCashDelta, gs.amountPaise);
+          addByMethod(gs.paymentMode, gs.amountPaise);
         } else if (gs.direction === "repayment_out") {
           netCashDelta = safeSub(netCashDelta, gs.amountPaise);
+          addByMethod(gs.paymentMode, -gs.amountPaise);
         }
       }
     }
@@ -261,6 +275,7 @@ export function calculateGroupCashAndBalances(input: {
 
   return {
     netCashDeltaSinceCheckinPaise: netCashDelta,
+    cashDeltaByMethod: byMethod,
     totalGroupReceivablePaise: totalReceivable,
     totalGroupLiabilityPaise: totalLiability,
   };

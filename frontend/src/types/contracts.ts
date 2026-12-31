@@ -457,8 +457,13 @@ export interface GroupSettlement {
   amount_paise: Paise;
   settled_at: ISOTimestamp;
   notes: string | null;
+  /** cash / upi / bank; null when not said (older rows). */
+  payment_mode?: SettlementPaymentMode | null;
   created_at: ISOTimestamp;
 }
+
+/** How a repayment moved. UPI counts as bank for balances. */
+export type SettlementPaymentMode = "cash" | "upi" | "bank";
 
 export interface GroupSplitEngineItem {
   id: string;
@@ -479,6 +484,7 @@ export interface GroupSettlementEngineItem {
   amountPaise: Paise;
   settledAt: ISOTimestamp;
   createdAt: ISOTimestamp;
+  paymentMode?: string | null;
 }
 
 export interface NewCommitment {

@@ -748,6 +748,28 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   await db.exec(`reset role;`);
 }
 
+// ---- Group shares settled together, with how the money moved ----
+{
+  const ravi = (await as(A, `insert into public.people (name) values ('Group Ravi') returning id`)).rows[0].id;
+  const grp = (await as(A, `insert into public.expense_groups (name) values ('Lunch trip') returning id`)).rows[0].id;
+  const ids = [];
+  for (const [desc, amt] of [["Food", 60000], ["Travel", 24000]]) {
+    const ex = (await as(A, `insert into public.group_expenses (group_id, description, total_amount_paise, paid_by_self, paid_by_person_id, split_type)
+      values ('${grp}', '${desc}', ${amt}, false, '${ravi}', 'equal') returning id`)).rows[0].id;
+    ids.push((await as(A, `insert into public.group_expense_splits (group_expense_id, is_self, direction, share_amount_paise, remaining_amount_paise)
+      values ('${ex}', true, 'you_owe', ${amt / 2}, ${amt / 2}) returning id`)).rows[0].id);
+  }
+  await asError(A, `insert into public.group_settlements (group_expense_split_id, direction, amount_paise, payment_mode) values ('${ids[0]}', 'repayment_out', 100, 'cheque')`,
+    "group settle: payment mode must be cash, upi or bank");
+  await as(A, `insert into public.group_settlements (group_expense_split_id, direction, amount_paise, payment_mode)
+    values ('${ids[0]}', 'repayment_out', 30000, 'upi'), ('${ids[1]}', 'repayment_out', 12000, 'upi')`);
+  const after = (await as(A, `select status, remaining_amount_paise r from public.group_expense_splits where id in ('${ids[0]}', '${ids[1]}')`)).rows;
+  ok(after.length === 2 && after.every((x) => x.status === "settled" && Number(x.r) === 0), "group settle: one insert settles both shares");
+  const modes = (await as(A, `select payment_mode from public.group_settlements where group_expense_split_id in ('${ids[0]}', '${ids[1]}')`)).rows;
+  ok(modes.length === 2 && modes.every((x) => x.payment_mode === "upi"), "group settle: how it was paid is kept");
+  await db.exec(`reset role;`);
+}
+
 // ---- Guard: every table in public keeps row-level security on ----
 {
   await db.exec(`reset role;`);
