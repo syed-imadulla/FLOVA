@@ -33,6 +33,12 @@ const NUM_WORDS: Record<string, NumWord> = {
   "तीस": { v: 30 }, "चालीस": { v: 40 }, "पचास": { v: 50 }, "साठ": { v: 60 }, "सत्तर": { v: 70 }, "अस्सी": { v: 80 },
   "नब्बे": { v: 90 }, "सौ": { v: 100, mult: true }, "हजार": { v: 1000, mult: true }, "हज़ार": { v: 1000, mult: true },
   "लाख": { v: 100000, mult: true }, "करोड़": { v: 10000000, mult: true },
+  // English said with Hindi chosen comes back in Hindi letters ("आई स्पेंट ट्वेंटी रुपीस")
+  "वन": { v: 1 }, "टू": { v: 2 }, "थ्री": { v: 3 }, "फोर": { v: 4 }, "फाइव": { v: 5 }, "सिक्स": { v: 6 }, "सेवन": { v: 7 },
+  "एट": { v: 8 }, "नाइन": { v: 9 }, "टेन": { v: 10 }, "इलेवन": { v: 11 }, "ट्वेल्व": { v: 12 }, "फिफ्टीन": { v: 15 },
+  "ट्वेंटी": { v: 20 }, "थर्टी": { v: 30 }, "फोर्टी": { v: 40 }, "फिफ्टी": { v: 50 }, "सिक्सटी": { v: 60 },
+  "सेवेंटी": { v: 70 }, "एटी": { v: 80 }, "नाइंटी": { v: 90 }, "हंड्रेड": { v: 100, mult: true }, "हन्ड्रेड": { v: 100, mult: true },
+  "थाउजेंड": { v: 1000, mult: true }, "थाउज़ेंड": { v: 1000, mult: true }, "थाउसेंड": { v: 1000, mult: true },
   // Kannada
   "ಒಂದು": { v: 1 }, "ಎರಡು": { v: 2 }, "ಮೂರು": { v: 3 }, "ನಾಲ್ಕು": { v: 4 }, "ಐದು": { v: 5 }, "ಆರು": { v: 6 },
   "ಏಳು": { v: 7 }, "ಎಂಟು": { v: 8 }, "ಒಂಬತ್ತು": { v: 9 }, "ಹತ್ತು": { v: 10 }, "ಇಪ್ಪತ್ತು": { v: 20 }, "ಮೂವತ್ತು": { v: 30 },
@@ -63,8 +69,36 @@ function lookup(token: string): NumWord | null {
  * Replaces spoken numbers with digits: "five hundred" → "500", "पांच सौ" → "500",
  * "1.5 lakh" → "150000", "2 thousand" → "2000". Other words are kept as they are.
  */
+// Words Google's Hindi recogniser glues onto numbers ("आजहजार", "हजाररुपए").
+const GLUE_WORDS = new Set(["आज", "कल", "रुपए", "रुपये", "रुपया", "रु", "मैंने", "के", "का", "की", "में", "पर", "खर्च", "किए", "किया"]);
+
+/** Splits a word glued from number words and a few common words: "पांचसौ" → "पांच सौ", "आजहजार" → "आज हजार". */
+function unglue(token: string): string {
+  if (!/^[\u0900-\u097F]{3,}$/u.test(token) || lookup(token)) return token;
+  const known = (w: string): boolean => Boolean(lookup(w)) || GLUE_WORDS.has(w);
+  const split = (w: string, depth: number): string[] | null => {
+    if (known(w)) return [w];
+    if (depth === 0) return null;
+    const chars = Array.from(w);
+    for (let k = chars.length - 1; k >= 1; k--) {
+      const head = chars.slice(0, k).join("");
+      if (!known(head)) continue;
+      const rest = split(chars.slice(k).join(""), depth - 1);
+      if (rest) return [head, ...rest];
+    }
+    return null;
+  };
+  const parts = split(token, 3);
+  // Only when a number word is in it, so ordinary words are never cut up.
+  return parts && parts.length > 1 && parts.some((w) => lookup(w)) ? parts.join(" ") : token;
+}
+
 export function wordsToDigits(text: string): string {
-  const tokens = text.split(/(\s+)/);
+  const tokens = text
+    .split(/(\s+)/)
+    .map((t) => (/^\s+$/.test(t) ? t : unglue(t)))
+    .join("")
+    .split(/(\s+)/);
   const out: string[] = [];
   let i = 0;
   while (i < tokens.length) {
@@ -125,7 +159,7 @@ export function wordsToDigits(text: string): string {
     out.push(tok);
     i++;
   }
-  return out.join("");
+  return withFractionWords(out.join(""));
 }
 
 const ORDINALS: Record<string, number> = {
@@ -189,4 +223,30 @@ export function normalizeDateWords(text: string): string {
 export function looksLikeDate(text: string): boolean {
   const t = normalizeDateWords(text);
   return /\b\d{1,2}(?:st|nd|rd|th)\b|\bon the \d|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(today|tomorrow|next week|next month|end of month|this month|in \d+ (days|weeks|months))\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(t);
+}
+
+// "डेढ़ सौ" = 150, "ढाई हज़ार" = 2,500, "साढ़े तीन सौ" = 350, "सवा दो सौ" = 225, "पौने दो सौ" = 175.
+// By here the number words are digits ("साढ़े 300"); the fraction word works on the hundred, thousand,
+// lakh or crore the number counts in.
+const FRACTION_RE = /(डेढ़|डेढ|dedh|derh|ढाई|dhai|dhaai|dhaayi|साढ़े|साढे|sadhe|saadhe|saade|सवा|sawa|sava|पौने|paune|pone)\s+(\d+)(?![\d.])/giu;
+
+function countingUnit(n: number): number {
+  for (const u of [10_000_000, 100_000, 1000, 100]) if (n >= u && n % u === 0) return u;
+  return 0;
+}
+
+function withFractionWords(text: string): string {
+  return text.replace(FRACTION_RE, (whole, word: string, digits: string) => {
+    const n = Number(digits);
+    const unit = countingUnit(n);
+    if (!unit) return whole;
+    const w = word.toLowerCase();
+    let value: number;
+    if (/डेढ|dedh|derh/u.test(w)) value = n === unit ? unit * 1.5 : NaN;
+    else if (/ढाई|dhai|dhaa/u.test(w)) value = n === unit ? unit * 2.5 : NaN;
+    else if (/साढ|sadhe|saadhe|saade/u.test(w)) value = n === unit ? NaN : n + unit / 2;
+    else if (/सवा|sawa|sava/u.test(w)) value = n + unit / 4;
+    else value = n === unit ? NaN : n - unit / 4;
+    return Number.isFinite(value) && value > 0 ? String(value) : whole;
+  });
 }

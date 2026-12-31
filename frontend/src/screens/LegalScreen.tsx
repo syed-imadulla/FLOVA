@@ -81,7 +81,7 @@ export function PrivacyScreen() {
       <ul>
         <li><b>Supabase</b> — stores your account and records, protected so only you can read them.</li>
         <li><b>Groq</b> — turns your voice into text, understands what you said, and reads bill photos.</li>
-        <li><b>Sarvam AI</b> — reads FLOVA's replies aloud when you ask it to speak.</li>
+        <li><b>Sarvam AI</b> and <b>Bhashini</b> (Government of India) — read FLOVA's replies and questions aloud. Short questions with no amounts in them are kept as audio so they need not be made again; your answers are never kept.</li>
         <li><b>Google</b> — only if you choose "Sign in with Google".</li>
         <li><b>Vercel</b> — hosts the website and app download.</li>
       </ul>

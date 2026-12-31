@@ -6,6 +6,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.3] - 2026-12-31
+
+### Changed
+- **Lower voice costs.** Answers to your questions use Sarvam's newer Bulbul V4 Flash voice (a third cheaper, faster), with a voice made for each language. FLOVA's own questions and prompts ("Cash or bank?", "Say yes to save") use Bhashini, which is free.
+- Short prompts with no amounts are spoken by Sarvam once and saved for everyone, so they sound human, play at once and cost nothing after the first time. Prompts with amounts use Bhashini (male voice, to match).
+- English text is read by an English voice even when another language is chosen (it sounded like no language before).
+- The voice greeting is in Hindi, Kannada, Telugu, Tamil or Malayalam when that is your voice language.
+
+### Fixed
+- "50 खर्च हुए", "20 रुपए लग गए", "आई स्पेंट ट्वेंटी रुपीस": FLOVA asks what the money was for again. A note that only copies the sentence back is never taken as the purpose, and the odd "₹50 on 50 खर्च हुए" label is gone.
+- English numbers in Hindi letters ("ट्वेंटी", "फाइव हंड्रेड") are read, so their amount is kept.
+- Questions are spoken when you type too, and the first question is no longer swallowed by the greeting still playing.
+- Leaving the voice screen or switching to Type stops FLOVA talking; a late reply no longer speaks over another screen.
+- Tapping an answer button keeps FLOVA in your language (it switched to English).
+- The save question is now "₹20 खर्च हुए। सेव करूँ? हाँ या नहीं बोलिए।": short words the phone hears reliably, with no "0 आए".
+- FLOVA's name is spoken as one word ("Flova", फ्लोवा, ಫ್ಲೋವಾ…), not spelt out letter by letter.
+- The undo message after deleting an entry is now a white FLOVA card (what was deleted, a green Undo button and a thin bar showing the time left), centred above the bottom bar instead of a black strip that ran off the screen.
+- **Spoken replies were silent on some phones:** the phone's audio player stopped every reply at 0 seconds while FLOVA thought it had spoken. Replies now play through Web Audio (like the listening sound), and fall back to the phone's own voice if that ever fails.
+- "मैंने आज 1000 रुपए खर्च किए" (nothing about what it was for) asks "किस चीज़ पर खर्च किया?" again before home or work; words like "रुपए खर्च किए" no longer count as a purpose, in any language.
+- Number words that the phone's Hindi speech recognition runs together ("आजहजार", "हजाररुपए", "पांचसौ") are split and read, instead of losing the amount.
+- Hindi amounts with डेढ़, ढाई, साढ़े, सवा and पौने ("डेढ़ हज़ार" = 1,500, "साढ़े तीन सौ" = 350) are read right.
+- An answer that reuses words from FLOVA's question ("यह काम के लिए था" to "घर के लिए या काम के लिए?") was taken for FLOVA's own voice and ignored.
+- When FLOVA does not understand an answer, it now always says sorry and asks the same question again in your language, for every question (cash or bank, home or work, who paid, the amount, and the rest), instead of going quiet or asking in English.
+- Sarvam replies are limited to 15 per 10 minutes and 40 a day per person; after that answers use Bhashini instead of the phone's voice.
+
 ## [2.11.2] - 2026-12-31
 
 ### Added

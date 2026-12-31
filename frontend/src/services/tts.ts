@@ -18,8 +18,37 @@ export interface TtsSpeakResult {
   error?: string;
 }
 
+export type TtsTier = "answer" | "prompt";
+
+const INDIC_LETTER = /[\u0900-\u0D7F]/;
+const LATIN_LETTER = /[A-Za-z]/;
+const HINGLISH_WORD = /\b(hai|hain|kya|aap|aapne|aapka|mein|main|maine|ka|ki|ke|ko|nahi|nahin|kar|karo|diya|diye|liya|rupaye|rupay|paisa|paise|aaj|kal|bacha|kharch|wapas|bolo|bataiye)\b/gi;
+
+/** Speak in the script the text is written in: plain English text gets an English voice even when Hindi is chosen.
+ *  Same rule as speak-tts (spokenLanguage in ttsConfig.ts). */
+export function spokenLanguage(text: string, chosen: string): string {
+  const base = chosen.trim().toLowerCase().split(/[-_]/)[0];
+  if (base === "en" || base === "hinglish" || base === "auto") return chosen;
+  if (INDIC_LETTER.test(text) || !LATIN_LETTER.test(text)) return chosen;
+  const hinglish = (text.match(HINGLISH_WORD) ?? []).length;
+  return base === "hi" && hinglish >= 2 ? "hinglish" : "en";
+}
+
+// "FLOVA" in capitals is spelt out letter by letter by the voices. Say it as one word, in the text's script.
+const BRAND_SPOKEN: Record<string, string> = {
+  hi: "फ्लोवा", mr: "फ्लोवा", kn: "ಫ್ಲೋವಾ", te: "ఫ్లోవా", ta: "ஃப்ளோவா", ml: "ഫ്ലോവ", gu: "ફ્લોવા", pa: "ਫਲੋਵਾ",
+};
+
+/** Writes FLOVA so it is spoken as one word ("Flova", "फ्लोवा"), never as letters. */
+export function speakableBrand(text: string, language: string): string {
+  const base = language.trim().toLowerCase().split(/[-_]/)[0];
+  const word = BRAND_SPOKEN[base] ?? "Flova";
+  return text.replace(/(?<![A-Za-z])FLOVA(?![A-Za-z])/gi, word);
+}
+
 export interface TtsDeps {
-  invokeServerVoice?: (text: string, language: string) => Promise<{ audioBase64: string; mimeType?: string } | null>;
+  /** tier "answer" may use the paid voice (Sarvam); "prompt" (FLOVA's own questions) uses the free one (Bhashini). */
+  invokeServerVoice?: (text: string, language: string, tier?: TtsTier) => Promise<{ audioBase64: string; mimeType?: string } | null>;
   playAudioDataUrl?: (dataUrl: string, signal: AbortSignal) => Promise<void>;
   androidSpeak?: (text: string, locale: string) => Promise<void>;
   androidStop?: () => Promise<void>;
@@ -68,10 +97,10 @@ export function isLastingTtsFailure(status: number | undefined, body: unknown): 
   return b.retryable === false;
 }
 
-async function defaultInvokeServerVoice(text: string, language: string) {
+async function defaultInvokeServerVoice(text: string, language: string, tier: TtsTier = "prompt") {
   if (Date.now() < serverVoicePausedUntil) return null;
   const { data, error } = await supabase.functions.invoke("speak-tts", {
-    body: { text, language },
+    body: { text, language, tier },
     timeout: 15_000, // a late voice is worse than the phone's own: fall back
   });
   if (error) {
@@ -88,7 +117,62 @@ async function defaultInvokeServerVoice(text: string, language: string) {
   return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/wav" };
 }
 
-function defaultPlayAudioDataUrl(dataUrl: string, signal: AbortSignal): Promise<void> {
+let ttsAudioContext: AudioContext | null = null;
+
+/**
+ * Plays the server voice through Web Audio. On some Android WebViews an <audio> element "ends" at 0.00 s
+ * without a sound (seen on a phone on 2027-01-01) while Web Audio, which the listening sound uses, plays fine.
+ */
+async function playWithWebAudio(dataUrl: string, signal: AbortSignal): Promise<void> {
+  const Ctx = (globalThis as any).AudioContext ?? (globalThis as any).webkitAudioContext;
+  if (!Ctx) throw new Error("Web Audio unavailable.");
+  if (!ttsAudioContext || ttsAudioContext.state === "closed") ttsAudioContext = new Ctx() as AudioContext;
+  const ctx = ttsAudioContext;
+  if (ctx.state !== "running") {
+    // Without a recent tap the context may stay suspended: give up quickly and let the caller fall back.
+    await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))]);
+    if ((ctx.state as string) !== "running") throw new Error("Audio is not allowed to start yet.");
+  }
+  const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const buffer = await ctx.decodeAudioData(bytes.buffer);
+  if (signal.aborted) throw new Error("INTERRUPTED");
+  await new Promise<void>((resolve, reject) => {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    const onAbort = () => {
+      try {
+        src.stop();
+      } catch {
+        /* already stopped */
+      }
+      reject(new Error("INTERRUPTED"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    src.onended = () => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    src.start();
+  });
+}
+
+async function defaultPlayAudioDataUrl(dataUrl: string, signal: AbortSignal): Promise<void> {
+  try {
+    await playWithWebAudio(dataUrl, signal);
+    return;
+  } catch (err) {
+    if (err instanceof Error && err.message === "INTERRUPTED") throw err;
+    // In the app the <audio> element can end silently, so fall back to the phone's own voice instead.
+    if (Capacitor.isNativePlatform()) throw err;
+  }
+  return playWithAudioElement(dataUrl, signal);
+}
+
+function playWithAudioElement(dataUrl: string, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (typeof Audio === "undefined") {
       reject(new Error("HTMLAudioElement unavailable."));
@@ -204,7 +288,7 @@ export function createTtsController(deps: TtsDeps = {}) {
     void androidStop();
   }
 
-  async function speak(text: string, language = "auto"): Promise<TtsSpeakResult> {
+  async function speak(text: string, language = "auto", tier: TtsTier = "prompt"): Promise<TtsSpeakResult> {
     const clean = text.trim();
     if (!clean) {
       return { played: false, provider: "text_only", locale: "en-IN", error: "Empty text." };
@@ -214,6 +298,9 @@ export function createTtsController(deps: TtsDeps = {}) {
     const mySeq = seq;
     const controller = new AbortController();
     activeAbort = controller;
+
+    // Speak FLOVA's name as one word in the language the text is written in.
+    const said = speakableBrand(clean, spokenLanguage(clean, language));
 
     if (!isSupportedTtsLanguage(language)) {
       return {
@@ -225,13 +312,13 @@ export function createTtsController(deps: TtsDeps = {}) {
     }
 
     const locale = resolveSpeechLocale(
-      language,
+      spokenLanguage(clean, language),
       typeof navigator !== "undefined" ? navigator.language : undefined
     );
 
     // 1. Primary: server voice for the language (Sarvam Bulbul, Bhashini as its backup)
     try {
-      const voice = await invokeServerVoice(clean, language);
+      const voice = await invokeServerVoice(said, language, tier);
       if (mySeq !== seq || controller.signal.aborted) {
         return { played: false, provider: "server_voice", locale, interrupted: true };
       }
@@ -249,7 +336,7 @@ export function createTtsController(deps: TtsDeps = {}) {
     // 2. Fallback: Android Native TextToSpeech
     if (isAndroidNative()) {
       try {
-        await androidSpeak(clean, locale);
+        await androidSpeak(said, locale);
         if (mySeq !== seq || controller.signal.aborted) {
           return { played: false, provider: "android_native", locale, interrupted: true };
         }
@@ -263,7 +350,7 @@ export function createTtsController(deps: TtsDeps = {}) {
 
     // 3. Secondary Fallback: Browser Web Speech API
     try {
-      await browserSpeak(clean, locale, controller.signal);
+      await browserSpeak(said, locale, controller.signal);
       if (mySeq !== seq || controller.signal.aborted) {
         return { played: false, provider: "browser_speech", locale, interrupted: true };
       }

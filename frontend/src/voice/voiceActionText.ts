@@ -283,16 +283,38 @@ export function localConfirmLine(lang: string, count: number, summary: string): 
 export function localRetryPrefix(lang: string): string {
   switch (lang) {
     case "hinglish":
-      return "Samajh nahi aaya. ";
+      return "Sorry, samajh nahi aaya. ";
     case "hi":
-      return "समझ नहीं आया। ";
+      return "माफ़ कीजिए, समझ नहीं आया। ";
     case "kn":
-      return "ಅರ್ಥ ಆಗಲಿಲ್ಲ. ";
+      return "ಕ್ಷಮಿಸಿ, ಅರ್ಥ ಆಗಲಿಲ್ಲ. ";
     case "ta":
-      return "புரியவில்லை. ";
+      return "மன்னிக்கவும், புரியவில்லை. ";
     case "te":
-      return "అర్థం కాలేదు. ";
+      return "క్షమించండి, అర్థం కాలేదు. ";
+    case "ml":
+      return "ക്ഷമിക്കണം, മനസ്സിലായില്ല. ";
     default:
       return "Sorry, I did not get that. ";
+  }
+}
+
+/** "How many rupees?" in the person's language, for a missing amount asked again. */
+export function localAmountQuestion(lang: string): string {
+  switch (lang) {
+    case "hinglish":
+      return "Kitne rupaye the? Jaise 150.";
+    case "hi":
+      return "कितने रुपये थे? जैसे 150।";
+    case "kn":
+      return "ಎಷ್ಟು ರೂಪಾಯಿ? ಉದಾಹರಣೆಗೆ 150.";
+    case "ta":
+      return "எத்தனை ரூபாய்? உதாரணமாக 150.";
+    case "te":
+      return "ఎన్ని రూపాయలు? ఉదాహరణకు 150.";
+    case "ml":
+      return "എത്ര രൂപ? ഉദാഹരണത്തിന് 150.";
+    default:
+      return "How many rupees was it? For example, 150.";
   }
 }

@@ -67,3 +67,14 @@ describe("Echo guard", () => {
     assert.equal(isEchoOfAssistant("ready to save income of 500 confirm to save", spoken, now + 31_000), false);
   });
 });
+
+describe("Echo guard: an answer that reuses the question's words is not an echo", () => {
+  it("'यह काम के लिए था' answers 'घर के लिए या काम के लिए?'; hearing the whole question back is still an echo", () => {
+    const now = 1_000_000;
+    const ask = rememberSpoken([], "₹5,000 खाने पर: घर के लिए या काम के लिए?", now);
+    assert.equal(isEchoOfAssistant("यह काम के लिए था", ask, now + 2000), false);
+    assert.equal(isEchoOfAssistant("ये तो काम के लिए है", ask, now + 2000), false);
+    assert.equal(isEchoOfAssistant("it was for work only", rememberSpoken([], "₹5,000 on food: was it for home or for work?", now), now + 2000), false);
+    assert.equal(isEchoOfAssistant("5000 खाने पर घर के लिए या काम के लिए", ask, now + 2000), true);
+  });
+});

@@ -582,45 +582,122 @@ export function buildAdvisorBriefing(
   };
 }
 
-/**
- * Produces a short, non-shaming spoken greeting for VoiceScreen from the current AdvisorBriefing.
- */
-export function buildVoiceAdvisorGreeting(briefing: AdvisorBriefing | null): string | null {
-  if (!briefing) return null;
+type GreetingKey =
+  | "noData" | "dueSoon" | "tight" | "checkDues" | "fewDues" | "payBack"
+  | "noSafetyGoal" | "noSafety" | "slowWeek" | "care" | "stable";
 
-  if (briefing.overallStatus === "insufficient_data") {
-    return "Complete a balance check-in first, or tell me what you earned or spent today.";
-  }
+type GreetingTexts = Record<Exclude<GreetingKey, "noSafetyGoal">, string> & { noSafetyGoal: (goal: string) => string };
 
+const GREETINGS: Record<string, GreetingTexts> = {
+  en: {
+    noData: "Complete a balance check-in first, or tell me what you earned or spent today.",
+    dueSoon: "You have an upcoming payment that needs attention. Would you like me to explain?",
+    tight: "Your confirmed money is tight for upcoming essentials and bills. Would you like me to explain what to protect first?",
+    checkDues: "Your finances need a quick check on upcoming obligations. Would you like me to explain?",
+    fewDues: "You have a few upcoming payments to keep in mind. Would you like me to explain what to prioritize?",
+    payBack: "You have some money to pay back. Would you like me to explain a safe way to repay it?",
+    noSafetyGoal: (g) => `Your bills are fine, but you have no safety money for slow days yet. A good first goal is ${g}, one week of your usual spending. Would you like me to explain how to build it?`,
+    noSafety: "Your bills are fine, but you have no safety money for slow days yet. Would you like me to explain how to build some?",
+    slowWeek: "Your bills are fine, but a slower week could make money tight. Would you like me to explain how to keep a small reserve?",
+    care: "Your money needs a little care this week. Would you like me to explain?",
+    stable: "Your finances look stable this week. What would you like to understand?",
+  },
+  hi: {
+    noData: "पहले अपना कैश और बैंक बैलेंस बताइए, या बताइए कि आज कितना कमाया या खर्च किया।",
+    dueSoon: "आपका एक पेमेंट आने वाला है जिस पर ध्यान देना है। क्या मैं समझाऊँ?",
+    tight: "आने वाली ज़रूरतों और बिलों के लिए आपका पैसा कम पड़ रहा है। क्या मैं बताऊँ कि पहले किसे बचाएँ?",
+    checkDues: "आने वाले भुगतानों पर एक नज़र डालनी चाहिए। क्या मैं समझाऊँ?",
+    fewDues: "आपके कुछ पेमेंट आने वाले हैं। क्या मैं बताऊँ कि पहले कौन सा करें?",
+    payBack: "आपको कुछ पैसे लौटाने हैं। क्या मैं लौटाने का सुरक्षित तरीका बताऊँ?",
+    noSafetyGoal: (g) => `आपके बिल ठीक हैं, पर धीमे दिनों के लिए अभी कोई बचत नहीं है। पहला लक्ष्य ${g} अच्छा रहेगा, यानी आपके एक हफ्ते का आम खर्च। क्या मैं बताऊँ कि इसे कैसे जोड़ें?`,
+    noSafety: "आपके बिल ठीक हैं, पर धीमे दिनों के लिए अभी कोई बचत नहीं है। क्या मैं बताऊँ कि थोड़ी बचत कैसे करें?",
+    slowWeek: "आपके बिल ठीक हैं, पर धीमा हफ्ता आया तो पैसा तंग हो सकता है। क्या मैं बताऊँ कि थोड़ा पैसा अलग कैसे रखें?",
+    care: "इस हफ्ते आपके पैसे पर थोड़ा ध्यान देना है। क्या मैं समझाऊँ?",
+    stable: "इस हफ्ते आपका पैसा ठीक चल रहा है। आप क्या जानना चाहेंगे?",
+  },
+  kn: {
+    noData: "ಮೊದಲು ನಿಮ್ಮ ನಗದು ಮತ್ತು ಬ್ಯಾಂಕ್ ಬ್ಯಾಲೆನ್ಸ್ ಹೇಳಿ, ಅಥವಾ ಇಂದು ಎಷ್ಟು ಗಳಿಸಿದಿರಿ ಅಥವಾ ಖರ್ಚು ಮಾಡಿದಿರಿ ಎಂದು ಹೇಳಿ.",
+    dueSoon: "ನಿಮ್ಮ ಒಂದು ಪಾವತಿ ಹತ್ತಿರ ಬಂದಿದೆ, ಅದನ್ನು ಗಮನಿಸಬೇಕು. ವಿವರಿಸಲೇ?",
+    tight: "ಮುಂದಿನ ಅಗತ್ಯಗಳು ಮತ್ತು ಬಿಲ್‌ಗಳಿಗೆ ನಿಮ್ಮ ಹಣ ಕಡಿಮೆ ಇದೆ. ಮೊದಲು ಯಾವುದನ್ನು ಉಳಿಸಬೇಕು ಎಂದು ಹೇಳಲೇ?",
+    checkDues: "ಮುಂದಿನ ಪಾವತಿಗಳನ್ನು ಒಮ್ಮೆ ನೋಡಬೇಕು. ವಿವರಿಸಲೇ?",
+    fewDues: "ನಿಮಗೆ ಕೆಲವು ಪಾವತಿಗಳು ಬರಲಿವೆ. ಮೊದಲು ಯಾವುದನ್ನು ಮಾಡಬೇಕು ಎಂದು ಹೇಳಲೇ?",
+    payBack: "ನೀವು ಸ್ವಲ್ಪ ಹಣ ವಾಪಸ್ ಕೊಡಬೇಕಿದೆ. ಸುರಕ್ಷಿತವಾಗಿ ತೀರಿಸುವ ದಾರಿ ಹೇಳಲೇ?",
+    noSafetyGoal: (g) => `ನಿಮ್ಮ ಬಿಲ್‌ಗಳು ಸರಿಯಾಗಿವೆ, ಆದರೆ ಕಡಿಮೆ ಸಂಪಾದನೆಯ ದಿನಗಳಿಗೆ ಇನ್ನೂ ಉಳಿತಾಯ ಇಲ್ಲ. ಮೊದಲ ಗುರಿ ${g} ಚೆನ್ನಾಗಿರುತ್ತದೆ, ಅಂದರೆ ನಿಮ್ಮ ಒಂದು ವಾರದ ಸಾಮಾನ್ಯ ಖರ್ಚು. ಅದನ್ನು ಹೇಗೆ ಕೂಡಿಸುವುದು ಎಂದು ಹೇಳಲೇ?`,
+    noSafety: "ನಿಮ್ಮ ಬಿಲ್‌ಗಳು ಸರಿಯಾಗಿವೆ, ಆದರೆ ಕಡಿಮೆ ಸಂಪಾದನೆಯ ದಿನಗಳಿಗೆ ಇನ್ನೂ ಉಳಿತಾಯ ಇಲ್ಲ. ಸ್ವಲ್ಪ ಉಳಿಸುವುದು ಹೇಗೆ ಎಂದು ಹೇಳಲೇ?",
+    slowWeek: "ನಿಮ್ಮ ಬಿಲ್‌ಗಳು ಸರಿಯಾಗಿವೆ, ಆದರೆ ಒಂದು ನಿಧಾನ ವಾರ ಬಂದರೆ ಹಣ ಬಿಗಿಯಾಗಬಹುದು. ಸ್ವಲ್ಪ ಹಣ ಬದಿಗಿಡುವುದು ಹೇಗೆ ಎಂದು ಹೇಳಲೇ?",
+    care: "ಈ ವಾರ ನಿಮ್ಮ ಹಣಕ್ಕೆ ಸ್ವಲ್ಪ ಗಮನ ಬೇಕು. ವಿವರಿಸಲೇ?",
+    stable: "ಈ ವಾರ ನಿಮ್ಮ ಹಣ ಸರಿಯಾಗಿದೆ. ಏನು ತಿಳಿಯಬೇಕು?",
+  },
+  te: {
+    noData: "ముందు మీ నగదు, బ్యాంక్ బ్యాలెన్స్ చెప్పండి, లేదా ఈ రోజు ఎంత సంపాదించారో లేదా ఖర్చు చేశారో చెప్పండి.",
+    dueSoon: "మీకు ఒక చెల్లింపు దగ్గరలో ఉంది, దాన్ని గమనించాలి. వివరించనా?",
+    tight: "రాబోయే అవసరాలకు, బిల్లులకు మీ డబ్బు తక్కువగా ఉంది. ముందు దేన్ని కాపాడాలో చెప్పనా?",
+    checkDues: "రాబోయే చెల్లింపులను ఒకసారి చూడాలి. వివరించనా?",
+    fewDues: "మీకు కొన్ని చెల్లింపులు రాబోతున్నాయి. ముందు దేన్ని చేయాలో చెప్పనా?",
+    payBack: "మీరు కొంత డబ్బు తిరిగి ఇవ్వాలి. సురక్షితంగా తీర్చే మార్గం చెప్పనా?",
+    noSafetyGoal: (g) => `మీ బిల్లులు బాగానే ఉన్నాయి, కానీ నెమ్మదిగా ఉండే రోజులకు ఇంకా పొదుపు లేదు. మొదటి లక్ష్యం ${g} బాగుంటుంది, అంటే మీ ఒక వారం సాధారణ ఖర్చు. దాన్ని ఎలా కూడబెట్టాలో చెప్పనా?`,
+    noSafety: "మీ బిల్లులు బాగానే ఉన్నాయి, కానీ నెమ్మదిగా ఉండే రోజులకు ఇంకా పొదుపు లేదు. కొంచెం ఎలా పొదుపు చేయాలో చెప్పనా?",
+    slowWeek: "మీ బిల్లులు బాగానే ఉన్నాయి, కానీ ఒక నెమ్మది వారం వస్తే డబ్బు ఇబ్బంది కావచ్చు. కొంచెం డబ్బు పక్కన ఎలా పెట్టాలో చెప్పనా?",
+    care: "ఈ వారం మీ డబ్బుపై కొంచెం శ్రద్ధ అవసరం. వివరించనా?",
+    stable: "ఈ వారం మీ డబ్బు బాగానే ఉంది. మీరు ఏమి తెలుసుకోవాలనుకుంటున్నారు?",
+  },
+  ta: {
+    noData: "முதலில் உங்கள் கையிருப்பு பணம், வங்கி இருப்பைச் சொல்லுங்கள், அல்லது இன்று எவ்வளவு சம்பாதித்தீர்கள் அல்லது செலவு செய்தீர்கள் என்று சொல்லுங்கள்.",
+    dueSoon: "உங்களுக்கு ஒரு கட்டணம் நெருங்கி வருகிறது, அதைக் கவனிக்க வேண்டும். விளக்கட்டுமா?",
+    tight: "வரும் தேவைகளுக்கும் பில்களுக்கும் உங்கள் பணம் குறைவாக உள்ளது. முதலில் எதைக் காக்க வேண்டும் என்று சொல்லட்டுமா?",
+    checkDues: "வரும் கட்டணங்களை ஒருமுறை பார்க்க வேண்டும். விளக்கட்டுமா?",
+    fewDues: "உங்களுக்கு சில கட்டணங்கள் வர உள்ளன. முதலில் எதைச் செய்வது என்று சொல்லட்டுமா?",
+    payBack: "நீங்கள் கொஞ்சம் பணம் திருப்பித் தர வேண்டும். பாதுகாப்பாகத் திருப்பித் தரும் வழியைச் சொல்லட்டுமா?",
+    noSafetyGoal: (g) => `உங்கள் பில்கள் சரியாக உள்ளன, ஆனால் வருமானம் குறைந்த நாட்களுக்கு இன்னும் சேமிப்பு இல்லை. முதல் இலக்காக ${g} நல்லது, அதாவது உங்கள் ஒரு வார வழக்கமான செலவு. அதை எப்படிச் சேர்ப்பது என்று சொல்லட்டுமா?`,
+    noSafety: "உங்கள் பில்கள் சரியாக உள்ளன, ஆனால் வருமானம் குறைந்த நாட்களுக்கு இன்னும் சேமிப்பு இல்லை. கொஞ்சம் எப்படிச் சேமிப்பது என்று சொல்லட்டுமா?",
+    slowWeek: "உங்கள் பில்கள் சரியாக உள்ளன, ஆனால் ஒரு மெதுவான வாரம் வந்தால் பணம் நெருக்கடியாகலாம். கொஞ்சம் பணத்தை எப்படித் தனியாக வைப்பது என்று சொல்லட்டுமா?",
+    care: "இந்த வாரம் உங்கள் பணத்தில் கொஞ்சம் கவனம் தேவை. விளக்கட்டுமா?",
+    stable: "இந்த வாரம் உங்கள் பணம் சீராக உள்ளது. என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?",
+  },
+  ml: {
+    noData: "ആദ്യം നിങ്ങളുടെ കയ്യിലുള്ള പണവും ബാങ്ക് ബാലൻസും പറയൂ, അല്ലെങ്കിൽ ഇന്ന് എത്ര സമ്പാദിച്ചു അല്ലെങ്കിൽ ചെലവാക്കി എന്ന് പറയൂ.",
+    dueSoon: "നിങ്ങളുടെ ഒരു പേയ്മെന്റ് അടുത്തുവരുന്നു, അത് ശ്രദ്ധിക്കണം. വിശദീകരിക്കട്ടെ?",
+    tight: "വരാനിരിക്കുന്ന ആവശ്യങ്ങൾക്കും ബില്ലുകൾക്കും നിങ്ങളുടെ പണം കുറവാണ്. ആദ്യം എന്തിനെ സംരക്ഷിക്കണം എന്ന് പറയട്ടെ?",
+    checkDues: "വരാനിരിക്കുന്ന പേയ്മെന്റുകൾ ഒന്ന് നോക്കണം. വിശദീകരിക്കട്ടെ?",
+    fewDues: "നിങ്ങൾക്ക് കുറച്ച് പേയ്മെന്റുകൾ വരാനുണ്ട്. ആദ്യം ഏത് ചെയ്യണം എന്ന് പറയട്ടെ?",
+    payBack: "നിങ്ങൾ കുറച്ച് പണം തിരികെ നൽകാനുണ്ട്. സുരക്ഷിതമായി തിരിച്ചടയ്ക്കാനുള്ള വഴി പറയട്ടെ?",
+    noSafetyGoal: (g) => `നിങ്ങളുടെ ബില്ലുകൾ ശരിയാണ്, പക്ഷേ വരുമാനം കുറഞ്ഞ ദിവസങ്ങൾക്കായി ഇതുവരെ സമ്പാദ്യമില്ല. ആദ്യ ലക്ഷ്യമായി ${g} നല്ലതാണ്, അതായത് നിങ്ങളുടെ ഒരാഴ്ചത്തെ സാധാരണ ചെലവ്. അത് എങ്ങനെ കൂട്ടാം എന്ന് പറയട്ടെ?`,
+    noSafety: "നിങ്ങളുടെ ബില്ലുകൾ ശരിയാണ്, പക്ഷേ വരുമാനം കുറഞ്ഞ ദിവസങ്ങൾക്കായി ഇതുവരെ സമ്പാദ്യമില്ല. കുറച്ച് എങ്ങനെ മിച്ചം വയ്ക്കാം എന്ന് പറയട്ടെ?",
+    slowWeek: "നിങ്ങളുടെ ബില്ലുകൾ ശരിയാണ്, പക്ഷേ ഒരു മന്ദമായ ആഴ്ച വന്നാൽ പണം ഞെരുക്കമാകാം. കുറച്ച് പണം എങ്ങനെ മാറ്റിവയ്ക്കാം എന്ന് പറയട്ടെ?",
+    care: "ഈ ആഴ്ച നിങ്ങളുടെ പണത്തിന് കുറച്ച് ശ്രദ്ധ വേണം. വിശദീകരിക്കട്ടെ?",
+    stable: "ഈ ആഴ്ച നിങ്ങളുടെ പണം സ്ഥിരമാണ്. എന്താണ് അറിയേണ്ടത്?",
+  },
+};
+
+function greetingKey(briefing: AdvisorBriefing): GreetingKey {
+  if (briefing.overallStatus === "insufficient_data") return "noData";
   if (briefing.overallStatus === "attention") {
-    if (briefing.priorityCategory === "imminent_commitment") {
-      return "You have an upcoming payment that needs attention. Would you like me to explain?";
-    }
-    if (briefing.priorityCategory === "shortfall_protection") {
-      return "Your confirmed money is tight for upcoming essentials and bills. Would you like me to explain what to protect first?";
-    }
-    return "Your finances need a quick check on upcoming obligations. Would you like me to explain?";
+    if (briefing.priorityCategory === "imminent_commitment") return "dueSoon";
+    if (briefing.priorityCategory === "shortfall_protection") return "tight";
+    return "checkDues";
   }
-
   if (briefing.overallStatus === "watch") {
-    if (briefing.priorityCategory === "imminent_commitment") {
-      return "You have a few upcoming payments to keep in mind. Would you like me to explain what to prioritize?";
-    }
-    if (briefing.priorityCategory === "affordable_debt") {
-      return "You have some money to pay back. Would you like me to explain a safe way to repay it?";
-    }
+    if (briefing.priorityCategory === "imminent_commitment") return "fewDues";
+    if (briefing.priorityCategory === "affordable_debt") return "payBack";
     if (briefing.priorityCategory === "low_income_protection") {
       // This category also covers a weak week or falling earnings; say "no safety money" only when that is the reason.
       if (briefing.nextBestAction.startsWith("Start safety money")) {
-        const goal = briefing.safetyGoalPaise;
-        return goal && goal > 0
-          ? `Your bills are fine, but you have no safety money for slow days yet. A good first goal is ${formatINR(goal)}, one week of your usual spending. Would you like me to explain how to build it?`
-          : "Your bills are fine, but you have no safety money for slow days yet. Would you like me to explain how to build some?";
+        return briefing.safetyGoalPaise && briefing.safetyGoalPaise > 0 ? "noSafetyGoal" : "noSafety";
       }
-      return "Your bills are fine, but a slower week could make money tight. Would you like me to explain how to keep a small reserve?";
+      return "slowWeek";
     }
-    return "Your money needs a little care this week. Would you like me to explain?";
+    return "care";
   }
+  return "stable";
+}
 
-  return "Your finances look stable this week. What would you like to understand?";
+/**
+ * Produces a short, non-shaming spoken greeting for VoiceScreen from the current AdvisorBriefing,
+ * in the person's speaking language (English for languages without a written greeting yet).
+ */
+export function buildVoiceAdvisorGreeting(briefing: AdvisorBriefing | null, language = "en"): string | null {
+  if (!briefing) return null;
+  const texts = GREETINGS[language.split(/[-_]/)[0]] ?? GREETINGS.en;
+  const key = greetingKey(briefing);
+  return key === "noSafetyGoal" ? texts.noSafetyGoal(formatINR(briefing.safetyGoalPaise ?? 0)) : texts[key];
 }

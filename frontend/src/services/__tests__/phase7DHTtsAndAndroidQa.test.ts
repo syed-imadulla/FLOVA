@@ -28,8 +28,9 @@ test("7D: Bhashini route mapping gives every language its own family voice, and 
   }
 
   const body = bhashiniTtsBody("Namaskara", "kn", D, voiceGender(undefined));
-  assert.deepEqual(body.pipelineTasks[0].config, { language: { sourceLanguage: "kn" }, serviceId: D, gender: "female", samplingRate: 22050 });
-  assert.equal(voiceGender("male"), "male");
+  assert.deepEqual(body.pipelineTasks[0].config, { language: { sourceLanguage: "kn" }, serviceId: D, gender: "male", samplingRate: 22050 });
+  assert.equal(voiceGender("female"), "female");
+  assert.equal(voiceGender("anything"), "male");
   assert.equal(bhashiniAudio({ pipelineResponse: [{ audio: [{ audioContent: "UklGRg==" }] }] }), "UklGRg==");
   assert.equal(bhashiniAudio({ pipelineResponse: [] }), null);
 
@@ -197,4 +198,50 @@ test("7D + 7H: Language continuity preserves Marathi, Gujarati, Punjabi, and Hin
     s = res.state;
     assert.equal(resolveSpeechLocale(s.preferred_language), locale);
   }
+});
+
+test("tts: answers ask for the paid voice, prompts (the default) for the free one", async () => {
+  const tiers: Array<string | undefined> = [];
+  const c = createTtsController({
+    invokeServerVoice: async (_t, _l, tier) => {
+      tiers.push(tier);
+      return { audioBase64: "AAAA", mimeType: "audio/wav" };
+    },
+    playAudioDataUrl: async () => {},
+    isAndroidNative: () => false,
+  });
+  await c.speak("Cash or bank?", "en");
+  await c.speak("You can spend ₹300 today.", "en", "answer");
+  assert.deepEqual(tiers, ["prompt", "answer"]);
+});
+
+test("tts: English text is spoken by an English voice even when Hindi or Kannada is chosen", async () => {
+  const { spokenLanguage } = await import("../tts");
+  const server = await import("../../../../backend/supabase/functions/speak-tts/ttsConfig");
+  for (const f of [spokenLanguage, server.spokenLanguage]) {
+    assert.equal(f("Your bills are fine, but you have no safety money for slow days yet.", "hi"), "en");
+    assert.equal(f("Your bills are fine.", "kn"), "en");
+    assert.equal(f("आपके बिल ठीक हैं।", "hi"), "hi");
+    assert.equal(f("Aaj aapne 200 kharch kiye, 300 bacha hai", "hi"), "hinglish");
+    assert.equal(f("₹500", "kn"), "kn");
+    assert.equal(f("Hello there", "en"), "en");
+  }
+});
+
+test("tts: FLOVA is spoken as one word in each language, never spelt out", async () => {
+  const { speakableBrand } = await import("../tts");
+  const server = await import("../../../../backend/supabase/functions/speak-tts/ttsConfig");
+  for (const f of [speakableBrand, server.speakableBrand]) {
+    assert.equal(f("FLOVA counts ₹119 with you.", "en"), "Flova counts ₹119 with you.");
+    assert.equal(f("FLOVA के हिसाब से ₹119 है।", "hi"), "फ्लोवा के हिसाब से ₹119 है।");
+    assert.equal(f("FLOVA's view", "kn"), "ಫ್ಲೋವಾ's view");
+    assert.equal(f("FLOVAX", "en"), "FLOVAX");
+  }
+});
+
+test("tts: the server voice and the phone voice both get the one-word name", async () => {
+  const sent: string[] = [];
+  const c = createTtsController({ invokeServerVoice: async (t) => { sent.push(t); return null; }, androidSpeak: async (t) => { sent.push(t); }, isAndroidNative: () => true, playAudioDataUrl: async () => {} });
+  await c.speak("FLOVA के हिसाब से", "hi");
+  assert.deepEqual(sent, ["फ्लोवा के हिसाब से", "फ्लोवा के हिसाब से"]);
 });

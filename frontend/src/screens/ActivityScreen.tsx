@@ -5,7 +5,7 @@ import { ActivityRow } from "../app/ActivityRow";
 import { paiseToInput } from "../app/moneyText";
 import { TransactionForm, type TxSubmit } from "../app/TransactionForm";
 import { useActivity } from "../app/useActivity";
-import { UndoableDeletes } from "../app/undoDelete";
+import { UNDO_WINDOW_MS, UndoableDeletes } from "../app/undoDelete";
 import { haptic } from "../native/haptics";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { todayLocalISO } from "../data/dates";
@@ -15,7 +15,7 @@ import { formatINR } from "../lib/money";
 import type { ActivityItem } from "../types/contracts";
 import { L } from "../ui/labels";
 import { Button, Card, EmptyState, Notice, Screen, Sheet, Skeleton, cx, relativeDayLabel } from "../ui/kit";
-import { IconActivity, IconTrash, IconWallet } from "../ui/icons";
+import { IconActivity, IconRefresh, IconTrash, IconWallet } from "../ui/icons";
 
 type Filter = "all" | "income" | "expense";
 const ACTIVITY_PAGE = 200;
@@ -259,24 +259,38 @@ export function ActivityScreen() {
 
       {undoItem ? (
         <div
+          key={undoItem.id}
           role="status"
           aria-live="polite"
-          className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[452px] bottom-[calc(96px+var(--sab))] md:bottom-6 animate-sheetUp"
+          className="fixed inset-x-0 mx-auto z-40 w-[calc(100%-24px)] max-w-[456px] bottom-[calc(124px+var(--sab))] md:bottom-6 animate-fadeUp"
         >
-          <div className="flex items-center gap-3 rounded-[18px] bg-ink text-white pl-4 pr-2 py-2 shadow-pill">
-            <p className="flex-1 min-w-0 truncate text-[14.5px]">
-              Deleted <b className="tabular-nums">{formatINR(undoItem.amountPaise ?? 0)}</b>
-              {undoItem.title ? <span className="text-white/70"> · {undoItem.title}</span> : null}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                if (deletesRef.current!.undo(undoItem.id)) haptic("success");
-              }}
-              className="min-h-[44px] px-4 rounded-xl text-[15px] font-bold text-haldi-300 hover:bg-white/10"
-            >
-              Undo
-            </button>
+          <div className="relative overflow-hidden rounded-[22px] border border-line bg-white shadow-pill">
+            <div className="flex items-center gap-3 py-3 pl-3 pr-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-terra-50 text-terra-600">
+                <IconTrash size={20} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-[16px] font-semibold leading-tight text-ink">Entry deleted</p>
+                <p className="mt-0.5 truncate text-[13.5px] text-ink-muted">
+                  <span className="tabular-nums font-semibold text-ink-soft">{formatINR(undoItem.amountPaise ?? 0)}</span>
+                  {undoItem.title ? <> · {undoItem.title}</> : null}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (deletesRef.current!.undo(undoItem.id)) haptic("success");
+                }}
+                className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[14px] bg-brand-50 px-4 text-[15px] font-bold text-brand-700 transition-colors hover:bg-brand-100 active:bg-brand-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+              >
+                <IconRefresh size={17} />
+                Undo
+              </button>
+            </div>
+            {/* Time left to undo: drains over the undo window. */}
+            <div className="absolute inset-x-0 bottom-0 h-[3px] bg-brand-50">
+              <div className="h-full origin-left bg-brand-500 animate-undoDrain" style={{ animationDuration: `${UNDO_WINDOW_MS}ms` }} />
+            </div>
           </div>
         </div>
       ) : null}
