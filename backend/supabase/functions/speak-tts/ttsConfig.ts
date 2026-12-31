@@ -61,10 +61,11 @@ export function allowedModel(raw: unknown): string | null {
 }
 
 /** Voice used for every language unless BHASHINI_TTS_GENDER says otherwise. */
-export const DEFAULT_VOICE_GENDER: VoiceGender = "female";
+// Male, to sound like the Sarvam voices (all male) that speak the answers.
+export const DEFAULT_VOICE_GENDER: VoiceGender = "male";
 
 export function voiceGender(raw: string | undefined | null): VoiceGender {
-  return raw?.trim().toLowerCase() === "male" ? "male" : DEFAULT_VOICE_GENDER;
+  return raw?.trim().toLowerCase() === "female" ? "female" : DEFAULT_VOICE_GENDER;
 }
 
 /**

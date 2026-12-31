@@ -28,8 +28,9 @@ test("7D: Bhashini route mapping gives every language its own family voice, and 
   }
 
   const body = bhashiniTtsBody("Namaskara", "kn", D, voiceGender(undefined));
-  assert.deepEqual(body.pipelineTasks[0].config, { language: { sourceLanguage: "kn" }, serviceId: D, gender: "female", samplingRate: 22050 });
-  assert.equal(voiceGender("male"), "male");
+  assert.deepEqual(body.pipelineTasks[0].config, { language: { sourceLanguage: "kn" }, serviceId: D, gender: "male", samplingRate: 22050 });
+  assert.equal(voiceGender("female"), "female");
+  assert.equal(voiceGender("anything"), "male");
   assert.equal(bhashiniAudio({ pipelineResponse: [{ audio: [{ audioContent: "UklGRg==" }] }] }), "UklGRg==");
   assert.equal(bhashiniAudio({ pipelineResponse: [] }), null);
 
