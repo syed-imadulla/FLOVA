@@ -117,3 +117,25 @@ it("an answer FLOVA did not understand gets 'sorry' and the question again, in t
   assert.match(localRetryPrefix("ml"), /ക്ഷമിക്കണം/);
   assert.match(localAmountQuestion("kn"), /ರೂಪಾಯಿ/);
 });
+
+it("Hindi fraction amounts: डेढ़, ढाई, साढ़े, सवा, पौने", async () => {
+  const { wordsToDigits } = await import("../../voice/spokenNumbers");
+  assert.equal(wordsToDigits("आज डेढ़ हज़ार खर्च किए"), "आज 1500 खर्च किए");
+  assert.equal(wordsToDigits("ढाई सौ"), "250");
+  assert.equal(wordsToDigits("साढ़े तीन सौ"), "350");
+  assert.equal(wordsToDigits("सवा दो सौ"), "225");
+  assert.equal(wordsToDigits("पौने दो सौ"), "175");
+  assert.equal(wordsToDigits("dedh lakh"), "150000");
+  assert.equal(wordsToDigits("साढ़े 3 बजे"), "साढ़े 3 बजे");
+});
+
+it("'मैंने आज 1000 रुपए खर्च किए' asks what it was for before home or work; a real purpose does not", async () => {
+  const { needsCategory, nextBatchAsk } = await import("../../voice/batchFollowUp");
+  const c = (description: string) => ({ type: "expense", category: "other", description, amountPaise: 100000 }) as any;
+  assert.equal(needsCategory(c("मैंने आज 1000 रुपए खर्च किए")), true);
+  assert.equal(needsCategory(c("रुपए खर्च किए")), true);
+  assert.equal(needsCategory(c("ಇವತ್ತು 1000 ರೂಪಾಯಿ ಖರ್ಚು ಮಾಡಿದೆ")), true);
+  assert.equal(needsCategory(c("चाय")), false);
+  assert.equal(needsCategory(c("ಊಟ")), false);
+  assert.equal(nextBatchAsk([c("रुपए खर्च किए")])?.field, "category");
+});

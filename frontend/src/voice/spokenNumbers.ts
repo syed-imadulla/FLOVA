@@ -125,7 +125,7 @@ export function wordsToDigits(text: string): string {
     out.push(tok);
     i++;
   }
-  return out.join("");
+  return withFractionWords(out.join(""));
 }
 
 const ORDINALS: Record<string, number> = {
@@ -189,4 +189,30 @@ export function normalizeDateWords(text: string): string {
 export function looksLikeDate(text: string): boolean {
   const t = normalizeDateWords(text);
   return /\b\d{1,2}(?:st|nd|rd|th)\b|\bon the \d|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(today|tomorrow|next week|next month|end of month|this month|in \d+ (days|weeks|months))\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(t);
+}
+
+// "डेढ़ सौ" = 150, "ढाई हज़ार" = 2,500, "साढ़े तीन सौ" = 350, "सवा दो सौ" = 225, "पौने दो सौ" = 175.
+// By here the number words are digits ("साढ़े 300"); the fraction word works on the hundred, thousand,
+// lakh or crore the number counts in.
+const FRACTION_RE = /(डेढ़|डेढ|dedh|derh|ढाई|dhai|dhaai|dhaayi|साढ़े|साढे|sadhe|saadhe|saade|सवा|sawa|sava|पौने|paune|pone)\s+(\d+)(?![\d.])/giu;
+
+function countingUnit(n: number): number {
+  for (const u of [10_000_000, 100_000, 1000, 100]) if (n >= u && n % u === 0) return u;
+  return 0;
+}
+
+function withFractionWords(text: string): string {
+  return text.replace(FRACTION_RE, (whole, word: string, digits: string) => {
+    const n = Number(digits);
+    const unit = countingUnit(n);
+    if (!unit) return whole;
+    const w = word.toLowerCase();
+    let value: number;
+    if (/डेढ|dedh|derh/u.test(w)) value = n === unit ? unit * 1.5 : NaN;
+    else if (/ढाई|dhai|dhaa/u.test(w)) value = n === unit ? unit * 2.5 : NaN;
+    else if (/साढ|sadhe|saadhe|saade/u.test(w)) value = n === unit ? NaN : n + unit / 2;
+    else if (/सवा|sawa|sava/u.test(w)) value = n + unit / 4;
+    else value = n === unit ? NaN : n - unit / 4;
+    return Number.isFinite(value) && value > 0 ? String(value) : whole;
+  });
 }

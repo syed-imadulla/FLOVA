@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Spoken replies were silent on some phones:** the phone's audio player stopped every reply at 0 seconds while FLOVA thought it had spoken. Replies now play through Web Audio (like the listening sound), and fall back to the phone's own voice if that ever fails.
+- "मैंने आज 1000 रुपए खर्च किए" (nothing about what it was for) asks "किस चीज़ पर खर्च किया?" again before home or work; words like "रुपए खर्च किए" no longer count as a purpose, in any language.
+- Hindi amounts with डेढ़, ढाई, साढ़े, सवा and पौने ("डेढ़ हज़ार" = 1,500, "साढ़े तीन सौ" = 350) are read right.
 - An answer that reuses words from FLOVA's question ("यह काम के लिए था" to "घर के लिए या काम के लिए?") was taken for FLOVA's own voice and ignored.
 - When FLOVA does not understand an answer, it now always says sorry and asks the same question again in your language, for every question (cash or bank, home or work, who paid, the amount, and the rest), instead of going quiet or asking in English.
 - Sarvam replies are limited to 15 per 10 minutes and 40 a day per person; after that answers use Bhashini instead of the phone's voice.
