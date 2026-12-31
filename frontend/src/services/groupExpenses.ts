@@ -6,7 +6,7 @@
 // =====================================================================
 
 import { supabase, unwrap } from "../lib/supabase";
-import { assertPaise } from "../lib/money";
+import { assertPaise, formatINR } from "../lib/money";
 import {
   computeGroupExpenseAccounting,
   type ComputedSplitShare,
@@ -24,6 +24,7 @@ import type {
   Paise,
   Person,
   SettlementDirection,
+  SettlementPaymentMode,
 } from "../types/contracts";
 
 function generateId(): string {
@@ -292,6 +293,7 @@ export async function recordGroupSettlement(
     amountPaise: Paise;
     settledAt?: ISOTimestamp;
     notes?: string | null;
+    paymentMode?: SettlementPaymentMode | null;
   }
 ): Promise<GroupSettlement> {
   if (split.direction !== "they_owe" && split.direction !== "you_owe") {
@@ -317,6 +319,7 @@ export async function recordGroupSettlement(
       direction: input.direction,
       amount_paise: input.amountPaise,
       notes: input.notes?.trim() || null,
+      ...(input.paymentMode ? { payment_mode: input.paymentMode } : {}),
       ...(input.settledAt ? { settled_at: input.settledAt } : {}),
     })
     .select()
@@ -386,4 +389,51 @@ export function computeGroupBalances(
       netBalanceWithYouPaise,
     };
   });
+}
+
+/**
+ * Settles one person's open group shares in a single step (Udhaar → "Paid back" / "Got it back").
+ * The amount is applied oldest share first; every row is written in one insert, so either all of
+ * them are saved or none is. Each settlement gets its own id, so a retry cannot pay twice.
+ */
+export function allocateGroupSettlement(
+  splits: GroupExpenseSplit[],
+  amountPaise: Paise
+): Array<{ split: GroupExpenseSplit; amountPaise: Paise }> {
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) throw new Error("Amount must be greater than ₹0.");
+  const open = splits
+    .filter((sp) => (sp.direction === "you_owe" || sp.direction === "they_owe") && sp.remaining_amount_paise > 0)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+  const directions = new Set(open.map((sp) => sp.direction));
+  if (directions.size > 1) throw new Error("Shares you owe and shares owed to you are settled separately.");
+  const total = open.reduce((acc, sp) => acc + sp.remaining_amount_paise, 0);
+  if (amountPaise > total) throw new Error(`That is more than the ${formatINR(total)} left on these shares.`);
+  const out: Array<{ split: GroupExpenseSplit; amountPaise: Paise }> = [];
+  let left = amountPaise;
+  for (const sp of open) {
+    if (left <= 0) break;
+    const take = Math.min(left, sp.remaining_amount_paise);
+    out.push({ split: sp, amountPaise: take });
+    left -= take;
+  }
+  return out;
+}
+
+export async function settleGroupShares(
+  splits: GroupExpenseSplit[],
+  input: { amountPaise: Paise; paymentMode: SettlementPaymentMode | null; settledAt?: ISOTimestamp; notes?: string | null }
+): Promise<GroupSettlement[]> {
+  const parts = allocateGroupSettlement(splits, input.amountPaise);
+  if (parts.length === 0) throw new Error("Nothing left to settle.");
+  const rows = parts.map(({ split, amountPaise }) => ({
+    id: generateId(),
+    group_expense_split_id: split.id,
+    direction: split.direction === "you_owe" ? "repayment_out" : "repayment_in",
+    amount_paise: amountPaise,
+    payment_mode: input.paymentMode ?? null,
+    notes: input.notes?.trim() || null,
+    ...(input.settledAt ? { settled_at: input.settledAt } : {}),
+  }));
+  const res = await supabase.from("group_settlements").insert(rows).select();
+  return (unwrap(res, "Settle group shares") as any[]).map(normalizeSettlement);
 }

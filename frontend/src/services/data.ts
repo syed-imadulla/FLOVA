@@ -493,6 +493,7 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
           amountPaise: assertPaise(gs.amount_paise),
           settledAt: gs.settled_at,
           createdAt: gs.created_at,
+          paymentMode: gs.payment_mode ?? null,
         }))
       : [];
 

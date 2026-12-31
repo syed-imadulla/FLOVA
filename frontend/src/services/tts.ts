@@ -1,6 +1,6 @@
 // =====================================================================
 // FLOVA 2.0 | Phase 7D: Multilingual TTS Service & Fallback Hierarchy
-// Hierarchy: Sarvam Bulbul (Edge) -> Android Native TTS -> Browser Speech -> Text-only
+// Hierarchy: server voice (speak-tts Edge: Sarvam Bulbul, else Bhashini) -> Android Native TTS -> Browser Speech -> Text-only
 // Zero API keys in frontend. Prevents overlapping playback and silent language swaps.
 // =====================================================================
 
@@ -8,7 +8,7 @@ import { Capacitor } from "@capacitor/core";
 import { supabase } from "../lib/supabase";
 import { resolveSpeechLocale } from "../ai/sessionContext";
 
-export type TtsProvider = "sarvam_bulbul" | "android_native" | "browser_speech" | "text_only";
+export type TtsProvider = "server_voice" | "android_native" | "browser_speech" | "text_only";
 
 export interface TtsSpeakResult {
   played: boolean;
@@ -19,7 +19,7 @@ export interface TtsSpeakResult {
 }
 
 export interface TtsDeps {
-  invokeSarvam?: (text: string, language: string) => Promise<{ audioBase64: string; mimeType?: string } | null>;
+  invokeServerVoice?: (text: string, language: string) => Promise<{ audioBase64: string; mimeType?: string } | null>;
   playAudioDataUrl?: (dataUrl: string, signal: AbortSignal) => Promise<void>;
   androidSpeak?: (text: string, locale: string) => Promise<void>;
   androidStop?: () => Promise<void>;
@@ -55,12 +55,34 @@ function defaultIsAndroidNative(): boolean {
   }
 }
 
-async function defaultInvokeSarvam(text: string, language: string) {
+// When the voice server says no for a reason that will not fix itself in seconds (key refused,
+// FLOVA's own per-person limit), stop asking for a while: each reply then starts at once in the
+// phone's voice instead of waiting on a call that will fail again.
+export const SERVER_VOICE_PAUSE_MS = 10 * 60_000;
+let serverVoicePausedUntil = 0;
+
+/** True when the speak-tts answer means "do not retry soon". */
+export function isLastingTtsFailure(status: number | undefined, body: unknown): boolean {
+  const b = (body ?? {}) as { retryable?: unknown; code?: unknown };
+  if (status === 429 || b.code === "RATE_LIMITED") return true;
+  return b.retryable === false;
+}
+
+async function defaultInvokeServerVoice(text: string, language: string) {
+  if (Date.now() < serverVoicePausedUntil) return null;
   const { data, error } = await supabase.functions.invoke("speak-tts", {
     body: { text, language },
     timeout: 15_000, // a late voice is worse than the phone's own: fall back
   });
-  if (error || !data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === "function") {
+      const body = await ctx.json().catch(() => null);
+      if (isLastingTtsFailure(ctx.status, body)) serverVoicePausedUntil = Date.now() + SERVER_VOICE_PAUSE_MS;
+    }
+    return null;
+  }
+  if (!data || typeof data.audioBase64 !== "string" || !data.audioBase64) {
     return null;
   }
   return { audioBase64: data.audioBase64, mimeType: data.mimeType || "audio/wav" };
@@ -164,7 +186,7 @@ export function createTtsController(deps: TtsDeps = {}) {
   let seq = 0;
   let activeAbort: AbortController | null = null;
 
-  const invokeSarvam = deps.invokeSarvam ?? defaultInvokeSarvam;
+  const invokeServerVoice = deps.invokeServerVoice ?? defaultInvokeServerVoice;
   const playAudioDataUrl = deps.playAudioDataUrl ?? defaultPlayAudioDataUrl;
   const androidSpeak = deps.androidSpeak ?? defaultAndroidSpeak;
   const androidStop = deps.androidStop ?? defaultAndroidStop;
@@ -207,20 +229,20 @@ export function createTtsController(deps: TtsDeps = {}) {
       typeof navigator !== "undefined" ? navigator.language : undefined
     );
 
-    // 1. Primary: Sarvam Bulbul (server-side)
+    // 1. Primary: server voice for the language (Sarvam Bulbul, Bhashini as its backup)
     try {
-      const sarvam = await invokeSarvam(clean, language);
+      const voice = await invokeServerVoice(clean, language);
       if (mySeq !== seq || controller.signal.aborted) {
-        return { played: false, provider: "sarvam_bulbul", locale, interrupted: true };
+        return { played: false, provider: "server_voice", locale, interrupted: true };
       }
-      if (sarvam?.audioBase64) {
-        const mime = sarvam.mimeType || "audio/wav";
-        await playAudioDataUrl(`data:${mime};base64,${sarvam.audioBase64}`, controller.signal);
-        return { played: true, provider: "sarvam_bulbul", locale };
+      if (voice?.audioBase64) {
+        const mime = voice.mimeType || "audio/wav";
+        await playAudioDataUrl(`data:${mime};base64,${voice.audioBase64}`, controller.signal);
+        return { played: true, provider: "server_voice", locale };
       }
     } catch (err) {
       if (mySeq !== seq || controller.signal.aborted || (err instanceof Error && err.message === "INTERRUPTED")) {
-        return { played: false, provider: "sarvam_bulbul", locale, interrupted: true };
+        return { played: false, provider: "server_voice", locale, interrupted: true };
       }
     }
 

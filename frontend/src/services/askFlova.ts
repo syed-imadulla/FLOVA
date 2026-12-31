@@ -72,8 +72,22 @@ const SCRIPT_LANGS: Array<[RegExp, string]> = [
  * whatever the chip says (people speak the language they think in). Otherwise the chosen chip is
  * used, and "auto" means English.
  */
+// Plain English in Latin letters ("How much can I spend today?"). Hinglish is Latin too, so a
+// sentence with Hindi words ("kitna", "hai", "mera") is not counted as English.
+const ENGLISH_WORDS = /\b(the|is|are|was|what|how|much|many|my|me|i|can|do|does|did|will|when|which|who|have|has|today|tomorrow|yesterday|left|spend|spent|owe|money|bill|bills|loan|wish|with|and|for|on|to|from|in|of|he|she|they|it|will|would|paid|pay|gave|give|got|bought|put|return|back|split|equally|rupees|cash|lunch|dinner|travel|week|month)\b/gi;
+const HINGLISH_WORDS = /\b(hai|hain|kya|kitna|kitne|kitni|mera|meri|mere|mujhe|aaj|kal|paise|rupaye|kharch|kar|karu|karna|sakta|sakti|bacha|bache|nahi|nahin|aur|ko|ka|ki|ke|se|wala|udhaar|udhar|diya|liya)\b/gi;
+
+export function looksEnglish(question: string): boolean {
+  if (/[^\u0000-\u024F\s\d₹.,!?'"()%&:;\-/]/.test(question)) return false; // any Indian-script letter
+  const en = (question.match(ENGLISH_WORDS) ?? []).length;
+  const hi = (question.match(HINGLISH_WORDS) ?? []).length;
+  return en >= 3 && en > hi * 2;
+}
+
 export function resolveAnswerLanguage(chosen: string, question: string, replyLanguage?: string | null): string {
   if (replyLanguage) return replyLanguage;
+  // Asked in plain English: answer in English, whatever language is chosen for speaking.
+  if (looksEnglish(question)) return "en";
   for (const [re, code] of SCRIPT_LANGS) {
     if (!re.test(question)) continue;
     // Devanagari is shared by Hindi and Marathi: keep the user's choice between them.

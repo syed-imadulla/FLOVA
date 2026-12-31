@@ -1,7 +1,7 @@
 // Udhaar & loans — one place for money between you and people: what you have to give, what you will get,
 // and confirmation-gated lending, borrowing and repayments. The two sides are never netted, and nothing
 // here moves money on its own.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { LoanPrefill } from "../voice/loanSetup";
 import { buildDebtPlannerModel } from "../app/debtPlannerModel";
@@ -20,12 +20,14 @@ import {
   recordGiftTransaction,
   type MoneyOverview,
 } from "../services/peerDebts";
-import { listGroupSplits } from "../services/groupExpenses";
+import { listGroupExpenses, listGroupSplits, settleGroupShares } from "../services/groupExpenses";
+import { groupSharesByPerson, type PersonGroupShare } from "../owed/groupShares";
+import { PaymentModeChoice } from "../app/PaymentModeChoice";
 import { listLoans } from "../services/loans";
 import { listCommitments } from "../services/data";
 import { LoansSection } from "../components/LoansSection";
 import { owedTotals } from "../owed/owedTotals";
-import type { Commitment, DebtSettlement, GroupExpenseSplit, LoanWithKisht, PeerDebt, PeerDebtDirection, Person } from "../types/contracts";
+import type { Commitment, DebtSettlement, GroupExpense, GroupExpenseSplit, LoanWithKisht, PeerDebt, PeerDebtDirection, Person, SettlementPaymentMode } from "../types/contracts";
 import { Button, Card, Field, MoneyInput, Notice, Screen, SectionTitle, Segmented, SelectInput, Skeleton, TextInput, cx, formatDay } from "../ui/kit";
 import { IconArrowDown, IconArrowUp, IconCheckCircle, IconMic, IconPlus, IconUser } from "../ui/icons";
 
@@ -53,6 +55,7 @@ export function MoneyScreen() {
   const [debts, setDebts] = useState<PeerDebt[]>([]);
   const [, setSettlements] = useState<DebtSettlement[]>([]);
   const [groupSplits, setGroupSplits] = useState<GroupExpenseSplit[]>([]);
+  const [groupExpenses, setGroupExpenses] = useState<GroupExpense[]>([]);
   const [loans, setLoans] = useState<LoanWithKisht[]>([]);
   const [emiBills, setEmiBills] = useState<Commitment[]>([]);
   // After the first load the loans section stays mounted during refreshes, so an open sheet
@@ -91,6 +94,17 @@ export function MoneyScreen() {
 
   // Repayment / Settlement state
   const [settlingDebt, setSettlingDebt] = useState<(PeerDebt & { personName: string }) | null>(null);
+  const [settleMode, setSettleMode] = useState<SettlementPaymentMode | null>(null);
+  // Group shares with one person, settled together ("Paid back" / "Got it back" on Udhaar).
+  const [settlingShare, setSettlingShare] = useState<PersonGroupShare | null>(null);
+  const [shareAmountInput, setShareAmountInput] = useState("");
+  const [shareDateInput, setShareDateInput] = useState(todayLocalISO());
+  const [shareMode, setShareMode] = useState<SettlementPaymentMode | null>(null);
+  const [shareErr, setShareErr] = useState<string | null>(null);
+  const [savingShare, setSavingShare] = useState(false);
+  // The repayment card opens above the list: bring it into view instead of making people scroll up.
+  const settleCardRef = useRef<HTMLDivElement | null>(null);
+  const shareCardRef = useRef<HTMLDivElement | null>(null);
   const [settleAmountInput, setSettleAmountInput] = useState("");
   const [settleDateInput, setSettleDateInput] = useState(todayLocalISO());
   const [settleNoteInput, setSettleNoteInput] = useState("");
@@ -101,11 +115,12 @@ export function MoneyScreen() {
     setLoading(true);
     setError(null);
     try {
-      const [p, d, s, gs, ln, bills] = await Promise.all([
+      const [p, d, s, gs, ge, ln, bills] = await Promise.all([
         listPeople(),
         listPeerDebts(),
         listDebtSettlements(),
         listGroupSplits().catch(() => [] as GroupExpenseSplit[]),
+        listGroupExpenses().catch(() => [] as GroupExpense[]),
         listLoans().catch(() => [] as LoanWithKisht[]),
         listCommitments("upcoming").catch(() => [] as Commitment[]),
       ]);
@@ -113,6 +128,7 @@ export function MoneyScreen() {
       setDebts(d);
       setSettlements(s);
       setGroupSplits(gs);
+      setGroupExpenses(ge);
       setLoans(ln);
       setEmiBills(bills.filter((b) => b.kind === "debt" && !b.loan_id));
       setLoansLoaded(true);
@@ -145,6 +161,7 @@ export function MoneyScreen() {
         const pName = people.find((p) => p.id === target.person_id)?.name ?? "Person";
         setSettlingDebt({ ...target, personName: pName });
         setSettleAmountInput((target.remaining_amount_paise / 100).toString());
+        setSettleMode(null);
         setSettleErr(null);
         setTab(target.direction === "they_owe" ? "receive" : "repay");
         setSearchParams({}, { replace: true });
@@ -294,6 +311,10 @@ export function MoneyScreen() {
       setSettleErr(`Amount cannot exceed remaining ${formatINR(settlingDebt.remaining_amount_paise)}.`);
       return;
     }
+    if (!settleMode) {
+      setSettleErr("Choose cash, UPI or bank.");
+      return;
+    }
     setSavingSettle(true);
     try {
       await recordDebtSettlement(settlingDebt, {
@@ -301,6 +322,7 @@ export function MoneyScreen() {
         amountPaise: paise,
         settledAt: `${settleDateInput}T12:00:00Z`,
         notes: settleNoteInput || null,
+        paymentMode: settleMode,
       });
       setSettlingDebt(null);
       bump();
@@ -308,6 +330,60 @@ export function MoneyScreen() {
       setSettleErr(err instanceof Error ? err.message : "Could not record repayment.");
     } finally {
       setSavingSettle(false);
+    }
+  }
+
+  const groupShares = useMemo(
+    () => groupSharesByPerson(groupSplits, groupExpenses, people),
+    [groupSplits, groupExpenses, people]
+  );
+  const tabShares = groupShares.filter((g) => (tab === "receive" ? g.direction === "they_owe" : g.direction === "you_owe"));
+
+  useEffect(() => {
+    if (settlingDebt) settleCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [settlingDebt]);
+  useEffect(() => {
+    if (settlingShare) shareCardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [settlingShare]);
+
+  function openShareSettle(g: PersonGroupShare) {
+    setSettlingDebt(null);
+    setSettlingShare(g);
+    setShareAmountInput((g.remainingPaise / 100).toString());
+    setShareDateInput(todayLocalISO());
+    setShareMode(null);
+    setShareErr(null);
+  }
+
+  async function handleConfirmShareSettlement() {
+    if (!settlingShare) return;
+    setShareErr(null);
+    const paise = parseRupees(shareAmountInput);
+    if (!paise || paise <= 0) {
+      setShareErr("Enter an amount greater than ₹0.");
+      return;
+    }
+    if (paise > settlingShare.remainingPaise) {
+      setShareErr(`Amount cannot be more than ${formatINR(settlingShare.remainingPaise)}.`);
+      return;
+    }
+    if (!shareMode) {
+      setShareErr("Choose cash, UPI or bank.");
+      return;
+    }
+    setSavingShare(true);
+    try {
+      await settleGroupShares(settlingShare.splits, {
+        amountPaise: paise,
+        paymentMode: shareMode,
+        settledAt: `${shareDateInput}T12:00:00Z`,
+      });
+      setSettlingShare(null);
+      bump();
+    } catch (err) {
+      setShareErr(err instanceof Error ? err.message : "Could not save. Please try again.");
+    } finally {
+      setSavingShare(false);
     }
   }
 
@@ -518,6 +594,7 @@ export function MoneyScreen() {
 
       {/* Repayment / Settlement Card */}
       {settlingDebt ? (
+        <div ref={settleCardRef}>
         <Card className="p-4 space-y-3 border-brand-200">
           <SectionTitle>
             {settlingDebt.direction === "they_owe"
@@ -537,14 +614,62 @@ export function MoneyScreen() {
               {(id) => <TextInput id={id} type="date" value={settleDateInput} onChange={(e) => setSettleDateInput(e.target.value)} />}
             </Field>
             <Field label="Note (optional)">
-              {(id) => <TextInput id={id} value={settleNoteInput} onChange={(e) => setSettleNoteInput(e.target.value)} placeholder="e.g. Cash / UPI" />}
+              {(id) => <TextInput id={id} value={settleNoteInput} onChange={(e) => setSettleNoteInput(e.target.value)} placeholder="Optional" />}
             </Field>
           </div>
+          <PaymentModeChoice
+            label={settlingDebt.direction === "they_owe" ? "How did you get it?" : "How did you pay?"}
+            value={settleMode}
+            onChange={(m) => {
+              setSettleMode(m);
+              setSettleErr(null);
+            }}
+            invalid={settleErr === "Choose cash, UPI or bank."}
+          />
           <div className="grid grid-cols-2 gap-2 pt-1">
             <Button variant="secondary" onClick={() => setSettlingDebt(null)}>Cancel</Button>
             <Button loading={savingSettle} onClick={handleConfirmSettlement}>Yes, save</Button>
           </div>
         </Card>
+        </div>
+      ) : null}
+
+      {/* Group shares with one person, settled together */}
+      {settlingShare ? (
+        <div ref={shareCardRef}>
+          <Card className="p-4 space-y-3 border-brand-200">
+            <SectionTitle>
+              {settlingShare.direction === "they_owe"
+                ? `Got back from ${settlingShare.personName}`
+                : `Paid back to ${settlingShare.personName}`}
+            </SectionTitle>
+            <p className="text-xs text-ink-soft">
+              Group share{settlingShare.splits.length > 1 ? `s (${settlingShare.splits.length})` : ""} left:{" "}
+              <strong className="text-ink">{formatINR(settlingShare.remainingPaise)}</strong>
+              {settlingShare.splits.length > 1 ? " · all settled together, oldest first" : ""}
+            </p>
+            {shareErr ? <Notice tone="danger">{shareErr}</Notice> : null}
+            <Field label="How much?">
+              {(id) => <MoneyInput id={id} value={shareAmountInput} onChange={setShareAmountInput} large />}
+            </Field>
+            <Field label="Date">
+              {(id) => <TextInput id={id} type="date" value={shareDateInput} onChange={(e) => setShareDateInput(e.target.value)} />}
+            </Field>
+            <PaymentModeChoice
+              label={settlingShare.direction === "they_owe" ? "How did you get it?" : "How did you pay?"}
+              value={shareMode}
+              onChange={(m) => {
+                setShareMode(m);
+                setShareErr(null);
+              }}
+              invalid={shareErr === "Choose cash, UPI or bank."}
+            />
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button variant="secondary" onClick={() => setSettlingShare(null)}>Cancel</Button>
+              <Button loading={savingShare} onClick={handleConfirmShareSettlement}>Yes, save</Button>
+            </div>
+          </Card>
+        </div>
       ) : null}
 
       <div className="flex items-baseline gap-2 px-1">
@@ -610,8 +735,10 @@ export function MoneyScreen() {
                   <button
                     type="button"
                     onClick={() => {
+                      setSettlingShare(null);
                       setSettlingDebt(d);
                       setSettleAmountInput((d.remaining_amount_paise / 100).toString());
+                      setSettleMode(null);
                       setSettleErr(null);
                     }}
                     className="mt-3 w-full min-h-[46px] rounded-[14px] bg-[#F6EFE2] text-[15px] font-semibold text-ink flex items-center justify-center gap-1.5 active:scale-[0.99]"
@@ -626,22 +753,39 @@ export function MoneyScreen() {
         </div>
       )}
 
-      {!loading && (tab === "receive" ? overview.groupToReceivePaise : overview.groupToRepayPaise) > 0 ? (
-        <Link
-          to="/groups"
-          className="bg-white border-[1.5px] border-line rounded-[22px] p-3.5 flex items-center gap-3"
-        >
-          <span className="w-11 h-11 shrink-0 rounded-full bg-haldi-50 text-haldi-800 flex items-center justify-center">
-            <IconUser size={22} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-[16px] font-semibold text-ink">Group share</div>
-            <div className="text-[13px] text-ink-muted">Settle it in Groups</div>
+      {!loading && tabShares.length > 0 ? (
+        <div className="space-y-2.5">
+          <div className="flex items-baseline justify-between px-1">
+            <h2 className="font-display text-[18px] font-bold text-ink">Group shares</h2>
+            <Link to="/groups" className="text-[13px] font-semibold text-brand-700">See groups →</Link>
           </div>
-          <span className={cx("font-display tabular-nums text-[22px] font-extrabold shrink-0", tab === "receive" ? "text-brand-800" : "text-terra-700")}>
-            {formatINR(tab === "receive" ? overview.groupToReceivePaise : overview.groupToRepayPaise)}
-          </span>
-        </Link>
+          {tabShares.map((g) => (
+            <div key={`${g.direction}-${g.personId}`} className="bg-white border-[1.5px] border-line rounded-[22px] p-4">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 shrink-0 rounded-full bg-haldi-50 text-haldi-800 flex items-center justify-center">
+                  <IconUser size={22} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[16px] font-semibold text-ink truncate">{g.personName}</div>
+                  <div className="text-[13px] text-ink-muted">
+                    {g.splits.length} group {g.splits.length === 1 ? "share" : "shares"}
+                  </div>
+                </div>
+                <span className={cx("font-display tabular-nums text-[22px] font-extrabold shrink-0", tab === "receive" ? "text-brand-800" : "text-terra-700")}>
+                  {formatINR(g.remainingPaise)}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => openShareSettle(g)}
+                className="mt-3 w-full min-h-[46px] rounded-[14px] bg-[#F6EFE2] text-[15px] font-semibold text-ink flex items-center justify-center gap-1.5 active:scale-[0.99]"
+              >
+                <IconCheckCircle size={18} className={tab === "receive" ? "text-brand-700" : "text-terra-600"} />
+                {tab === "receive" ? "Got it back" : "I paid back"}
+              </button>
+            </div>
+          ))}
+        </div>
       ) : null}
 
       {tab === "repay" && loansLoaded ? (

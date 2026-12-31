@@ -1,12 +1,13 @@
 // FLOVA's own listening sounds, drawn with Web Audio (no sound files). They replace the speech
 // service's stock beeps, which FLOVA mutes while listening (see native/systemSounds.ts).
-//   start: a soft wooden tap followed by a warm bell, rising (G4 → G5)
-//   end:   one gentle note gliding down (E5 → B4)
-// Quiet on purpose: they confirm, they do not announce.
+//   start: "breath in": a soft airy swell with a low hum rising under it (220 → 330 Hz)
+//   end:   "breath out": a shorter, darker swell with the hum falling (330 → 220 Hz)
+// No clicks or bright notes: every part fades in, and the air is low-passed so nothing is sharp.
 import { IS_NATIVE_APP } from "../native/platform";
 
 type Ctx = AudioContext;
 let ctx: Ctx | null = null;
+let noise: AudioBuffer | null = null;
 
 function audio(): Ctx | null {
   if (typeof window === "undefined") return null;
@@ -18,18 +19,47 @@ function audio(): Ctx | null {
   return ctx;
 }
 
-function tone(c: Ctx, at: number, freq: number, opts: { type?: OscillatorType; gain: number; attack: number; decay: number; glideTo?: number }) {
-  const osc = c.createOscillator();
+function noiseBuffer(c: Ctx): AudioBuffer {
+  if (noise && noise.sampleRate === c.sampleRate) return noise;
+  const len = Math.floor(c.sampleRate * 1);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  noise = buf;
+  return buf;
+}
+
+/** Smooth fade in over `attack`, then a gentle exponential fade out. */
+function envelope(g: GainNode, at: number, peak: number, attack: number, decay: number) {
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(peak, at + attack);
+  g.gain.setTargetAtTime(0, at + attack, decay);
+}
+
+function air(c: Ctx, at: number, opts: { cutoff: number; peak: number; attack: number; decay: number }) {
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(c);
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = opts.cutoff;
+  lp.Q.value = 0.5;
   const g = c.createGain();
-  osc.type = opts.type ?? "sine";
-  osc.frequency.setValueAtTime(freq, at);
-  if (opts.glideTo) osc.frequency.exponentialRampToValueAtTime(opts.glideTo, at + opts.attack + opts.decay * 0.6);
-  g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(opts.gain, at + opts.attack);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + opts.attack + opts.decay);
+  envelope(g, at, opts.peak, opts.attack, opts.decay);
+  src.connect(lp).connect(g).connect(c.destination);
+  src.start(at);
+  src.stop(at + opts.attack + opts.decay * 6);
+}
+
+function hum(c: Ctx, at: number, opts: { from: number; to: number; glide: number; peak: number; attack: number; decay: number }) {
+  const osc = c.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(opts.from, at);
+  osc.frequency.exponentialRampToValueAtTime(opts.to, at + opts.glide);
+  const g = c.createGain();
+  envelope(g, at, opts.peak, opts.attack, opts.decay);
   osc.connect(g).connect(c.destination);
   osc.start(at);
-  osc.stop(at + opts.attack + opts.decay + 0.05);
+  osc.stop(at + opts.attack + opts.decay * 6);
 }
 
 export type Earcon = "start" | "end";
@@ -42,12 +72,11 @@ export function playEarcon(kind: Earcon): void {
     if (!c) return;
     const t = c.currentTime + 0.01;
     if (kind === "start") {
-      tone(c, t, 392, { type: "triangle", gain: 0.09, attack: 0.004, decay: 0.06 }); // wooden tap
-      tone(c, t + 0.07, 784, { gain: 0.11, attack: 0.006, decay: 0.32 }); // warm bell
-      tone(c, t + 0.07, 1176, { gain: 0.03, attack: 0.006, decay: 0.2 }); // its soft overtone
+      air(c, t, { cutoff: 600, peak: 0.9, attack: 0.12, decay: 0.12 });
+      hum(c, t, { from: 220, to: 330, glide: 0.2, peak: 0.22, attack: 0.1, decay: 0.16 });
     } else {
-      tone(c, t, 659, { gain: 0.09, attack: 0.008, decay: 0.26, glideTo: 494 });
-      tone(c, t, 1318, { gain: 0.02, attack: 0.008, decay: 0.14, glideTo: 988 });
+      air(c, t, { cutoff: 380, peak: 0.85, attack: 0.04, decay: 0.14 });
+      hum(c, t, { from: 330, to: 220, glide: 0.2, peak: 0.2, attack: 0.04, decay: 0.15 });
     }
   } catch {
     // Sound is a nicety; never break listening for it.

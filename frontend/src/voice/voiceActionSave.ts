@@ -7,6 +7,10 @@ import { addWishContribution, createWishGoal } from "../services/wish";
 import type { PeerDebt, Person } from "../types/contracts";
 import { createLoan } from "../services/loans";
 import { loanKishtPaise, type VoiceAction } from "./voiceActions";
+import { createExpenseGroup, listExpenseGroups, listGroupExpenses, listGroupMembers, listGroupSplits, recordGroupExpense, settleGroupShares } from "../services/groupExpenses";
+import { splitEqual } from "../engine/groupSplitEngine";
+import { todayLocalISO } from "../data/dates";
+import { groupSharesByPerson } from "../owed/groupShares";
 
 /** Same person when the name matches, or one name is the first word of the other ("Ravi" / "Ravi Kumar"). */
 export function findPerson(people: Person[], name: string): Person | null {
@@ -53,11 +57,49 @@ export async function saveVoiceAction(a: VoiceAction, cache: { people: Person[] 
       if (!person) throw new Error(`No udhaar with ${a.person} yet.`);
       const debt = findOpenDebt(await listPeerDebts(), person.id, a.direction);
       if (!debt) {
+        // No plain udhaar: the money may be for group shares with this person (lunch, travel split).
+        const [splits, expenses] = await Promise.all([listGroupSplits(), listGroupExpenses()]);
+        const want = a.direction === "repayment_in" ? "they_owe" : "you_owe";
+        const share = groupSharesByPerson(splits, expenses, cache.people).find((g) => g.personId === person.id && g.direction === want);
+        if (share) {
+          const amount = Math.min(a.amountPaise, share.remainingPaise);
+          await settleGroupShares(share.splits, { amountPaise: amount, paymentMode: a.method ?? null, notes: a.heard.slice(0, 120) });
+          return amount < share.remainingPaise ? `Group shares with ${person.name} updated` : `Group shares with ${person.name} settled`;
+        }
         throw new Error(a.direction === "repayment_in" ? `${person.name} does not owe you anything.` : `You do not owe ${person.name} anything.`);
       }
       const amount = Math.min(a.amountPaise, debt.remaining_amount_paise);
       await recordDebtSettlement(debt, { id: a.id, direction: a.direction, amountPaise: amount, notes: a.heard.slice(0, 120), paymentMode: a.method ?? null });
       return amount < a.amountPaise ? `Settled the full ${person.name} udhaar` : `Udhaar with ${person.name} updated`;
+    }
+    case "split": {
+      if (!a.amountPaise || a.people.length === 0 || !a.payer) throw new Error("A split needs the amount, who shared it and who paid.");
+      const members: Person[] = [];
+      for (const name of a.people) members.push(await personFor(name, cache));
+      const ids = [...new Set(members.map((m) => m.id))];
+      // Reuse a group with exactly these people; else start one named after them.
+      const [groups, allMembers] = await Promise.all([listExpenseGroups(), listGroupMembers()]);
+      const want = [...ids].sort().join(",");
+      const group =
+        groups.find((g) => allMembers.filter((m) => m.group_id === g.id && !m.is_self && m.person_id).map((m) => m.person_id!).sort().join(",") === want) ??
+        (await createExpenseGroup({ name: members.map((m) => m.name).join(", ").slice(0, 80), memberPersonIds: ids }));
+      const payer = a.payer === "me" ? null : members.find((m) => m.name.toLowerCase() === a.payer!.toLowerCase()) ?? (await personFor(a.payer, cache));
+      const shares = splitEqual(a.amountPaise, [{ isSelf: true, personId: null }, ...ids.map((id) => ({ isSelf: false, personId: id }))]);
+      const category = /travel|trip|cab|taxi|auto|bus|train|petrol|fuel/i.test(a.title) ? "transport" : /movie|party|tickets?/i.test(a.title) ? "other" : "food";
+      await recordGroupExpense({
+        groupId: group.id,
+        description: a.title,
+        totalAmountPaise: a.amountPaise,
+        paidBySelf: a.payer === "me",
+        paidByPersonId: payer ? payer.id : null,
+        expenseDate: todayLocalISO(),
+        splitType: "equal",
+        shares,
+        category,
+        note: a.heard.slice(0, 200),
+        idempotencyKey: a.id,
+      });
+      return a.payer === "me" ? `Split saved: ${members.map((m) => m.name).join(", ")} owe you their share` : `Split saved: you owe ${payer!.name} your share`;
     }
     case "saving": {
       if (!a.amountPaise) throw new Error("Saving needs an amount.");

@@ -218,10 +218,10 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
     const d = s.data as SafeToSpendToolData;
     facts.push(
       money(A, "save.cash_in_hand", "Your confirmed money in cash and bank", d.confirmedCashPaise),
-      money(A, "save.use_today", "Money you can use today without touching bills", d.dailyAllowancePaise),
+      money(A, "save.use_today", "Safe money for today (safe to spend): money you can use today without touching bills", d.dailyAllowancePaise),
       money(A, "save.use_week", "Money you can use this week without touching bills", d.safeToSpendThisWeekPaise),
       money(A, "save.use_total", "Money free to use after bills and safety money", d.safeToSpendPaise),
-      money(A, "save.safety_money", "Safety money kept aside for sudden needs", d.safetyCushionPaise),
+      money(A, "save.safety_money", "Emergency cushion kept aside for sudden needs (not the same as safe money for today)", d.safetyCushionPaise),
       money(A, "save.bills_before_pay", "Bills due before your next expected pay", d.upcomingCommitmentsUntilIncomePaise),
       date(A, "save.next_pay_date", "Date of your next expected pay", d.nextExpectedIncomeDate)
     );
@@ -230,6 +230,48 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       facts.push(
         money(A, "save.slow_days_kept", "Kept aside today for slow days coming up", slow.slowDaysPaise),
         text(A, "save.slow_days_why", "Which coming days are usually slow for you", slow.slowDayReasons.join(", ") || "some days ahead")
+      );
+    }
+    // Today's limit and going over it: the extra is shared over the coming days (engine/safeToSpend.ts).
+    const sts = ctx.snapshot?.safeToSpend;
+    const today = sts?.today;
+    const days = sts?.planningHorizonDays ?? null;
+    if (today) {
+      facts.push(
+        money(A, "save.today_limit", "Today's spending limit, set at the start of the day", today.limitPaise),
+        money(A, "save.today_spent", "Spent today from that limit (bill payments not counted)", today.spentPaise),
+        money(A, "save.today_left", "Still left of today's limit", today.leftPaise)
+      );
+      if (today.overPaise === 0) {
+        facts.push(text(A, "save.today_status", "Today so far", "Within today's limit, not over it. Correct the person kindly if they think they went over."));
+      }
+      if (today.overPaise > 0) {
+        facts.push(
+          money(A, "save.today_over", "Spent past today's limit", today.overPaise),
+          money(A, "save.tomorrow_less", "About how much lower tomorrow's limit will be because of going over today", today.tomorrowLessPaise)
+        );
+      }
+    }
+    facts.push(
+      text(
+        A,
+        "save.over_limit_rule",
+        "How FLOVA plans the coming days when you spend more than today's limit (explain in your own words, never say \"the rule\")",
+        "YES, going over today makes the coming days' limits lower. NO, it does not touch or cut money you expect to get (income). " +
+          "Nothing is charged and nothing is blocked. The extra comes out of the coming days: it is shared over the days until your next expected money" +
+          (days ? ` (${days} days now)` : "") +
+          ", so each of those days gets a little less. Every morning FLOVA works out a fresh limit from the money you really have. " +
+          "If you keep to those smaller limits, the extra is made up by the time your next money comes. " +
+          "Spending less than the limit does the opposite: the coming days get a little more. " +
+          "Tomorrow's limit is not fixed at today's number: it is worked out fresh each morning from the money you have, the bills ahead and the days until your next money."
+      )
+    );
+    if (days) {
+      facts.push(num(A, "save.days_to_next_money", "Days the spending is planned over (until your next expected money)", "days", days));
+      // A worked example with the person's own numbers, for "what if I go over?" questions.
+      facts.push(
+        money(A, "save.example_over", "Only an example, not real spending: if you went over today by this much", 10000),
+        money(A, "save.example_less_per_day", "Only in that example: each coming day's limit would be about this much lower (always say it is an example)", Math.ceil(10000 / days / 100) * 100)
       );
     }
   } else {
@@ -379,6 +421,27 @@ export function debtPeopleAgent(ctx: AgentContext): AgentReport {
         money(A, `debt.owed${n}.amount`, `Still to get back from ${name} (not yours until received)`, paise, true)
       );
     });
+
+  // Loans with kisht, one by one, so "When is my next kisht?" is about a loan, never a bill.
+  if (ctx.stability) {
+    const loans = (ctx.stability.loans ?? []).filter((l) => l.status === "active");
+    if (loans.length === 0) {
+      facts.push(text(A, "debt.loans.none", "Loans with kisht", "No loan with kisht is recorded. Bills are separate from loans."));
+    }
+    loans.slice(0, MAX_LIST).forEach((l, i) => {
+      const n = i + 1;
+      const open = l.kisht.filter((k) => k.status === "upcoming").sort((x, y) => x.dueDate.localeCompare(y.dueDate));
+      const next = open[0];
+      const name = l.title || l.lender_name;
+      facts.push(
+        text(A, `debt.loan${n}.name`, `Loan number ${n}`, `${name} (from ${l.lender_name})`),
+        num(A, `debt.loan${n}.kisht_left`, `Kisht still to pay on ${name}`, "count", open.length),
+        money(A, `debt.loan${n}.left`, `Total still to pay on ${name}`, open.reduce((t, k) => t + k.amountPaise, 0)),
+        next ? money(A, `debt.loan${n}.next_amount`, `Next kisht amount on ${name}`, next.amountPaise) : null,
+        next ? date(A, `debt.loan${n}.next_date`, `Next kisht date on ${name}`, next.dueDate) : null
+      );
+    });
+  }
 
   const repeated = ctx.snapshot?.moneyFlow?.debtPressure.repeatedBorrowingCount;
   if (repeated && repeated > 1) facts.push(num(A, "debt.repeat_borrow", "Times you borrowed recently", "count", repeated));
