@@ -1,17 +1,17 @@
 # Graph Report - FLOVA  (2026-12-31)
 
 ## Corpus Check
-- 714 files · ~637,342 words
+- 714 files · ~637,448 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 66 file(s) not represented in the graph (top: .xml 36, (none) 7, .woff2 6)
 
 ## Summary
-- 5457 nodes · 14219 edges · 311 communities (264 shown, 47 thin omitted)
+- 5457 nodes · 14223 edges · 311 communities (264 shown, 47 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 580 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `626c648e`
+- Built from commit: `03dc32c8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -335,8 +335,8 @@
 ## Communities (311 total, 47 thin omitted)
 
 ### Community 0 - "HomeScreen.tsx"
-Cohesion: 0.07
-Nodes (60): 4. Coding Conventions, 4. Coding Conventions, ActivityRow(), INFLOW_LABELS, PAYMENT_LABELS, RowShell(), categoryLabel(), dueBadge() (+52 more)
+Cohesion: 0.08
+Nodes (56): 4. Coding Conventions, 4. Coding Conventions, ActivityRow(), INFLOW_LABELS, PAYMENT_LABELS, RowShell(), categoryLabel(), dueBadge() (+48 more)
 
 ### Community 1 - "voiceActions.ts"
 Cohesion: 0.09
@@ -496,15 +496,15 @@ Nodes (55): RFC-4180, applyColumnMapping(), CsvColumnMapping, CsvParseResult, de
 
 ### Community 60 - "MoneyScreen.tsx"
 Cohesion: 0.07
-Nodes (91): MODES, PaymentModeChoice(), splitEqual(), splitPercentage(), assertPaise(), unwrap(), groupSharesByPerson(), GroupsScreen() (+83 more)
+Nodes (90): MODES, PaymentModeChoice(), splitEqual(), splitPercentage(), assertPaise(), unwrap(), groupSharesByPerson(), GroupsScreen() (+82 more)
 
 ### Community 61 - "test_stt_service.py"
 Cohesion: 0.07
 Nodes (14): create_synthetic_wav(), _stt_key(), test_cors_allowed_origin_get(), test_cors_allowed_production_origin(), test_cors_missing_origin_header(), test_cors_preflight_options_allowed(), test_cors_preflight_options_disallowed_method(), test_cors_preflight_options_rejected_origin() (+6 more)
 
 ### Community 62 - "todayLocalISO"
-Cohesion: 0.07
-Nodes (98): paiseToInput(), TransactionForm(), rateField(), CONFIDENCE_LABEL, MoneyAllocationCard(), todayLocalISO(), hasAskedBillReminderPrompt(), markAskedBillReminderPrompt() (+90 more)
+Cohesion: 0.06
+Nodes (104): paiseToInput(), TransactionForm(), rateField(), CONFIDENCE_LABEL, MoneyAllocationCard(), todayLocalISO(), hasAskedBillReminderPrompt(), markAskedBillReminderPrompt() (+96 more)
 
 ### Community 63 - "3. Comprehensive Domain-by-Domain Audit"
 Cohesion: 0.06
@@ -528,7 +528,7 @@ Nodes (21): update-types, update-types, update-types, patterns, ai-engine-minor-
 
 ### Community 68 - "ProfileScreen.tsx"
 Cohesion: 0.11
-Nodes (40): Bridge, haptic(), hapticForElement(), HapticKind, hapticsEnabled(), installTapHaptics(), setHapticsEnabled(), clampCheckinTime() (+32 more)
+Nodes (39): Bridge, haptic(), hapticForElement(), HapticKind, hapticsEnabled(), installTapHaptics(), setHapticsEnabled(), clampCheckinTime() (+31 more)
 
 ### Community 69 - "prompt.ts"
 Cohesion: 0.12
@@ -715,7 +715,7 @@ Cohesion: 0.18
 Nodes (13): allProfiles, allVariabilities, anonFuncs, as(), asError(), authBlockedFuncs, db, expectError() (+5 more)
 
 ### Community 121 - "data.ts"
-Cohesion: 0.05
+Cohesion: 0.04
 Nodes (93): Hard rules (stop and report instead of working around them), Frontend data hooks (`frontend/src/data/`), Service functions (`frontend/src/services/`), FINANCIAL_TERMS, FinancialTermDefinition, FinancialTermKey, formatFinancialAmount(), useActivity() (+85 more)
 
 ### Community 122 - "FLOVA 2.0 — Agile Product Backlog"
@@ -1391,23 +1391,23 @@ Cohesion: 0.20
 Nodes (9): 1. File Size & Client-Side Image Optimization, 1. Root Cause Analysis of Previous Failure, 2. Edge Function Model Management (`extract-receipt`), 2. Locked Implementation Decisions, 3. Receipt & Line Item Extraction Invariants, 4. UPI Screenshot Extraction Invariants, 5. Multi-Step User Experience (`CatchScreen.tsx`), Objective (+1 more)
 
 ## Knowledge Gaps
-- **11 isolated node(s):** `RFC-4122`, `RFC-4122`, `RFC-4122`, `udaan-engine`, `RFC-4122` (+6 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2305 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 isolated node(s):** `RFC-4122`, `udaan-engine`, `PGDATABASE`, `PGHOST`, `PGPASSWORD` (+6 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2303 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **47 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `data.ts` to `HomeScreen.tsx`, `auth.ts`, `frontend/package.json`, `FlovaAppShowcase.tsx`, `phase22jVoiceCheckin.test.ts`, `AppLayout.tsx`, `useSpeechToText.ts`, `FlovaPulseLandingPage.tsx`, `sprint6gRegressionQA.test.ts`, `useAudioRecorder.ts`, `Icons.tsx`, `LoansSection.tsx`, `OnboardingScreen.tsx`, `MoneyScreen.tsx`, `todayLocalISO`, `ProfileScreen.tsx`, `FlovaLandingPage.tsx`, `App.tsx`, `batchFollowUp.ts`, `AddScreen.tsx`, `engine/index.ts`, `platform.ts`, `OneRupeeCoin`, `useWish.ts`, `nativeShell.test.ts`, `LegalScreen.tsx`, `auth.ts`, `todayLocalISO`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Paise` (e.g. with `Architectural Rules` and `Architectural Rules`) actually correct?**
   _`Paise` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-4122`, `RFC-4122`, `RFC-4122` to the rest of the system?**
+- **What connects `RFC-4122`, `udaan-engine`, `PGDATABASE` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `HomeScreen.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07120500782472614 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07726075504828797 - nodes in this community are weakly interconnected._
 - **Why does `toPaise()` connect `todayLocalISO` to `HomeScreen.tsx`, `voiceActions.ts`, `VoiceScreen.tsx`, `reminderPlan.ts`, `Paise`, `voice.ts`, `sessionContext.ts`, `5. Tasks (in this order)`, `mockSupabase.ts`, `financialTools.ts`, `safeToSpend.ts`, `sprint6gRegressionQA.test.ts`, `extractTransaction.ts`, `addTransaction`, `LoansSection.tsx`, `csvTransactionClassifier.ts`, `MoneyScreen.tsx`, `voiceOnboarding.ts`, `todayLocalISO`, `smartCaptureReceiptUpi.test.ts`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)`, `batchFollowUp.ts`, `weekPattern.ts`, `engine/index.ts`, `agents.ts`, `VoiceCheckinScreen.tsx`, `useWish.ts`, `1. Locked Architecture Decisions`, `1. Requirements & Acceptance Criteria Verification`, `RunwayInput`, `data.ts`, `phaseE3VoiceCommands.test.ts`, `listActivityTimeline`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `VoiceScreen()` (e.g. with `readLang()` and `readKeepListening()`) actually correct?**
   _`VoiceScreen()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `voiceActions.ts` be split into smaller, more focused modules?**

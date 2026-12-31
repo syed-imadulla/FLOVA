@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - FLOVA's name is spoken as one word ("Flova", फ्लोवा, ಫ್ಲೋವಾ…), not spelt out letter by letter.
-- The "Deleted · Undo" bar in Activity slid in from the middle and ran off the screen over the mic; it is now centred above the bottom bar.
+- The undo message after deleting an entry is now a white FLOVA card (what was deleted, a green Undo button and a thin bar showing the time left), centred above the bottom bar instead of a black strip that ran off the screen.
 - **Spoken replies were silent on some phones:** the phone's audio player stopped every reply at 0 seconds while FLOVA thought it had spoken. Replies now play through Web Audio (like the listening sound), and fall back to the phone's own voice if that ever fails.
 - "मैंने आज 1000 रुपए खर्च किए" (nothing about what it was for) asks "किस चीज़ पर खर्च किया?" again before home or work; words like "रुपए खर्च किए" no longer count as a purpose, in any language.
 - Number words that the phone's Hindi speech recognition runs together ("आजहजार", "हजाररुपए", "पांचसौ") are split and read, instead of losing the amount.
