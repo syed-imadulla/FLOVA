@@ -5,7 +5,7 @@
 // =====================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "./ttsConfig.ts";
+import { allowedModel, bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "./ttsConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -103,12 +103,15 @@ Deno.serve(async (req: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const gender = voiceGender(Deno.env.get("BHASHINI_TTS_GENDER"));
+    // A request may name one listed Bhashini model and a voice (used to compare voices); else the language's route.
+    const askedModel = allowedModel(body?.model);
+    const gender = voiceGender(typeof body?.gender === "string" ? body.gender : Deno.env.get("BHASHINI_TTS_GENDER"));
     const deadline = Date.now() + TOTAL_BUDGET_MS;
 
     // The voice trained for this language first; IIT Madras's voice if that one fails.
     let lastStatus = 0;
-    for (const serviceId of [route.serviceId, route.fallbackServiceId]) {
+    let lastDetail = "";
+    for (const serviceId of askedModel ? [askedModel] : [route.serviceId, route.fallbackServiceId]) {
       const left = deadline - Date.now();
       if (left < 1500) break;
       let res: Response;
@@ -132,7 +135,7 @@ Deno.serve(async (req: Request) => {
       }
       if (!res.ok) {
         lastStatus = res.status;
-        await res.body?.cancel();
+        lastDetail = (await res.text().catch(() => "")).slice(0, 160);
         continue;
       }
       const audioBase64 = bhashiniAudio(await res.json().catch(() => null));
@@ -154,7 +157,7 @@ Deno.serve(async (req: Request) => {
     }
 
     return new Response(
-      JSON.stringify({ error: `Bhashini TTS error (${lastStatus || "timeout"}).`, retryable: true }),
+      JSON.stringify({ error: `Bhashini TTS error (${lastStatus || "timeout"}).`, detail: lastDetail || undefined, retryable: true }),
       { status: lastStatus === 429 ? 429 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {

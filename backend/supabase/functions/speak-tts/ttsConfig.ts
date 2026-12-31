@@ -45,6 +45,21 @@ export const BHASHINI_TTS_ROUTES: Record<string, Omit<BhashiniTtsRoute, "support
   hinglish: { sourceLanguage: "hi", serviceId: INDO_ARYAN, fallbackServiceId: IITM },
 };
 
+/** Every Bhashini TTS model a request may ask for by name (voice comparison and switching). */
+export const BHASHINI_TTS_MODELS = [
+  DRAVIDIAN,
+  INDO_ARYAN,
+  ENGLISH,
+  IITM,
+  "Bhashini/IISC/TTS",
+  "bhashini/bodhan/indic-tts",
+  "bhashini/ai4b/indicf5-tts",
+] as const;
+
+export function allowedModel(raw: unknown): string | null {
+  return typeof raw === "string" && (BHASHINI_TTS_MODELS as readonly string[]).includes(raw) ? raw : null;
+}
+
 /** Voice used for every language unless BHASHINI_TTS_GENDER says otherwise. */
 export const DEFAULT_VOICE_GENDER: VoiceGender = "female";
 
