@@ -1,11 +1,11 @@
 // =====================================================================
-// Supabase Edge Function: speak-tts (Phase 7D)
-// Server-side Sarvam Bulbul TTS gateway. Zero API keys in frontend/APK.
+// Supabase Edge Function: speak-tts
+// Server-side Bhashini text-to-speech. The key lives only in Supabase secrets.
 // Never persists raw text or generated audio.
 // =====================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import { resolveSarvamTtsRoute } from "./ttsConfig.ts";
+import { bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "./ttsConfig.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +14,10 @@ const corsHeaders = {
 };
 
 const MAX_TTS_CHARS = 1000;
-const SARVAM_TIMEOUT_MS = 8000;
+const BHASHINI_COMPUTE_URL = "https://dhruva-api.bhashini.gov.in/services/inference/pipeline";
+// The app waits 15 s in all; leave room for the backup voice and the trip back.
+const ATTEMPT_TIMEOUT_MS = 8000;
+const TOTAL_BUDGET_MS = 12000;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -69,7 +72,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Sarvam is a paid API: each person gets a bounded number of spoken replies. When the limit is
+    // Each person gets a bounded number of spoken replies, so one account cannot use up FLOVA's quota. When the limit is
     // reached the app speaks with the phone's own voice instead (services/tts.ts falls back).
     const { data: rate, error: rateErr } = await supabase.rpc("check_and_consume_rate_limit", { p_function_name: "speak-tts" });
     if (rateErr) {
@@ -85,7 +88,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const route = resolveSarvamTtsRoute(language);
+    const route = resolveTtsRoute(language);
     if (!route.supported) {
       return new Response(JSON.stringify({ error: route.error, code: "UNSUPPORTED_LANGUAGE" }), {
         status: 400,
@@ -93,60 +96,71 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const sarvamKey = Deno.env.get("SARVAM_API_KEY");
-    if (!sarvamKey) {
-      return new Response(JSON.stringify({ error: "Sarvam TTS provider not configured." }), {
+    const inferenceKey = Deno.env.get("BHASHINI_INFERENCE_KEY");
+    if (!inferenceKey) {
+      return new Response(JSON.stringify({ error: "Voice provider not configured.", retryable: false }), {
         status: 503,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const gender = voiceGender(Deno.env.get("BHASHINI_TTS_GENDER"));
+    const deadline = Date.now() + TOTAL_BUDGET_MS;
 
-    const res = await fetch("https://api.sarvam.ai/text-to-speech", {
-      method: "POST",
-      headers: {
-        "api-subscription-key": sarvamKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        inputs: [text],
-        target_language_code: route.targetLanguageCode,
-        model: route.model,
-        speaker: route.speaker,
-      }),
-      signal: AbortSignal.timeout(SARVAM_TIMEOUT_MS),
-    });
-
-    if (!res.ok) {
+    // The voice trained for this language first; IIT Madras's voice if that one fails.
+    let lastStatus = 0;
+    for (const serviceId of [route.serviceId, route.fallbackServiceId]) {
+      const left = deadline - Date.now();
+      if (left < 1500) break;
+      let res: Response;
+      try {
+        res = await fetch(BHASHINI_COMPUTE_URL, {
+          method: "POST",
+          headers: { Authorization: inferenceKey, "Content-Type": "application/json" },
+          body: JSON.stringify(bhashiniTtsBody(text, route.sourceLanguage, serviceId, gender)),
+          signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, left)),
+        });
+      } catch {
+        lastStatus = 504;
+        continue;
+      }
+      if (res.status === 401 || res.status === 403) {
+        // A refused key will not start working on the next reply: tell the app to stop asking for a while.
+        return new Response(JSON.stringify({ error: `Bhashini refused the key (${res.status}).`, retryable: false }), {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (!res.ok) {
+        lastStatus = res.status;
+        await res.body?.cancel();
+        continue;
+      }
+      const audioBase64 = bhashiniAudio(await res.json().catch(() => null));
+      if (!audioBase64) {
+        lastStatus = 502;
+        continue;
+      }
       return new Response(
-        JSON.stringify({ error: `Sarvam TTS error (${res.status}).`, retryable: res.status === 429 || res.status >= 500 }),
-        { status: res.status === 429 ? 429 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({
+          audioBase64,
+          mimeType: "audio/wav",
+          provider: "bhashini",
+          service_id: serviceId,
+          language: route.sourceLanguage,
+          gender,
+        }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    const data = await res.json();
-    const audioBase64 = Array.isArray(data?.audios) ? data.audios[0] : null;
-    if (!audioBase64 || typeof audioBase64 !== "string") {
-      return new Response(JSON.stringify({ error: "Sarvam TTS returned empty audio." }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     return new Response(
-      JSON.stringify({
-        audioBase64,
-        mimeType: "audio/wav",
-        provider: "sarvam_bulbul",
-        model: route.model,
-        target_language_code: route.targetLanguageCode,
-        speaker: route.speaker,
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ error: `Bhashini TTS error (${lastStatus || "timeout"}).`, retryable: true }),
+      { status: lastStatus === 429 ? 429 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {
     const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
     return new Response(
-      JSON.stringify({ error: isTimeout ? "Sarvam TTS timed out." : "Internal TTS error." }),
+      JSON.stringify({ error: isTimeout ? "Voice timed out." : "Internal TTS error." }),
       { status: isTimeout ? 504 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

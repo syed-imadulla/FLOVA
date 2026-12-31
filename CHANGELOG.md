@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paying back or getting back money (udhaar or group share) asks **Cash, UPI or bank**. Cash moves your cash; UPI and bank move your bank balance.
 
 ### Changed
+- **Spoken replies now use Bhashini** (Government of India) instead of Sarvam. Each language speaks with a voice trained for it (AI4Bharat Indic-TTS: Dravidian voice for Kannada, Tamil, Telugu, Malayalam; Indo-Aryan voice for Hindi, Marathi, Gujarati, Punjabi; Indian English), with IIT Madras's Bhashini voice as backup and the phone's voice after that.
 - The repayment card scrolls into view when opened, instead of opening above the list.
 - When the voice service refuses for a lasting reason (out of credit, or the per-person limit), FLOVA uses the phone's voice straight away for 10 minutes instead of waiting on each reply.
 

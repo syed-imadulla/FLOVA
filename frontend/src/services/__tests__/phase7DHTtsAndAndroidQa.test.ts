@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveSarvamTtsRoute } from "../../../../backend/supabase/functions/speak-tts/ttsConfig";
+import { bhashiniAudio, bhashiniTtsBody, resolveTtsRoute, voiceGender } from "../../../../backend/supabase/functions/speak-tts/ttsConfig";
 import { createTtsController, isSupportedTtsLanguage } from "../tts";
 import {
   applyLanguageContinuity,
@@ -8,55 +8,56 @@ import {
   resolveSpeechLocale,
 } from "../../ai/sessionContext";
 
-test("7D: Sarvam Bulbul route mapping covers all 10 languages, Hinglish, and rejects Urdu/unknown", () => {
-  const expected: Array<[string, string, string, string]> = [
-    ["kn", "kn-IN", "bulbul:v3", "shubh"],
-    ["hi", "hi-IN", "bulbul:v3", "shubh"],
-    ["te", "te-IN", "bulbul:v3", "shubh"],
-    ["ta", "ta-IN", "bulbul:v3", "shubh"],
-    ["ml", "ml-IN", "bulbul:v3", "shubh"],
-    ["en", "en-IN", "bulbul:v3", "shubh"],
-    ["mr", "mr-IN", "bulbul:v3", "shubh"],
-    ["gu", "gu-IN", "bulbul:v3", "shubh"],
-    ["pa", "pa-IN", "bulbul:v3", "shubh"],
-    ["hinglish", "hi-IN", "bulbul:v4-flash", "shubh_enhi_ads"],
+test("7D: Bhashini route mapping gives every language its own family voice, and rejects Urdu/unknown", () => {
+  const D = "ai4bharat/indic-tts-coqui-dravidian-gpu--t4";
+  const I = "ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4";
+  const expected: Array<[string, string, string]> = [
+    ["kn", "kn", D], ["kn-IN", "kn", D], ["te", "te", D], ["ta", "ta", D], ["ml", "ml", D],
+    ["hi", "hi", I], ["mr", "mr", I], ["gu", "gu", I], ["pa", "pa", I],
+    ["en", "en", "ai4bharat/indic-tts-coqui-misc-gpu--t4"],
+    ["hinglish", "hi", I],
   ];
-
-  for (const [lang, locale, model, speaker] of expected) {
-    const r = resolveSarvamTtsRoute(lang);
+  for (const [lang, code, serviceId] of expected) {
+    const r = resolveTtsRoute(lang);
     assert.equal(r.supported, true, `Expected ${lang} supported`);
     if (r.supported) {
-      assert.equal(r.targetLanguageCode, locale);
-      assert.equal(r.model, model);
-      assert.equal(r.speaker, speaker);
+      assert.equal(r.sourceLanguage, code);
+      assert.equal(r.serviceId, serviceId);
+      assert.equal(r.fallbackServiceId, "Bhashini/IITM/TTS");
     }
   }
 
+  const body = bhashiniTtsBody("Namaskara", "kn", D, voiceGender(undefined));
+  assert.deepEqual(body.pipelineTasks[0].config, { language: { sourceLanguage: "kn" }, serviceId: D, gender: "female", samplingRate: 22050 });
+  assert.equal(voiceGender("male"), "male");
+  assert.equal(bhashiniAudio({ pipelineResponse: [{ audio: [{ audioContent: "UklGRg==" }] }] }), "UklGRg==");
+  assert.equal(bhashiniAudio({ pipelineResponse: [] }), null);
+
   // Urdu explicitly excluded & unsupported languages never silently become English
   for (const bad of ["ur", "ur-IN", "fr", "es"]) {
-    const r = resolveSarvamTtsRoute(bad);
+    const r = resolveTtsRoute(bad);
     assert.equal(r.supported, false);
     assert.equal(isSupportedTtsLanguage(bad), false);
   }
 });
 
-test("7D: Fallback hierarchy Sarvam -> Android Native -> Browser Speech -> Text-only", async () => {
-  // 1. Sarvam succeeds
+test("7D: Fallback hierarchy Bhashini -> Android Native -> Browser Speech -> Text-only", async () => {
+  // 1. Bhashini succeeds
   const c1 = createTtsController({
-    invokeSarvam: async () => ({ audioBase64: "UklGRg==", mimeType: "audio/wav" }),
+    invokeServerVoice: async () => ({ audioBase64: "UklGRg==", mimeType: "audio/wav" }),
     playAudioDataUrl: async () => {},
     isAndroidNative: () => true,
     androidSpeak: async () => {
-      throw new Error("Should not call Android when Sarvam succeeds");
+      throw new Error("Should not call Android when Bhashini succeeds");
     },
   });
   const r1 = await c1.speak("ನಮಸ್ಕಾರ", "kn");
-  assert.deepEqual(r1, { played: true, provider: "sarvam_bulbul", locale: "kn-IN" });
+  assert.deepEqual(r1, { played: true, provider: "bhashini", locale: "kn-IN" });
 
-  // 2. Sarvam fails -> Android native succeeds
+  // 2. Bhashini fails -> Android native succeeds
   const c2 = createTtsController({
-    invokeSarvam: async () => {
-      throw new Error("Sarvam 502");
+    invokeServerVoice: async () => {
+      throw new Error("Bhashini 502");
     },
     isAndroidNative: () => true,
     androidSpeak: async () => {},
@@ -67,9 +68,9 @@ test("7D: Fallback hierarchy Sarvam -> Android Native -> Browser Speech -> Text-
   const r2 = await c2.speak("नमस्ते", "mr");
   assert.deepEqual(r2, { played: true, provider: "android_native", locale: "mr-IN" });
 
-  // 3. Sarvam + Android fail -> Browser speech succeeds
+  // 3. Bhashini + Android fail -> Browser speech succeeds
   const c3 = createTtsController({
-    invokeSarvam: async () => null,
+    invokeServerVoice: async () => null,
     isAndroidNative: () => true,
     androidSpeak: async () => {
       throw new Error("Missing Android voice pack");
@@ -81,7 +82,7 @@ test("7D: Fallback hierarchy Sarvam -> Android Native -> Browser Speech -> Text-
 
   // 4. All providers unavailable -> clean text_only fallback
   const c4 = createTtsController({
-    invokeSarvam: async () => {
+    invokeServerVoice: async () => {
       throw new Error("Network timeout");
     },
     isAndroidNative: () => false,
@@ -101,8 +102,8 @@ test("7D: Unsupported language, interruption, rapid requests, timeout recovery, 
 
   // Unsupported language never falls back to English
   const c = createTtsController({
-    invokeSarvam: async () => {
-      throw new Error("Should not invoke Sarvam for unsupported language");
+    invokeServerVoice: async () => {
+      throw new Error("Should not invoke Bhashini for unsupported language");
     },
     browserStop: () => {
       stopCalls += 1;
@@ -119,7 +120,7 @@ test("7D: Unsupported language, interruption, rapid requests, timeout recovery, 
   // Rapid repeated requests: first utterance aborted, only second finishes
   let firstAborted = false;
   const rapid = createTtsController({
-    invokeSarvam: async (txt) => ({ audioBase64: txt, mimeType: "audio/wav" }),
+    invokeServerVoice: async (txt) => ({ audioBase64: txt, mimeType: "audio/wav" }),
     playAudioDataUrl: (dataUrl, signal) =>
       new Promise((resolve, reject) => {
         if (dataUrl.includes("first")) {
@@ -148,7 +149,7 @@ test("7D: Unsupported language, interruption, rapid requests, timeout recovery, 
 
   // Active playback interruption via stop()
   const playing = createTtsController({
-    invokeSarvam: async () => ({ audioBase64: "first", mimeType: "audio/wav" }),
+    invokeServerVoice: async () => ({ audioBase64: "first", mimeType: "audio/wav" }),
     playAudioDataUrl: (_dataUrl, signal) =>
       new Promise((_resolve, reject) => {
         signal.addEventListener("abort", () => {

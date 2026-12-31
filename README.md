@@ -181,7 +181,7 @@ New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11
        │ • Groq: Whisper large-v3 (speech to text),   │
        │   gpt-oss (understanding and answers),       │
        │   Qwen vision (receipts)                     │
-       │ • Sarvam Bulbul v3: Indian-language voice    │
+       │ • Bhashini Indic TTS: a voice per language   │
        └──────────────────────────────────────────────┘
 ```
 
@@ -195,7 +195,7 @@ New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.11
 | **Authentication** | Supabase Auth, Android Credential Manager | Native Google sign-in and email |
 | **Database** | Supabase PostgreSQL 17 (Mumbai) | Ledger with RLS, triggers and idempotent saves |
 | **Edge compute** | Supabase Edge Functions (Deno) | AI proxy with per-user rate limits |
-| **AI** | Groq (Whisper, gpt-oss, Qwen vision), Sarvam (Bulbul TTS) | Speech, understanding, receipts, voice replies |
+| **AI** | Groq (Whisper, gpt-oss, Qwen vision), Bhashini (AI4Bharat Indic TTS) | Speech, understanding, receipts, voice replies |
 | **Hosting** | Vercel | Website, APK download, Android App Links |
 
 ### Repository Structure
@@ -256,7 +256,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_GOOGLE_WEB_CLIENT_ID=your-google-web-client-id.apps.googleusercontent.com
 ```
 
-Server keys (Groq, Sarvam, service role) are stored only in Supabase secrets, never in the app.
+Server keys (Groq, Bhashini, service role) are stored only in Supabase secrets, never in the app.
 
 **3. Run** (from the project root)
 

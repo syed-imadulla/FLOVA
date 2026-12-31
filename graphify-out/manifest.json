@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798251062.944778,
-    "seen": 1798251943.7909236,
-    "ast_hash": "60031fb1ca472b681c05fc29689d4950",
+    "mtime": 1798722090.7684858,
+    "seen": 1798722134.9869678,
+    "ast_hash": "18ee3ca1cbd67a79d8fea43cd150e417",
     "semantic_hash": ""
   },
   "ai-engine/README.md": {
@@ -3006,9 +3006,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798721522.333382,
-    "seen": 1798721546.7209356,
-    "ast_hash": "61b24bb45b1bc63da5a7c6a0c61dcac3",
+    "mtime": 1798722086.252888,
+    "seen": 1798722134.9869082,
+    "ast_hash": "bd761a91218934bec846f0d3e1348c64",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3300,15 +3300,15 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/index.ts": {
-    "mtime": 1798251062.9454594,
-    "seen": 1798251943.7748303,
-    "ast_hash": "61086540725927b38cb444f884d3a4bb",
+    "mtime": 1798721863.280609,
+    "seen": 1798722134.9711752,
+    "ast_hash": "476a8db8eeb0870af1b4c8a2a1f3c02a",
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {
-    "mtime": 1796480881.9186218,
-    "seen": 1796521987.9163227,
-    "ast_hash": "0bff50e2f655967911d4d1b081a2d114",
+    "mtime": 1798721863.265073,
+    "seen": 1798722134.9711776,
+    "ast_hash": "94c60bf64074e46722037ca2f81391f8",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaTtsPlugin.java": {
@@ -3318,21 +3318,21 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
-    "mtime": 1796480881.9370131,
-    "seen": 1796521987.920053,
-    "ast_hash": "b78e329ff56efef442edb7dcd661b9ed",
+    "mtime": 1798721889.5865715,
+    "seen": 1798722134.9794106,
+    "ast_hash": "c4e34c3856f09f629a467fd26292194b",
     "semantic_hash": ""
   },
   "frontend/src/services/tts.ts": {
-    "mtime": 1798721357.481332,
-    "seen": 1798721546.7158852,
-    "ast_hash": "ca805019f4132147e363ed6e0d0153f7",
+    "mtime": 1798721872.035388,
+    "seen": 1798722134.98181,
+    "ast_hash": "b7e0bd0fb62685cc787a5389d0a75a2b",
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {
-    "mtime": 1796480881.9186218,
-    "seen": 1796521987.9163585,
-    "ast_hash": "766c28e9318e26b22265f2a458b9d0f0",
+    "mtime": 1798721889.5837767,
+    "seen": 1798722134.97124,
+    "ast_hash": "bc4a066dd861a623b937341554fd37d2",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7HVadAndLifecycle.test.ts": {
