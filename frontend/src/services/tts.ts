@@ -39,10 +39,11 @@ const BRAND_SPOKEN: Record<string, string> = {
   hi: "फ्लोवा", mr: "फ्लोवा", kn: "ಫ್ಲೋವಾ", te: "ఫ్లోవా", ta: "ஃப்ளோவா", ml: "ഫ്ലോവ", gu: "ફ્લોવા", pa: "ਫਲੋਵਾ",
 };
 
-/** Writes FLOVA so it is spoken as one word ("Flova", "फ्लोवा"), never as letters. */
+/** Writes FLOVA so it is spoken as one word ("Flowva", "फ्लोवा"), never as letters. */
 export function speakableBrand(text: string, language: string): string {
   const base = language.trim().toLowerCase().split(/[-_]/)[0];
-  const word = BRAND_SPOKEN[base] ?? "Flova";
+  // "Flova" in English is read "Flah-va"; "Flowva" sounds like the name (Flo-va).
+  const word = BRAND_SPOKEN[base] ?? "Flowva";
   return text.replace(/(?<![A-Za-z])FLOVA(?![A-Za-z])/gi, word);
 }
 

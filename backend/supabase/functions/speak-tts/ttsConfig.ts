@@ -111,22 +111,22 @@ export function bhashiniAudio(data: unknown): string | null {
 // ---------------------------------------------------------------------
 export interface SarvamRoute {
   targetLanguageCode: string;
-  model: "bulbul:v4-flash";
+  model: "bulbul:v3" | "bulbul:v4-flash";
   speaker: string;
 }
 
-// Bulbul V4 Flash costs a third less than v3 and answers faster. Its voices belong to one language each
-// (v3 names such as "shubh" are refused), so each language gets a male voice of its own.
+// FLOVA's own voice: Bulbul v3 "Shubh" in every language (the voice people know; V4 Flash speakers sounded
+// flat and were undone on 2027-01-02). Hinglish keeps its V4 Flash voice, as it always had.
 export const SARVAM_TTS_ROUTES: Record<string, SarvamRoute> = {
-  kn: { targetLanguageCode: "kn-IN", model: "bulbul:v4-flash", speaker: "chetan_kn_conversation" },
-  hi: { targetLanguageCode: "hi-IN", model: "bulbul:v4-flash", speaker: "shubh_hi_customer" },
-  te: { targetLanguageCode: "te-IN", model: "bulbul:v4-flash", speaker: "srinath_te_customer" },
-  ta: { targetLanguageCode: "ta-IN", model: "bulbul:v4-flash", speaker: "arun_ta_customer" },
-  ml: { targetLanguageCode: "ml-IN", model: "bulbul:v4-flash", speaker: "sreejith_ml_customer" },
-  en: { targetLanguageCode: "en-IN", model: "bulbul:v4-flash", speaker: "shubh_en_numbers" },
-  mr: { targetLanguageCode: "mr-IN", model: "bulbul:v4-flash", speaker: "nilesh_mr_conversation" },
-  gu: { targetLanguageCode: "gu-IN", model: "bulbul:v4-flash", speaker: "bhavik_gu_conversation" },
-  pa: { targetLanguageCode: "pa-IN", model: "bulbul:v4-flash", speaker: "anand_pa_conversation" },
+  kn: { targetLanguageCode: "kn-IN", model: "bulbul:v3", speaker: "shubh" },
+  hi: { targetLanguageCode: "hi-IN", model: "bulbul:v3", speaker: "shubh" },
+  te: { targetLanguageCode: "te-IN", model: "bulbul:v3", speaker: "shubh" },
+  ta: { targetLanguageCode: "ta-IN", model: "bulbul:v3", speaker: "shubh" },
+  ml: { targetLanguageCode: "ml-IN", model: "bulbul:v3", speaker: "shubh" },
+  en: { targetLanguageCode: "en-IN", model: "bulbul:v3", speaker: "shubh" },
+  mr: { targetLanguageCode: "mr-IN", model: "bulbul:v3", speaker: "shubh" },
+  gu: { targetLanguageCode: "gu-IN", model: "bulbul:v3", speaker: "shubh" },
+  pa: { targetLanguageCode: "pa-IN", model: "bulbul:v3", speaker: "shubh" },
   hinglish: { targetLanguageCode: "hi-IN", model: "bulbul:v4-flash", speaker: "shubh_enhi_ads" },
 };
 

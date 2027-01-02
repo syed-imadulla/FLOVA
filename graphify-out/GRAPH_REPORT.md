@@ -1,7 +1,7 @@
 # Graph Report - FLOVA  (2027-01-02)
 
 ## Corpus Check
-- 684 files · ~616,799 words
+- 684 files · ~616,808 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 66 file(s) not represented in the graph (top: .xml 36, (none) 7, .woff2 6)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bfb600dd`
+- Built from commit: `14dfcf8a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1420,23 +1420,23 @@ Cohesion: 0.20
 Nodes (9): 1. File Size & Client-Side Image Optimization, 1. Root Cause Analysis of Previous Failure, 2. Edge Function Model Management (`extract-receipt`), 2. Locked Implementation Decisions, 3. Receipt & Line Item Extraction Invariants, 4. UPI Screenshot Extraction Invariants, 5. Multi-Step User Experience (`CatchScreen.tsx`), Objective (+1 more)
 
 ## Knowledge Gaps
-- **11 isolated node(s):** `RFC-4122`, `udaan-engine`, `PGDATABASE`, `PGHOST`, `PGPASSWORD` (+6 more)
+- **11 isolated node(s):** `udaan-engine`, `PGDATABASE`, `PGHOST`, `PGPASSWORD`, `PGPORT` (+6 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2268 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `toPaise()` connect `toPaise` to `formatINR`, `voiceActions.ts`, `VoiceScreen`, `weekPattern.ts`, `financialTools.ts`, `voice.ts`, `extractTransaction.ts`, `ref_node_assert`, `5. Tasks (in this order)`, `CLAUDE.md — FLOVA Engineering Guide`, `data.ts`, `smartCaptureReceiptUpi.test.ts`, `peerDebts.ts`, `VoiceScreen.tsx`, `phaseE3VoiceCommands.test.ts`, `safeToSpend.ts`, `AGENTS.md — FLOVA Engineering Guide`, `RunwayInput`, `engine/index.ts`, `mockSupabase.ts`, `CheckinScreen.tsx`, `listActivityTimeline`, `addTransaction`, `LoansSection.tsx`, `csvTransactionClassifier.ts`, `testUtils.ts`, `reminderPlan.ts`, `formatINR`, `voiceOnboarding.ts`, `spendingIntelligence.ts`, `candidateAdapter.ts`, `agents.ts`, `wish.ts`, `wishIntelligence.ts`, `FLOVA data contract (v1 · owner: M1)`, `useWish.ts`, `Architecture`, `1. Locked Architecture Decisions`, `Paise`, `1. Requirements & Acceptance Criteria Verification`, `GroupsScreen.tsx`, `react`, `toPaise`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `IndicConformerEngine` connect `IndicConformerEngine` to `.transcribe`, `test_transcribe_missing_model_returns_503`, `test_stt_service.py`, `main.py`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Paise` (e.g. with `Architectural Rules` and `Architectural Rules`) actually correct?**
   _`Paise` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-4122`, `udaan-engine`, `PGDATABASE` to the rest of the system?**
+- **What connects `udaan-engine`, `PGDATABASE`, `PGHOST` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `formatINR` be split into smaller, more focused modules?**
   _Cohesion score 0.07507914970601538 - nodes in this community are weakly interconnected._
-- **Why does `IndicConformerEngine` connect `IndicConformerEngine` to `.transcribe`, `test_transcribe_missing_model_returns_503`, `test_stt_service.py`, `main.py`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+- **Why does `toPaise()` connect `toPaise` to `formatINR`, `voiceActions.ts`, `VoiceScreen`, `weekPattern.ts`, `financialTools.ts`, `voice.ts`, `extractTransaction.ts`, `ref_node_assert`, `5. Tasks (in this order)`, `CLAUDE.md — FLOVA Engineering Guide`, `data.ts`, `smartCaptureReceiptUpi.test.ts`, `peerDebts.ts`, `VoiceScreen.tsx`, `phaseE3VoiceCommands.test.ts`, `safeToSpend.ts`, `AGENTS.md — FLOVA Engineering Guide`, `RunwayInput`, `engine/index.ts`, `mockSupabase.ts`, `CheckinScreen.tsx`, `listActivityTimeline`, `addTransaction`, `LoansSection.tsx`, `csvTransactionClassifier.ts`, `testUtils.ts`, `reminderPlan.ts`, `formatINR`, `voiceOnboarding.ts`, `spendingIntelligence.ts`, `candidateAdapter.ts`, `agents.ts`, `wish.ts`, `wishIntelligence.ts`, `FLOVA data contract (v1 · owner: M1)`, `useWish.ts`, `Architecture`, `1. Locked Architecture Decisions`, `Paise`, `1. Requirements & Acceptance Criteria Verification`, `GroupsScreen.tsx`, `react`, `toPaise`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `VoiceScreen()` (e.g. with `readKeepListening()` and `readReplyLanguage()`) actually correct?**
   _`VoiceScreen()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `voiceActions.ts` be split into smaller, more focused modules?**

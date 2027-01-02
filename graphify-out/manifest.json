@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798859328.3264642,
-    "seen": 1798859335.2034035,
-    "ast_hash": "3c27f7d6d9e466c6cb72eb2ae808d6ec",
+    "mtime": 1798859787.679773,
+    "seen": 1798859793.9233775,
+    "ast_hash": "4ee5201f3ac823e035205813bb89ace8",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -2922,9 +2922,9 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {
-    "mtime": 1798859217.2621949,
-    "seen": 1798859335.1734586,
-    "ast_hash": "25edfa55eefba996b3fa67fe7ee4a7ba",
+    "mtime": 1798859553.360186,
+    "seen": 1798859793.894144,
+    "ast_hash": "9c9414a9b9d9c059911cffec142e9178",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/java/in/flova/app/FlovaTtsPlugin.java": {
@@ -2934,21 +2934,21 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
-    "mtime": 1798732980.1160042,
-    "seen": 1798857666.1931398,
-    "ast_hash": "b65b1f91acd048604d764bbb2e942f25",
+    "mtime": 1798859418.341242,
+    "seen": 1798859793.908674,
+    "ast_hash": "b9b6f82f6fc2d96aeaa4c707c9ae3de4",
     "semantic_hash": ""
   },
   "frontend/src/services/tts.ts": {
-    "mtime": 1798732980.1162872,
-    "seen": 1798857666.1954923,
-    "ast_hash": "b93c04108ecb714ad5ce338f219a5397",
+    "mtime": 1798859418.3402197,
+    "seen": 1798859793.9135077,
+    "ast_hash": "4dff2b88df6824ab2105c348a23f0666",
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {
-    "mtime": 1798859229.2570355,
-    "seen": 1798859335.1735766,
-    "ast_hash": "5de35ad8669295550255700f2fd1c70f",
+    "mtime": 1798859553.3604786,
+    "seen": 1798859793.8942685,
+    "ast_hash": "e4c542558f733c8b79ec216b88920ab3",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7HVadAndLifecycle.test.ts": {

@@ -15,12 +15,11 @@ Deno.test("speak-tts ttsConfig: explicitly rejects Urdu and unknown languages", 
   }
 });
 
-Deno.test("speak-tts: every Sarvam route is Bulbul V4 Flash with a voice of its own language", async () => {
+Deno.test("speak-tts: FLOVA's voice is Bulbul v3 Shubh in every language (Hinglish: its V4 Flash voice)", async () => {
   const { SARVAM_TTS_ROUTES } = await import("../speak-tts/ttsConfig.ts");
   for (const [lang, r] of Object.entries(SARVAM_TTS_ROUTES)) {
-    assertEquals(r.model, "bulbul:v4-flash", lang);
-    const tag = lang === "hinglish" ? "enhi" : lang;
-    assertEquals(r.speaker.split("_")[1], tag, `${lang} speaker ${r.speaker}`);
+    if (lang === "hinglish") assertEquals([r.model, r.speaker], ["bulbul:v4-flash", "shubh_enhi_ads"]);
+    else assertEquals([r.model, r.speaker], ["bulbul:v3", "shubh"], lang);
   }
 });
 
