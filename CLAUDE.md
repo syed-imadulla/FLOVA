@@ -97,6 +97,7 @@ Frontend tests run on node's test runner with `src/services/__tests__/mockLoader
 ## 6. Git Workflow
 
 - Work on `dev` with conventional commits (`feat:`, `fix:`, `docs:`, `test:`, `perf:`).
+- **No AI co-author lines:** never add `Co-Authored-By: Claude` (or any AI assistant) to a commit or PR. A local `commit-msg` hook also strips them.
 - Release: merge `dev` into `main` with `git merge dev --no-ff` after the full suite passes, then watch CI on both.
 - **Never** force push to `dev` or `main`, and never commit credentials. CI scans every commit for leaked keys (Gitleaks) and current files with `scripts/ci-security-scan.mjs`.
 - `marketing/` stays uncommitted.
