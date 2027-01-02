@@ -82,9 +82,9 @@ const secretSignatures = [
 // Exempt documentation or test verification regexes
 const exemptPaths = [
   "scripts/ci-security-scan.mjs",
-  "docs/PHASE_2_FINAL_QA_REPORT.md",
+  "docs/archive/PHASE_2_FINAL_QA_REPORT.md",
   "docs/DEPLOYMENT.md",
-  "docs/production-readiness-audit.md"
+  "docs/archive/production-readiness-audit.md"
 ];
 
 try {

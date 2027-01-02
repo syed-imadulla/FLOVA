@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "backend/scripts/test-db.mjs": {
-    "mtime": 1798732980.071165,
-    "seen": 1798857666.185843,
-    "ast_hash": "fdf45792a35755a30088ee586a6fbf50",
+    "mtime": 1798857903.8132598,
+    "seen": 1798858165.0325959,
+    "ast_hash": "8d6a140fdb51ecebb8a5a08d6dd70be0",
     "semantic_hash": ""
   },
   "backend/supabase/migrations/20261120000100_init_schema.sql": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795433003.6631064,
-    "seen": 1795433827.7493992,
-    "ast_hash": "b3c22766491dfc707bdfcb804f7085c9",
+    "mtime": 1798858093.8980002,
+    "seen": 1798858165.0642712,
+    "ast_hash": "f61a308ab5203040a8ab4ae920430210",
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {
@@ -1925,36 +1925,6 @@
     "ast_hash": "9edcb1dd59d8f6aed3ff8472c3b71f00",
     "semantic_hash": ""
   },
-  "docs/phase-1-production-delivery-report.md": {
-    "mtime": 1795433341.009991,
-    "seen": 1795433827.7497852,
-    "ast_hash": "5fc5e14ecebbe3b3d6fe346f713b5f62",
-    "semantic_hash": ""
-  },
-  "docs/production-readiness-audit.md": {
-    "mtime": 1795428742.7254574,
-    "seen": 1795431422.9616487,
-    "ast_hash": "3dc99e6342f06ff931b4e3624bea6ce5",
-    "semantic_hash": ""
-  },
-  "docs/production-readiness-fix-log.md": {
-    "mtime": 1795428742.7256944,
-    "seen": 1795431422.9616501,
-    "ast_hash": "1e7309f848f283c0d7f0375c8f6613e9",
-    "semantic_hash": ""
-  },
-  "docs/remote-remediation-plan.md": {
-    "mtime": 1795428742.725836,
-    "seen": 1795431422.9616516,
-    "ast_hash": "587356079999501b00180b517b534707",
-    "semantic_hash": ""
-  },
-  "docs/remote-supabase-verification.md": {
-    "mtime": 1795428742.7259758,
-    "seen": 1795431422.9616528,
-    "ast_hash": "b332a308ecf58463cd4ade4ab3127d58",
-    "semantic_hash": ""
-  },
   "frontend/src/services/__tests__/schemaConformance.test.ts": {
     "mtime": 1796868244.2265675,
     "seen": 1797098641.6336906,
@@ -2031,12 +2001,6 @@
     "mtime": 1796867437.5642776,
     "seen": 1796867534.3323474,
     "ast_hash": "1098876edd1cf3f20604e977e7be9728",
-    "semantic_hash": ""
-  },
-  "docs/android-implementation-report.md": {
-    "mtime": 1795454388.4908323,
-    "seen": 1795851708.3486526,
-    "ast_hash": "93265da860803185202a7c9ac4904120",
     "semantic_hash": ""
   },
   "frontend/android/app/src/main/res/drawable-land-hdpi/splash.png": {
@@ -2754,9 +2718,9 @@
     "semantic_hash": ""
   },
   "scripts/ci-security-scan.mjs": {
-    "mtime": 1795504878.6590443,
-    "seen": 1795851708.3443618,
-    "ast_hash": "89749300a2b06e2f670b2cbac77f1c5e",
+    "mtime": 1798858039.4217575,
+    "seen": 1798858165.0567417,
+    "ast_hash": "ad83f7692417454f08c79c0e2ac6b217",
     "semantic_hash": ""
   },
   "scripts/validate-csp-browser.mjs": {
@@ -2772,129 +2736,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798857659.946438,
-    "seen": 1798857666.2004187,
-    "ast_hash": "b8a6a1f1c363055647a11e677776be35",
+    "mtime": 1798858157.1306489,
+    "seen": 1798858165.064268,
+    "ast_hash": "129313bb626f85f8a471ffadcba80ef6",
     "semantic_hash": ""
   },
   "docs/CI.md": {
     "mtime": 1795504878.6505609,
     "seen": 1795851708.3484645,
     "ast_hash": "7036c905814b9ee9ebe80b41dc40feca",
-    "semantic_hash": ""
-  },
-  "docs/FINAL_PRODUCTION_READINESS.md": {
-    "mtime": 1795507202.4928563,
-    "seen": 1795851708.3484929,
-    "ast_hash": "3817eeca130492e067436048d2f751aa",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_AGILE_BACKLOG.md": {
-    "mtime": 1796480881.9190135,
-    "seen": 1796521987.9305763,
-    "ast_hash": "2e4f6c2be28079361e45482699d14c6b",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_AI_AGENT_ARCHITECTURE.md": {
-    "mtime": 1796480881.9210134,
-    "seen": 1796521987.9305778,
-    "ast_hash": "d2473ef5ed864e04a6a44ac1207ca694",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_ARCHITECTURE.md": {
-    "mtime": 1796480881.9210134,
-    "seen": 1796521987.930579,
-    "ast_hash": "218f5772bdde84132b459d3b91cdecb4",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_FEATURE_AUDIT.md": {
-    "mtime": 1796480881.9210134,
-    "seen": 1796521987.9305809,
-    "ast_hash": "f9ca726c454aa51ec018024c13e17ef2",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_FEATURE_TRACEABILITY.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305823,
-    "ast_hash": "0bd431d05dac34f2dcff28a1f7c9b13d",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_FINANCIAL_DOMAIN_MODEL.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305837,
-    "ast_hash": "cd6c41e8174a6671b204323e8ff4ae3d",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_MASTER_ROADMAP.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305854,
-    "ast_hash": "f767f15192275fc99f58eaf7b1405c87",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_RELEASE_STRATEGY.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305873,
-    "ast_hash": "f8ab600732eddf7f0bf96cb676b1df13",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_SPRINT_1_IMPLEMENTATION_PLAN.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305887,
-    "ast_hash": "1dfef49f972d199a2f8a8a7e5a30fd44",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_SPRINT_1_TEST_MATRIX.md": {
-    "mtime": 1796480881.9220133,
-    "seen": 1796521987.9305902,
-    "ast_hash": "34a01bac9c1f07bfd296cc0ea2641eba",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_SPRINT_PLAN.md": {
-    "mtime": 1796480881.9234767,
-    "seen": 1796521987.9305916,
-    "ast_hash": "8faa695cdf6a4cef0499e5980cb93d45",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_2.0_TARGET_ARCHITECTURE.md": {
-    "mtime": 1796480881.9234767,
-    "seen": 1796521987.930593,
-    "ast_hash": "35a012e292b2fc4dc913ef4f441a13b3",
-    "semantic_hash": ""
-  },
-  "docs/FLOVA_COMPLETE_PROJECT_PROGRESS_AUDIT.md": {
-    "mtime": 1795454388.4900212,
-    "seen": 1795851708.348539,
-    "ast_hash": "5853371b038e4e5498cc2b4fa7293465",
-    "semantic_hash": ""
-  },
-  "docs/PHASE_1_FINAL_COMPLETION_REPORT.md": {
-    "mtime": 1795454388.4900212,
-    "seen": 1795851708.3485672,
-    "ast_hash": "84f766931a67d66de86a92e903e09ef4",
-    "semantic_hash": ""
-  },
-  "docs/PHASE_2_FINAL_COMPLETION_REPORT.md": {
-    "mtime": 1795454388.490244,
-    "seen": 1795851708.348569,
-    "ast_hash": "af2589bad81882142f542ca05b342c96",
-    "semantic_hash": ""
-  },
-  "docs/PHASE_2_FINAL_QA_REPORT.md": {
-    "mtime": 1795454388.4903402,
-    "seen": 1795851708.348571,
-    "ast_hash": "34f2ec5494dae77f96468dde54c66602",
-    "semantic_hash": ""
-  },
-  "docs/PHASE_3_1_GOOGLE_PLAY_AUDIT.md": {
-    "mtime": 1795504878.6521363,
-    "seen": 1795851708.3485725,
-    "ast_hash": "f511a1619bcd006fb3eceb28ff96a397",
-    "semantic_hash": ""
-  },
-  "docs/PHASE_3_2_SECURITY_AUDIT.md": {
-    "mtime": 1795504878.6528327,
-    "seen": 1795851708.348574,
-    "ast_hash": "9c0a123cb361ad456f6a87dfa61efbf9",
     "semantic_hash": ""
   },
   "docs/PRODUCTION_ROLLBACK_PLAN.md": {
@@ -4368,9 +4218,9 @@
     "semantic_hash": ""
   },
   "docs/PUBLISHING_CHECKLIST.md": {
-    "mtime": 1798215634.183914,
-    "seen": 1798250370.3928404,
-    "ast_hash": "46770c1826ef037d685bb716d22ec572",
+    "mtime": 1798858039.425256,
+    "seen": 1798858165.0650785,
+    "ast_hash": "e33203bf937a55f6c6f64611d1759642",
     "semantic_hash": ""
   },
   "frontend/src/native/systemSounds.ts": {
@@ -4431,6 +4281,162 @@
     "mtime": 1798857407.8441768,
     "seen": 1798857666.1918945,
     "ast_hash": "bbe1ce7416c9c1bbbe84e5f549a8be12",
+    "semantic_hash": ""
+  },
+  "docs/archive/FINAL_PRODUCTION_READINESS.md": {
+    "mtime": 1795507202.4928563,
+    "seen": 1798858165.0652978,
+    "ast_hash": "3817eeca130492e067436048d2f751aa",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_AGILE_BACKLOG.md": {
+    "mtime": 1796480881.9190135,
+    "seen": 1798858165.0653007,
+    "ast_hash": "2e4f6c2be28079361e45482699d14c6b",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_AI_AGENT_ARCHITECTURE.md": {
+    "mtime": 1796480881.9210134,
+    "seen": 1798858165.065303,
+    "ast_hash": "d2473ef5ed864e04a6a44ac1207ca694",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_ARCHITECTURE.md": {
+    "mtime": 1796480881.9210134,
+    "seen": 1798858165.0653052,
+    "ast_hash": "218f5772bdde84132b459d3b91cdecb4",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_FEATURE_AUDIT.md": {
+    "mtime": 1796480881.9210134,
+    "seen": 1798858165.065308,
+    "ast_hash": "f9ca726c454aa51ec018024c13e17ef2",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_FEATURE_TRACEABILITY.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.065311,
+    "ast_hash": "0bd431d05dac34f2dcff28a1f7c9b13d",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_FINANCIAL_DOMAIN_MODEL.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.0653133,
+    "ast_hash": "cd6c41e8174a6671b204323e8ff4ae3d",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_MASTER_ROADMAP.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.0653155,
+    "ast_hash": "f767f15192275fc99f58eaf7b1405c87",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_RELEASE_STRATEGY.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.0653183,
+    "ast_hash": "f8ab600732eddf7f0bf96cb676b1df13",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_SPRINT_1_IMPLEMENTATION_PLAN.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.0653205,
+    "ast_hash": "1dfef49f972d199a2f8a8a7e5a30fd44",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_SPRINT_1_TEST_MATRIX.md": {
+    "mtime": 1796480881.9220133,
+    "seen": 1798858165.065323,
+    "ast_hash": "34a01bac9c1f07bfd296cc0ea2641eba",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_SPRINT_PLAN.md": {
+    "mtime": 1796480881.9234767,
+    "seen": 1798858165.0653253,
+    "ast_hash": "8faa695cdf6a4cef0499e5980cb93d45",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_2.0_TARGET_ARCHITECTURE.md": {
+    "mtime": 1796480881.9234767,
+    "seen": 1798858165.0653276,
+    "ast_hash": "35a012e292b2fc4dc913ef4f441a13b3",
+    "semantic_hash": ""
+  },
+  "docs/archive/FLOVA_COMPLETE_PROJECT_PROGRESS_AUDIT.md": {
+    "mtime": 1795454388.4900212,
+    "seen": 1798858165.065331,
+    "ast_hash": "5853371b038e4e5498cc2b4fa7293465",
+    "semantic_hash": ""
+  },
+  "docs/archive/PHASE_1_FINAL_COMPLETION_REPORT.md": {
+    "mtime": 1795454388.4900212,
+    "seen": 1798858165.0653334,
+    "ast_hash": "84f766931a67d66de86a92e903e09ef4",
+    "semantic_hash": ""
+  },
+  "docs/archive/PHASE_2_FINAL_COMPLETION_REPORT.md": {
+    "mtime": 1795454388.490244,
+    "seen": 1798858165.0653358,
+    "ast_hash": "af2589bad81882142f542ca05b342c96",
+    "semantic_hash": ""
+  },
+  "docs/archive/PHASE_2_FINAL_QA_REPORT.md": {
+    "mtime": 1795454388.4903402,
+    "seen": 1798858165.0653381,
+    "ast_hash": "34f2ec5494dae77f96468dde54c66602",
+    "semantic_hash": ""
+  },
+  "docs/archive/PHASE_3_1_GOOGLE_PLAY_AUDIT.md": {
+    "mtime": 1795504878.6521363,
+    "seen": 1798858165.06534,
+    "ast_hash": "f511a1619bcd006fb3eceb28ff96a397",
+    "semantic_hash": ""
+  },
+  "docs/archive/PHASE_3_2_SECURITY_AUDIT.md": {
+    "mtime": 1795504878.6528327,
+    "seen": 1798858165.0653424,
+    "ast_hash": "9c0a123cb361ad456f6a87dfa61efbf9",
+    "semantic_hash": ""
+  },
+  "docs/archive/README.md": {
+    "mtime": 1798858039.4165611,
+    "seen": 1798858165.0653448,
+    "ast_hash": "bbf57a08cdaa9420c3bafb8550ac7e1c",
+    "semantic_hash": ""
+  },
+  "docs/archive/android-implementation-report.md": {
+    "mtime": 1795454388.4908323,
+    "seen": 1798858165.065347,
+    "ast_hash": "93265da860803185202a7c9ac4904120",
+    "semantic_hash": ""
+  },
+  "docs/archive/phase-1-production-delivery-report.md": {
+    "mtime": 1795433341.009991,
+    "seen": 1798858165.0653493,
+    "ast_hash": "5fc5e14ecebbe3b3d6fe346f713b5f62",
+    "semantic_hash": ""
+  },
+  "docs/archive/production-readiness-audit.md": {
+    "mtime": 1795428742.7254574,
+    "seen": 1798858165.0653522,
+    "ast_hash": "3dc99e6342f06ff931b4e3624bea6ce5",
+    "semantic_hash": ""
+  },
+  "docs/archive/production-readiness-fix-log.md": {
+    "mtime": 1795428742.7256944,
+    "seen": 1798858165.0653546,
+    "ast_hash": "1e7309f848f283c0d7f0375c8f6613e9",
+    "semantic_hash": ""
+  },
+  "docs/archive/remote-remediation-plan.md": {
+    "mtime": 1795428742.725836,
+    "seen": 1798858165.0653577,
+    "ast_hash": "587356079999501b00180b517b534707",
+    "semantic_hash": ""
+  },
+  "docs/archive/remote-supabase-verification.md": {
+    "mtime": 1795428742.7259758,
+    "seen": 1798858165.0653603,
+    "ast_hash": "b332a308ecf58463cd4ade4ab3127d58",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

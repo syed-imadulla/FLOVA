@@ -268,6 +268,14 @@ ok(Number((await as(A, `select saved_amount from public.wish_goals where id = '$
 await expectError(`insert into public.transactions (type, amount, category) values ('income', 1000000, 'earnings')`, "hardening: daily limit trigger still enforced without EXECUTE grant");
 
 // =====================================================================
+// SCALE-01: every public policy works out auth.uid() once per query, (select auth.uid()), not once per row.
+{
+  const bare = await db.query(`select tablename, policyname from pg_policies where schemaname = 'public'
+    and ((qual like '%auth.uid()%' and qual !~* 'select\\s+auth\\.uid\\(\\)')
+      or (with_check like '%auth.uid()%' and with_check !~* 'select\\s+auth\\.uid\\(\\)'))`);
+  ok(bare.rows.length === 0, "SCALE-01: no policy calls auth.uid() per row" + (bare.rows.length ? ` (${bare.rows.map((r) => r.tablename + "." + r.policyname).join(", ")})` : ""));
+}
+
 // SEC-03: Edge Function Rate Limiting Regression Tests (20261123170000)
 // =====================================================================
 

@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Yes, save" said and tapped at the same moment saves once.
 - With animations turned off in Android settings, FLOVA no longer slides, pulses or animates.
 - Automated checks now scan every commit for leaked keys (Gitleaks).
+- Security rules on invoices, wish goals, loans, money transfers, crash reports and rate limits now work out who you are once per query instead of once per row (the Supabase-recommended form). Same rule, faster at scale; a database test fails if the slow form comes back.
+- CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
+- 25 old plans, sprint notes and phase reports moved to `docs/archive/` (history, not the current design).
 
 ### Removed
 - 38 unused files: two old website designs, old demo screens and hooks nothing used.
