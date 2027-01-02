@@ -46,7 +46,7 @@ Backend: `backend/supabase/migrations/` (ordered SQL; each file is one change, n
 2. **Understand:** `services/voice.ts` calls `process-voice` (Groq LLM) and the client's deterministic parsers run too. Amounts not in the sentence are dropped, and a note that only copies the sentence is not a purpose (`dropCopiedNote`).
 3. **Ask:** `nextBatchAsk` picks the next missing detail (what for → home/work → bill → cash/UPI → funds). FLOVA says it aloud, spoken or typed.
 4. **Confirm and save:** "हाँ / yes" or **Yes, save** → `confirmCandidateTransaction` (idempotent on the UUID).
-5. **Speak:** `services/tts.ts` → `speak-tts`. Answers use Sarvam (paid daily limit); short questions without numbers are Sarvam audio saved once in Storage; everything else uses Bhashini (free). If the server voice fails, the phone's own voice is used.
+5. **Speak:** `services/tts.ts` → `speak-tts`. Every line is Sarvam Bulbul v3 "Shubh" (the user chose this voice; keep it): short questions without numbers are saved once in Storage, questions with amounts and answers each have a per-person daily limit. Bhashini only when Sarvam fails or a limit is reached; the phone's own voice if the server voice fails.
 
 ### Design trade-offs
 Every design call helps some of **reliable**, **scalable** and **maintainable** and usually costs another. Say which, in the commit or PR. FLOVA's scale comes from Supabase (managed Postgres, stateless edge functions, per-user rate limits in `edge_function_rate_limits`). Prefer one more index, or the `(select auth.uid())` form, over new services, queues or servers: each new moving part is one more thing to break and maintain.
@@ -58,8 +58,8 @@ Every design call helps some of **reliable**, **scalable** and **maintainable** 
 - **Speech to text (phone):** Android WebView SpeechRecognition (Google). It often glues words ("आजहजार") or writes English in Hindi letters ("ट्वेंटी"); `voice/spokenNumbers.ts` handles both.
 - **Speech to text (fallback):** Groq Whisper (`whisper-large-v3-turbo`, then `whisper-large-v3`). IndicConformer (`ai-engine/stt_service/`, port 8001) is designed but **not implemented**: it returns 503 and is not hosted (`docs/indicconformer-production-plan.md`).
 - **Understanding:** Groq, picked from a live preference list in each function (`openai/gpt-oss-120b` first, then Kimi K2 and Llama 4). Retired models are skipped. `GROQ_CHAT_MODEL` / `GROQ_VISION_MODEL` / `GROQ_STT_MODEL` secrets pin a model.
-- **Receipts:** `extract-receipt` with a Groq vision model (Llama 4 Maverick/Scout). Photos are downscaled in `services/imageOptimizer.ts` (up to 20 MB in, 1920 px, JPEG 0.85).
-- **Voice replies:** `speak-tts`: Sarvam Bulbul V4 Flash (a voice per language) and Bhashini (AI4Bharat, IIT Madras as backup). FLOVA's name is spoken as one word (`speakableBrand`).
+- **Receipts:** `extract-receipt` with a Groq vision model (Qwen `qwen3.8-27b` / `qwen3-vl-32b` first, then Llama 3.2 vision). Photos are downscaled in `services/imageOptimizer.ts` (up to 20 MB in, 1920 px, JPEG 0.85).
+- **Voice replies:** `speak-tts`: Sarvam Bulbul v3, speaker "shubh", in every language (Hinglish: V4 Flash `shubh_enhi_ads`); Bhashini (AI4Bharat, IIT Madras) only as backup. V4 Flash speakers and Bhashini prompts sounded robotic and were undone in v2.12.0. FLOVA's name is spoken as one word (`speakableBrand`).
 - **Keys:** `GROQ_API_KEY`, `SARVAM_API_KEY`, Bhashini keys, `SUPABASE_SERVICE_ROLE_KEY` and `FLOVA_STT_INTERNAL_KEY` live only in Supabase secrets. `.env` files are not the source of truth.
 
 ---

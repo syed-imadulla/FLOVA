@@ -6,17 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2027-01-02
+
 ### Changed
+- **FLOVA's own voice is back.** Sarvam Bulbul v3 "Shubh" says every line again: questions, "Save it?" and answers, as in v2.10. Bhashini is only the backup when Sarvam fails or a daily limit is reached. Questions with an amount in them have their own daily limit (200 a day), apart from answers.
+- The voice says FLOVA like "Flo-va" (not "Flava").
 - Home loads faster: all nine of its queries start together (one waited for another before), and screens opening at the same moment share one load instead of sending it twice.
 - On a weak network, loading your data tries again twice (after 0.5 s and 1.5 s) before showing an error. Real errors are not retried.
-- "Yes, save" said and tapped at the same moment saves once.
 - With animations turned off in Android settings, FLOVA no longer slides, pulses or animates.
-- Automated checks now scan every commit for leaked keys (Gitleaks).
-- Security rules on invoices, wish goals, loans, money transfers, crash reports and rate limits now work out who you are once per query instead of once per row (the Supabase-recommended form). Same rule, faster at scale; a database test fails if the slow form comes back.
-- FLOVA's own voice is back: Sarvam Bulbul v3 "Shubh" says every line again (questions, "Save it?" and answers), as in v2.10. Bhashini is only the backup when Sarvam fails or a daily limit is reached.
-- The voice says FLOVA like "Flo-va" (not "Flava").
-- - Server functions can be tested on production before anyone uses them (`make smoke FN=<function>` deploys a `-smoke` copy only the test phone calls) and put back in one step (`make rollback FN=<function> REF=<release>`, deployed from that release, never from unfinished work). Both show what they will deploy and ask before doing it.
-- - CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
+- Security rules on invoices, wish goals, loans, money transfers, crash reports and rate limits work out who you are once per query instead of once per row (the Supabase-recommended form). Same rule, faster at scale.
+
+### Fixed
+- "Yes, save" said and tapped at the same moment saves once.
+
+### For developers
+- Server functions can be tested on production before anyone uses them (`make smoke FN=<function>` deploys a `-smoke` copy only the test phone calls) and put back in one step (`make rollback FN=<function> REF=<release>`, deployed from that release, never from unfinished work). Both show what they will deploy and ask before doing it.
+- The voice screen's question cards, entry list and helpers are in their own files (`components/voice/`, `voice/voiceScreenModel.ts`, with tests); behaviour is unchanged.
+- CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
+- A database test fails if a security rule goes back to the slow per-row form.
+- Automated checks scan every commit for leaked keys (Gitleaks).
 - 25 old plans, sprint notes and phase reports moved to `docs/archive/` (history, not the current design).
 
 ### Removed
