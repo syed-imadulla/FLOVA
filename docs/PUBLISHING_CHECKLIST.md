@@ -1,7 +1,7 @@
 # Publishing checklist (Google Play and the website)
 
 What FLOVA needs before a public store release, and where each item stands. The older audit is
-`PHASE_3_1_GOOGLE_PLAY_AUDIT.md`; this list is the current state.
+`archive/PHASE_3_1_GOOGLE_PLAY_AUDIT.md`; this list is the current state.
 
 | Requirement | Status | Where |
 |---|---|---|

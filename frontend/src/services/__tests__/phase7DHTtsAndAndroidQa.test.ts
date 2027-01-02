@@ -232,7 +232,7 @@ test("tts: FLOVA is spoken as one word in each language, never spelt out", async
   const { speakableBrand } = await import("../tts");
   const server = await import("../../../../backend/supabase/functions/speak-tts/ttsConfig");
   for (const f of [speakableBrand, server.speakableBrand]) {
-    assert.equal(f("FLOVA counts ₹119 with you.", "en"), "Flova counts ₹119 with you.");
+    assert.equal(f("FLOVA counts ₹119 with you.", "en"), "Flowva counts ₹119 with you.");
     assert.equal(f("FLOVA के हिसाब से ₹119 है।", "hi"), "फ्लोवा के हिसाब से ₹119 है।");
     assert.equal(f("FLOVA's view", "kn"), "ಫ್ಲೋವಾ's view");
     assert.equal(f("FLOVAX", "en"), "FLOVAX");

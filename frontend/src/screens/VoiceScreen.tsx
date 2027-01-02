@@ -49,20 +49,16 @@ import { processVoice, resolveFinancialQuery, type QueryResolutionResult, type V
 import { createTtsController } from "../services/tts";
 import { useAudioRecorder } from "../voice/useAudioRecorder";
 import { useSpeechToText } from "../voice/useSpeechToText";
-import { detectMoneyMovements, extractTransaction, isMoneyRecordStatement } from "../voice/extractTransaction";
+import { detectMoneyMovements, extractTransaction } from "../voice/extractTransaction";
 import {
-  countMissingPaymentMethod,
   fillStatedDetails,
-  isVagueNote,
   nextBatchAsk,
   dropCopiedNote,
   readExpenseType,
   readInflowReply,
   readPaymentMethod,
-  type BatchAsk,
 } from "../voice/batchFollowUp";
 import {
-  fundsChoices,
   fundsQuestion,
   fundsShortFor,
   readFundsAnswer,
@@ -72,13 +68,10 @@ import {
 } from "../voice/fundsCheck";
 import {
   actionQuestion,
-  actionQuickAnswers,
-  actionTakesText,
   applyActionAnswer,
   describeAction,
   detectVoiceActions,
   nextActionAsk,
-  type ActionAsk,
   type SavedUdhaar,
   type VoiceAction,
   readCashOrBank,
@@ -125,113 +118,31 @@ import {
   batchAskLine,
   type DraftKind,
 } from "../voice/voiceMessages";
+import {
+  LANGS,
+  LANG_KEY,
+  EXAMPLES,
+  readLang,
+  DAY_SILENCE_MS,
+  DAY_MAX_SECONDS,
+  batchTotals,
+  batchItemProblem,
+  STRONG_RECORD_RE,
+  isFreshStatement,
+  isRecordStatement,
+  batchItemLabel,
+  type BatchCandidate,
+  type PendingBatch,
+} from "../voice/voiceScreenModel";
 import { useDataVersion } from "../data/DataVersionProvider";
 import { formatINR } from "../lib/money";
 import { categoryLabel } from "../app/categories";
 import { Button, Notice, cx, formatDay } from "../ui/kit";
 import { MoneyAllocationCard } from "../components/MoneyAllocationCard";
-import { IconCalendar, IconKeyboard, IconMic, IconSparkle, IconStop, IconUser, IconVolume, IconWallet, IconWish } from "../ui/icons";
-
-const LANGS = [
-  { value: "auto", label: "Auto" },
-  { value: "en", label: "English" },
-  { value: "hi", label: "हिंदी" },
-  { value: "kn", label: "ಕನ್ನಡ" },
-  { value: "ta", label: "தமிழ்" },
-  { value: "te", label: "తెలుగు" },
-  { value: "ml", label: "മലയാളം" },
-  { value: "mr", label: "मराठी" },
-  { value: "gu", label: "ગુજરાતી" },
-  { value: "pa", label: "ਪੰਜਾਬੀ" },
-  { value: "hinglish", label: "Hinglish" },
-];
-const LANG_KEY = "flova.voiceLanguage";
-
-const EXAMPLES: Record<string, string[]> = {
-  en: ["Earned 850 today", "Spent 150 on food", "Petrol 300 for work", "Received platform payout of 2,000"],
-  hi: ["आज 850 कमाए", "खाने पर 150 खर्च किए", "पेट्रोल 300 डाला"],
-  kn: ["ಇವತ್ತು 850 ಗಳಿಸಿದೆ", "ಊಟಕ್ಕೆ 150 ಖರ್ಚು", "ಪೆಟ್ರೋಲ್ 300 ಹಾಕಿಸಿದೆ"],
-  ta: ["இன்று 850 சம்பாதித்தேன்", "சாப்பாடு 150 செலவு", "பெட்ரோல் 300 போட்டேன்"],
-  te: ["ఈరోజు 850 వచ్చింది", "భోజనం 150 ఖర్చు", "పెట్రోల్ 300 పోశాను"],
-  ur: ["آج 850 کمائے", "کھانے پر 150 خرچ کیے"],
-};
-
-function readLang(): string {
-  try {
-    return localStorage.getItem(LANG_KEY) || "auto";
-  } catch {
-    return "auto";
-  }
-}
-
-
-const DAY_SILENCE_MS = 4000;
-const DAY_MAX_SECONDS = 90;
-
-type BatchCandidate = NonNullable<VoiceProcessResult["candidates"]>[number];
-
-function batchTotals(items: BatchCandidate[]): { inPaise: Paise; outPaise: Paise } {
-  let inPaise = 0;
-  let outPaise = 0;
-  for (const c of items) {
-    const amt = c.amountPaise ?? c.amount_paise ?? 0;
-    if (c.type === "income") inPaise += amt;
-    else outPaise += amt;
-  }
-  return { inPaise, outPaise };
-}
-
-/** What is still missing before an entry can be saved (never guessed for the user). */
-function batchItemProblem(c: BatchCandidate): string | null {
-  const amt = c.amountPaise ?? c.amount_paise ?? null;
-  if (!amt || amt <= 0) return "amount missing";
-  if (!c.type) return "money in or out?";
-  if (c.type === "expense" && (!c.ownership || c.ownership === "mine") && !c.expenseType && !c.expense_type) return "home or work?";
-  return null;
-}
-
-type PendingBatch = {
-  items: BatchCandidate[];
-  review: ReviewState;
-  asking: BatchAsk | null;
-  /** Udhaar, savings, wishes, bills, coming money, cash count: saved with the entries on "yes". */
-  actions: VoiceAction[];
-  actionAsk: ActionAsk | null;
-};
-
-
-/** Records money (income, spending, udhaar, savings, a wish, a bill) rather than asking about it. */
-
-// Money words that make a reply a new entry rather than an answer to the open question.
-const STRONG_RECORD_RE =
-  /\b(spent|spend|earned|earn|got|received|paid|pay|bought|buy|saved|save|lent|lend|borrowed|owe|owes|gave|took|bill|emi|rent|salary|income|kamaya|kamaye|kharch|kharcha|kharche|diya|diye|liya|liye|bachaya|bachaye)\b|खर्च|कमाए|कमाया|दिया|दिए|लिया|लिए|बचाए|बचाया|बिल|किराया|ಖರ್ಚು|ಗಳಿಸಿ|ಕೊಟ್ಟೆ|ತಗೊಂಡೆ|ಉಳಿಸಿದೆ|ಬಿಲ್|ಬಾಡಿಗೆ|செலவு|சம்பாதி|கொடுத்தேன்|வாங்கினேன்|சேமித்தேன்|பில்|வாடகை|ఖర్చు|సంపాది|ఇచ్చాను|తీసుకున్నాను|దాచాను|బిల్|అద్దె/i;
-
-/** A whole new money sentence ("I want to buy a phone for 8000"), not a fix to the open entry ("no, 800"). */
-function isFreshStatement(text: string): boolean {
-  if (!isRecordStatement(text) || !mentionsAmount(text)) return false;
-  return !/\b(no|not|change|make it|actually|instead|wrong|correct|it was|it's|it is|only)\b/i.test(text);
-}
-
-function isRecordStatement(text: string): boolean {
-  if (isMoneyRecordStatement(text)) return true;
-  return detectVoiceActions(text, todayLocalISO(), { hasActiveGoal: false, activeGoalId: null, activeGoalTitle: null }).actions.length > 0;
-}
-
-function batchItemLabel(c: BatchCandidate): string {
-  const note = (c.description ?? "").trim();
-  return note && !isVagueNote(note) ? note : categoryLabel(c.category || "other").toLowerCase();
-}
-
-const QUICK_CATEGORIES: Array<{ value: string; label: string }> = [
-  { value: "food", label: "Food" },
-  { value: "fuel", label: "Fuel" },
-  { value: "rent", label: "Rent" },
-  { value: "phone", label: "Phone" },
-  { value: "transport", label: "Travel" },
-  { value: "groceries", label: "Groceries" },
-  { value: "medical", label: "Medical" },
-  { value: "vehicle", label: "Repair" },
-];
+import { BatchQuestionCard } from "../components/voice/BatchQuestionCard";
+import { BatchEntryList } from "../components/voice/BatchEntryList";
+import { ActionQuestionCard } from "../components/voice/ActionQuestionCard";
+import { IconKeyboard, IconMic, IconSparkle, IconStop, IconVolume } from "../ui/icons";
 
 export function VoiceScreen() {
   const navigate = useNavigate();
@@ -368,7 +279,19 @@ export function VoiceScreen() {
   }, [searchParams, navigate, useBrowserSpeech, lang, speech, recorder]);
 
   /** Saves every waiting entry with its stable candidate id (idempotent on retry). Returns how many were saved. */
+  // "Yes, save" said and tapped at once must run one save, not two.
+  const savingRef = useRef(false);
   async function saveBatch(): Promise<number> {
+    if (savingRef.current) return 0;
+    savingRef.current = true;
+    try {
+      return await saveBatchOnce();
+    } finally {
+      savingRef.current = false;
+    }
+  }
+
+  async function saveBatchOnce(): Promise<number> {
     const current = batchRef.current;
     if (!current) return 0;
     if (current.asking || current.actionAsk) {
@@ -2449,280 +2372,22 @@ export function VoiceScreen() {
                 </div>
               ) : batch ? (
                 <div className="mt-4 space-y-2.5">
-                  {batch.asking ? (() => {
-                    const ask = batch.asking;
-                    const c = batch.items[ask.index];
-                    const amt = c.amountPaise ?? c.amount_paise ?? 0;
-                    if (ask.field === "funds") {
-                      const s = fundsShortFor(batch.items, ask.index, knownMoney(), batch.actions);
-                      return (
-                        <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
-                          <p className="font-display text-[20px] font-bold leading-snug text-ink">
-                            {s ? fundsQuestion(s, "en") : `Where did ${formatINR(amt)} come from?`}
-                          </p>
-                          <div className="grid grid-cols-1 gap-2.5">
-                            {(s ? fundsChoices(s) : [{ value: "had_more" as const, label: "I had the money" }]).map((q) => (
-                              <button
-                                key={q.value}
-                                type="button"
-                                onClick={() => answerFunds(q.value, false, messageLang(""))}
-                                className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
-                              >
-                                {q.label}
-                              </button>
-                            ))}
-                          </div>
-                          <p className="text-[13px] text-ink-muted">Nothing is saved until you answer. Tap an answer or say it.</p>
-                        </div>
-                      );
-                    }
-                    return (
-                      <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
-                        <p className="font-display text-[20px] font-bold leading-snug text-ink">
-                          {ask.field === "category"
-                            ? `What did you spend ${formatINR(amt)} on?`
-                            : ask.field === "paymentMethod" || ask.field === "inflowCategory" || ask.field === "bill"
-                              ? batchAskLine(
-                                  "en",
-                                  ask.field,
-                                  amt,
-                                  ask.field === "bill" && c.billMatch ? c.billMatch.title.toLowerCase() : batchItemLabel(c),
-                                  c.type === "income"
-                                )
-                              : `${formatINR(amt)} on ${batchItemLabel(c)}: home or work?`}
-                        </p>
-                        {ask.field === "bill" ? (
-                          <div className="grid grid-cols-2 gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => answerBatch({ billConfirmed: true }, false, messageLang(""))}
-                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
-                            >
-                              Yes, mark it paid
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => answerBatch({ billConfirmed: false }, false, messageLang(""))}
-                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-line text-ink font-display text-[17px] font-bold active:scale-[0.98]"
-                            >
-                              No, something else
-                            </button>
-                          </div>
-                        ) : ask.field === "paymentMethod" ? (
-                          <div className="space-y-2.5">
-                            <div className="grid grid-cols-3 gap-2.5">
-                              {(["cash", "upi", "bank"] as const).map((m) => (
-                                <button
-                                  key={m}
-                                  type="button"
-                                  onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, messageLang(""))}
-                                  className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
-                                >
-                                  {m === "cash" ? "Cash" : m === "upi" ? "UPI" : "Bank"}
-                                </button>
-                              ))}
-                            </div>
-                            {countMissingPaymentMethod(batch.items) > 1 ? (
-                              <div className="flex flex-wrap gap-2">
-                                {(["cash", "upi"] as const).map((m) => (
-                                  <button
-                                    key={m}
-                                    type="button"
-                                    onClick={() => answerBatch({ paymentMethod: m, payment_method: m }, false, messageLang(""), true)}
-                                    className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
-                                  >
-                                    {m === "cash" ? "All by cash" : "All by UPI"}
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
-                          </div>
-                        ) : ask.field === "inflowCategory" ? (
-                          <div className="flex flex-wrap gap-2">
-                            {(
-                              [
-                                ["earned", "I earned it"],
-                                ["family_support", "Family gave it"],
-                                ["pocket_money", "Pocket money"],
-                                ["gift", "Gift"],
-                              ] as const
-                            ).map(([v, label]) => (
-                              <button
-                                key={v}
-                                type="button"
-                                onClick={() => answerBatch({ inflowCategory: v, inflow_category: v }, false, messageLang(""))}
-                                className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        ) : ask.field === "expenseType" ? (
-                          <div className="grid grid-cols-2 gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => answerBatch({ expenseType: "living", expense_type: "living" }, false, messageLang(""))}
-                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[19px] font-bold active:scale-[0.98]"
-                            >
-                              Home
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => answerBatch({ expenseType: "work", expense_type: "work" }, false, messageLang(""))}
-                              className="min-h-[60px] rounded-[18px] bg-white border-2 border-terra-600 text-terra-700 font-display text-[19px] font-bold active:scale-[0.98]"
-                            >
-                              Work
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap gap-2">
-                            {QUICK_CATEGORIES.map((q) => (
-                              <button
-                                key={q.value}
-                                type="button"
-                                onClick={() => answerBatch({ category: q.value, description: q.label }, false, messageLang(""))}
-                                className="min-h-[46px] rounded-full bg-white border-[1.5px] border-line px-4 text-[16px] font-semibold text-ink active:scale-[0.98]"
-                              >
-                                {q.label}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        <p className="text-[13px] text-ink-muted">Tap an answer or say it</p>
-                      </div>
-                    );
-                  })() : null}
-                  {!batch.asking && batch.actionAsk ? (() => {
-                    const ask = batch.actionAsk;
-                    const act = batch.actions[ask.index];
-                    const quick = actionQuickAnswers(ask.field);
-                    const freeText = actionTakesText(ask.field);
-                    const numeric = ask.field === "amount" || ask.field === "goalTarget";
-                    const submit = () => {
-                      if (!actionReply.trim()) return;
-                      if (answerAction(numeric && /^[\d.,\s]+$/.test(actionReply) ? `₹${actionReply}` : actionReply, false, messageLang(actionReply))) setActionReply("");
-                      else setError("Please answer the question.");
-                    };
-                    return (
-                      <div className="rounded-[22px] bg-haldi-100 border-[1.5px] border-haldi-300 p-4 space-y-3">
-                        <p className="font-display text-[20px] font-bold leading-snug text-ink">{actionQuestion(act, ask.field)}</p>
-                        {quick.length > 0 ? (
-                          <div className={cx("grid gap-2.5", quick.length === 1 ? "grid-cols-1" : quick.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
-                            {quick.map((q) => (
-                              <button
-                                key={q.value}
-                                type="button"
-                                onClick={() => {
-                                  if (!answerAction(q.value, false, messageLang(""))) setError("Please answer the question.");
-                                }}
-                                className="min-h-[56px] rounded-[18px] bg-white border-2 border-brand-700 text-brand-800 font-display text-[17px] font-bold active:scale-[0.98]"
-                              >
-                                {q.label}
-                              </button>
-                            ))}
-                          </div>
-                        ) : null}
-                        {freeText ? (
-                          <form
-                            className="flex gap-2"
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              submit();
-                            }}
-                          >
-                            <input
-                              value={actionReply}
-                              onChange={(e) => setActionReply(e.target.value)}
-                              inputMode={numeric ? "decimal" : "text"}
-                              placeholder={
-                                numeric
-                                  ? "Amount in ₹"
-                                  : ask.field === "person"
-                                    ? "Name"
-                                    : ask.field === "source"
-                                      ? "Like Swiggy or Ramesh"
-                                      : ["dueDate", "wishDate", "payBackDate", "expectedDate"].includes(ask.field)
-                                        ? "Like 15th, Friday or 2 months"
-                                        : "Type here"
-                              }
-                              aria-label={actionQuestion(act, ask.field)}
-                              className="flex-1 min-w-0 h-[52px] rounded-[16px] border-[1.5px] border-line bg-white px-4 text-[17px] text-ink outline-none focus:border-brand-700"
-                            />
-                            <button type="submit" className="h-[52px] px-5 rounded-[16px] bg-brand-700 text-white text-[16px] font-bold shrink-0">
-                              OK
-                            </button>
-                          </form>
-                        ) : null}
-                        <p className="text-[13px] text-ink-muted">{freeText ? "Type it, or tap the mic and say it" : "Tap an answer or say it"}</p>
-                      </div>
-                    );
-                  })() : null}
-                  {batch.actions.length > 0 ? (
-                    <div className="bg-white border-[1.5px] border-line rounded-[22px] overflow-hidden">
-                      {batch.actions.map((a) => {
-                        const d = describeAction(a);
-                        return (
-                          <div key={a.id} className="flex items-center gap-3 px-4 py-3 border-b border-[#F3EADA] last:border-b-0">
-                            <span
-                              className={cx(
-                                "w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center",
-                                d.tone === "in" ? "bg-brand-50 text-brand-800" : d.tone === "out" ? "bg-terra-50 text-terra-800" : "bg-indigo-50 text-indigo-700"
-                              )}
-                            >
-                              {a.kind === "saving" || a.kind === "wish" ? <IconWish size={22} /> : a.kind === "bill" || a.kind === "loan" ? <IconCalendar size={22} /> : a.kind === "cash" ? <IconWallet size={22} /> : <IconUser size={22} />}
-                            </span>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-[16px] font-semibold text-ink truncate">{d.title}</p>
-                              <p className="text-[13px] text-ink-muted truncate">{d.detail}</p>
-                            </div>
-                            <span className={cx("font-display tabular-nums text-[19px] font-extrabold", d.tone === "in" ? "text-brand-800" : d.tone === "out" ? "text-terra-600" : "text-ink")}>
-                              {d.amountPaise ? formatINR(d.amountPaise) : "—"}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  <BatchQuestionCard
+                    batch={batch}
+                    money={knownMoney()}
+                    onFunds={(v) => answerFunds(v, false, messageLang(""))}
+                    onAnswer={(patch, all) => answerBatch(patch, false, messageLang(""), all)}
+                  />
+                  {!batch.asking ? (
+                    <ActionQuestionCard
+                      batch={batch}
+                      reply={actionReply}
+                      onReplyChange={setActionReply}
+                      onAnswer={(value, heard) => answerAction(value, false, messageLang(heard))}
+                      onError={setError}
+                    />
                   ) : null}
-                  {batch.items.length > 0 ? (
-                  <div className="bg-white border-[1.5px] border-line rounded-[22px] overflow-hidden">
-                    {batch.items.map((c) => {
-                      const income = c.type === "income";
-                      const amt = c.amountPaise ?? c.amount_paise ?? 0;
-                      const problem = batchItemProblem(c);
-                      return (
-                        <div key={c.id} className="flex items-center gap-3 px-4 py-3 border-b border-[#F3EADA] last:border-b-0">
-                          <span className={cx("w-11 h-11 shrink-0 rounded-[14px] flex items-center justify-center text-[18px] font-bold", income ? "bg-brand-50 text-brand-800" : "bg-terra-50 text-terra-800")}>
-                            {income ? "↓" : "↑"}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[16px] font-semibold text-ink truncate">{c.description || categoryLabel(c.category || "other")}</p>
-                            <p className={cx("text-[13px]", problem ? "text-terra-700 font-semibold" : "text-ink-muted")}>
-                              {problem ?? (income ? "Money in" : `Money out${(c.expenseType ?? c.expense_type) ? ` · ${(c.expenseType ?? c.expense_type) === "work" ? "Work" : "Home"}` : ""}`)}
-                            </p>
-                          </div>
-                          <span className={cx("font-display tabular-nums text-[19px] font-extrabold", income ? "text-brand-800" : "text-terra-600")}>
-                            {income ? "+" : "−"}{formatINR(amt)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  ) : null}
-                  {batch.items.length > 0 && (() => {
-                    const t = batchTotals(batch.items);
-                    return (
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <div className="bg-brand-50 rounded-[18px] px-3.5 py-2.5">
-                          <p className="text-[13px] font-semibold text-brand-800">↓ Money in</p>
-                          <p className="font-display tabular-nums text-[22px] font-extrabold text-brand-800">{formatINR(t.inPaise)}</p>
-                        </div>
-                        <div className="bg-terra-50 rounded-[18px] px-3.5 py-2.5">
-                          <p className="text-[13px] font-semibold text-terra-800">↑ Money out</p>
-                          <p className="font-display tabular-nums text-[22px] font-extrabold text-terra-600">{formatINR(t.outPaise)}</p>
-                        </div>
-                      </div>
-                    );
-                  })()}
+                  <BatchEntryList batch={batch} />
                 </div>
               ) : null}
 

@@ -1,7 +1,7 @@
 // =====================================================================
 // Supabase Edge Function: speak-tts
 // Server-side voice. Answers to questions: Sarvam Bulbul (paid) first, Bhashini as the backup.
-// FLOVA's short prompts with no numbers: Sarvam once, then saved for everyone. Other prompts: Bhashini (free). Keys live only in Supabase secrets.
+// FLOVA's short prompts with no numbers: Sarvam once, then saved for everyone. Prompts with amounts and answers: Sarvam, within limits; Bhashini (free) as backup. Keys live only in Supabase secrets.
 // Never stores text. Saves audio only for short prompts with no numbers, under a hash of the text,
 // in the private "tts-cache" bucket, so the same prompt is not made twice.
 // =====================================================================
@@ -213,9 +213,11 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 1. Sarvam Bulbul for answers to questions, within the person's paid limit.
-    const paidOk = tier === "answer" && sarvamUsable && (await limit("speak-tts")).ok;
-    if (tier === "answer" && !paidOk) sarvamNote = !sarvamKey ? "Sarvam not configured." : Date.now() < sarvamOffUntil ? "Sarvam paused." : "Paid voice limit reached.";
+    // 1. Sarvam Bulbul for answers, and for FLOVA's questions that carry an amount (they cannot be saved),
+    //    each within its own per-person limit.
+    const paidBucket = tier === "answer" ? "speak-tts" : admin ? null : "speak-tts-prompt";
+    const paidOk = Boolean(paidBucket) && sarvamUsable && (await limit(paidBucket!)).ok;
+    if (paidBucket && !paidOk) sarvamNote = !sarvamKey ? "Sarvam not configured." : Date.now() < sarvamOffUntil ? "Sarvam paused." : "Paid voice limit reached.";
     if (paidOk && sarvamRoute) {
       const made = await sarvamSpeak(sarvamKey!, text, sarvamRoute);
       if (made.audio) return json({ audioBase64: made.audio, mimeType: "audio/wav", provider: "sarvam_bulbul", model: sarvamRoute.model, speaker: sarvamRoute.speaker });
@@ -223,7 +225,7 @@ Deno.serve(async (req: Request) => {
       sarvamNote = made.note;
     }
 
-    // 2. Bhashini: FLOVA's prompts, and the backup for answers. Free, but bounded per person.
+    // 2. Bhashini: the backup when Sarvam fails or a limit is reached. Free, but bounded per person.
     const free = await limit("speak-tts-free");
     if (free.unavailable) {
       return json({ error: "Rate limit check unavailable.", code: "RATE_LIMIT_UNAVAILABLE" }, 503, { "Retry-After": "60" });

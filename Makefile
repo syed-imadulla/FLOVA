@@ -7,7 +7,8 @@
 
 .PHONY: all help dev frontend stt backend supabase tunnel dev-status stop \
         install install-frontend install-stt install-backend \
-        test test-frontend test-backend test-stt build lint clean backup
+        test test-frontend test-backend test-stt build lint clean backup \
+        smoke smoke-delete rollback
 
 # Default shell
 SHELL := /bin/bash
@@ -80,6 +81,9 @@ help:
 	@echo ""
 	@echo -e "$(CLR_BOLD)Maintenance Targets:$(CLR_RESET)"
 	@echo -e "  $(CLR_YELLOW)make clean$(CLR_RESET)          Remove temporary build artifacts and test caches"
+	@echo -e "  $(CLR_YELLOW)make smoke FN=speak-tts$(CLR_RESET)          Deploy FN-smoke beside the live function, for a phone test"
+	@echo -e "  $(CLR_YELLOW)make smoke-delete FN=speak-tts$(CLR_RESET)   Remove FN-smoke after the test"
+	@echo -e "  $(CLR_YELLOW)make rollback FN=speak-tts REF=v2.11.3$(CLR_RESET)  Put a server function back as it was at REF"
 	@echo "========================================================================"
 	@echo ""
 
@@ -235,3 +239,19 @@ clean:
 	@find $(AI_DIR) -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	@find $(ROOT_DIR)/scripts -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	@echo -e "$(CLR_GREEN)✓ Safe temporary files cleaned.$(CLR_RESET)"
+
+# ==============================================================================
+# 6. SERVER FUNCTIONS: test before live, one-step rollback (both ask before deploying)
+# ==============================================================================
+
+smoke:
+	@test -n "$(FN)" || { echo "Usage: make smoke FN=<function>"; exit 2; }
+	@$(ROOT_DIR)/scripts/smoke-function.sh $(FN)
+
+smoke-delete:
+	@test -n "$(FN)" || { echo "Usage: make smoke-delete FN=<function>"; exit 2; }
+	@$(ROOT_DIR)/scripts/smoke-function.sh $(FN) --delete
+
+rollback:
+	@test -n "$(FN)" -a -n "$(REF)" || { echo "Usage: make rollback FN=<function> REF=<release tag or commit>"; exit 2; }
+	@$(ROOT_DIR)/scripts/rollback-function.sh $(FN) $(REF)
