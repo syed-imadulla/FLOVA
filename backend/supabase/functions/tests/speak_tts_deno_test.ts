@@ -39,3 +39,13 @@ Deno.test("speak-tts: answers use the paid voice, everything else is a prompt; o
   assertEquals(a.startsWith("hi/") && a.endsWith(".wav") && !a.includes("हाँ"), true);
   assertEquals(a === b, false);
 });
+
+Deno.test("speak-tts: FLOVA sounds like Flo-va and UPI is spelt out, in the text's script", async () => {
+  const { speakableBrand, speakableTerms } = await import("../speak-tts/ttsConfig.ts");
+  const say = (t: string, l: string) => speakableTerms(speakableBrand(t, l), l);
+  assertEquals(say("Flova counts ₹119 with you.", "en"), "Flowva counts ₹119 with you.");
+  assertEquals(say("FLOVA counts no money in cash.", "en"), "Flowva counts no money in cash.");
+  assertEquals(say("Did you pay the ₹50 in cash, or by UPI / bank?", "en"), "Did you pay the ₹50 in cash, or by U P I / bank?");
+  assertEquals(say("₹500 कैश में मिले या UPI / बैंक में?", "hi"), "₹500 कैश में मिले या यू पी आई / बैंक में?");
+  assertEquals(say("फ्लोवा में UPIX नहीं", "hi"), "फ्लोवा में UPIX नहीं");
+});

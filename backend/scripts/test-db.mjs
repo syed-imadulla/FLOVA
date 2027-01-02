@@ -283,7 +283,7 @@ await expectError(`insert into public.transactions (type, amount, category) valu
 const configs = await db.query(`select function_name, short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs order by function_name`);
 {
   const names = configs.rows.map((r) => r.function_name).join(",");
-  ok(names === "ask-flova,extract-receipt,process-voice,speak-tts,speak-tts-cachefill,speak-tts-free,understand-work", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt, process-voice, speak-tts, speak-tts-cachefill, speak-tts-free and understand-work");
+  ok(names === "ask-flova,extract-receipt,process-voice,speak-tts,speak-tts-cachefill,speak-tts-free,speak-tts-prompt,understand-work", "SEC-03: rate limit configs seeded for ask-flova, extract-receipt, process-voice, speak-tts, speak-tts-cachefill, speak-tts-free, speak-tts-prompt and understand-work");
 }
 ok(configs.rows[0].short_max_calls === 30 && configs.rows[0].daily_max_calls === 200, "SEC-03: ask-flova has its own bucket (30 per 10 min, 200 per day)");
 ok(configs.rows[2].short_max_calls === 40 && configs.rows[2].daily_max_calls === 400, "SEC-03: process-voice limits raised (40 per 10 min, 400 per day; 20261209000100)");
@@ -789,6 +789,8 @@ ok(cancelledAfter.s === "600.00" && cancelledAfter.status === "cancelled", "WISH
   ok(free && free.short_max_calls === 60 && free.daily_max_calls === 600, "rate limit: speak-tts-free (Bhashini) has a bucket (60 per 10 min, 600 a day)");
   const fill = (await db.query(`select short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs where function_name = 'speak-tts-cachefill'`)).rows[0];
   ok(fill && fill.short_max_calls === 20 && fill.daily_max_calls === 80, "rate limit: speak-tts-cachefill (new saved prompts) has a bucket (20 per 10 min, 80 a day)");
+  const ask = (await db.query(`select short_max_calls, daily_max_calls from public.edge_function_rate_limit_configs where function_name = 'speak-tts-prompt'`)).rows[0];
+  ok(ask && ask.short_max_calls === 40 && ask.daily_max_calls === 200, "rate limit: speak-tts-prompt (Sarvam for questions with amounts) has a bucket (40 per 10 min, 200 a day)");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

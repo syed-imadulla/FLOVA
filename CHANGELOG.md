@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With animations turned off in Android settings, FLOVA no longer slides, pulses or animates.
 - Automated checks now scan every commit for leaked keys (Gitleaks).
 - Security rules on invoices, wish goals, loans, money transfers, crash reports and rate limits now work out who you are once per query instead of once per row (the Supabase-recommended form). Same rule, faster at scale; a database test fails if the slow form comes back.
-- CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
+- FLOVA's questions with an amount in them ("₹50 किस चीज़ पर खर्च किया?") are now spoken by Sarvam, the clearer voice, instead of Bhashini, within their own daily limit; Bhashini stays as the backup.
+- The voice says "UPI" letter by letter (not "appy") and says FLOVA like "Flo-va".
+- - CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
 - 25 old plans, sprint notes and phase reports moved to `docs/archive/` (history, not the current design).
 
 ### Removed
