@@ -368,7 +368,19 @@ export function VoiceScreen() {
   }, [searchParams, navigate, useBrowserSpeech, lang, speech, recorder]);
 
   /** Saves every waiting entry with its stable candidate id (idempotent on retry). Returns how many were saved. */
+  // "Yes, save" said and tapped at once must run one save, not two.
+  const savingRef = useRef(false);
   async function saveBatch(): Promise<number> {
+    if (savingRef.current) return 0;
+    savingRef.current = true;
+    try {
+      return await saveBatchOnce();
+    } finally {
+      savingRef.current = false;
+    }
+  }
+
+  async function saveBatchOnce(): Promise<number> {
     const current = batchRef.current;
     if (!current) return 0;
     if (current.asking || current.actionAsk) {

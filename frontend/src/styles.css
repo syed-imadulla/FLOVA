@@ -203,3 +203,13 @@ body::before {
 
 /* Inside the bottom sheet the screen header sits under the grab handle, not under the status bar. */
 .flova-sheet header.sticky { top: 1.25rem; padding-top: 0; }
+
+/* People who turn animations off in Android settings get a still app: no slides, pulses or waves. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

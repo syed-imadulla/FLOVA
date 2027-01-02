@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Home loads faster: all nine of its queries start together (one waited for another before), and screens opening at the same moment share one load instead of sending it twice.
+- On a weak network, loading your data tries again twice (after 0.5 s and 1.5 s) before showing an error. Real errors are not retried.
+- "Yes, save" said and tapped at the same moment saves once.
+- With animations turned off in Android settings, FLOVA no longer slides, pulses or animates.
+- Automated checks now scan every commit for leaked keys (Gitleaks).
+
+### Removed
+- 38 unused files: two old website designs, old demo screens and hooks nothing used.
+
 ## [2.11.3] - 2026-12-31
 
 ### Changed

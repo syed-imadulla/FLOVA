@@ -407,7 +407,37 @@ export async function refreshLearnedEssentials(profile: Profile, todayISO: ISODa
   return changed ? next : { ...stored, days: next.days };
 }
 
-export async function loadRunwayInput(): Promise<RunwayInput> {
+// A flaky mobile network often fails one request and the next works: try reads again, a little later each time.
+const NETWORK_ERROR_RE = /failed to fetch|network|load failed|timed? ?out|fetch failed|ECONNRESET/i;
+
+export async function retryRead<T>(load: () => Promise<T>, waitsMs: number[] = [500, 1500]): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await load();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (attempt >= waitsMs.length || !NETWORK_ERROR_RE.test(msg)) throw e;
+      await new Promise((r) => setTimeout(r, waitsMs[attempt]));
+    }
+  }
+}
+
+/** One load at a time: screens asking together share it, so the same nine queries are not sent twice. */
+export function sharedInFlight<T>(load: () => Promise<T>): () => Promise<T> {
+  let running: Promise<T> | null = null;
+  return () => {
+    if (!running) running = load().finally(() => { running = null; });
+    return running;
+  };
+}
+
+const loadRunwayInputShared = sharedInFlight(() => retryRead(loadRunwayInputOnce));
+
+export function loadRunwayInput(): Promise<RunwayInput> {
+  return loadRunwayInputShared();
+}
+
+async function loadRunwayInputOnce(): Promise<RunwayInput> {
   const [profile, checkin] = await Promise.all([getMyProfile(), getLatestCheckin()]);
   const learned = await refreshLearnedEssentials(profile).catch(() => null);
   const statedLiving = toPaiseOrNull(profile.daily_living_estimate);
@@ -420,7 +450,8 @@ export async function loadRunwayInput(): Promise<RunwayInput> {
   const since = checkin ? isoTimestampToLocalDate(checkin.checked_at) : undefined;
   const todayISO = todayLocalISO();
   const [txs, payouts, commitments, peerDebtsRes, settlementsRes, groupSplitsRes, groupSettlementsRes, transfers, paidTodayRes] = await Promise.all([
-    since ? unwrap(await supabase.from("transactions").select("*").gte("transaction_date", since), "Load transactions")
+    // Started together with the other eight (an await here made every other query wait for it).
+    since ? supabase.from("transactions").select("*").gte("transaction_date", since).then((r) => unwrap(r, "Load transactions"))
           : Promise.resolve([] as Transaction[]),
     listPayouts(),
     listCommitments("upcoming"),
