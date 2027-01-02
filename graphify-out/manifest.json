@@ -1416,9 +1416,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/VoiceScreen.tsx": {
-    "mtime": 1798857386.751399,
-    "seen": 1798857666.1915936,
-    "ast_hash": "22eed01843fb065ed24bf44040a0cd57",
+    "mtime": 1798858798.9826748,
+    "seen": 1798858902.8181927,
+    "ast_hash": "8e614d8d8bdef1c0cea414bcaa14e1ff",
     "semantic_hash": ""
   },
   "frontend/src/screens/WishScreen.tsx": {
@@ -1944,8 +1944,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798857552.235637,
-    "seen": 1798857666.1862893,
+    "mtime": 1798858836.6728075,
+    "seen": 1798858902.812484,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -1974,8 +1974,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798857552.235637,
-    "seen": 1798857666.1868439,
+    "mtime": 1798858836.6718075,
+    "seen": 1798858902.8130677,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -4437,6 +4437,36 @@
     "mtime": 1795428742.7259758,
     "seen": 1798858165.0653603,
     "ast_hash": "b332a308ecf58463cd4ade4ab3127d58",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/voice/ActionQuestionCard.tsx": {
+    "mtime": 1798858588.7223356,
+    "seen": 1798858902.8151855,
+    "ast_hash": "854121ab1e6e8b875fbf34a17512635c",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/voice/BatchEntryList.tsx": {
+    "mtime": 1798858527.7185857,
+    "seen": 1798858902.8151875,
+    "ast_hash": "f67ba59cf05757f052d7eabd90deff05",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/voice/BatchQuestionCard.tsx": {
+    "mtime": 1798858475.0877984,
+    "seen": 1798858902.8151886,
+    "ast_hash": "03265fba8425c226356c47c3461280c0",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/voiceScreenModel.test.ts": {
+    "mtime": 1798858372.9367015,
+    "seen": 1798858902.821703,
+    "ast_hash": "72aa8ea198d5f62f663752b8260e456f",
+    "semantic_hash": ""
+  },
+  "frontend/src/voice/voiceScreenModel.ts": {
+    "mtime": 1798858400.8441362,
+    "seen": 1798858902.8234062,
+    "ast_hash": "6c4c2cee93925749137be22d9109bef7",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {
