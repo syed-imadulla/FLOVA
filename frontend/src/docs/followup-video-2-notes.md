@@ -1,6 +1,6 @@
-# FLOVA Follow-Up Sections Blueprint: Video 2 Deep Analysis & Morph Architecture
+# Flova Follow-Up Sections Blueprint: Video 2 Deep Analysis & Morph Architecture
 > Reference Sources: `20261120-1720-18.1933541.mp4` (Part 1, 10.43s) & `20261120-1721-06.3918928.mp4` (Part 2, 7.27s)
-> Target Workspace: `FLOVA` ("Make your money move smarter") · `feature/frontend`
+> Target Workspace: `Flova` ("Make your money move smarter") · `feature/frontend`
 
 ---
 
@@ -8,13 +8,13 @@
 
 ### The Transition Bridge
 - In Video 1 (Hero Section), the coin settles at the lower-right baseline (`x ≈ 75%`, `y ≈ 85%`).
-- For FLOVA's Indian gig worker context, this medallion maps to an **Indian 1-Rupee coin (`₹1`)**—featuring the Ashoka Lion Capital, ₹ symbol, and wheat corn ear stalks.
+- For Flova's Indian gig worker context, this medallion maps to an **Indian 1-Rupee coin (`₹1`)**—featuring the Ashoka Lion Capital, ₹ symbol, and wheat corn ear stalks.
 - **Scroll Interpolation Sequence**:
   1. **Descent & Trajectory (`t_scroll = 0% → 40%`)**: As the user scrolls past the hero lockup and the 4-column metadata strip (`Money in Check.`, `The Principles of Wealth.`, etc.), the ₹1 coin detaches from the lower-right grid and drifts gracefully toward the horizontal center (`x: 50%`) while descending into the viewport.
   2. **Scale & Dimensionality (`t_scroll = 40% → 75%`)**: The coin expands smoothly from its compact `75px` diameter up to `140px–160px` with an accelerating 3D tilt (`rotateX(35deg) rotateY(15deg)`).
   3. **Emblem Morph & Card Expansion (`t_scroll = 75% → 100%`)**:
      - The dark showcase card (`#111214` / `#141517`) enters with rounded corners (`border-radius: 32px`).
-     - At the vertical center of the dark card, the ₹1 coin morphs into the rotating 3D chrome metallic emblem (FLOVA's interlocking runway rings / currency knot).
+     - At the vertical center of the dark card, the ₹1 coin morphs into the rotating 3D chrome metallic emblem (Flova's interlocking runway rings / currency knot).
      - The dark card gently expands to full container width (`max-width: 1360px`), establishing the high-contrast transition between the warm paper canvas and the dark showcase experience.
 
 ---
@@ -58,17 +58,17 @@
 
 ### Band 3: Fine-Grid Testimonial & Real Worker Stories Band
 - **Background**: Subtle graph-paper grid (`1px` hairline lines at 48px intervals, soft radial vignette).
-- **Centered Headline**: `FLOVA Protects Gig Workers Across India` (clamp `36px–56px`, bold grotesque, text `#141816`).
+- **Centered Headline**: `Flova Protects Gig Workers Across India` (clamp `36px–56px`, bold grotesque, text `#141816`).
 - **Floating Story Cards (Organic staggered scatter with soft depth)**:
   - **Card 1 (Left - Delivery)**:
     - *Author*: `Ramesh K.` | `Bengaluru, KA` | `Swiggy Delivery Partner` (avatar with teal badge).
-    - *Quote*: `"During monsoon, orders drop by 40%. FLOVA smoothed my earnings so my rent was paid on time without touching loan apps."`
+    - *Quote*: `"During monsoon, orders drop by 40%. Flova smoothed my earnings so my rent was paid on time without touching loan apps."`
   - **Card 2 (Center-Bottom - Rideshare)**:
     - *Author*: `Deepak S.` | `Delhi NCR` | `Uber / Rapido Auto Driver`
-    - *Quote*: `"Before FLOVA, I used to mix CNG money and platform COD with my personal savings. Now my wallet shows exactly what's mine."`
+    - *Quote*: `"Before Flova, I used to mix CNG money and platform COD with my personal savings. Now my wallet shows exactly what's mine."`
   - **Card 3 (Right - Services)**:
     - *Author*: `Priya M.` | `Mumbai, MH` | `Urban Company Service Partner`
-    - *Quote*: `"My client payouts come on different days of the month. FLOVA turns that chaos into a predictable weekly salary."`
+    - *Quote*: `"My client payouts come on different days of the month. Flova turns that chaos into a predictable weekly salary."`
 
 ---
 
@@ -76,7 +76,7 @@
 - **Container**: High-contrast luminous cyan card (`background: linear-gradient(135deg, #25DCF5 0%, #00BCEB 100%); border-radius: 32px; padding: 64px 40px; text-align: center; color: #111417; position: relative; overflow: hidden;`).
 - **Decorative Elements**: Symmetrical 3D gold/bronze sculpted laurel leaf branches flanking the left and right edges.
 - **Heading**: `Join The Delivery & Driver Guild, Earn Together` (bold sans, clamp `38px–56px`, tight letter-spacing).
-- **Subcopy**: `Invite fellow gig workers to FLOVA and unlock pooled emergency reserves and peer runway protection.`
+- **Subcopy**: `Invite fellow gig workers to Flova and unlock pooled emergency reserves and peer runway protection.`
 - **CTA Button**: Sleek dark pill button (`background: #111417; color: #FFFFFF; padding: 12px 28px; border-radius: 999px; font-weight: 600;`).
 
 ---
@@ -101,7 +101,7 @@
   - **Left (Interactive Dual-Line Chart)**:
     - *Axes*: X-axis (`0W`, `1W`, `2W`, `4W`, `8W`), Y-axis (`₹0`, `₹15K`, `₹30K`).
     - *Unbuffered Baseline (White/Amber curve)*: Fluctuates erratically and drops toward zero during dry spells.
-    - *FLOVA Steady Runway (Cyan/Emerald curve)*: Ascends steadily with a reliable weekly baseline payout.
+    - *Flova Steady Runway (Cyan/Emerald curve)*: Ascends steadily with a reliable weekly baseline payout.
   - **Right (Call to Action)**:
     - *Heading*: `See How Your Runway Stays Steady`
     - *Subcopy*: `Enter your typical weekly earnings and fixed commitments to preview your guaranteed weekly salary curve.`
@@ -112,29 +112,29 @@
 ### Band 7: Centered Statement & Final Conversion Block
 - **Layout**: Clean centered typography on white/off-white canvas.
 - **Headline**: `Ditch The Debt Trap 🏆 Own Your Runway` (with embedded silver/gold trophy emblem between words).
-- **Subcopy**: `Switch to FLOVA and unlock guaranteed weekly payouts, total cash clarity, and financial freedom.`
-- **CTA Button**: Cyan/aqua pill button `Launch FLOVA Now`.
+- **Subcopy**: `Switch to Flova and unlock guaranteed weekly payouts, total cash clarity, and financial freedom.`
+- **CTA Button**: Cyan/aqua pill button `Launch Flova Now`.
 
 ---
 
 ### Band 8: 4-Column Footer & Massive Bottom Wordmark
 - **Container**: Large light footer card with rounded top corners (`border-top-left-radius: 32px; border-top-right-radius: 32px;`).
-- **Brand Identity**: FLOVA Athena/Wreath logo on the top-left.
+- **Brand Identity**: Flova Athena/Wreath logo on the top-left.
 - **4 Link Columns**:
   - **Col 1 (`Worker Accounts`)**: `Daily Check-in`, `Weekly Payouts`, `COD Separator`
-  - **Col 2 (`Why FLOVA`)**: `Guaranteed Baseline`, `Paise Precision`, `50-Yr Simulation`
+  - **Col 2 (`Why Flova`)**: `Guaranteed Baseline`, `Paise Precision`, `50-Yr Simulation`
   - **Col 3 (`Get Started`)**: `Runway Simulator`, `SMS Mode`, `Rider Dashboard`
   - **Col 4 (`Company`)**: `About Us`, `Contract Spec`, `GitHub`, `Security`
 - **Massive Bottom Wordmark**:
   - `F L O V A` rendered in ultra-bold condensed letterforms across the entire card width (~120px–180px font size).
   - The letter `O` is formed by the 3D dome of the Indian 1-Rupee coin.
 - **Legal & Data Disclaimers**:
-  - *Disclaimer*: `FLOVA is a financial runway management technology for independent gig workers and freelancers, not a bank or NBFC. Runway projections are computed deterministically against agreed financial contracts in integer paise. All simulated backtests represent 50 simulated years of synthetic rider data.`
-  - *Copyright*: `© FLOVA 2026, All Rights Reserved.` · `Terms` `Privacy` `Contract v1` `Paise Policy` · Social links (`X`, `GitHub`).
+  - *Disclaimer*: `Flova is a financial runway management technology for independent gig workers and freelancers, not a bank or NBFC. Runway projections are computed deterministically against agreed financial contracts in integer paise. All simulated backtests represent 50 simulated years of synthetic rider data.`
+  - *Copyright*: `© Flova 2026, All Rights Reserved.` · `Terms` `Privacy` `Contract v1` `Paise Policy` · Social links (`X`, `GitHub`).
 
 ---
 
-## 3. Currency & Data Rules Mapping (FLOVA Contract Compliance)
+## 3. Currency & Data Rules Mapping (Flova Contract Compliance)
 
 1. **Indian Currency Representation**:
    - Currency Symbol: `₹` (Indian Rupee).

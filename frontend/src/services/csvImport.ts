@@ -1,5 +1,5 @@
 // CSV Bank Statement Import Service.
-// Reuses authenticated FLOVA transaction services (listTransactions, addTransaction)
+// Reuses authenticated Flova transaction services (listTransactions, addTransaction)
 // so Supabase RLS, integer-paise validation, and idempotency are preserved.
 
 import {

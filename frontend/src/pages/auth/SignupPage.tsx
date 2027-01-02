@@ -102,8 +102,8 @@ export function SignupPage() {
     <div className="min-h-dvh h-dvh bg-[#FAF7F2] text-[#16181D] flex flex-col justify-center px-4 sm:px-6 lg:px-8 overflow-hidden overscroll-none select-none">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center mb-3">
         <Link to="/" className="inline-flex items-center gap-2 mb-1 group focus:outline-none">
-          <img src="/favicon.svg" alt="FLOVA" className="w-8 h-8 rounded-xl object-contain shadow-xs group-hover:scale-105 transition-transform" />
-          <span className="text-xl font-black tracking-tight text-[#0F5C4C]">FLOVA</span>
+          <img src="/favicon.svg" alt="Flova" className="w-8 h-8 rounded-xl object-contain shadow-xs group-hover:scale-105 transition-transform" />
+          <span className="text-xl font-black tracking-tight text-[#0F5C4C]">Flova</span>
         </Link>
         <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#16181D]">
           Create your account
@@ -262,7 +262,7 @@ export function SignupPage() {
         {!IS_NATIVE_APP && (
           <div className="text-center mt-3">
             <Link to="/" className="text-xs text-[#7A7468] hover:text-[#0F5C4C]">
-              ← Return to FLOVA Home
+              ← Return to Flova Home
             </Link>
           </div>
         )}

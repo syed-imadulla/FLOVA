@@ -1,7 +1,7 @@
 // =====================================================================
-// FLOVA End-to-End Integration Test Suite: Voice Capture, Catch & Wish
+// Flova End-to-End Integration Test Suite: Voice Capture, Catch & Wish
 // Verifies full integration between:
-// 1. FLOVA Catch receipt extraction service & UI candidate persistence
+// 1. Flova Catch receipt extraction service & UI candidate persistence
 // 2. Voice capture (Groq Whisper audio & Web Speech text) & candidate persistence
 // 3. Truthful uncertainty & living vs work enforcement
 // 4. Deterministic financial queries via M3 runway engine
@@ -49,11 +49,11 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Integration Suite: Voice, Catch & Wish");
+  console.log("Flova Integration Suite: Voice, Catch & Wish");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------
-  // 1. FLOVA Catch End-to-End Receipt Flow
+  // 1. Flova Catch End-to-End Receipt Flow
   // -----------------------------------------------------------------
   await it("Integration 1: Receipt extraction creates ExtractedReceiptCandidate and persists on user confirmation", async () => {
     resetMockState();

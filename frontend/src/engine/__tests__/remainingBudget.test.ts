@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Option A: Remaining Daily Budget Tests (M3)
+// Flova Financial Engine — Option A: Remaining Daily Budget Tests (M3)
 // =====================================================================
 
 import {

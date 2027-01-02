@@ -49,7 +49,7 @@ function it(name: string, fn: () => Promise<void> | void) {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Candidate ID Stability & Idempotency Tests");
+  console.log("Flova Candidate ID Stability & Idempotency Tests");
   console.log("=================================================\n");
 
   // Scenario 1: Candidate ID stability across camelCase candidate interface

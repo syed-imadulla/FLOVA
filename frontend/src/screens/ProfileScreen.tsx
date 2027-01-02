@@ -76,7 +76,7 @@ export function ProfileScreen() {
       return;
     }
     setWork(ai.category);
-    setWorkNote(`FLOVA picked “${WORK_LABELS[ai.category].label}”. Change it below if it's wrong.`);
+    setWorkNote(`Flova picked “${WORK_LABELS[ai.category].label}”. Change it below if it's wrong.`);
   }
 
   async function submit() {
@@ -210,7 +210,7 @@ export function ProfileScreen() {
         />
         <div className="h-5" />
         <ProfileHeading en="Do you carry cash for customers or a company?" />
-        <p className="text-[13px] text-ink-muted mt-0.5">Like cash on delivery. FLOVA keeps it apart from your money.</p>
+        <p className="text-[13px] text-ink-muted mt-0.5">Like cash on delivery. Flova keeps it apart from your money.</p>
         <ChoicePills
           options={[
             { value: "yes", label: "Yes" },
@@ -225,7 +225,7 @@ export function ProfileScreen() {
       <Card className="p-4 space-y-5">
         <AmountQuestion
           question="How much do you spend at home each day?"
-          hint="Food, rent, family. Leave empty if unsure: FLOVA learns it from your entries."
+          hint="Food, rent, family. Leave empty if unsure: Flova learns it from your entries."
           value={living}
           onChange={setLiving}
           error={errs.living}
@@ -245,10 +245,10 @@ export function ProfileScreen() {
                 <b className="font-display tabular-nums">{formatINR(learnedLiving ?? 0)}</b> a day at home and{" "}
                 <b className="font-display tabular-nums">{formatINR(learnedWork ?? 0)}</b> on work.
               </p>
-              <p className="text-[13px] text-ink-muted">Which should FLOVA use for your plans?</p>
+              <p className="text-[13px] text-ink-muted">Which should Flova use for your plans?</p>
               <ChoicePills
                 options={[
-                  { value: "auto", label: "What FLOVA learned" },
+                  { value: "auto", label: "What Flova learned" },
                   { value: "mine", label: "My numbers above" },
                 ]}
                 value={essentialsSource}
@@ -257,13 +257,13 @@ export function ProfileScreen() {
             </div>
           ) : (
             <p className="text-[13px] text-ink-muted">
-              FLOVA is learning from your entries. After 2 weeks it will show what you really spend each day.
+              Flova is learning from your entries. After 2 weeks it will show what you really spend each day.
             </p>
           )
         ) : null}
         <AmountQuestion
           question="How much do you want to always keep safe?"
-          hint="For emergencies. FLOVA warns you before you touch it."
+          hint="For emergencies. Flova warns you before you touch it."
           value={cushion}
           onChange={setCushion}
           error={errs.cushion}
@@ -493,7 +493,7 @@ function RemindersCard() {
 
       {permState === "denied" ? (
         <Notice tone="warn">
-          Notifications are turned off in Android settings. To get reminders, allow notifications for FLOVA in your phone&apos;s Settings → Apps → FLOVA.
+          Notifications are turned off in Android settings. To get reminders, allow notifications for Flova in your phone&apos;s Settings → Apps → Flova.
         </Notice>
       ) : null}
     </Card>

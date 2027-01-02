@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 8.3: Deterministic Financial Advisor & Next Best Action
+// Flova 2.0 | Phase 8.3: Deterministic Financial Advisor & Next Best Action
 // Pure, read-only guidance layer over FinancialIntelligenceSnapshot.
 // Invariants:
 //   - Never invents balances, forecasts, or borrowing history.
@@ -313,9 +313,9 @@ export function buildAdvisorBriefing(
       ? snapshot.missingInputs.join(", ")
       : "a confirmed balance check-in";
     return {
-      morningSummary: `FLOVA needs ${missing} before estimating what you can safely spend today.`,
+      morningSummary: `Flova needs ${missing} before estimating what you can safely spend today.`,
       overallStatus: "insufficient_data",
-      nextBestAction: `Complete ${missing} so FLOVA can protect your essentials and upcoming bills.`,
+      nextBestAction: `Complete ${missing} so Flova can protect your essentials and upcoming bills.`,
       priorityCategory: "insufficient_data",
       priorityReason: snapshot.reason ?? "Confirmed balance and daily spending estimates are required.",
       consequenceIfIgnored: "Without confirmed cash and estimates, spending limits cannot be verified.",
@@ -473,7 +473,7 @@ export function buildAdvisorBriefing(
       overallStatus: debtPlan.overdueTotalPaise > 0 ? "attention" : "watch",
       nextBestAction: keptLine,
       priorityCategory: "affordable_debt",
-      priorityReason: "Borrowed money is not yours to spend, so FLOVA keeps it until you pay it back.",
+      priorityReason: "Borrowed money is not yours to spend, so Flova keeps it until you pay it back.",
       consequenceIfIgnored: "Spending it could leave you without the money when it is due.",
       supportingFacts,
       riskLevel: debtPlan.overdueTotalPaise > 0 ? "high" : "moderate",
@@ -526,7 +526,7 @@ export function buildAdvisorBriefing(
       nextBestAction: noCushionYet
         ? dailyEssentials > 0
           ? `Start safety money: a first goal of ${formatINR(dailyEssentials * 7)} (one week of your usual spending). Keep a little from each good day on Home.`
-          : `Start safety money: ${(addDailyCostAsk(missingDailyCostFromInputs(snapshot.missingInputs)) ?? "Add your daily costs in Profile.").replace(/^Add/, "add")} Then FLOVA can work out how much you need.`
+          : `Start safety money: ${(addDailyCostAsk(missingDailyCostFromInputs(snapshot.missingInputs)) ?? "Add your daily costs in Profile.").replace(/^Add/, "add")} Then Flova can work out how much you need.`
         : "Keep a small reserve from today's Safe-to-Spend to protect against a slower earning week.",
       safetyGoalPaise: noCushionYet && dailyEssentials > 0 ? dailyEssentials * 7 : null,
       priorityCategory: "low_income_protection",

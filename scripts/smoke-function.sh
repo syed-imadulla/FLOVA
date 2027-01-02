@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# FLOVA | Test a server function on production before anyone uses it
+# Flova | Test a server function on production before anyone uses it
 #
 #   scripts/smoke-function.sh <function>            deploy <function>-smoke from this checkout
 #   scripts/smoke-function.sh <function> --delete   remove <function>-smoke when the test is done

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA People & Peer Debt Service (Sprint 2)
+// Flova People & Peer Debt Service (Sprint 2)
 // Pure Supabase CRUD + deterministic integer-paise aggregation & voice prep.
 // Never mutates peer_debts.remaining_amount_paise from the frontend;
 // database triggers (debt_settlements_apply) are the authoritative source.

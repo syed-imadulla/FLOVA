@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Image Optimization & Validation Service (Owner: M1 / Phase 16)
+// Flova Image Optimization & Validation Service (Owner: M1 / Phase 16)
 // Validates images up to 20 MB and performs client-side downscaling &
 // compression to ensure fast, reliable OCR upload without Edge timeouts.
 // =====================================================================

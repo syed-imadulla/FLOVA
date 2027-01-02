@@ -1,7 +1,7 @@
 // Loans & EMI inside the Udhaar & loans hub ("I have to give" tab): one card per loan with ₹ left, kisht left
 // and (when the amount borrowed is known) the interest inside it; "I paid this kisht"; adding a loan by EMI or
 // by amount + rate; moving existing "Debt / EMI" bills in; loan details; closing a loan.
-// Every money change asks first; nothing is paid to anyone by FLOVA. Interest math is in owed/loanMath.ts.
+// Every money change asks first; nothing is paid to anyone by Flova. Interest math is in owed/loanMath.ts.
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { paiseToInput } from "../app/moneyText";
@@ -343,7 +343,7 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged, prefill }: Pr
       {unlinkedEmiBills.length > 0 ? (
         <div className="bg-haldi-50 border-[1.5px] border-haldi-200 rounded-[22px] p-3.5 space-y-2">
           <div className="text-[15px] font-semibold text-ink">Move my EMIs here</div>
-          <div className="text-[13px] text-ink-muted">Tell FLOVA how many kisht are left, and it shows how much you still owe.</div>
+          <div className="text-[13px] text-ink-muted">Tell Flova how many kisht are left, and it shows how much you still owe.</div>
           {unlinkedEmiBills.map((b) => (
             <button
               key={b.id}
@@ -529,7 +529,7 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged, prefill }: Pr
           </div>
         ) : (
           <div className="space-y-3">
-            {heard ? <Notice tone="info">FLOVA heard: “{heard}”. Check the details. Nothing is saved yet.</Notice> : null}
+            {heard ? <Notice tone="info">Flova heard: “{heard}”. Check the details. Nothing is saved yet.</Notice> : null}
             <Segmented
               value={mode}
               onChange={(m) => { setMode(m); setErr(null); }}
@@ -598,7 +598,7 @@ export function LoansSection({ loans, unlinkedEmiBills, onChanged, prefill }: Pr
                 </p>
                 <Field
                   label="Kisht from your loan papers (if you have it)"
-                  hint={estimated > 0 ? `If empty, FLOVA uses about ${formatINR(estimated)}` : undefined}
+                  hint={estimated > 0 ? `If empty, Flova uses about ${formatINR(estimated)}` : undefined}
                 >
                   {(id) => <MoneyInput id={id} value={kishtInput} onChange={setKishtInput} />}
                 </Field>

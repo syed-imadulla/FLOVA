@@ -1,4 +1,4 @@
-# FLOVA: Production Rollout Checklist & Deployment Guide
+# Flova: Production Rollout Checklist & Deployment Guide
 
 **Target Environment:** Production (`myflova.vercel.app` & Supabase `msjzkylvafuwlkkujxpv`)  
 **Target Release:** Phase 3.3 / Production Candidate v1.0  

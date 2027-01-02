@@ -53,7 +53,7 @@ Region: pick Singapore or Mumbai if offered, near Supabase `ap-south-1`, to stay
 4. Measure peak RSS, cold-start time and latency per clip length on 1 and 2 vCPU (Docker `--cpus`, `--memory`).
 
 ### Step 2. Accuracy gate (decides whether hosting is worth paying for)
-- Record ~10 fictional money sentences per language (kn, hi, te), the kind FLOVA expects ("ಇವತ್ತು ಊಟಕ್ಕೆ 180 ಖರ್ಚು", "आज 650 कमाए").
+- Record ~10 fictional money sentences per language (kn, hi, te), the kind Flova expects ("ಇವತ್ತು ಊಟಕ್ಕೆ 180 ಖರ್ಚು", "आज 650 कमाए").
 - Compare IndicConformer vs Groq Whisper on: word error rate, amount correctly heard, and the end result (correct candidate after `process-voice`).
 - Host only if IndicConformer is clearly better on amounts/candidates. Otherwise keep Groq only and stop here.
 
@@ -74,4 +74,4 @@ Region: pick Singapore or Mumbai if offered, near Supabase `ap-south-1`, to stay
 
 ## 5. Recommendation
 
-Do **Step 0 now** (small, closes a security and wrong-data risk), launch Phase 2 on **Groq Whisper**, and run Steps 1–2 as a separate track. Pay for hosting only after the accuracy gate shows IndicConformer beats Whisper on real FLOVA sentences. Both engines stay in the architecture either way, and the fallback already protects users.
+Do **Step 0 now** (small, closes a security and wrong-data risk), launch Phase 2 on **Groq Whisper**, and run Steps 1–2 as a separate track. Pay for hosting only after the accuracy gate shows IndicConformer beats Whisper on real Flova sentences. Both engines stay in the architecture either way, and the fallback already protects users.

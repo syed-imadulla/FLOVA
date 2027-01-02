@@ -1,7 +1,7 @@
-# FLOVA: Automated Testing & Verification Guide
+# Flova: Automated Testing & Verification Guide
 
 ## 1. Overview
-FLOVA maintains comprehensive multi-tier test suites across the frontend client, deterministic financial engine, database schemas/RLS, and Python AI microservices.
+Flova maintains comprehensive multi-tier test suites across the frontend client, deterministic financial engine, database schemas/RLS, and Python AI microservices.
 
 ---
 

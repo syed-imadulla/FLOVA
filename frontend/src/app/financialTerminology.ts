@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Shared Financial Terminology & Formatting Helpers (Sprint 6B)
+// Flova 2.0 | Shared Financial Terminology & Formatting Helpers (Sprint 6B)
 // Ensures consistent, unambiguous labels and rupee formatting across
 // HomeScreen, InsightsScreen, MoneyScreen, and WishScreen.
 // =====================================================================

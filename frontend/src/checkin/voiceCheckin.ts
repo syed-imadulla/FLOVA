@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Voice check-in
+// Flova | Voice check-in
 // The phone asks how much cash is in hand, how much is in the bank / UPI and
 // (for people who carry it) how much belongs to others, in the person's
 // language. It reads back the total and saves only after a "yes".
@@ -38,7 +38,7 @@ export function ownMoney(a: CheckinAnswers): number {
 }
 
 // ---------------------------------------------------------------------
-// What FLOVA says
+// What Flova says
 // ---------------------------------------------------------------------
 
 type CheckinLines = {
@@ -249,10 +249,10 @@ function daysBetweenISO(a: string, b: string): number {
 }
 
 /**
- * Whether Home should ask for a cash count, and why. A count is only worth asking for when FLOVA's
+ * Whether Home should ask for a cash count, and why. A count is only worth asking for when Flova's
  * cash and bank figures may have drifted from the real ones; entries keep them current otherwise.
  * - never counted → ask once
- * - cash or bank below zero → ask, even if counted today: an entry spent more than FLOVA knew was
+ * - cash or bank below zero → ask, even if counted today: an entry spent more than Flova knew was
  *   there, so the figures are wrong for sure (money cannot be below zero in cash or a bank account)
  * - counted today or yesterday → otherwise never ask (no back-to-back asks)
  * - over 14 days old → ask

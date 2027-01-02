@@ -1,4 +1,4 @@
-// FLOVA | Slow days, slow weeks of the month and slow months, learned from the person's own
+// Flova | Slow days, slow weeks of the month and slow months, learned from the person's own
 // money coming in. Pure and deterministic. Each pattern is used only after enough history:
 // weekdays after 4 weeks, weeks of the month after ~3 months, months after a year.
 // Only dates and typical amounts are learned; expected money is never counted as cash.

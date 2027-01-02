@@ -175,7 +175,7 @@ function InsightsOverview({ range }: { range: "week" | "month" }) {
             <span className="text-[14px] text-ink-muted">
               {needsBalance
                 ? "Say how much cash you have to see this"
-                : addDailyCostAsk(missingDailyCostFromInputs(intel?.missingInputs)) ?? "Tell FLOVA your daily spending to see this"}
+                : addDailyCostAsk(missingDailyCostFromInputs(intel?.missingInputs)) ?? "Tell Flova your daily spending to see this"}
             </span>
             <Link
               to={needsBalance ? "/voice" : "/profile"}

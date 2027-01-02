@@ -110,8 +110,8 @@ public class MainActivity extends BridgeActivity {
         }
 
         /**
-         * While FLOVA listens, Google's speech service plays its own start/stop beeps on the
-         * notification channel. FLOVA mutes only that channel for the listening session (and plays
+         * While Flova listens, Google's speech service plays its own start/stop beeps on the
+         * notification channel. Flova mutes only that channel for the listening session (and plays
          * its own sounds on the media channel), then restores it. Never touches a channel the person
          * had already muted. Returns false if the phone does not allow it (the beeps then stay).
          */
@@ -145,7 +145,7 @@ public class MainActivity extends BridgeActivity {
                 send.putExtra(Intent.EXTRA_STREAM, uri);
                 send.putExtra(Intent.EXTRA_SUBJECT, safe);
                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                Intent chooser = Intent.createChooser(send, "Save your FLOVA data");
+                Intent chooser = Intent.createChooser(send, "Save your Flova data");
                 runOnUiThread(() -> startActivity(chooser));
                 return true;
             } catch (Exception e) {
@@ -155,7 +155,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Widget tap: remember it; the gentle press pulse plays in onResume, once FLOVA is on screen. */
+    /** Widget tap: remember it; the gentle press pulse plays in onResume, once Flova is on screen. */
     private void pressFeedbackIfFromWidget(Intent intent) {
         if (intent == null || !intent.getBooleanExtra(EXTRA_WIDGET_TAP, false)) return;
         intent.removeExtra(EXTRA_WIDGET_TAP); // not again on rotation or when the activity is recreated
@@ -176,7 +176,7 @@ public class MainActivity extends BridgeActivity {
         return true;
     }
 
-    /** Undo FLOVA's own mute only (safe to call any time). */
+    /** Undo Flova's own mute only (safe to call any time). */
     private void restoreNotificationSounds() {
         SharedPreferences prefs = getSharedPreferences(AUDIO_PREFS, MODE_PRIVATE);
         if (!prefs.getBoolean(KEY_MUTED_BY_FLOVA, false)) return;
@@ -296,7 +296,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Maps FLOVA's feedback kinds to the closest system pattern available on this Android version. */
+    /** Maps Flova's feedback kinds to the closest system pattern available on this Android version. */
     static int hapticConstant(String kind) {
         final int api = Build.VERSION.SDK_INT;
         switch (kind) {

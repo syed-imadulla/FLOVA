@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | Ask-anything agents: shared types
+// Flova Phase A | Ask-anything agents: shared types
 // Agents are read-only. They turn already-computed financial data into
 // labelled facts. They never write data and never call an LLM.
 // =====================================================================

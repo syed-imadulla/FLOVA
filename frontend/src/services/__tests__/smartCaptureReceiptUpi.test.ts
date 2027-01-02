@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 14: Smart Capture, Receipt Intelligence & UPI Share Integration
+// Flova Phase 14: Smart Capture, Receipt Intelligence & UPI Share Integration
 // Test Suite: Physical Receipts, UPI Screenshots, Share Target & Confirm Flow
 // =====================================================================
 
@@ -48,7 +48,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=====================================================================");
-  console.log("FLOVA Phase 14: Smart Capture, Receipt Intelligence & UPI Integration");
+  console.log("Flova Phase 14: Smart Capture, Receipt Intelligence & UPI Integration");
   console.log("=====================================================================\n");
 
   // -----------------------------------------------------------------
@@ -369,7 +369,7 @@ async function runTests() {
     assertTrue(!fs.existsSync(manifestPath), "manifest.webmanifest removed");
     const catchSrc = fs.readFileSync(path.resolve(__dirname, "../../screens/CatchScreen.tsx"), "utf-8");
     assertTrue(!catchSrc.includes("flova-shared-cache"), "Catch no longer reads the web share cache");
-    assertTrue(catchSrc.includes("claimAndResolveShare"), "Android share-to-FLOVA kept");
+    assertTrue(catchSrc.includes("claimAndResolveShare"), "Android share-to-Flova kept");
   });
 
   console.log("\n=====================================================================");

@@ -1,4 +1,4 @@
-# FLOVA: Deterministic Financial Engine & Invariants
+# Flova: Deterministic Financial Engine & Invariants
 
 ## 1. Principles & Mathematical Invariants
 

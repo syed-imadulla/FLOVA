@@ -1,4 +1,4 @@
-name: FLOVA CI & Automated Security Pipeline
+name: Flova CI & Automated Security Pipeline
 
 on:
   push:
@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Run FLOVA Repository Secret & Lockfile Scanner (SEC-08/SEC-11)
+      - name: Run Flova Repository Secret & Lockfile Scanner (SEC-08/SEC-11)
         run: node scripts/ci-security-scan.mjs
 
       - name: Frontend npm Dependency Security Audit

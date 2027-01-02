@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Scenario Simulator (Owner: M3 / Phase 15)
+// Flova Financial Scenario Simulator (Owner: M3 / Phase 15)
 // Simulates "What-If" financial perturbations (income shocks, payout delays,
 // expense cuts, or emergency costs) using the deterministic runway engine.
 // Invariant: Scenarios are strictly hypothetical and NEVER modify real database rows.

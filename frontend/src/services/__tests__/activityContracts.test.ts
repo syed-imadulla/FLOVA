@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 7: Financial Data Contracts & Timeline Unit Tests
+// Flova Phase 7: Financial Data Contracts & Timeline Unit Tests
 // Tests chronological activity merging, check-in segregation, and
 // AI/Voice candidate confirmation with truthful missing-data handling.
 // =====================================================================
@@ -42,7 +42,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Phase 7: Activity & Candidate Contract Tests");
+  console.log("Flova Phase 7: Activity & Candidate Contract Tests");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------
@@ -206,7 +206,7 @@ async function runTests() {
   });
 
   // -----------------------------------------------------------------
-  // 2. Candidate Confirmation Tests (FLOVA Catch & Voice)
+  // 2. Candidate Confirmation Tests (Flova Catch & Voice)
   // -----------------------------------------------------------------
   await it("Test 5: Valid receipt candidate confirms successfully as living/work expense", async () => {
     resetMockState();

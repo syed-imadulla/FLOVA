@@ -104,7 +104,7 @@ export function isConversationEnd(text: string): boolean {
   return kind !== null && kind !== "ok";
 }
 
-/** Only "ok" / "ठीक है" / "ಸರಿ": ends the conversation unless FLOVA just offered something. */
+/** Only "ok" / "ठीक है" / "ಸರಿ": ends the conversation unless Flova just offered something. */
 export function isAcknowledgement(text: string): boolean {
   return conversationEndKind(text) === "ok";
 }
@@ -132,9 +132,9 @@ export function shouldListenAgain(s: {
 }
 
 /**
- * Listen again after FLOVA asked the worker something: "confirm or discard?", a missing detail,
+ * Listen again after Flova asked the worker something: "confirm or discard?", a missing detail,
  * the greeting's offer. Same safety as shouldListenAgain, but a waiting draft is allowed:
- * the mic opens only after FLOVA has finished speaking, and saving still needs an explicit "confirm".
+ * the mic opens only after Flova has finished speaking, and saving still needs an explicit "confirm".
  */
 export function shouldListenForReply(s: {
   spoken: boolean;

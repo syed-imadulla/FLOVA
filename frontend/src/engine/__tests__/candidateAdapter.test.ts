@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 7 Candidate Adapter Tests (Owner: M3)
+// Flova Phase 7 Candidate Adapter Tests (Owner: M3)
 // Tests mapping FinancialExtractionDTO to VoiceTransactionCandidate and
 // ExtractedReceiptCandidate, safe paise conversion, receipt safety invariants,
 // draft authorization, and confirmCandidateTransaction persistence delegation.

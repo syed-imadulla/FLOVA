@@ -16,7 +16,7 @@ const STEPS: Array<{
     title: "Check In Actual Cash",
     tagline: "10-second check-in",
     description:
-      "Enter what you have in your wallet and bank account. FLOVA bases every calculation on real money, not guesswork.",
+      "Enter what you have in your wallet and bank account. Flova bases every calculation on real money, not guesswork.",
     details: [
       "Separates your money from customer money",
       "Verifies starting baseline for the week",
@@ -82,7 +82,7 @@ export const FlovaHowItWorks: React.FC = () => {
               Simple 3-step routine
             </span>
             <MaskReveal
-              lines={["How FLOVA Works Every Day"]}
+              lines={["How Flova Works Every Day"]}
               className="text-3xl sm:text-4xl font-black text-[#1F1A14] tracking-tight"
             />
           </div>

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 9.1: Multilingual Voice & Intent Test Suite (Owner: M1)
+// Flova Phase 9.1: Multilingual Voice & Intent Test Suite (Owner: M1)
 // Verifies:
 // 1. English work expense extraction ("I spent 300 rupees on petrol today")
 // 2. Hindi work expense extraction ("आज पेट्रोल पर 300 रुपये खर्च किए।")
@@ -54,7 +54,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Phase 9.1: Multilingual Voice Test Suite");
+  console.log("Flova Phase 9.1: Multilingual Voice Test Suite");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------

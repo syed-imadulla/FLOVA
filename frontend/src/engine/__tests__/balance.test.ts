@@ -75,7 +75,7 @@ describe("Confirmed Balance Engine Tests", () => {
   });
 
   it("3. excludes pending income transactions (transactions recorded before or at checkin)", () => {
-    // In FLOVA architecture, transactions created <= checkedAt are already reflected in the check-in count
+    // In Flova architecture, transactions created <= checkedAt are already reflected in the check-in count
     const input: RunwayInput = {
       profile: baseProfile,
       latestCheckin: {

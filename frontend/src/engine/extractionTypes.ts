@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA AI Financial Extraction DTO Types (M3 Phase 6A MVP)
+// Flova AI Financial Extraction DTO Types (M3 Phase 6A MVP)
 // Extraction-tier contracts for Groq / LLM natural language & receipt parsing.
 // Amounts are decimal rupee strings (e.g. "2500" or "120.50") or null.
 // Converted to integer Paise upon user confirmation before DB insert.

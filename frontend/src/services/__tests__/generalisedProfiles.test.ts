@@ -52,7 +52,7 @@ function it(name: string, fn: () => Promise<void> | void) {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Generalised Profiles & Income Variability Tests");
+  console.log("Flova Generalised Profiles & Income Variability Tests");
   console.log("=================================================\n");
 
   const userId = "test-user-worker-1";

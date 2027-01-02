@@ -1,5 +1,5 @@
-// Mutes the phone's notification channel while FLOVA listens, so the speech service's stock
-// start/stop beeps do not play (FLOVA plays its own, voice/earcons.ts). The native side never
+// Mutes the phone's notification channel while Flova listens, so the speech service's stock
+// start/stop beeps do not play (Flova plays its own, voice/earcons.ts). The native side never
 // touches a channel the person muted themselves, and restores it on stop, on leaving the app and
 // on the next launch after a crash.
 import { IS_NATIVE_APP } from "./platform";

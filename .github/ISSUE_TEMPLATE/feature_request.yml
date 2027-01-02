@@ -1,5 +1,5 @@
 name: Feature Request
-description: Propose a new feature or enhancement for FLOVA.
+description: Propose a new feature or enhancement for Flova.
 title: "[Feature]: "
 labels: ["feature request", "enhancement"]
 body:
@@ -37,5 +37,5 @@ body:
       options:
         - label: I have checked existing issues to avoid duplicates.
           required: true
-        - label: This respects FLOVA's core principles (integer paise math, user confirmation before saving, custodial isolation, RLS privacy).
+        - label: This respects Flova's core principles (integer paise math, user confirmation before saving, custodial isolation, RLS privacy).
           required: true

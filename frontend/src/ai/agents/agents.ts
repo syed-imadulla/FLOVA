@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | The five read-only specialist agents
+// Flova Phase A | The five read-only specialist agents
 // Each agent reads the existing financial snapshot and tools and returns
 // labelled facts. No new financial formulas beyond simple sums/divisions in
 // integer paise; balances, runway, safe-to-spend and debt plans come from the
@@ -194,8 +194,8 @@ export function futureAgent(ctx: AgentContext): AgentReport {
     const costAsk = addDailyCostAsk(missingDailyCost(ctx.runwayInput?.profile));
     missing.push(
       costAsk
-        ? `FLOVA cannot see when money may run short yet. ${costAsk}`
-        : "A balance check-in is missing, so FLOVA cannot see when money may run short."
+        ? `Flova cannot see when money may run short yet. ${costAsk}`
+        : "A balance check-in is missing, so Flova cannot see when money may run short."
     );
   }
 
@@ -256,11 +256,11 @@ export function savingsAgent(ctx: AgentContext): AgentReport {
       text(
         A,
         "save.over_limit_rule",
-        "How FLOVA plans the coming days when you spend more than today's limit (explain in your own words, never say \"the rule\")",
+        "How Flova plans the coming days when you spend more than today's limit (explain in your own words, never say \"the rule\")",
         "YES, going over today makes the coming days' limits lower. NO, it does not touch or cut money you expect to get (income). " +
           "Nothing is charged and nothing is blocked. The extra comes out of the coming days: it is shared over the days until your next expected money" +
           (days ? ` (${days} days now)` : "") +
-          ", so each of those days gets a little less. Every morning FLOVA works out a fresh limit from the money you really have. " +
+          ", so each of those days gets a little less. Every morning Flova works out a fresh limit from the money you really have. " +
           "If you keep to those smaller limits, the extra is made up by the time your next money comes. " +
           "Spending less than the limit does the opposite: the coming days get a little more. " +
           "Tomorrow's limit is not fixed at today's number: it is worked out fresh each morning from the money you have, the bills ahead and the days until your next money."

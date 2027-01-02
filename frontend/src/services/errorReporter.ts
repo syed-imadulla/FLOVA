@@ -1,6 +1,6 @@
-// Private crash reports for the FLOVA app. When something breaks, a short report (what failed, a
+// Private crash reports for the Flova app. When something breaks, a short report (what failed, a
 // trimmed stack, the screen path and the app version) is saved to the person's own app_errors rows
-// in FLOVA's database. No third-party tracker; amounts, emails, long numbers and query strings are
+// in Flova's database. No third-party tracker; amounts, emails, long numbers and query strings are
 // stripped first. Only signed-in people report (the website's visitors never do), at most a few
 // distinct reports per session; the database also caps each person at 30 an hour.
 import { supabase } from "../lib/supabase";

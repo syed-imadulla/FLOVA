@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Statistical Income Forecasting Engine (Owner: M3 / Phase 15 & Phase 2)
+// Flova Statistical Income Forecasting Engine (Owner: M3 / Phase 15 & Phase 2)
 // Projects future earnings based on historical confirmed income, actual
 // observation period, work-related expenses, and earning variability.
 // Invariant: Expected payouts and predicted earnings remain strictly separate.

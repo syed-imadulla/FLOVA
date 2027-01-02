@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Sprint 4E: Group Expenses Completeness Tests
+// Flova Sprint 4E: Group Expenses Completeness Tests
 // Covers category & expense_type selection, equal/custom/percentage edits,
 // payer changes, self-transaction sync, partial & full settlement protection,
 // safe deletion, reversal, duplicate submission idempotency, and balance math.

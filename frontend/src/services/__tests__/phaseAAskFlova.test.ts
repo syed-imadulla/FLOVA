@@ -1,4 +1,4 @@
-// FLOVA Phase A | Ask-anything agents: router, agents, number checker, ask-flova client.
+// Flova Phase A | Ask-anything agents: router, agents, number checker, ask-flova client.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runAgents } from "../../ai/agents/agents";

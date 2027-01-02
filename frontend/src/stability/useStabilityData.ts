@@ -1,4 +1,4 @@
-// One loader for the good-week / lean-week features, so Home, Ask FLOVA and voice all read
+// One loader for the good-week / lean-week features, so Home, Ask Flova and voice all read
 // the same 9 weeks of earnings and the same udhaar history.
 import { useEffect, useState } from "react";
 import { shiftISODate } from "../app/weekChartModel";

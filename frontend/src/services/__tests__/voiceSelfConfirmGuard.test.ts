@@ -1,4 +1,4 @@
-// FLOVA | The microphone must never confirm a save by hearing FLOVA's own voice.
+// Flova | The microphone must never confirm a save by hearing Flova's own voice.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -21,7 +21,7 @@ const FLOVA_PROMPTS = [
 
 describe("Voice self-confirmation guard", () => {
   for (const p of FLOVA_PROMPTS) {
-    it(`FLOVA's own words never count as a yes: "${p}"`, () => {
+    it(`Flova's own words never count as a yes: "${p}"`, () => {
       assert.equal(isExplicitConfirmationUtterance(p), false);
     });
   }
@@ -36,7 +36,7 @@ describe("Voice self-confirmation guard", () => {
     assert.equal(isExplicitConfirmationUtterance("I want to save money for my kids school fees next month"), false);
   });
 
-  it("the confirm step refuses to save when it hears FLOVA's prompt", async () => {
+  it("the confirm step refuses to save when it hears Flova's prompt", async () => {
     const t0 = Date.now();
     let s = createEmptySession("u1", "en", t0);
     s = stagePendingTransaction(s, "c1", { type: "income", amount: "500", category: "earnings", expenseType: "", ownership: "mine", date: "2026-12-03", note: "" }, t0);
@@ -51,7 +51,7 @@ describe("Echo guard", () => {
   const now = 1_000_000;
   const spoken = rememberSpoken([], "Ready to save income of ₹500. Confirm to save.", now);
 
-  it("ignores the mic hearing FLOVA's sentence", () => {
+  it("ignores the mic hearing Flova's sentence", () => {
     assert.equal(isEchoOfAssistant("ready to save income of 500 confirm to save", spoken, now + 2000), true);
     assert.equal(isEchoOfAssistant("You have an upcoming payment that needs attention", rememberSpoken([], "You have an upcoming payment that needs attention. Would you like me to explain?", now), now + 1000), true);
   });
@@ -63,7 +63,7 @@ describe("Echo guard", () => {
     assert.equal(isEchoOfAssistant("I spent 200 on petrol today", spoken, now + 1000), false);
   });
 
-  it("forgets what FLOVA said after 30 seconds", () => {
+  it("forgets what Flova said after 30 seconds", () => {
     assert.equal(isEchoOfAssistant("ready to save income of 500 confirm to save", spoken, now + 31_000), false);
   });
 });

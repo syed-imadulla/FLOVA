@@ -1,6 +1,6 @@
-# FLOVA Hero Section Blueprint: Video 1 Deep Analysis
+# Flova Hero Section Blueprint: Video 1 Deep Analysis
 > Reference Source: `Screen Recording 2026-11-20 211529.mp4` (Duration: 17.80s, 1920x1080 @ 30fps)
-> Target Workspace: `FLOVA` ("Make your money move smarter") · `feature/frontend`
+> Target Workspace: `Flova` ("Make your money move smarter") · `feature/frontend`
 
 ---
 
@@ -32,7 +32,7 @@
   - Border: Subtle bottom hairline divider (`border-bottom: 1px solid #E5E1D7`).
   - Backdrop: `background: rgba(248, 247, 244, 0.85); backdrop-filter: blur(8px);`.
 - **Left Group (Brand Identity)**:
-  - Brand Mark: `FLOVA` (high-contrast serif bold, 20px, `letter-spacing: 0.04em`, `#19211E`).
+  - Brand Mark: `Flova` (high-contrast serif bold, 20px, `letter-spacing: 0.04em`, `#19211E`).
   - Edition Sub-tag: `2026 Edition` (italic serif, 13px, `#64736D`, sitting right of the brand mark).
 - **Center Group (Navigation Links & Pill Toggle)**:
   - Links: `Intro`, `How It Works`, `About` (or `The book`, `About the Author` in reference).
@@ -42,7 +42,7 @@
     - Behavior: Active/pressed state feedback (scales to 0.96 on click, switches display scale).
 - **Right Group (Action CTA & Metadata Badge)**:
   - Secondary Badge: Subtle muted text next to CTA (`<s>$0/mo</s> Free MVP` or `$9.99` strikethrough in reference).
-  - Primary CTA: `Launch Runway →` (or `Buy it now!`, `Open FLOVA →`).
+  - Primary CTA: `Launch Runway →` (or `Buy it now!`, `Open Flova →`).
     - Dark fill `#19211E`, white text, border-radius `6px`, arrow translates right on hover (`transform: translateX(3px)`).
 
 ---
@@ -118,7 +118,7 @@ All sketch markings mimic authentic pen-and-ink chess strategy notations from th
 As the user scrolls down:
 1. **Two-Bill Reveal**: The corner banknote peeking up from the bottom-left transforms into **two crisp folded floating banknotes** with overlapping shadows.
 2. **Metadata Divider Strip**: A clean horizontal rule reveals four aligned columns:
-   - **Col 1**: `Money in Check.` (or `FLOVA Runway.`)
+   - **Col 1**: `Money in Check.` (or `Flova Runway.`)
    - **Col 2**: `The Principles of Wealth.` (or `Guaranteed Weekly Salary Engine.`)
    - **Col 3**: `August 8, 2026, 3:24 PM` (live timestamp / edition date in muted teal)
    - **Col 4**: `Boston, MA` (or `Bengaluru, KA` / edition location)

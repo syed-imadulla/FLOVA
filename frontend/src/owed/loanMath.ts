@@ -2,7 +2,7 @@
 //
 // The kisht (EMI) the person really pays is the truth. With the amount borrowed and the
 // total number of kisht, the interest is exact: kisht × total kisht − amount borrowed.
-// From those FLOVA also works out the real yearly rate (reducing balance), which shows
+// From those Flova also works out the real yearly rate (reducing balance), which shows
 // when a "10% flat" loan really costs about 18% a year.
 // Working out an EMI from a quoted rate is only an estimate for people who do not know
 // their EMI yet: lenders add fees and round, so the screen calls it "about".

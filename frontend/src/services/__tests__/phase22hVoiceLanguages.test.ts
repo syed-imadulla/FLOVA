@@ -110,7 +110,7 @@ describe("Phase 22h: coming money and cash count work without the online helper"
   });
 });
 
-it("an answer FLOVA did not understand gets 'sorry' and the question again, in the person's language", async () => {
+it("an answer Flova did not understand gets 'sorry' and the question again, in the person's language", async () => {
   const { localRetryPrefix, localAmountQuestion } = await import("../../voice/voiceActionText");
   assert.match(localRetryPrefix("hi"), /^माफ़ कीजिए/);
   assert.match(localRetryPrefix("en"), /^Sorry/);

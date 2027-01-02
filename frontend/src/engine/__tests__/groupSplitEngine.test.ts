@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Group Splitting & Accounting Unit Tests
+// Flova Financial Engine — Group Splitting & Accounting Unit Tests
 // =====================================================================
 
 import { assertStrictEqual, assertThrows, describe, it } from "./testUtils";

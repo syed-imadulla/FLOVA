@@ -1,8 +1,8 @@
-# FLOVA: Environment Variables & Secrets Reference
+# Flova: Environment Variables & Secrets Reference
 
 ## 1. Classification & Security Rules
 
-Environment variables in FLOVA are divided into three strict tiers:
+Environment variables in Flova are divided into three strict tiers:
 
 1. **Public Client Variables (`VITE_*`):** Embedded into the client bundle at build time. Must NEVER contain secrets, private tokens, or service-role keys.
 2. **Edge Function Secrets:** Stored securely in Supabase vault and accessible only to serverless Deno runtimes.

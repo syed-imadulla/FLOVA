@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Local Transaction Extractor (M4 & M1)
+// Flova Local Transaction Extractor (M4 & M1)
 // Parses a natural-language transcript into a FinancialExtractionDTO
 // using pattern matching. No external API or key required.
 // Supports English, Hindi, Kannada, Urdu, Telugu and Tamil.

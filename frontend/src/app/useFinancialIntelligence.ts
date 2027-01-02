@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Shared Financial Intelligence React Hook (Sprint 6B)
+// Flova 2.0 | Shared Financial Intelligence React Hook (Sprint 6B)
 // Single coordinated loader + memoized composition layer for HomeScreen,
 // InsightsScreen, MoneyScreen, and WishScreen.
 // =====================================================================

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Deterministic Financial Insights Engine (Owner: M3)
+// Flova Deterministic Financial Insights Engine (Owner: M3)
 // Generates explainable, grounded financial insights from verified records.
 // Zero LLM hallucinations, zero RAG, 100% deterministic arithmetic.
 // =====================================================================

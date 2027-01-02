@@ -1,7 +1,7 @@
-# FLOVA: Smart Capture & Receipt/UPI Intelligence
+# Flova: Smart Capture & Receipt/UPI Intelligence
 
 ## 1. Overview
-FLOVA Smart Capture enables gig workers and small business owners to record financial transactions by photographing physical paper receipts, uploading UPI payment screenshots (Google Pay, PhonePe, Paytm, CRED), or pasting SMS text.
+Flova Smart Capture enables gig workers and small business owners to record financial transactions by photographing physical paper receipts, uploading UPI payment screenshots (Google Pay, PhonePe, Paytm, CRED), or pasting SMS text.
 
 ---
 

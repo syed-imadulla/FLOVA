@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase D | Savings pots
+// Flova Phase D | Savings pots
 // A pot is a WISH goal with a purpose: kids' school fees, emergency money,
 // a festival, or anything else. The purpose is stored in wish_goals.category.
 // Pots are labels on money the user chooses to keep aside: nothing here moves,

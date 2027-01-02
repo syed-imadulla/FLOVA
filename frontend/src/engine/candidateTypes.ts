@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 7 Candidate Contracts (Owner: M3)
+// Flova Phase 7 Candidate Contracts (Owner: M3)
 // Candidate representations for voice and receipt transactions awaiting user confirmation.
 // =====================================================================
 

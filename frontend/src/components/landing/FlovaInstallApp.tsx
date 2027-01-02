@@ -5,7 +5,7 @@ import { PhoneAppPreview } from "./PhoneAppPreview";
 /** Every published APK, newest first (GitHub releases). */
 export const RELEASES_URL = "https://github.com/syed-imadulla/FLOVA/releases";
 /** Published PDF user manual on GitHub releases. */
-export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.0/FLOVA-User-Manual-v2.12.0.pdf";
+export const MANUAL_URL = "https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.1/FLOVA-User-Manual-v2.12.1.pdf";
 
 /** Google Play listing, set once the Android app is published (VITE_PLAY_STORE_URL). */
 const PLAY_STORE_URL = (import.meta.env.VITE_PLAY_STORE_URL as string | undefined)?.trim() || "";
@@ -51,7 +51,7 @@ export const FlovaInstallApp: React.FC = () => {
           <div className="grid gap-8 lg:gap-8 md:grid-cols-2 md:items-center">
             <Reveal>
               <span className="inline-block px-3.5 py-1 rounded-full bg-[#E3F1EC] text-[#0B5D4F] text-xs font-bold mb-2.5">
-                Get FLOVA for Android
+                Get Flova for Android
               </span>
               <MaskReveal
                 lines={["Direct Download", "for Android"]}
@@ -78,12 +78,12 @@ export const FlovaInstallApp: React.FC = () => {
 
                 <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#5E554A] font-medium">
                   <span className="inline-flex items-center gap-1 bg-[#F5EEE0] px-2.5 py-0.5 rounded-md text-[#1F1A14] font-semibold font-mono tabular-nums">
-                    v2.12.0
+                    v2.12.1
                   </span>
                   <span>APK Size: ~6 MB</span>
                   <span>Android 7.0+</span>
                   <a
-                    href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.12.0"
+                    href="https://github.com/syed-imadulla/FLOVA/releases/tag/v2.12.1"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-[#0B5D4F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B5D4F] rounded"
@@ -123,7 +123,7 @@ export const FlovaInstallApp: React.FC = () => {
                   <li>Tap <b>Install</b>. Updates install over the old version and keep your data.</li>
                 </ol>
                 <p className="text-xs sm:text-[13px] text-[#5E554A] pt-0.5">
-                  New to FLOVA?{" "}
+                  New to Flova?{" "}
                   <a
                     href={MANUAL_URL}
                     target="_blank"

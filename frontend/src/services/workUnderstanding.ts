@@ -1,5 +1,5 @@
 // Understand any work a person describes ("mehendi at weddings", "सिलाई का काम") through the
-// understand-work edge function: the nearest FLOVA work type, a short name for the work, and two typical
+// understand-work edge function: the nearest Flova work type, a short name for the work, and two typical
 // daily work costs. AI only suggests; the app shows it and the person can change it. Returns null when
 // the AI is unreachable, slow or unsure, and the caller keeps the person's own words.
 import { supabase } from "../lib/supabase";

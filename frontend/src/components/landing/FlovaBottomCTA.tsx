@@ -25,7 +25,7 @@ export const FlovaBottomCTA: React.FC = () => {
             download="flova-latest.apk"
             className="flova-btn-motion w-full sm:w-auto px-7 py-3 rounded-xl bg-haldi-500 text-[#3B2A06] hover:bg-haldi-400 font-black text-sm sm:text-base shadow-xl active:scale-[0.98] text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B5D4F]"
           >
-            Download FLOVA for Android
+            Download Flova for Android
           </a>
           <a
             href={RELEASES_URL}

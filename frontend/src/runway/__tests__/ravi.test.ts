@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 4 — Ravi Fixture Integration Test (M1)
+// Flova Phase 4 — Ravi Fixture Integration Test (M1)
 // Verifies integration between loadRunwayInput() data contract shape
 // and M3's deterministic TypeScript runway calculation engine.
 // =====================================================================
@@ -9,7 +9,7 @@ import type { RunwayInput } from "../../types/contracts";
 import { processRunwayFeed } from "../adapter";
 
 console.log("=================================================");
-console.log("FLOVA Phase 4: Ravi Fixture Integration Test");
+console.log("Flova Phase 4: Ravi Fixture Integration Test");
 console.log("=================================================");
 
 /**

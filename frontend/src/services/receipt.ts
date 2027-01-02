@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Receipt & UPI Screenshot Extraction Service (Owner: M1 / Phase 16)
+// Flova Receipt & UPI Screenshot Extraction Service (Owner: M1 / Phase 16)
 // Connects frontend to the secure Supabase Edge Function: extract-receipt.
 // Features: 20 MB image validation, client downscaling & compression,
 // detailed progress callbacks, resilient error decoding, mandatory date

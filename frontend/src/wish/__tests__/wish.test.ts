@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA WISH — Deterministic Financial Calculation Tests
+// Flova WISH — Deterministic Financial Calculation Tests
 // Verifies remaining amount, progress percentage, weekly/monthly timelines,
 // zero-contribution honesty, and completion states.
 // =====================================================================

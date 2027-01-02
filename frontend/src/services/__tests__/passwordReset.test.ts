@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA SEC-10: Secure Password Recovery & Redirect Validation Tests
+// Flova SEC-10: Secure Password Recovery & Redirect Validation Tests
 // =====================================================================
 
 import test from "node:test";

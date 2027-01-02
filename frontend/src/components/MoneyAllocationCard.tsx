@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 9.4: Reusable Money Allocation Card
+// Flova 2.0 | Phase 9.4: Reusable Money Allocation Card
 // Purely presentational/interactive view over MoneyAllocationResult.
 // Never performs independent financial math or database writes.
 // =====================================================================

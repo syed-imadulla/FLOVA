@@ -1,8 +1,8 @@
-# FLOVA: Continuous Integration & Automated Security Pipeline (SEC-11)
+# Flova: Continuous Integration & Automated Security Pipeline (SEC-11)
 
 ## 1. Overview
 
-FLOVA's CI pipeline ([.github/workflows/ci.yml](file:///home/syed-imadulla/Desktop/FLOVA/.github/workflows/ci.yml)) provides automated regression and security validation on every `push` and `pull_request` targeting `main` and `dev`.
+Flova's CI pipeline ([.github/workflows/ci.yml](file:///home/syed-imadulla/Desktop/FLOVA/.github/workflows/ci.yml)) provides automated regression and security validation on every `push` and `pull_request` targeting `main` and `dev`.
 
 The workflow is architected following the **Principle of Least Privilege**:
 - Enforces read-only permissions (`permissions: contents: read`).

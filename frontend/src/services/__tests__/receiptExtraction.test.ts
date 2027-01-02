@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 8: Receipt Extraction (FLOVA Catch) Test Suite
+// Flova Phase 8: Receipt Extraction (Flova Catch) Test Suite
 // Verifies Edge Function contract, Groq parsing logic, truthful uncertainty,
 // zero DB writes before confirmation, edit capabilities, rejection, and idempotency.
 // =====================================================================
@@ -38,7 +38,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Phase 8: Receipt Extraction Test Suite");
+  console.log("Flova Phase 8: Receipt Extraction Test Suite");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------

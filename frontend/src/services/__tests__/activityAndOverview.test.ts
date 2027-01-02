@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 10: Activity, Money Overview & Insights Test Suite (Owner: M1, M2, M3)
+// Flova Phase 10: Activity, Money Overview & Insights Test Suite (Owner: M1, M2, M3)
 // Verifies:
 // 1. listActivityTimeline() unified chronological ordering (transactions, check-ins, expected payouts)
 // 2. Balance check-in segregation (zero income/expense pollution)
@@ -52,7 +52,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Phase 10: Activity, Money Overview & Insights Test Suite");
+  console.log("Flova Phase 10: Activity, Money Overview & Insights Test Suite");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------

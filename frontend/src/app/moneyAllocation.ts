@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 9.2: Deterministic Money Allocation Engine
+// Flova 2.0 | Phase 9.2: Deterministic Money Allocation Engine
 // Pure, integer-paise waterfall allocator over FinancialIntelligenceSnapshot.
 // Invariants:
 //   - Never uses fixed percentages (no 50/30/20 or arbitrary rules).
@@ -238,7 +238,7 @@ export function allocateIncomingMoney(
       warnings: [
         `Missing required baseline: ${missing.join(", ")}.`,
       ],
-      summary: `FLOVA needs ${missing.join(", ")} before recommending a reliable allocation for ${formatINR(amountPaise)}.`,
+      summary: `Flova needs ${missing.join(", ")} before recommending a reliable allocation for ${formatINR(amountPaise)}.`,
     });
   }
 

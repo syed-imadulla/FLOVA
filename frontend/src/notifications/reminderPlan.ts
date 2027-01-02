@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Pure local reminder planner
+// Flova | Pure local reminder planner
 // Computes up to 14 days of local reminders from deterministic engine
 // and data outputs. No Capacitor imports, no network calls.
 // =====================================================================
@@ -214,12 +214,12 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     billDueIn2Days: (title, amount) => `${title} ${amount} is due in 2 days. Keep it aside.`,
     billDueToday: (title, amount) => `${title} ${amount} is due today.`,
     checkinTitle: "Evening check-in",
-    checkinBody: "How did today go? Tell FLOVA in 20 seconds.",
+    checkinBody: "How did today go? Tell Flova in 20 seconds.",
     lowMoneyTitle: "Cash heads-up",
     lowMoneyBody: (payoutDate) =>
-      `Your money may run short before your next payout on ${payoutDate}. Open FLOVA to see why.`,
+      `Your money may run short before your next payout on ${payoutDate}. Open Flova to see why.`,
     lowMoneyNoPayoutBody:
-      "Your money may run short in the next few days. Open FLOVA to see why.",
+      "Your money may run short in the next few days. Open Flova to see why.",
     udhaarTitle: "Money coming in",
     udhaarBody: (name, amount) => `${name} said they would pay ${amount} today.`,
     payoutTitle: "Expected payout",
@@ -240,12 +240,12 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     billDueIn2Days: (title, amount) => `${title} ${amount} 2 दिन में देना है। इसे अलग रख लें।`,
     billDueToday: (title, amount) => `${title} ${amount} आज देना है।`,
     checkinTitle: "शाम का हिसाब",
-    checkinBody: "आज का दिन कैसा रहा? 20 सेकंड में FLOVA को बताएं।",
+    checkinBody: "आज का दिन कैसा रहा? 20 सेकंड में Flova को बताएं।",
     lowMoneyTitle: "पैसे का ध्यान",
     lowMoneyBody: (payoutDate) =>
-      `${payoutDate} की अगली कमाई से पहले पैसे कम पड़ सकते हैं। कारण देखने के लिए FLOVA खोलें।`,
+      `${payoutDate} की अगली कमाई से पहले पैसे कम पड़ सकते हैं। कारण देखने के लिए Flova खोलें।`,
     lowMoneyNoPayoutBody:
-      "अगले कुछ दिनों में पैसे कम पड़ सकते हैं। कारण देखने के लिए FLOVA खोलें।",
+      "अगले कुछ दिनों में पैसे कम पड़ सकते हैं। कारण देखने के लिए Flova खोलें।",
     udhaarTitle: "आने वाला पैसा",
     udhaarBody: (name, amount) => `${name} ने आज ${amount} देने को कहा था।`,
     payoutTitle: "आने वाली कमाई",
@@ -266,12 +266,12 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     billDueIn2Days: (title, amount) => `${title} ${amount} 2 ದಿನಗಳಲ್ಲಿ ಕಟ್ಟಬೇಕು. ಪಕ್ಕಕ್ಕೆ ತೆಗೆದಿಡಿ.`,
     billDueToday: (title, amount) => `${title} ${amount} ಇಂದು ಕಟ್ಟಬೇಕು.`,
     checkinTitle: "ಸಂಜೆ ಲೆಕ್ಕ",
-    checkinBody: "ಇಂದಿನ ದಿನ ಹೇಗಿತ್ತು? 20 ಸೆಕೆಂಡ್‌ನಲ್ಲಿ FLOVA ಗೆ ಹೇಳಿ.",
+    checkinBody: "ಇಂದಿನ ದಿನ ಹೇಗಿತ್ತು? 20 ಸೆಕೆಂಡ್‌ನಲ್ಲಿ Flova ಗೆ ಹೇಳಿ.",
     lowMoneyTitle: "ಹಣದ ಮುನ್ನೆಚ್ಚರಿಕೆ",
     lowMoneyBody: (payoutDate) =>
-      `${payoutDate} ರ ಮುಂದಿನ ಪಾವತಿಗೂ ಮುನ್ನ ಹಣ ಕಡಿಮೆಯಾಗಬಹುದು. ಕಾರಣ ನೋಡಲು FLOVA ತೆರೆಯಿರಿ.`,
+      `${payoutDate} ರ ಮುಂದಿನ ಪಾವತಿಗೂ ಮುನ್ನ ಹಣ ಕಡಿಮೆಯಾಗಬಹುದು. ಕಾರಣ ನೋಡಲು Flova ತೆರೆಯಿರಿ.`,
     lowMoneyNoPayoutBody:
-      "ಮುಂದಿನ ಕೆಲವು ದಿನಗಳಲ್ಲಿ ಹಣ ಕಡಿಮೆಯಾಗಬಹುದು. ಕಾರಣ ನೋಡಲು FLOVA ತೆರೆಯಿರಿ.",
+      "ಮುಂದಿನ ಕೆಲವು ದಿನಗಳಲ್ಲಿ ಹಣ ಕಡಿಮೆಯಾಗಬಹುದು. ಕಾರಣ ನೋಡಲು Flova ತೆರೆಯಿರಿ.",
     udhaarTitle: "ಬರಬೇಕಾದ ಹಣ",
     udhaarBody: (name, amount) => `${name} ಇಂದು ${amount} ಕೊಡುವುದಾಗಿ ಹೇಳಿದ್ದರು.`,
     payoutTitle: "ನಿರೀಕ್ಷಿತ ಪಾವತಿ",
@@ -292,12 +292,12 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     billDueIn2Days: (title, amount) => `${title} ${amount} 2 நாட்களில் செலுத்த வேண்டும். தனியாக எடுத்து வையுங்கள்.`,
     billDueToday: (title, amount) => `${title} ${amount} இன்று செலுத்த வேண்டும்.`,
     checkinTitle: "மாலை கணக்கு",
-    checkinBody: "இன்று எப்படி இருந்தது? 20 வினாடிகளில் FLOVA-விடம் சொல்லுங்கள்.",
+    checkinBody: "இன்று எப்படி இருந்தது? 20 வினாடிகளில் Flova-விடம் சொல்லுங்கள்.",
     lowMoneyTitle: "பண முன்னெச்சரிக்கை",
     lowMoneyBody: (payoutDate) =>
-      `${payoutDate} அடுத்த வருமானத்திற்கு முன் பணம் குறையக்கூடும். காரணம் பார்க்க FLOVA-வை திறக்கவும்.`,
+      `${payoutDate} அடுத்த வருமானத்திற்கு முன் பணம் குறையக்கூடும். காரணம் பார்க்க Flova-வை திறக்கவும்.`,
     lowMoneyNoPayoutBody:
-      "அடுத்த சில நாட்களில் பணம் குறையக்கூடும். காரணம் பார்க்க FLOVA-வை திறக்கவும்.",
+      "அடுத்த சில நாட்களில் பணம் குறையக்கூடும். காரணம் பார்க்க Flova-வை திறக்கவும்.",
     udhaarTitle: "வர வேண்டிய பணம்",
     udhaarBody: (name, amount) => `${name} இன்று ${amount} தருவதாகச் சொல்லியிருந்தார்.`,
     payoutTitle: "எதிர்பார்க்கும் பணம்",
@@ -318,12 +318,12 @@ export const REMINDER_COPY: Record<ReminderLang, ReminderCopy> = {
     billDueIn2Days: (title, amount) => `${title} ${amount} 2 రోజుల్లో కట్టాలి. పక్కన పెట్టండి.`,
     billDueToday: (title, amount) => `${title} ${amount} ఈ రోజు కట్టాలి.`,
     checkinTitle: "సాయంత్రం లెక్క",
-    checkinBody: "ఈ రోజు ఎలా జరిగింది? 20 సెకన్లలో FLOVA కి చెప్పండి.",
+    checkinBody: "ఈ రోజు ఎలా జరిగింది? 20 సెకన్లలో Flova కి చెప్పండి.",
     lowMoneyTitle: "డబ్బు సూచన",
     lowMoneyBody: (payoutDate) =>
-      `${payoutDate} తదుపరి చెల్లింపు కంటే ముందే డబ్బు తగ్గొచ్చు. కారణం చూడటానికి FLOVA తెరవండి.`,
+      `${payoutDate} తదుపరి చెల్లింపు కంటే ముందే డబ్బు తగ్గొచ్చు. కారణం చూడటానికి Flova తెరవండి.`,
     lowMoneyNoPayoutBody:
-      "వచ్చే కొన్ని రోజుల్లో డబ్బు తగ్గొచ్చు. కారణం చూడటానికి FLOVA తెరవండి.",
+      "వచ్చే కొన్ని రోజుల్లో డబ్బు తగ్గొచ్చు. కారణం చూడటానికి Flova తెరవండి.",
     udhaarTitle: "రావాల్సిన డబ్బు",
     udhaarBody: (name, amount) => `${name} ఈ రోజు ${amount} ఇస్తానని చెప్పారు.`,
     payoutTitle: "రాబోయే చెల్లింపు",

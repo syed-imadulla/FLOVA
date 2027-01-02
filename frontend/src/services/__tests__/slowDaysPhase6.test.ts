@@ -1,4 +1,4 @@
-// FLOVA 2.0 Phase 6: today's number protects learned slow days; onboarding understands "everyday".
+// Flova 2.0 Phase 6: today's number protects learned slow days; onboarding understands "everyday".
 // Generic fixtures only.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Regression Test: Category Label Mapping & Activity Display
+// Flova Regression Test: Category Label Mapping & Activity Display
 // Resolves: KSRTC receipt / "other" expense erroneously labeled as "Other income"
 // =====================================================================
 
@@ -34,7 +34,7 @@ async function it(name: string, fn: () => void): Promise<void> {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Category Label Mapping & Activity Subtitle Regression Tests");
+console.log("Flova Category Label Mapping & Activity Subtitle Regression Tests");
 console.log("=====================================================================");
 
 await it("1. categoryLabel('other', 'expense') returns 'Other expense', NOT 'Other income'", () => {

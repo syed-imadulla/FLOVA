@@ -1,6 +1,6 @@
-# CLAUDE.md — FLOVA Engineering Guide
+# CLAUDE.md — Flova Engineering Guide
 
-Read this first, whether you are a new engineer or an AI agent. It covers what FLOVA is, where each thing lives, the rules that must not break, and how to check a change.
+Read this first, whether you are a new engineer or an AI agent. It covers what Flova is, where each thing lives, the rules that must not break, and how to check a change.
 
 ---
 
@@ -15,7 +15,7 @@ This project keeps a knowledge graph at `graphify-out/`.
 
 ## 2. Architecture & Invariants
 
-FLOVA (*"Every rupee has a story. FLOVA remembers."*) is a voice-first money companion for gig workers with irregular income. It runs as an Android app (Capacitor 8 around a React web app) on Supabase (Postgres with RLS, Deno edge functions). The website on Vercel is the same React build.
+Flova (*"Every rupee has a story. Flova remembers."*) is a voice-first money companion for gig workers with irregular income. It runs as an Android app (Capacitor 8 around a React web app) on Supabase (Postgres with RLS, Deno edge functions). The website on Vercel is the same React build.
 
 ### Core Invariants (never break these)
 1. **AI Suggests, User Confirms:** speech, vision and the LLM only make reviewable candidates. Nothing is written to the database until the user confirms ("Is this right?" sheet on Voice, or `/add`).
@@ -30,7 +30,7 @@ FLOVA (*"Every rupee has a story. FLOVA remembers."*) is a voice-first money com
 | Folder | What is there |
 |---|---|
 | `screens/` | One file per screen. `VoiceScreen.tsx` is the voice conversation (largest file; see §7). |
-| `voice/` | Voice logic as pure functions: spoken numbers (`spokenNumbers.ts`), follow-up questions (`batchFollowUp.ts`), yes/no/discard words (`spokenCommands.ts`), echo guard, lines FLOVA speaks (`voiceActionText.ts`, `voiceMessages.ts`), speech recognition hook (`useSpeechToText.ts`). |
+| `voice/` | Voice logic as pure functions: spoken numbers (`spokenNumbers.ts`), follow-up questions (`batchFollowUp.ts`), yes/no/discard words (`spokenCommands.ts`), echo guard, lines Flova speaks (`voiceActionText.ts`, `voiceMessages.ts`), speech recognition hook (`useSpeechToText.ts`). |
 | `ai/` | Conversation state across turns (`sessionContext.ts`) and the deterministic money answers (`financialTools.ts`). |
 | `engine/` | Candidate types, extraction contract, balance and buffer maths (integer paise). |
 | `runway/`, `stability/`, `owed/`, `wish/` | "Spend today" and runway, slow weeks, udhaar and loans, savings goals. |
@@ -44,12 +44,12 @@ Backend: `backend/supabase/migrations/` (ordered SQL; each file is one change, n
 ### How one voice entry flows
 1. **Hear:** `useSpeechToText` uses the WebView's speech recognition (Google, e.g. `hi-IN`). If that is missing, audio is recorded and sent to Groq Whisper.
 2. **Understand:** `services/voice.ts` calls `process-voice` (Groq LLM) and the client's deterministic parsers run too. Amounts not in the sentence are dropped, and a note that only copies the sentence is not a purpose (`dropCopiedNote`).
-3. **Ask:** `nextBatchAsk` picks the next missing detail (what for → home/work → bill → cash/UPI → funds). FLOVA says it aloud, spoken or typed.
+3. **Ask:** `nextBatchAsk` picks the next missing detail (what for → home/work → bill → cash/UPI → funds). Flova says it aloud, spoken or typed.
 4. **Confirm and save:** "हाँ / yes" or **Yes, save** → `confirmCandidateTransaction` (idempotent on the UUID).
 5. **Speak:** `services/tts.ts` → `speak-tts`. Every line is Sarvam Bulbul v3 "Shubh" (the user chose this voice; keep it): short questions without numbers are saved once in Storage, questions with amounts and answers each have a per-person daily limit. Bhashini only when Sarvam fails or a limit is reached; the phone's own voice if the server voice fails.
 
 ### Design trade-offs
-Every design call helps some of **reliable**, **scalable** and **maintainable** and usually costs another. Say which, in the commit or PR. FLOVA's scale comes from Supabase (managed Postgres, stateless edge functions, per-user rate limits in `edge_function_rate_limits`). Prefer one more index, or the `(select auth.uid())` form, over new services, queues or servers: each new moving part is one more thing to break and maintain.
+Every design call helps some of **reliable**, **scalable** and **maintainable** and usually costs another. Say which, in the commit or PR. Flova's scale comes from Supabase (managed Postgres, stateless edge functions, per-user rate limits in `edge_function_rate_limits`). Prefer one more index, or the `(select auth.uid())` form, over new services, queues or servers: each new moving part is one more thing to break and maintain.
 
 ---
 
@@ -59,7 +59,7 @@ Every design call helps some of **reliable**, **scalable** and **maintainable** 
 - **Speech to text (fallback):** Groq Whisper (`whisper-large-v3-turbo`, then `whisper-large-v3`). IndicConformer (`ai-engine/stt_service/`, port 8001) is designed but **not implemented**: it returns 503 and is not hosted (`docs/indicconformer-production-plan.md`).
 - **Understanding:** Groq, picked from a live preference list in each function (`openai/gpt-oss-120b` first, then Kimi K2 and Llama 4). Retired models are skipped. `GROQ_CHAT_MODEL` / `GROQ_VISION_MODEL` / `GROQ_STT_MODEL` secrets pin a model.
 - **Receipts:** `extract-receipt` with a Groq vision model (Qwen `qwen3.8-27b` / `qwen3-vl-32b` first, then Llama 3.2 vision). Photos are downscaled in `services/imageOptimizer.ts` (up to 20 MB in, 1920 px, JPEG 0.85).
-- **Voice replies:** `speak-tts`: Sarvam Bulbul v3, speaker "shubh", in every language (Hinglish: V4 Flash `shubh_enhi_ads`); Bhashini (AI4Bharat, IIT Madras) only as backup. V4 Flash speakers and Bhashini prompts sounded robotic and were undone in v2.12.0. FLOVA's name is spoken as one word (`speakableBrand`).
+- **Voice replies:** `speak-tts`: Sarvam Bulbul v3, speaker "shubh", in every language (Hinglish: V4 Flash `shubh_enhi_ads`); Bhashini (AI4Bharat, IIT Madras) only as backup. V4 Flash speakers and Bhashini prompts sounded robotic and were undone in v2.12.0. Flova's name is spoken as one word (`speakableBrand`).
 - **Keys:** `GROQ_API_KEY`, `SARVAM_API_KEY`, Bhashini keys, `SUPABASE_SERVICE_ROLE_KEY` and `FLOVA_STT_INTERNAL_KEY` live only in Supabase secrets. `.env` files are not the source of truth.
 
 ---
@@ -86,7 +86,7 @@ Suites: `make test-frontend` (about 850 service, voice and UI tests, plus engine
 
 Frontend tests run on node's test runner with `src/services/__tests__/mockLoader.mjs`; DB tests run every migration in PGlite (`backend/scripts/test-db.mjs`).
 
-**On the phone:** the `flova-phone-debug` skill installs a debug build and records what speech recognition heard, what `process-voice` returned and what FLOVA spoke. **Releasing:** the `flova-release` skill.
+**On the phone:** the `flova-phone-debug` skill installs a debug build and records what speech recognition heard, what `process-voice` returned and what Flova spoke. **Releasing:** the `flova-release` skill.
 
 **Production:** `npx supabase db push --remote --workdir backend --dry-run` before every release. Edge functions deploy by hand: `npx supabase functions deploy <fn> --project-ref msjzkylvafuwlkkujxpv --use-api --workdir backend`.
 

@@ -132,7 +132,7 @@ describe("Not enough money for what is kept", () => {
   });
 });
 
-describe("Shared inputs used by Home, Ask FLOVA and reminders", () => {
+describe("Shared inputs used by Home, Ask Flova and reminders", () => {
   it("share udhaar due later like bills, and turn on bill shares", () => {
     const plan = buildSpendPlanInputs({ runwayInput: input(), transactions: [], wishGoals: [], todayISO: TODAY });
     assert.equal(plan.debtReserve, "share");
@@ -140,7 +140,7 @@ describe("Shared inputs used by Home, Ask FLOVA and reminders", () => {
   });
 });
 
-describe("FLOVA says agrees with the spend number", async () => {
+describe("Flova says agrees with the spend number", async () => {
   const { composeFinancialIntelligence } = await import("../../app/financialIntelligence");
   const { buildAdvisorBriefing } = await import("../../app/financialAdvisor");
   it("says the udhaar is already kept, not 'set aside ₹X today'", () => {

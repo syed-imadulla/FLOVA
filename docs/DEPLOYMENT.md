@@ -1,7 +1,7 @@
-# FLOVA: Deployment & Operations Guide
+# Flova: Deployment & Operations Guide
 
 ## 1. Overview
-FLOVA is deployed across three environments:
+Flova is deployed across three environments:
 1. **Frontend PWA:** Static SPA deployed to Vercel or Cloudflare Pages.
 2. **Serverless Functions:** Supabase Edge Functions deployed to Deno runtime (`msjzkylvafuwlkkujxpv`).
 3. **STT Microservice:** Python FastAPI service deployed via Docker / systemd daemon.
@@ -82,7 +82,7 @@ npx supabase secrets set \
 ### Systemd Service Configuration (`/etc/systemd/system/flova-stt.service`)
 ```ini
 [Unit]
-Description=FLOVA AI4Bharat IndicConformer STT Service
+Description=Flova AI4Bharat IndicConformer STT Service
 After=network.target
 
 [Service]
@@ -115,7 +115,7 @@ CMD ["uvicorn", "stt_service.main:app", "--host", "0.0.0.0", "--port", "8001"]
 
 ## 5. Android Native Release & Distribution
 
-FLOVA Android is built with Capacitor and distributed directly via GitHub Releases:
+Flova Android is built with Capacitor and distributed directly via GitHub Releases:
 
 - **Package ID:** `in.flova.app`
 - **Distribution Model:** Direct APK sideloading via GitHub Releases (no Google Play store auto-updates).

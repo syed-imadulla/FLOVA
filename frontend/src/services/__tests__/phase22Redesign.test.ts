@@ -140,9 +140,9 @@ describe("Phase 22: buildWeekChart", () => {
 });
 
 describe("Phase 22: Source and label checks", () => {
-  it("AppLayout.tsx contains all 5 routes and Speak to FLOVA", () => {
+  it("AppLayout.tsx contains all 5 routes and Speak to Flova", () => {
     const src = fs.readFileSync(path.join(SRC, "app/AppLayout.tsx"), "utf8");
-    for (const needle of ["/app", "/activity", "/voice", "/insights", "/more", "Speak to FLOVA"]) {
+    for (const needle of ["/app", "/activity", "/voice", "/insights", "/more", "Speak to Flova"]) {
       assert.ok(src.includes(needle), `AppLayout.tsx missing ${needle}`);
     }
   });
@@ -160,7 +160,7 @@ describe("Phase 22: Source and label checks", () => {
     }
 
     const homeSrc = fs.readFileSync(path.join(SRC, "screens/HomeScreen.tsx"), "utf8");
-    const tileSection = homeSrc.slice(homeSrc.indexOf("Useful for you"), homeSrc.indexOf("FLOVA tip"));
+    const tileSection = homeSrc.slice(homeSrc.indexOf("Useful for you"), homeSrc.indexOf("Flova tip"));
     const homeTargets = [...tileSection.matchAll(/to="([^"]+)"/g)].map((m) => m[1]);
     assert.ok(homeTargets.length >= 4, "Expected 4 BigTile targets in HomeScreen.tsx");
     for (const t of homeTargets) {

@@ -13,7 +13,7 @@ export function exportFileName(now = new Date()): string {
   return `flova-my-data-${d}.json`;
 }
 
-/** Everything FLOVA stores for the signed-in person, as one JSON document. */
+/** Everything Flova stores for the signed-in person, as one JSON document. */
 export async function fetchMyData(): Promise<unknown> {
   const { data, error } = await supabase.rpc("export_my_data");
   if (error) throw new Error("Could not collect your data. Check your internet and try again.");

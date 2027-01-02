@@ -100,8 +100,8 @@ describe("Phase 22j: voice check-in", () => {
     const today = "2026-12-20";
     assert.equal(checkinReason({ checkedAt: null, todayISO: today }), "first");
     assert.equal(checkinReason({ checkedAt: at(20), todayISO: today, unallocatedDeltaPaise: 500 }), null);
-    // Below zero is wrong for sure, so FLOVA asks even right after a count (phone test: ₹1,187 paid
-    // from a bank FLOVA counted at ₹180 an hour earlier left Bank at −₹1,007 with no ask).
+    // Below zero is wrong for sure, so Flova asks even right after a count (phone test: ₹1,187 paid
+    // from a bank Flova counted at ₹180 an hour earlier left Bank at −₹1,007 with no ask).
     assert.equal(checkinReason({ checkedAt: at(20), todayISO: today, bankPaise: -100700 }), "negative");
     assert.equal(checkinReason({ checkedAt: at(19), todayISO: today, cashPaise: -100 }), "negative");
     assert.equal(checkinReason({ checkedAt: at(15), todayISO: today, unallocatedDeltaPaise: 0, cashPaise: 100, bankPaise: 100 }), null);

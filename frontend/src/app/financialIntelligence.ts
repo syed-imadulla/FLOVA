@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Pure Financial Intelligence Composition Layer (Sprint 6B)
+// Flova 2.0 | Pure Financial Intelligence Composition Layer (Sprint 6B)
 // Composes existing Sprint 5 engines without duplicating accounting math.
 // Invariants:
 //   - Integer paise only.

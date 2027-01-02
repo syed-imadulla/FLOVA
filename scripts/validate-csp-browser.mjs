@@ -1,4 +1,4 @@
-// Browser-level CSP Validation Script for FLOVA SEC-02
+// Browser-level CSP Validation Script for Flova SEC-02
 // Serves frontend/dist with the exact security headers from frontend/vercel.json
 // and runs automated headless Google Chrome tests via Chrome DevTools Protocol (CDP).
 
@@ -153,7 +153,7 @@ await client.evaluate(`
 `);
 
 console.log("\n=================================================");
-console.log("FLOVA Browser-Level CSP & Security Headers Audit");
+console.log("Flova Browser-Level CSP & Security Headers Audit");
 console.log("=================================================");
 let pass = 0;
 let fail = 0;
@@ -181,7 +181,7 @@ check(violationsInitial.length === 0, "1. Application root loads with zero CSP v
 
 // Check headers delivered to page
 const metaTitle = await client.evaluate("document.title");
-check(metaTitle.includes("FLOVA"), `Application title rendered cleanly: "${metaTitle}"`);
+check(metaTitle.includes("Flova"), `Application title rendered cleanly: "${metaTitle}"`);
 
 // 2. Login and Signup pages load cleanly
 await client.evaluate(`

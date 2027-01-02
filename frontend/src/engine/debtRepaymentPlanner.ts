@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Intelligent Debt Repayment Planner (Sprint 5D)
+// Flova 2.0 | Intelligent Debt Repayment Planner (Sprint 5D)
 // Pure deterministic integer-paise planner consolidating peer_debts
 // (you_owe) and group_expense_splits (you_owe) without double-counting.
 // Invariant: Receivables (they_owe) are segregated and NEVER treated as

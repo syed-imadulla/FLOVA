@@ -88,7 +88,7 @@ describe("Learning daily home and work spending", () => {
   });
 });
 
-describe("Which daily cost FLOVA uses", () => {
+describe("Which daily cost Flova uses", () => {
   const stated = { livingPaise: 10000, workPaise: null };
   const learned = { livingPaise: 9200, workPaise: 0 };
 

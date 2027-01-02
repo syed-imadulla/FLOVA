@@ -82,11 +82,11 @@ test("receipt camera input uses accept=image/* so the Android app opens the came
   assert(/capture="environment"/.test(cameraInput![0]), "camera input must keep capture=environment");
 });
 
-test("Android launcher icon and splash use FLOVA artwork, not Capacitor defaults", () => {
+test("Android launcher icon and splash use Flova artwork, not Capacitor defaults", () => {
   const styles = read("android/app/src/main/res/values/styles.xml");
   assert(styles.includes("windowSplashScreenAnimatedIcon"), "Android 12+ splash icon not set");
   assert(styles.includes("@color/flova_splash_background"), "splash background colour not set");
-  // FLOVA PNGs are generated from frontend/assets; the Capacitor default foreground is ~a few KB of blue.
+  // Flova PNGs are generated from frontend/assets; the Capacitor default foreground is ~a few KB of blue.
   for (const d of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
     assert(fs.existsSync(path.join(root, `android/app/src/main/res/mipmap-${d}/ic_launcher_foreground.png`)), `${d} foreground missing`);
   }

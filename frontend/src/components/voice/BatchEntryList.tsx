@@ -1,4 +1,4 @@
-// What FLOVA heard, shown in the "Is this right?" sheet: other things to save (udhaar, wish, bill…),
+// What Flova heard, shown in the "Is this right?" sheet: other things to save (udhaar, wish, bill…),
 // each money entry with what it still needs, and the money in / money out totals. Display only.
 import { categoryLabel } from "../../app/categories";
 import { formatINR } from "../../lib/money";

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FLOVA Unified Development Service Runner
+Flova Unified Development Service Runner
 Orchestrates Frontend (React + Vite), AI STT Service (IndicConformer FastAPI),
 and Public Tunnel (Cloudflare quick tunnel / localtunnel) with port collision checks,
 log prefixing, real-time public tunnel link detection, and graceful Ctrl+C shutdown.
@@ -249,7 +249,7 @@ def stream_tunnel_logs(pipe, prefix: str, color: str):
 def print_banner(frontend_url: str, stt_url: str, tunnel_tool_name: str = None):
     """Displays startup banner with service endpoints."""
     print(f"\n{CLR_INFO}╔════════════════════════════════════════════════════════════════════════════╗{CLR_RESET}")
-    print(f"{CLR_INFO}║                   FLOVA LOCAL DEVELOPMENT ENVIRONMENT                      ║{CLR_RESET}")
+    print(f"{CLR_INFO}║                   Flova LOCAL DEVELOPMENT ENVIRONMENT                      ║{CLR_RESET}")
     print(f"{CLR_INFO}╚════════════════════════════════════════════════════════════════════════════╝{CLR_RESET}")
     print(f"  {CLR_FRONTEND}• Frontend (Vite)     {CLR_RESET} : {CLR_BOLD}{frontend_url}{CLR_RESET}")
     print(f"  {CLR_STT}• STT Microservice    {CLR_RESET} : {CLR_BOLD}{stt_url}{CLR_RESET} (Health: {stt_url}/health)")
@@ -270,7 +270,7 @@ def shutdown_processes():
         return
     IS_SHUTTING_DOWN = True
 
-    print(f"\n{CLR_WARN}[dev] Shutting down FLOVA development services...{CLR_RESET}", flush=True)
+    print(f"\n{CLR_WARN}[dev] Shutting down Flova development services...{CLR_RESET}", flush=True)
     for p, name in CHILD_PROCESSES:
         if p.poll() is None:
             try:
@@ -309,7 +309,7 @@ def signal_handler(signum, frame):
 
 def show_status():
     """Inspects and reports port and service health."""
-    print(f"\n{CLR_BOLD}FLOVA Service Status:{CLR_RESET}")
+    print(f"\n{CLR_BOLD}Flova Service Status:{CLR_RESET}")
     print("----------------------------------------------------------------------")
 
     # Frontend
@@ -326,7 +326,7 @@ def show_status():
         try:
             import urllib.request
             import json
-            req = urllib.request.Request(f"http://127.0.0.1:{PORT_STT}/health", headers={"User-Agent": "FLOVA-Status"})
+            req = urllib.request.Request(f"http://127.0.0.1:{PORT_STT}/health", headers={"User-Agent": "Flova-Status"})
             with urllib.request.urlopen(req, timeout=1.0) as resp:
                 data = json.loads(resp.read().decode())
                 stt_health = data.get("status", "ok")
@@ -350,7 +350,7 @@ def show_status():
 
 def stop_services():
     """Kills any running processes on 5173 and 8001."""
-    print(f"{CLR_BOLD}Stopping FLOVA development processes...{CLR_RESET}")
+    print(f"{CLR_BOLD}Stopping Flova development processes...{CLR_RESET}")
     k1 = kill_process_on_port(PORT_FRONTEND, "Frontend (Vite)")
     k2 = kill_process_on_port(PORT_STT, "STT Service (Uvicorn)")
     if k1 and k2:
@@ -548,7 +548,7 @@ def run_dev(kill_existing: bool = False, enable_tunnel: bool = True):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="FLOVA Development Service Runner")
+    parser = argparse.ArgumentParser(description="Flova Development Service Runner")
     parser.add_argument("--kill-existing", "-k", action="store_true", help="Kill any existing processes on ports 5173 / 8001")
     parser.add_argument("--status", "-s", action="store_true", help="Show current service and port status")
     parser.add_argument("--stop", action="store_true", help="Stop any running services on dev ports")

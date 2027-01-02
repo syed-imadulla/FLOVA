@@ -1,4 +1,4 @@
-// Browser Audit Script for FLOVA Phase 1
+// Browser Audit Script for Flova Phase 1
 // Uses headless Google Chrome via Chrome DevTools Protocol (CDP) to verify live navigation,
 // redirects, routes, and authentication state in the actual browser DOM.
 
@@ -120,7 +120,7 @@ for (let i = 0; i < 50; i++) {
 }
 
 console.log("\n=================================================");
-console.log("FLOVA Live Headless Chrome Browser Audit");
+console.log("Flova Live Headless Chrome Browser Audit");
 console.log("=================================================");
 let pass = 0;
 let fail = 0;
@@ -151,7 +151,7 @@ async function navigateAndSettle(urlPath) {
 // 1. Marketing Landing Page at root /
 const rootTitle = await client.evaluate("document.title");
 const rootPath = await client.evaluate("window.location.pathname");
-check(rootPath === "/" && rootTitle.includes("FLOVA"), `Root / renders marketing landing page (title: "${rootTitle}")`);
+check(rootPath === "/" && rootTitle.includes("Flova"), `Root / renders marketing landing page (title: "${rootTitle}")`);
 
 // 2. Auth Login Page at /login
 const loginPath = await navigateAndSettle("/login");
@@ -164,7 +164,7 @@ check(loginPath === "/login" && hasLoginInputs, `/login renders sign-in screen`)
 const signupPath = await navigateAndSettle("/signup");
 await new Promise((r) => setTimeout(r, 300));
 const signupHtml = await client.evaluate("document.body.innerHTML");
-const hasSignupInputs = signupHtml.includes("Create your FLOVA account") || signupHtml.includes("Sign up") || signupHtml.includes("Create account") || signupHtml.includes("Sign Up");
+const hasSignupInputs = signupHtml.includes("Create your Flova account") || signupHtml.includes("Sign up") || signupHtml.includes("Create account") || signupHtml.includes("Sign Up");
 check(signupPath === "/signup" && hasSignupInputs, `/signup renders sign-up screen`);
 
 // 4. Protected Routes Redirect to /login

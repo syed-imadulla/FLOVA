@@ -297,7 +297,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // 5. Build prompt
-    const systemPrompt = `You are FLOVA's specialized financial receipt and UPI payment extraction engine for Indian gig, delivery, and micro-business workers.
+    const systemPrompt = `You are Flova's specialized financial receipt and UPI payment extraction engine for Indian gig, delivery, and micro-business workers.
 Extract structured expense data from the receipt image, UPI payment screenshot, or transaction text/SMS.
 
 Document Classification:

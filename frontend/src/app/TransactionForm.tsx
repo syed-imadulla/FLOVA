@@ -1,4 +1,4 @@
-// One review/edit form for every way a transaction enters FLOVA: voice, receipt scan, or manual.
+// One review/edit form for every way a transaction enters Flova: voice, receipt scan, or manual.
 // Nothing is saved until the user presses Confirm. Missing values stay empty and block saving:
 // an amount is never assumed, and own expenses must be classified as living or work by the user.
 import { useRef, useState } from "react";
@@ -129,7 +129,7 @@ export function TransactionForm({
     if (saving || submittingRef.current) return;
     const next: Record<string, string> = {};
     const amt = parseRequiredRupees(d.amount);
-    if (!amt.ok) next.amount = d.amount.trim() ? amt.message : "Enter the amount. FLOVA never guesses it.";
+    if (!amt.ok) next.amount = d.amount.trim() ? amt.message : "Enter the amount. Flova never guesses it.";
     if (!d.category) next.category = "Choose a category";
     if (needsExpenseType && !d.expenseType) next.expenseType = "Is this a living cost or a work cost?";
     if (!d.date) next.date = "Choose a date";

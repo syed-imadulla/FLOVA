@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Smart Spending Intelligence Engine (Owner: M3 / Phase 15)
+// Flova Smart Spending Intelligence Engine (Owner: M3 / Phase 15)
 // Deterministic behavioral analysis of confirmed personal transactions.
 // Identifies category distributions, living vs work splits, week-over-week velocity,
 // and spending spikes.
@@ -327,7 +327,7 @@ export function analyzeSpendingIntelligence(
 }
 
 // =====================================================================
-// Learned daily essentials (FLOVA 2.0 Phase 3)
+// Learned daily essentials (Flova 2.0 Phase 3)
 // What a person really spends per day on home (living) and work, learned from their own
 // confirmed entries. Used when onboarding was skipped ("not sure") and kept up to date even
 // when they gave a number. The person's own answer is never overwritten.

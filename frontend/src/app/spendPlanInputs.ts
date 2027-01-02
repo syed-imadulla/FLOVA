@@ -1,5 +1,5 @@
-// FLOVA | The extra inputs that make "You can spend" match the person's real life.
-// One place, so Home, Ask FLOVA and reminders all get the same number:
+// Flova | The extra inputs that make "You can spend" match the person's real life.
+// One place, so Home, Ask Flova and reminders all get the same number:
 // - when money usually comes (learned rhythm, or the onboarding payout answer)
 // - udhaar you owe kept in full; later bills kept as a daily share until they are due
 // - goals: money already saved into them, plus their per-day need

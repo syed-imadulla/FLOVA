@@ -1,4 +1,4 @@
-# FLOVA: Production Incident Response & Rollback Procedures
+# Flova: Production Incident Response & Rollback Procedures
 
 **Target Environment:** Production (`myflova.vercel.app` & Supabase `msjzkylvafuwlkkujxpv`)  
 **Scope:** Remediation procedures for production incidents following deployment.  

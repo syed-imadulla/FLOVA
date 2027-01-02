@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Local reminder scheduler (Android native only)
+// Flova | Local reminder scheduler (Android native only)
 // Loads data on-device, plans 14 days via reminderPlan.ts, and schedules
 // via @capacitor/local-notifications. Does nothing on the website.
 // =====================================================================
@@ -116,7 +116,7 @@ async function ensureChannel(): Promise<void> {
   try {
     await LocalNotifications.createChannel({
       id: CHANNEL_ID,
-      name: "FLOVA reminders",
+      name: "Flova reminders",
       description: "Bill due dates, evening check-in, low cash heads-up, expected money and money to give back",
       importance: 3, // Default importance: no heads-up spam
       visibility: 0, // VISIBILITY_PRIVATE: hide amounts on lock screen

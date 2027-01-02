@@ -281,7 +281,7 @@ describe("Daily Runway Projection Engine Tests", () => {
   });
 
   it("10. excludes pending income transactions from starting balance and projections", () => {
-    // In FLOVA architecture, transactions created <= checkedAt were already reflected in the check-in count
+    // In Flova architecture, transactions created <= checkedAt were already reflected in the check-in count
     const input: RunwayProjectionInput = {
       profile: baseProfile, // ₹400/day
       latestCheckin: {

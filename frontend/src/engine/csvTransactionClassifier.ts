@@ -1,5 +1,5 @@
 // Deterministic Transaction Classification & Confidence-Based Duplicate Detection.
-// Enforces FLOVA accounting rules:
+// Enforces Flova accounting rules:
 // - Bank-to-bank / internal transfers & cash withdrawals/deposits NEVER become income or expenses.
 // - Borrowed money / loan repayments NEVER become earned income.
 // - Refunds, reversed/cancelled, and pending rows NEVER auto-import as earned income or completed expenses.
@@ -417,7 +417,7 @@ export function classifyAndDeduplicateRows(
         ...item,
         isDuplicate: true,
         duplicateConfidence: "definite",
-        duplicateReason: `Reference ${item.reference} already exists in FLOVA.`,
+        duplicateReason: `Reference ${item.reference} already exists in Flova.`,
         skip: true,
       };
     }
@@ -442,7 +442,7 @@ export function classifyAndDeduplicateRows(
         isDuplicate: true,
         duplicateConfidence: "probable",
         needsReview: true,
-        duplicateReason: "Probable duplicate of an existing FLOVA transaction (same date, amount & description).",
+        duplicateReason: "Probable duplicate of an existing Flova transaction (same date, amount & description).",
         reviewReason: "Probable duplicate of an existing transaction. Un-skip if this is a separate payment.",
         skip: true,
       };

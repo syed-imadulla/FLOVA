@@ -6,7 +6,7 @@ export interface BiText {
 export const L = {
   spendToday: { en: "You can spend today", hi: "आज खर्च कर सकते हैं" },
   spendWeek: { en: "You can spend this week", hi: "इस हफ्ते खर्च कर सकते हैं" },
-  tellCash: { en: "Tell FLOVA your cash", hi: "पैसा बताओ" },
+  tellCash: { en: "Tell Flova your cash", hi: "पैसा बताओ" },
   today: { en: "Today", hi: "आज" },
   moneyInHand: { en: "Money in hand", hi: "हाथ में पैसा" },
   usefulForYou: { en: "Useful for you", hi: "काम की चीज़ें" },
@@ -32,12 +32,12 @@ export const L = {
   language: { en: "Language", hi: "भाषा" },
   cashCheck: { en: "Cash count", hi: "गिनती" },
   addByHand: { en: "Write entry", hi: "लिखें" },
-  askFlova: { en: "Ask FLOVA", hi: "मदद" },
-  tagline: { en: "FLOVA", hi: "हर रुपये की कहानी" },
+  askFlova: { en: "Ask Flova", hi: "मदद" },
+  tagline: { en: "Flova", hi: "हर रुपये की कहानी" },
   slowWeekPotTitle: { en: "Slow-week money", hi: "धीमे हफ्ते का पैसा" },
   stabilityLearning: {
-    en: "Log 3 weeks of earnings and FLOVA will learn your normal week.",
-    hi: "3 हफ्ते की कमाई दर्ज करें, FLOVA आपका सामान्य हफ्ता सीख लेगा।",
+    en: "Log 3 weeks of earnings and Flova will learn your normal week.",
+    hi: "3 हफ्ते की कमाई दर्ज करें, Flova आपका सामान्य हफ्ता सीख लेगा।",
   },
   stabilityNotNow: { en: "Not now", hi: "अभी नहीं" },
   stabilityLeanPrompt: {
@@ -70,12 +70,12 @@ export const L = {
     hi: "कमाई वाले हर दिन {amount} रखें: करीब {weeks} हफ्तों में तैयार।",
   },
   safetyKeepGoodDays: {
-    en: "Keep a little on good days. FLOVA will suggest how much once it knows your weeks.",
-    hi: "अच्छे दिनों में थोड़ा रखें। हफ्ते समझने के बाद FLOVA बताएगा कितना।",
+    en: "Keep a little on good days. Flova will suggest how much once it knows your weeks.",
+    hi: "अच्छे दिनों में थोड़ा रखें। हफ्ते समझने के बाद Flova बताएगा कितना।",
   },
   safetyNeedCosts: {
-    en: "Add your daily home and work costs in Profile (put 0 if nothing), or keep logging for 2 weeks. Then FLOVA works out your safety money.",
-    hi: "प्रोफ़ाइल में घर और काम का रोज़ का खर्च डालें (कुछ नहीं तो 0), या 2 हफ्ते लिखते रहें। फिर FLOVA सुरक्षा पैसा बताएगा।",
+    en: "Add your daily home and work costs in Profile (put 0 if nothing), or keep logging for 2 weeks. Then Flova works out your safety money.",
+    hi: "प्रोफ़ाइल में घर और काम का रोज़ का खर्च डालें (कुछ नहीं तो 0), या 2 हफ्ते लिखते रहें। फिर Flova सुरक्षा पैसा बताएगा।",
   },
   safetyStartBtn: { en: "Start safety money", hi: "सुरक्षा पैसा शुरू करें" },
   safetyKeptBtn: { en: "I kept {amount} aside", hi: "मैंने {amount} अलग रखे" },

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA V0 | Money movement guard
+// Flova V0 | Money movement guard
 // Lending, borrowing, repayments and own-account transfers are NOT income or
 // spending. This module recognises them in a spoken/typed clause so the voice
 // flow never stages them as ordinary transactions. Nothing here writes data.
@@ -178,7 +178,7 @@ export function describeMoneyMovements(movements: DetectedMoneyMovement[]): stri
   if (movements.length === 0) return "";
   const parts = movements.map(describeMoneyMovement);
   const needsPeople = movements.some((m) => m.kind !== "transfer");
-  parts.push(needsPeople ? "Nothing was saved. Add it in People so FLOVA remembers." : "Nothing was saved.");
+  parts.push(needsPeople ? "Nothing was saved. Add it in People so Flova remembers." : "Nothing was saved.");
   return parts.join(" ");
 }
 

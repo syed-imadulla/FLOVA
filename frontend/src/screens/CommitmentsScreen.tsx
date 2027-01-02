@@ -345,7 +345,7 @@ export function CommitmentsScreen() {
                     <Button variant="danger" onClick={() => mark("cancelled", false, false)} disabled={busy}>
                       Stop repeating, remove it
                     </Button>
-                    <p className="text-[11.5px] text-ink-muted">After you pay or skip, FLOVA adds the next one automatically.</p>
+                    <p className="text-[11.5px] text-ink-muted">After you pay or skip, Flova adds the next one automatically.</p>
                   </>
                 ) : (
                   <Button variant="danger" onClick={() => mark("cancelled", false)} disabled={busy}>
@@ -428,7 +428,7 @@ function CommitmentForm({
           {(id) => <TextInput id={id} type="date" value={due} onChange={(e) => setDue(e.target.value)} invalid={!!errs.due} />}
         </Field>
       </div>
-      <Field label="Repeats" hint={repeat === "none" ? undefined : "FLOVA plans for the next ones and adds each after you pay."}>
+      <Field label="Repeats" hint={repeat === "none" ? undefined : "Flova plans for the next ones and adds each after you pay."}>
         {(id) => (
           <SelectInput id={id} value={repeat} onChange={(e) => setRepeat(e.target.value)}>
             {REPEAT_OPTIONS.map((o) => (

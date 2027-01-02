@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA WISH — Storage Service
+// Flova WISH — Storage Service
 // Cleanly isolated persistence layer.
 // Designed to be swapped with a Supabase table in the future without
 // any modifications to WISH UI components or contracts.

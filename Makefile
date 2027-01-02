@@ -1,8 +1,8 @@
 # ==============================================================================
-# FLOVA: Root Development Makefile
+# Flova: Root Development Makefile
 #
 # Provides a simple, reliable, one-command development workflow for the entire
-# FLOVA project (Frontend, AI STT Microservice, Backend tests & builds).
+# Flova project (Frontend, AI STT Microservice, Backend tests & builds).
 # ==============================================================================
 
 .PHONY: all help dev frontend stt backend supabase tunnel dev-status stop \
@@ -50,7 +50,7 @@ all: help
 # ==============================================================================
 help:
 	@echo ""
-	@echo -e "$(CLR_BOLD)FLOVA Development Control Center$(CLR_RESET)"
+	@echo -e "$(CLR_BOLD)Flova Development Control Center$(CLR_RESET)"
 	@echo "========================================================================"
 	@echo -e "Usage: $(CLR_CYAN)make [target]$(CLR_RESET)"
 	@echo ""
@@ -111,7 +111,7 @@ stt:
 
 # Inspect backend status and execute database contract verification
 backend:
-	@echo -e "$(CLR_MAGENTA)[backend] FLOVA backend uses hosted Supabase (msjzkylvafuwlkkujxpv).$(CLR_RESET)"
+	@echo -e "$(CLR_MAGENTA)[backend] Flova backend uses hosted Supabase (msjzkylvafuwlkkujxpv).$(CLR_RESET)"
 	@echo -e "$(CLR_MAGENTA)[backend] Running database migration and Row Level Security validation...$(CLR_RESET)"
 	@cd $(BACKEND_DIR) && npm run test:db
 
@@ -125,7 +125,7 @@ supabase:
 		cd $(BACKEND_DIR) && npx supabase start; \
 	else \
 		echo -e "$(CLR_YELLOW)[supabase] Notice: Local Supabase CLI is not installed.$(CLR_RESET)"; \
-		echo "  FLOVA is configured to use cloud-hosted Supabase:"; \
+		echo "  Flova is configured to use cloud-hosted Supabase:"; \
 		echo "  Project Gateway : https://msjzkylvafuwlkkujxpv.supabase.co"; \
 		echo "  Edge Functions  : process-voice, extract-receipt (deployed)"; \
 		echo ""; \
@@ -157,7 +157,7 @@ stop:
 
 install: install-frontend install-stt install-backend
 	@echo ""
-	@echo -e "$(CLR_BOLD)$(CLR_GREEN)✓ All FLOVA dependencies installed successfully!$(CLR_RESET)"
+	@echo -e "$(CLR_BOLD)$(CLR_GREEN)✓ All Flova dependencies installed successfully!$(CLR_RESET)"
 	@echo "Run 'make dev' to start the local development environment."
 	@echo ""
 
@@ -192,7 +192,7 @@ install-backend:
 # Run all test suites
 test: test-frontend test-backend test-stt
 	@echo ""
-	@echo -e "$(CLR_BOLD)$(CLR_GREEN)✓ ALL FLOVA AUTOMATED TESTS PASSED!$(CLR_RESET)"
+	@echo -e "$(CLR_BOLD)$(CLR_GREEN)✓ ALL Flova AUTOMATED TESTS PASSED!$(CLR_RESET)"
 	@echo ""
 
 test-frontend:

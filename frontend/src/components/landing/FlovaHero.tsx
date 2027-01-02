@@ -121,10 +121,10 @@ export const FlovaHero: React.FC = () => {
         {/* Value proposition: above the phone on small screens, beside it on desktop */}
         <div className="relative z-20 mt-4 lg:mt-0 max-w-md text-center lg:text-left lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:left-[max(0px,calc((100%-80rem)/2))] lg:max-w-[min(28vw,360px)]">
           <p className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-[1.08] text-[#1F1A14]">
-            Every rupee has a story. FLOVA remembers.
+            Every rupee has a story. Flova remembers.
           </p>
           <p className="mt-2.5 text-sm sm:text-base text-[#5E554A] leading-relaxed">
-            Say your day in your own language. FLOVA keeps customer money apart and shows what you can really spend today.
+            Say your day in your own language. Flova keeps customer money apart and shows what you can really spend today.
           </p>
           <a
             href="#install"
@@ -136,11 +136,11 @@ export const FlovaHero: React.FC = () => {
 
         {/* 1. Scale 1 bold typeface, edge-to-edge */}
         <h1
-          aria-label="FLOVA — Every rupee has a story"
+          aria-label="Flova — Every rupee has a story"
           style={{ transform: wordmarkTransform, opacity: Math.max(0.25, 1 - progress * 0.7) }}
           className="pointer-events-none select-none absolute lg:static inset-x-0 text-center font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#1F1A14]/[0.09] text-[24vw] sm:text-[22vw] lg:text-[21vw] transition-opacity duration-150 will-change-transform"
         >
-          FLOVA
+          Flova
         </h1>
 
         {/* 2. Float the product dead center, overlapping the headline for real depth */}
@@ -182,7 +182,7 @@ export const FlovaHero: React.FC = () => {
         {/* 5. One frosted glass dock (mathematically dead-center on desktop) */}
         <div
           role="tablist"
-          aria-label="Preview FLOVA app screens"
+          aria-label="Preview Flova app screens"
           className="justify-self-center flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#EADFCB] bg-white/80 backdrop-blur-xl p-1.5 shadow-[0_12px_36px_rgba(31,26,20,0.10)]"
         >
           {HERO_SLOTS.map((s, idx) => {
@@ -212,7 +212,7 @@ export const FlovaHero: React.FC = () => {
         </div>
 
         <div className="hidden lg:block justify-self-end text-right">
-          <div className="text-sm font-bold font-mono tabular-nums text-[#1F1A14]">v2.12.0 · India</div>
+          <div className="text-sm font-bold font-mono tabular-nums text-[#1F1A14]">v2.12.1 · India</div>
           <div className="text-xs text-[#5E554A] mt-0.5">Android app · free APK</div>
         </div>
       </div>

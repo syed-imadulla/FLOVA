@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | Deterministic period totals (integer paise)
+// Flova Phase A | Deterministic period totals (integer paise)
 // Today / last 7 days / this calendar month, split into earned income,
 // other money received, work spending and home/personal spending.
 // Money that is not the user's (COD, ownership "not_mine") is excluded.

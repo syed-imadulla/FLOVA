@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 15: Invoice Intelligence Service Tests
+// Flova Phase 15: Invoice Intelligence Service Tests
 // Tests invoice management, receivables vs payables, partial settlements,
 // runway conversions, and non-liquidity invariants.
 // =====================================================================
@@ -58,7 +58,7 @@ function test(name: string, fn: () => void | Promise<void>) {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Phase 15: Invoice Intelligence Service Tests");
+console.log("Flova Phase 15: Invoice Intelligence Service Tests");
 console.log("=====================================================================");
 
 async function run() {

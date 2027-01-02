@@ -397,7 +397,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // 6. Financial Intent Extraction via Groq Llama 3.3
-    const systemPrompt = `You are the specialized AI Financial Intent Extraction Engine for FLOVA, a personal finance assistant for Indian gig and delivery workers.
+    const systemPrompt = `You are the specialized AI Financial Intent Extraction Engine for Flova, a personal finance assistant for Indian gig and delivery workers.
 Your task is to analyze the user's spoken utterance (which may be in English, Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Urdu, or code-switched mixes such as Hinglish/Kanglish/Tanglish) and return a strictly structured JSON object matching the canonical FinancialExtractionDTO.
 
 Follow these strict rules:
@@ -521,7 +521,7 @@ Follow these strict rules:
         .maybeSingle();
       const desc = typeof prof?.work_description === "string" ? prof.work_description.replace(/["\n\r]/g, " ").trim().slice(0, 80) : "";
       if (prof?.work_profile || desc) {
-        workContext = `\n\nAbout this person's work: ${desc ? `"${desc}"` : "not described"} (FLOVA work type: ${prof?.work_profile ?? "other"}). Things they buy or pay for to do this work (materials, tools, supplies, travel to jobs, work phone) are expense_type="work"; home and personal costs are "living".`;
+        workContext = `\n\nAbout this person's work: ${desc ? `"${desc}"` : "not described"} (Flova work type: ${prof?.work_profile ?? "other"}). Things they buy or pay for to do this work (materials, tools, supplies, travel to jobs, work phone) are expense_type="work"; home and personal costs are "living".`;
       }
     } catch {
       // Without the profile, extraction works exactly as before.

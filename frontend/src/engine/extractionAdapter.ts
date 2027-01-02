@@ -1,6 +1,6 @@
 // =====================================================================
-// FLOVA AI Financial Extraction Adapter (M3 Phase 5B MVP)
-// Validates, sanitizes, and adapts AI extraction DTOs into FLOVA contracts.
+// Flova AI Financial Extraction Adapter (M3 Phase 5B MVP)
+// Validates, sanitizes, and adapts AI extraction DTOs into Flova contracts.
 // =====================================================================
 
 import { toPaise } from "../lib/money";

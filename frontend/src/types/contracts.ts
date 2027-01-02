@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA shared data contract (owner: M1). Mirrors
+// Flova shared data contract (owner: M1). Mirrors
 // backend/supabase/migrations/20261120000100_init_schema.sql exactly.
 // M2 (UI), M3 (engine/AI) and M4 (integration/QA) import from here.
 // Change a field or enum only with team agreement + a new migration.
@@ -202,7 +202,7 @@ export interface Transaction {
   category: string;
   description: string | null;
   expense_type: ExpenseType | null; // required when type='expense' AND ownership='mine'
-  inflow_category?: InflowCategory | null; // optional FLOVA 2.0 segregation for own income
+  inflow_category?: InflowCategory | null; // optional Flova 2.0 segregation for own income
   payment_method?: PaymentMethod | null; // optional Sprint 4B payment method ('cash' | 'bank' | 'upi')
   receipt_path?: string | null; // optional Sprint 4B private storage path
   ownership: MoneyOwnership;
@@ -671,7 +671,7 @@ export interface VoiceTransactionCandidate {
   /** An open bill this spending may pay (voice only); marked paid only after the person says yes. */
   billMatch?: { id: string; title: string; dueDate: ISODate; amountPaise: Paise } | null;
   billConfirmed?: boolean;
-  /** Spend bigger than FLOVA's count: the person said their money was more, it was split, or borrowed. */
+  /** Spend bigger than Flova's count: the person said their money was more, it was split, or borrowed. */
   fundsAnswer?: "had_more" | "split" | "borrowed";
   confidence?: number;
   stt_provider?: "indicconformer" | "whisper" | "manual_text";

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Batch Transaction Arithmetic Engine (Owner: M3 / Phase 15)
+// Flova Batch Transaction Arithmetic Engine (Owner: M3 / Phase 15)
 // Deterministic integer paise calculation of multi-candidate batch totals,
 // net cash movements, category breakdowns, and validation states.
 // Invariant: The LLM NEVER calculates financial totals. All math is paise-safe.

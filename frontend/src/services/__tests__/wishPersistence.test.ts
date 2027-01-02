@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 15: WISH 2.0 Database Persistence & Migration Tests
+// Flova Phase 15: WISH 2.0 Database Persistence & Migration Tests
 // Tests database-backed WISH goals, contributions, localStorage migration,
 // streak tracking, and integer paise milestones.
 // =====================================================================
@@ -41,7 +41,7 @@ function test(name: string, fn: () => void | Promise<void>) {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Phase 15: WISH 2.0 Database Persistence & Migration Tests");
+console.log("Flova Phase 15: WISH 2.0 Database Persistence & Migration Tests");
 console.log("=====================================================================");
 
 async function run() {

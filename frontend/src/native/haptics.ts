@@ -1,6 +1,6 @@
 // Touch feedback for the Android app. Native patterns come from the system (MainActivity.haptic), so
 // they feel like the rest of the phone and follow its "Touch feedback" setting. People can also turn
-// FLOVA's feedback off in Profile. The website never vibrates.
+// Flova's feedback off in Profile. The website never vibrates.
 import { IS_NATIVE_APP } from "./platform";
 
 export type HapticKind = "tap" | "select" | "toggleOn" | "toggleOff" | "success" | "error" | "start" | "end" | "heavy" | "press";

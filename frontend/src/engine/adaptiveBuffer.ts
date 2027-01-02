@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Adaptive Safety Buffer Engine (Owner: M3 / Phase 15)
+// Flova Adaptive Safety Buffer Engine (Owner: M3 / Phase 15)
 // Recommends an explainable emergency cash cushion tailored to the user's
 // specific work profile, earning variability, essential living/work costs,
 // and upcoming commitments.

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Voice actions for every feature
+// Flova | Voice actions for every feature
 // Udhaar (lend / borrow), getting or giving money back, saving into a wish,
 // a new wish, bills, coming money and a cash count. Each spoken item becomes a
 // reviewable action in the "Is this right?" sheet. Missing details are asked
@@ -84,7 +84,7 @@ export type VoiceAction = (
       id: string;
       title: string;
       amountPaise: number | null;
-      /** Everyone else in the split (FLOVA adds you). */
+      /** Everyone else in the split (Flova adds you). */
       people: string[];
       /** "me" when you paid, a name when someone else did, null when not said yet. */
       payer: string | null;

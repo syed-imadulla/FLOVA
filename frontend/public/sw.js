@@ -1,4 +1,4 @@
-// FLOVA is no longer an installable web app (get the Android app from the website instead).
+// Flova is no longer an installable web app (get the Android app from the website instead).
 // Browsers that installed the old web app fetch this file on their next visit: it deletes the old
 // caches, unregisters itself and reloads open pages, so they see the current website.
 self.addEventListener("install", () => self.skipWaiting());

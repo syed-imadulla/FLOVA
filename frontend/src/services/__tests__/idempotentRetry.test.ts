@@ -45,7 +45,7 @@ function it(name: string, fn: () => Promise<void> | void): Promise<void> | void 
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Idempotent Retry UX & Regression Test Suite");
+  console.log("Flova Idempotent Retry UX & Regression Test Suite");
   console.log("=================================================\n");
 
   // Scenario A: Normal transaction insertion

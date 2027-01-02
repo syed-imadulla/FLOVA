@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 6B: Ephemeral Multi-Turn Session Context & Clarification
+// Flova 2.0 | Phase 6B: Ephemeral Multi-Turn Session Context & Clarification
 // Pure in-memory session state (max 6 turns, 15-minute idle expiry).
 // Never writes transcripts to localStorage, sessionStorage, or Supabase.
 // =====================================================================
@@ -289,7 +289,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "upcoming_expenses",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in so FLOVA can check your upcoming payments and coverage.",
+        answer: "Complete a balance check-in so Flova can check your upcoming payments and coverage.",
         details: partialFailureNote ? [partialFailureNote] : [],
       };
     }
@@ -304,7 +304,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "upcoming_expenses",
         status: "INSUFFICIENT_INFORMATION",
-        answer: `You have ${upcoming.items.length} recorded obligation(s) totaling ${formatINR(upcoming.totals.totalOutstandingPaise)}, but FLOVA needs a balance check-in to check coverage.`,
+        answer: `You have ${upcoming.items.length} recorded obligation(s) totaling ${formatINR(upcoming.totals.totalOutstandingPaise)}, but Flova needs a balance check-in to check coverage.`,
         details: [
           ...(upcoming.missingInputs.length ? [`Missing: ${upcoming.missingInputs.join(", ")}`] : []),
           ...(partialFailureNote ? [partialFailureNote] : []),
@@ -450,7 +450,7 @@ export function synthesizeCompoundAnswer(
         status: "INSUFFICIENT_INFORMATION",
         answer: "Tell me the rupee amount you want to divide (for example, \"I received ₹2,000. How should I divide it?\").",
         details: [
-          "FLOVA never guesses your incoming amount or uses fixed percentages.",
+          "Flova never guesses your incoming amount or uses fixed percentages.",
           ...(partialFailureNote ? [partialFailureNote] : []),
         ],
       };
@@ -460,7 +460,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "money_allocation",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "FLOVA could not compute an allocation right now.",
+        answer: "Flova could not compute an allocation right now.",
         details: partialFailureNote ? [partialFailureNote] : [],
       };
     }
@@ -489,7 +489,7 @@ export function synthesizeCompoundAnswer(
       ...d.warnings,
       ...(d.optionalWishSuggestion ? [d.optionalWishSuggestion.note] : []),
       ...d.supportingFacts,
-      "Recommendation only — FLOVA has not moved money or created any transaction.",
+      "Recommendation only — Flova has not moved money or created any transaction.",
       ...(partialFailureNote ? [partialFailureNote] : []),
     ];
 
@@ -519,7 +519,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "advisor_briefing",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in so FLOVA can explain your current financial priorities.",
+        answer: "Complete a balance check-in so Flova can explain your current financial priorities.",
         details: partialFailureNote ? [partialFailureNote] : [],
       };
     }
@@ -555,7 +555,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "affordability",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in first so FLOVA can check whether this expense fits safely.",
+        answer: "Complete a balance check-in first so Flova can check whether this expense fits safely.",
         details: [
           ...(sts?.data.missingInputs.length ? [`Missing: ${sts.data.missingInputs.join(", ")}`] : []),
           ...(partialFailureNote ? [partialFailureNote] : []),
@@ -594,7 +594,7 @@ export function synthesizeCompoundAnswer(
       };
     }
 
-    // Same number as Home's "You can spend today" (whole rupees), so Ask FLOVA and Home agree.
+    // Same number as Home's "You can spend today" (whole rupees), so Ask Flova and Home agree.
     const today = sts.data.dailyAllowancePaise;
     return {
       queryType: "affordability",
@@ -617,7 +617,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "debt_repayment",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in first so FLOVA can calculate an affordable repayment without leaving you short.",
+        answer: "Complete a balance check-in first so Flova can calculate an affordable repayment without leaving you short.",
         details: [
           ...(debt?.data.youOweTotalPaise ? [`Total debt owed: ${formatINR(debt.data.youOweTotalPaise)}`] : []),
           ...(partialFailureNote ? [partialFailureNote] : []),
@@ -683,7 +683,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "overall_health",
         status: "INSUFFICIENT_INFORMATION",
-        answer: advisor?.morningSummary ?? "Complete a balance check-in so FLOVA can summarize your overall financial picture.",
+        answer: advisor?.morningSummary ?? "Complete a balance check-in so Flova can summarize your overall financial picture.",
         details: [
           ...(sts?.data.missingInputs.length ? [`Missing: ${sts.data.missingInputs.join(", ")}`] : []),
           ...(partialFailureNote ? [partialFailureNote] : []),
@@ -728,7 +728,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "low_income_prep",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in and daily spending estimates so FLOVA can check next week's readiness.",
+        answer: "Complete a balance check-in and daily spending estimates so Flova can check next week's readiness.",
         details: runway?.data.missingInputs.length ? [`Missing: ${runway.data.missingInputs.join(", ")}`] : [],
       };
     }
@@ -792,7 +792,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "safe_to_spend",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in first so FLOVA can calculate your Safe-to-Spend.",
+        answer: "Complete a balance check-in first so Flova can calculate your Safe-to-Spend.",
         details: d.missingInputs.length ? [`Missing: ${d.missingInputs.join(", ")}`] : [],
       };
     }
@@ -818,7 +818,7 @@ export function synthesizeCompoundAnswer(
       return {
         queryType: "runway_check",
         status: "INSUFFICIENT_INFORMATION",
-        answer: "FLOVA needs a balance check-in and daily spending estimates to project your 7-day runway.",
+        answer: "Flova needs a balance check-in and daily spending estimates to project your 7-day runway.",
         details: d.missingInputs.length ? [`Missing: ${d.missingInputs.join(", ")}`] : [],
       };
     }
@@ -894,7 +894,7 @@ export function synthesizeCompoundAnswer(
   return {
     queryType: plan.category,
     status: "INSUFFICIENT_INFORMATION",
-    answer: "FLOVA could not gather enough verified data to answer that yet.",
+    answer: "Flova could not gather enough verified data to answer that yet.",
     details: partialFailureNote ? [partialFailureNote] : [],
   };
 }
@@ -1039,7 +1039,7 @@ export function resolveConversationalQuery(params: {
 }
 
 // =====================================================================
-// FLOVA 2.0 | Phase 7B: Typed Conversation State Machine Transitions
+// Flova 2.0 | Phase 7B: Typed Conversation State Machine Transitions
 // =====================================================================
 
 const LANGUAGE_PATTERNS: Array<{ code: string; re: RegExp }> = [
@@ -1075,8 +1075,8 @@ function hasHedgeOrNegation(text: string): boolean {
 const EXPLICIT_CONFIRM_RE =
   /(?:\b(?:confirm(?:\s+(?:and|&)\s+save)?|save(?:\s+(?:it|this(?:\s+transaction)?|the\s+transaction))?|proceed)\b|हाँ|सेव\s*करो|ಹೌದು|ಸೇವ್\s*ಮಾಡಿ|అవును|ஆம்|അതെ)/i;
 
-// A real spoken "yes" is short ("Yes, save it", "Confirm and save", "ಹೌದು"). FLOVA's own prompts are
-// longer and tell the user what to say, so a microphone that hears FLOVA must never count as a yes.
+// A real spoken "yes" is short ("Yes, save it", "Confirm and save", "ಹೌದು"). Flova's own prompts are
+// longer and tell the user what to say, so a microphone that hears Flova must never count as a yes.
 const CONFIRM_MAX_WORDS = 6;
 const ASSISTANT_INSTRUCTION_RE =
   /\b(say|tap|press|ready to|confirm to save|details completed|or cancel|to discard)\b|बोलें|कहें|ಹೇಳಿ|ಒತ್ತಿ|చెప్పండి|சொல்லுங்கள்/i;

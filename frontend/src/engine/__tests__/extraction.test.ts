@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA AI Extraction DTO Tests (M3 Phase 5B MVP)
+// Flova AI Extraction DTO Tests (M3 Phase 5B MVP)
 // Tests multi-transaction extraction, receipt metadata defaults,
 // category mapping, correction safety, and check-in null preservation.
 // =====================================================================

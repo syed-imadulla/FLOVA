@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  FLOVA Android Network Security Configuration (SEC-09)
+  Flova Android Network Security Configuration (SEC-09)
   Enforces HTTPS system-wide, disallows cleartext traffic,
   and restricts trusted anchors to system CAs.
 -->

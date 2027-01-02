@@ -1,7 +1,7 @@
-# FLOVA: Security, Authentication & Database RLS Architecture
+# Flova: Security, Authentication & Database RLS Architecture
 
 ## 1. Zero Trust Data Architecture
-FLOVA is architected so that client devices have access strictly to the authenticated user's own financial records.
+Flova is architected so that client devices have access strictly to the authenticated user's own financial records.
 
 ---
 

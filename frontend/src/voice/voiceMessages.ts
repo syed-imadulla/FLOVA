@@ -1,4 +1,4 @@
-// FLOVA Phase E3 | Spoken status lines in the worker's reply language.
+// Flova Phase E3 | Spoken status lines in the worker's reply language.
 // Amounts are formatted from paise with formatINR. Unknown languages fall back to English.
 
 import { formatINR } from "../lib/money";
@@ -151,7 +151,7 @@ const BYE_LINES: Record<string, string> = {
   hinglish: "Bye! Jab zarurat ho, mic dabaiye.",
 };
 
-/** A short, friendly goodbye after "thank you", "bye", "stop" or "ok". FLOVA does not listen after it. */
+/** A short, friendly goodbye after "thank you", "bye", "stop" or "ok". Flova does not listen after it. */
 export function goodbyeLine(lang: string, kind: "thanks" | "bye" | "stop" | "ok"): string {
   if (kind === "thanks") return THANKS_LINES[lang] ?? THANKS_LINES.en;
   if (kind === "bye") return BYE_LINES[lang] ?? OK_LINES[lang] ?? BYE_LINES.en;

@@ -2,5 +2,5 @@
 // Fill in CONTACT_EMAIL with a mailbox you read; until then the pages point to the public issue tracker.
 export const CONTACT_EMAIL = "";
 export const CONTACT_URL = "https://github.com/syed-imadulla/FLOVA/issues";
-export const OPERATOR = "FLOVA (an independent project by Syed Imadulla)";
+export const OPERATOR = "Flova (an independent project by Syed Imadulla)";
 export const LEGAL_UPDATED = "25 December 2026";

@@ -1,4 +1,4 @@
-// Onboarding by voice. First the person picks a language; then FLOVA asks a few short questions out
+// Onboarding by voice. First the person picks a language; then Flova asks a few short questions out
 // loud in that language and listens for spoken answers (typing works too). A reply it does not
 // understand gets a simpler question with examples. Nothing is saved until the person says "yes" to the
 // summary. Empty spending answers stay unknown (never ₹0).
@@ -49,11 +49,11 @@ const ROW: Record<OnbLang, Record<"name" | "work" | "payout" | "variability" | "
 };
 
 const UI: Record<OnbLang, { listening: string; speaking: string; tap: string; type: string; speak: string; send: string; skip: string; save: string; change: string; saving: string; choose: string }> = {
-  en: { listening: "Listening…", speaking: "FLOVA is speaking", tap: "Tap the mic and answer", type: "Type instead", speak: "Speak instead", send: "Send", skip: "Skip", save: "Yes, save", change: "Tap a line to change it", saving: "Saving…", choose: "Choose your language" },
-  hi: { listening: "सुन रहा हूँ…", speaking: "FLOVA बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", speak: "बोलकर बताएं", send: "भेजें", skip: "छोड़ें", save: "हाँ, सेव करें", change: "बदलने के लिए लाइन दबाएं", saving: "सेव हो रहा है…", choose: "Choose your language" },
-  kn: { listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "FLOVA ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", speak: "ಮಾತಾಡಿ", send: "ಕಳುಹಿಸಿ", skip: "ಬಿಡಿ", save: "ಹೌದು, ಉಳಿಸಿ", change: "ಬದಲಾಯಿಸಲು ಸಾಲು ಒತ್ತಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", choose: "Choose your language" },
-  ta: { listening: "கேட்கிறேன்…", speaking: "FLOVA பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", speak: "பேசுங்கள்", send: "அனுப்பு", skip: "தவிர்", save: "ஆமாம், சேமி", change: "மாற்ற வரியை அழுத்துங்கள்", saving: "சேமிக்கிறது…", choose: "Choose your language" },
-  te: { listening: "వింటున్నాను…", speaking: "FLOVA మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", speak: "మాట్లాడండి", send: "పంపు", skip: "వదిలేయి", save: "అవును, సేవ్ చేయి", change: "మార్చడానికి లైన్ నొక్కండి", saving: "సేవ్ అవుతోంది…", choose: "Choose your language" },
+  en: { listening: "Listening…", speaking: "Flova is speaking", tap: "Tap the mic and answer", type: "Type instead", speak: "Speak instead", send: "Send", skip: "Skip", save: "Yes, save", change: "Tap a line to change it", saving: "Saving…", choose: "Choose your language" },
+  hi: { listening: "सुन रहा हूँ…", speaking: "Flova बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", speak: "बोलकर बताएं", send: "भेजें", skip: "छोड़ें", save: "हाँ, सेव करें", change: "बदलने के लिए लाइन दबाएं", saving: "सेव हो रहा है…", choose: "Choose your language" },
+  kn: { listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "Flova ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", speak: "ಮಾತಾಡಿ", send: "ಕಳುಹಿಸಿ", skip: "ಬಿಡಿ", save: "ಹೌದು, ಉಳಿಸಿ", change: "ಬದಲಾಯಿಸಲು ಸಾಲು ಒತ್ತಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", choose: "Choose your language" },
+  ta: { listening: "கேட்கிறேன்…", speaking: "Flova பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", speak: "பேசுங்கள்", send: "அனுப்பு", skip: "தவிர்", save: "ஆமாம், சேமி", change: "மாற்ற வரியை அழுத்துங்கள்", saving: "சேமிக்கிறது…", choose: "Choose your language" },
+  te: { listening: "వింటున్నాను…", speaking: "Flova మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", speak: "మాట్లాడండి", send: "పంపు", skip: "వదిలేయి", save: "అవును, సేవ్ చేయి", change: "మార్చడానికి లైన్ నొక్కండి", saving: "సేవ్ అవుతోంది…", choose: "Choose your language" },
 };
 
 const YES_NO: Record<OnbLang, [string, string]> = { en: ["Yes", "No"], hi: ["हाँ", "नहीं"], kn: ["ಹೌದು", "ಇಲ್ಲ"], ta: ["ஆமாம்", "இல்லை"], te: ["అవును", "లేదు"] };
@@ -87,7 +87,7 @@ export function OnboardingScreen() {
   // Latest answers for code that runs later (the next question, the background work reading).
   const answersRef = useRef<OnbAnswers>(EMPTY_ANSWERS);
   answersRef.current = answers;
-  const [said, setSaid] = useState<string>(""); // what FLOVA is saying now
+  const [said, setSaid] = useState<string>(""); // what Flova is saying now
   const [heard, setHeard] = useState<string>(""); // the person's last reply
   const [misses, setMisses] = useState(0);
   const [speaking, setSpeaking] = useState(false);
@@ -157,7 +157,7 @@ export function OnboardingScreen() {
       if (!aliveRef.current) return;
       setSpeaking(false);
       // The phone's speaker can still be finishing the last word: wait before opening the mic,
-      // or FLOVA hears itself.
+      // or Flova hears itself.
       if (thenListen) setTimeout(() => aliveRef.current && !typingRef.current && listen(l), 600);
     },
     [listen, speech]
@@ -294,7 +294,7 @@ export function OnboardingScreen() {
       <div className="mx-auto h-full w-full max-w-[480px] px-5 pt-3 flex flex-col">
         <header className="shrink-0 flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="w-9 h-9 rounded-xl object-contain" />
-          <span className="font-display text-[20px] font-black text-brand-800">FLOVA</span>
+          <span className="font-display text-[20px] font-black text-brand-800">Flova</span>
           {phase === "talk" ? (
             <div className="ml-auto flex gap-1.5" aria-label={`Question ${at + 1} of ${steps.length}`}>
               {steps.map((s, i) => (
@@ -308,7 +308,7 @@ export function OnboardingScreen() {
           <main className="flex-1 min-h-0 overflow-y-auto flex flex-col py-4">
             <div className="my-auto pb-[calc(var(--sab)+12px)]">
             <h1 className="font-display text-[28px] leading-9 font-bold text-ink">{ui.choose}</h1>
-            <p className="mt-1 text-[15px] text-ink-muted">FLOVA will talk to you in this language.</p>
+            <p className="mt-1 text-[15px] text-ink-muted">Flova will talk to you in this language.</p>
             <div className="mt-6 space-y-2.5">
               {ONB_LANGS.map((l) => (
                 <button
@@ -430,7 +430,7 @@ export function OnboardingScreen() {
   );
 }
 
-/** "Mehendi artist (Service work)": their own words first, then the work type FLOVA will use. */
+/** "Mehendi artist (Service work)": their own words first, then the work type Flova will use. */
 function workSummary(a: OnbAnswers, lang: OnbLang): string {
   if (!a.work) return a.workLabel ?? "—";
   const type = localValue(lang, "work", a.work) ?? WORK_LABELS[a.work].label;

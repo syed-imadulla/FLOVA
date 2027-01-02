@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Peer Debt & Settlement Engine Tests (Sprint 1)
+// Flova Financial Engine — Peer Debt & Settlement Engine Tests (Sprint 1)
 // =====================================================================
 
 import { assertStrictEqual, assertThrows, describe, it } from "./testUtils";

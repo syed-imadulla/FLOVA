@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 10.2: Deterministic Upcoming Expense Intelligence
+// Flova 2.0 | Phase 10.2: Deterministic Upcoming Expense Intelligence
 // Pure, read-only obligation timeline, confirmed-cash coverage, and
 // conflict detection over FinancialIntelligenceSnapshot.
 // Invariants:

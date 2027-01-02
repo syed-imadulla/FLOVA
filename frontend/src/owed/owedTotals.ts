@@ -1,5 +1,5 @@
 // One "still to give" / "will get" total for every screen: Home, the Udhaar & loans hub, the slow-week card
-// and Ask FLOVA. People + group shares, never netted against each other (money you will get is not cash yet).
+// and Ask Flova. People + group shares, never netted against each other (money you will get is not cash yet).
 import { computeMoneyOverview } from "../services/peerDebts";
 import { summarizeLoans } from "./loanSummary";
 import type { GroupExpenseSplit, ISODate, LoanWithKisht, Paise, PeerDebt } from "../types/contracts";

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | WISH Goal Intelligence & Simulator Model (Sprint 6E)
+// Flova 2.0 | WISH Goal Intelligence & Simulator Model (Sprint 6E)
 // Pure deterministic adapter over analyzeWishGoals, normalizeWishGoalForEngine,
 // simulateWishContribution, and SafeToSpendResult.
 // Invariants:

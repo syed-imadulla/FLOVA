@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | HomeScreen Dashboard View-Model Mapper (Sprint 6C)
+// Flova 2.0 | HomeScreen Dashboard View-Model Mapper (Sprint 6C)
 // Pure deterministic mapping from FinancialIntelligenceSnapshot to
 // HomeScreen display state. Never fabricates ₹0 when data is missing.
 // =====================================================================

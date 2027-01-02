@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA WISH — React Hook
+// Flova WISH — React Hook
 // Connects WISH service to user session with optimistic state updates.
 // =====================================================================
 

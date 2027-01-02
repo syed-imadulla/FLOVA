@@ -1,6 +1,6 @@
 # Publishing checklist (Google Play and the website)
 
-What FLOVA needs before a public store release, and where each item stands. The older audit is
+What Flova needs before a public store release, and where each item stands. The older audit is
 `archive/PHASE_3_1_GOOGLE_PLAY_AUDIT.md`; this list is the current state.
 
 | Requirement | Status | Where |
@@ -17,13 +17,13 @@ What FLOVA needs before a public store release, and where each item stands. The 
 | Release signing + `.aab` | Done for APK; build an `.aab` for Play (`./gradlew bundleRelease`) | `frontend/android` |
 | Content rating questionnaire | To fill in Play Console | Finance tool, no user-generated public content |
 | Age | Done | 18+ consent at sign-up |
-| Payments / merchant of record | Not needed | FLOVA is free with no purchases. If paid features come later on Play, Google Play Billing is required and Google is the merchant of record for those sales. |
+| Payments / merchant of record | Not needed | Flova is free with no purchases. If paid features come later on Play, Google Play Billing is required and Google is the merchant of record for those sales. |
 | Ads / tracking | None | AD_ID and ad-services permissions are stripped from the manifest |
 | Crash reporting | Done | Private `app_errors` table (90-day retention, 30/hour cap), no third party |
 | Database backups | Run `make backup` regularly | Supabase's free plan has no automatic backups; dumps go to `backups/` (git-ignored). Keep a copy off the laptop. |
 
-## Records FLOVA keeps
+## Records Flova keeps
 
-FLOVA is a record-keeping tool, not a bank, wallet or payment app, so RBI/KYC record-retention rules do
+Flova is a record-keeping tool, not a bank, wallet or payment app, so RBI/KYC record-retention rules do
 not apply. Under the DPDP Act 2023, personal data is kept only while the account exists and is erased
 on deletion. Crash reports are kept 90 days. The financial audit log is deleted with the account.

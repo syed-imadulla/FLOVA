@@ -1,5 +1,6 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
 import { dueBadge, nextDueForTiles } from "../app/homeDueTiles";
+import { homeGreeting } from "../ui/greeting";
 import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -32,7 +33,7 @@ import { IconBank, IconMic, IconCalendar, IconCamera, IconChevronRight, IconInsi
 
 
 const CHECKIN_WHY_TEXT: Record<CheckinReason, string> = {
-  first: "Tell FLOVA how much money you have now.",
+  first: "Tell Flova how much money you have now.",
   stale: "It has been over 2 weeks. Count your cash and bank once.",
   unmarked: "Some money is not marked cash or bank. Count once to fix it.",
   negative: "Cash or bank looks below zero. Count once to fix it.",
@@ -99,7 +100,7 @@ export function HomeScreen() {
   const runway = intel?.runway ?? null;
   const displayName = profile?.display_name?.trim() || "";
   const firstName = displayName ? displayName.split(/\s+/)[0] : "";
-  const greeting = firstName ? `Namaste, ${firstName}` : "Namaste";
+  const greeting = homeGreeting(firstName);
   const avatarInitial = (displayName || user?.email || "F").charAt(0).toUpperCase();
   const userLang = profile?.preferred_language ?? "auto";
 
@@ -630,18 +631,18 @@ export function HomeScreen() {
           </div>
         </div>
 
-        {/* FLOVA tip */}
+        {/* Flova tip */}
         {model.advisorBriefing ? (
           <div className="bg-haldi-50 rounded-[18px] p-3 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-[15px] leading-[1.35] text-[#3B2A06]">
-                <b>FLOVA says:</b> {tipSentence}
+                <b>Flova says:</b> {tipSentence}
               </p>
               <Link
                 to="/voice"
                 className="inline-flex items-center gap-1 text-[13px] font-semibold text-haldi-900 mt-1"
               >
-                Ask FLOVA about this <IconChevronRight size={14} />
+                Ask Flova about this <IconChevronRight size={14} />
               </Link>
             </div>
             <ListenButton text={tipSentence} lang={userLang} label="Listen to tip" className="bg-haldi-500 text-[#3B2A06]" />

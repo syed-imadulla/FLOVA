@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 6A: Deterministic Financial Read-Tool Layer
+// Flova 2.0 | Phase 6A: Deterministic Financial Read-Tool Layer
 // Pure, provider-agnostic, strictly read-only allowlisted tools backed by
 // existing TypeScript financial engines. Never mutates DB or substitutes 0
 // for missing data.
@@ -1111,7 +1111,7 @@ export function executeFinancialTool(
 }
 
 // =====================================================================
-// FLOVA 2.0 | Phase 8.4: Deterministic Query Planner & Multi-Tool Executor
+// Flova 2.0 | Phase 8.4: Deterministic Query Planner & Multi-Tool Executor
 // =====================================================================
 
 export type CompoundQueryCategory =

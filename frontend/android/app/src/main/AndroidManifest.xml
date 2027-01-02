@@ -74,7 +74,7 @@
         <receiver
             android:name=".FlovaMicWidgetProvider"
             android:exported="true"
-            android:label="FLOVA">
+            android:label="Flova">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -91,7 +91,7 @@
         <receiver
             android:name=".FlovaQuickActionsWidgetProvider"
             android:exported="true"
-            android:label="FLOVA">
+            android:label="Flova">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -108,7 +108,7 @@
         <receiver
             android:name=".FlovaQuickActions3x2WidgetProvider"
             android:exported="true"
-            android:label="FLOVA">
+            android:label="Flova">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -125,7 +125,7 @@
         <receiver
             android:name=".FlovaQuickActions4x2WidgetProvider"
             android:exported="true"
-            android:label="FLOVA">
+            android:label="Flova">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -141,7 +141,7 @@
     </application>
 
     <!-- Permissions -->
-    <!-- FLOVA shows no ads and does no ad tracking: never ship these, even if a library asks for them. -->
+    <!-- Flova shows no ads and does no ad tracking: never ship these, even if a library asks for them. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Public Entry Point (M3)
+// Flova Financial Engine — Public Entry Point (M3)
 // =====================================================================
 
 export {

@@ -2,7 +2,7 @@ import { parseOptionalRupees, parseRequiredRupees } from "../parseRupees";
 import { assertStrictEqual } from "../../engine/__tests__/testUtils";
 
 console.log("=================================================");
-console.log("FLOVA parseRupees Unit Tests");
+console.log("Flova parseRupees Unit Tests");
 console.log("=================================================");
 
 // parseOptionalRupees tests
