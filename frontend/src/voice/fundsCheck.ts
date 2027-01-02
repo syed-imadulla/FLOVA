@@ -1,10 +1,10 @@
-// FLOVA | Before saving a spend that is bigger than the money FLOVA knows about, ask where it came from.
+// Flova | Before saving a spend that is bigger than the money Flova knows about, ask where it came from.
 // Nothing is guessed and nothing is changed silently: the person says "my bank had more", "part cash,
 // part bank" or "I borrowed for it", and only then is the entry saved (or split, or an udhaar added).
 // All amounts are integer paise. Only runs once a cash count exists (otherwise there is nothing to compare).
 import { formatINR } from "../lib/money";
 
-/** What FLOVA counts right now (Home's Cash, Bank and "not marked"). */
+/** What Flova counts right now (Home's Cash, Bank and "not marked"). */
 export interface KnownMoney {
   cashPaise: number;
   bankPaise: number;
@@ -42,7 +42,7 @@ export interface FundsShort {
   methodHasPaise: number;
   otherHasPaise: number;
   totalHasPaise: number;
-  /** How much more than what FLOVA counts (in that method for "method", in all for "total"). */
+  /** How much more than what Flova counts (in that method for "method", in all for "total"). */
   shortPaise: number;
   /** The rest can come from the other one (cash ↔ bank). */
   canSplit: boolean;
@@ -82,7 +82,7 @@ export function moneyBefore(items: FundsItem[], index: number, money: KnownMoney
   return m;
 }
 
-/** Whether entry `index` spends more than FLOVA counts, and how; null when it fits or cannot be checked. */
+/** Whether entry `index` spends more than Flova counts, and how; null when it fits or cannot be checked. */
 export function fundsShortFor(
   items: FundsItem[],
   index: number,
@@ -114,7 +114,7 @@ export function fundsShortFor(
   };
 }
 
-/** Splits a spend the person said was "part cash, part bank": what FLOVA counts in its method, the rest from the other. */
+/** Splits a spend the person said was "part cash, part bank": what Flova counts in its method, the rest from the other. */
 export function splitByFunds<T extends FundsItem & { id?: string }>(item: T, s: FundsShort, newId: string): T[] {
   const have = Math.max(s.methodHasPaise, 0);
   const other = s.method === "cash" ? "bank" : "cash";
@@ -170,7 +170,7 @@ const word = (m: "cash" | "bank", lang: string) => {
 };
 const rs = (p: number) => formatINR(Math.max(p, 0));
 
-/** The question, said and shown: what FLOVA counts, and where the rest came from. */
+/** The question, said and shown: what Flova counts, and where the rest came from. */
 export function fundsQuestion(s: FundsShort, lang = "en"): string {
   const x = rs(s.amountPaise);
   const has = rs(s.methodHasPaise);
@@ -182,37 +182,37 @@ export function fundsQuestion(s: FundsShort, lang = "en"): string {
   if (s.kind === "method") {
     switch (lang) {
       case "hinglish":
-        return `FLOVA ke hisaab se ${w(s.method)} mein sirf ${has} hai, ${w(other)} mein ${otherHas}. ${x} kaise diye?`;
+        return `Flova ke hisaab se ${w(s.method)} mein sirf ${has} hai, ${w(other)} mein ${otherHas}. ${x} kaise diye?`;
       case "hi":
-        return `FLOVA के हिसाब से ${w(s.method)} में सिर्फ ${has} है, ${w(other)} में ${otherHas}। ${x} कैसे दिए?`;
+        return `Flova के हिसाब से ${w(s.method)} में सिर्फ ${has} है, ${w(other)} में ${otherHas}। ${x} कैसे दिए?`;
       case "kn":
-        return `FLOVA ಲೆಕ್ಕದಲ್ಲಿ ${w(s.method)}ನಲ್ಲಿ ${has} ಮಾತ್ರ ಇದೆ, ${w(other)}ನಲ್ಲಿ ${otherHas}. ${x} ಹೇಗೆ ಕೊಟ್ರಿ?`;
+        return `Flova ಲೆಕ್ಕದಲ್ಲಿ ${w(s.method)}ನಲ್ಲಿ ${has} ಮಾತ್ರ ಇದೆ, ${w(other)}ನಲ್ಲಿ ${otherHas}. ${x} ಹೇಗೆ ಕೊಟ್ರಿ?`;
       case "ta":
-        return `FLOVA கணக்கில் ${w(s.method)}-ல் ${has} மட்டுமே உள்ளது, ${w(other)}-ல் ${otherHas}. ${x} எப்படி கொடுத்தீர்கள்?`;
+        return `Flova கணக்கில் ${w(s.method)}-ல் ${has} மட்டுமே உள்ளது, ${w(other)}-ல் ${otherHas}. ${x} எப்படி கொடுத்தீர்கள்?`;
       case "te":
-        return `FLOVA లెక్కలో ${w(s.method)}లో ${has} మాత్రమే ఉంది, ${w(other)}లో ${otherHas}. ${x} ఎలా ఇచ్చారు?`;
+        return `Flova లెక్కలో ${w(s.method)}లో ${has} మాత్రమే ఉంది, ${w(other)}లో ${otherHas}. ${x} ఎలా ఇచ్చారు?`;
       default:
-        return `${s.methodHasPaise > 0 ? `FLOVA counts only ${has}` : "FLOVA counts no money"} in ${s.method === "bank" ? "bank / UPI" : "cash"}. You also have ${otherHas} in ${other === "bank" ? "bank" : "cash"}. How did you pay ${x}?`;
+        return `${s.methodHasPaise > 0 ? `Flova counts only ${has}` : "Flova counts no money"} in ${s.method === "bank" ? "bank / UPI" : "cash"}. You also have ${otherHas} in ${other === "bank" ? "bank" : "cash"}. How did you pay ${x}?`;
     }
   }
   switch (lang) {
     case "hinglish":
       return s.totalHasPaise > 0
-        ? `FLOVA ke hisaab se aapke paas kul ${total} hai. Baaki ${short} kahan se aaye? Udhaar ya loan liya?`
-        : `FLOVA ke hisaab se aapke paas paise nahi bache. ${short} kahan se aaye? Udhaar ya loan liya?`;
+        ? `Flova ke hisaab se aapke paas kul ${total} hai. Baaki ${short} kahan se aaye? Udhaar ya loan liya?`
+        : `Flova ke hisaab se aapke paas paise nahi bache. ${short} kahan se aaye? Udhaar ya loan liya?`;
     case "hi":
       return s.totalHasPaise > 0
-        ? `FLOVA के हिसाब से आपके पास कुल ${total} है। बाकी ${short} कहाँ से आए? उधार या लोन लिया?`
-        : `FLOVA के हिसाब से आपके पास पैसे नहीं बचे। ${short} कहाँ से आए? उधार या लोन लिया?`;
+        ? `Flova के हिसाब से आपके पास कुल ${total} है। बाकी ${short} कहाँ से आए? उधार या लोन लिया?`
+        : `Flova के हिसाब से आपके पास पैसे नहीं बचे। ${short} कहाँ से आए? उधार या लोन लिया?`;
     case "kn":
-      return `FLOVA ಲೆಕ್ಕದಲ್ಲಿ ನಿಮ್ಮ ಬಳಿ ಒಟ್ಟು ${total} ಇದೆ. ಉಳಿದ ${short} ಎಲ್ಲಿಂದ ಬಂತು? ಸಾಲ ತಗೊಂಡ್ರಾ?`;
+      return `Flova ಲೆಕ್ಕದಲ್ಲಿ ನಿಮ್ಮ ಬಳಿ ಒಟ್ಟು ${total} ಇದೆ. ಉಳಿದ ${short} ಎಲ್ಲಿಂದ ಬಂತು? ಸಾಲ ತಗೊಂಡ್ರಾ?`;
     case "ta":
-      return `FLOVA கணக்கில் உங்களிடம் மொத்தம் ${total} உள்ளது. மீதி ${short} எங்கிருந்து வந்தது? கடன் வாங்கினீர்களா?`;
+      return `Flova கணக்கில் உங்களிடம் மொத்தம் ${total} உள்ளது. மீதி ${short} எங்கிருந்து வந்தது? கடன் வாங்கினீர்களா?`;
     case "te":
-      return `FLOVA లెక్కలో మీ దగ్గర మొత్తం ${total} ఉంది. మిగతా ${short} ఎక్కడి నుంచి వచ్చింది? అప్పు తీసుకున్నారా?`;
+      return `Flova లెక్కలో మీ దగ్గర మొత్తం ${total} ఉంది. మిగతా ${short} ఎక్కడి నుంచి వచ్చింది? అప్పు తీసుకున్నారా?`;
     default:
       return s.totalHasPaise > 0
-        ? `FLOVA counts only ${total} with you in all (cash and bank). Where did the other ${short} come from? Did you take udhaar or a loan?`
-        : `FLOVA counts no money left with you (cash and bank). Where did the ${short} come from? Did you take udhaar or a loan?`;
+        ? `Flova counts only ${total} with you in all (cash and bank). Where did the other ${short} come from? Did you take udhaar or a loan?`
+        : `Flova counts no money left with you (cash and bank). Where did the ${short} come from? Did you take udhaar or a loan?`;
   }
 }

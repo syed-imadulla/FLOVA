@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Deterministic Financial Health Engine (Sprint 5E)
+// Flova 2.0 | Deterministic Financial Health Engine (Sprint 5E)
 // Evaluates runway coverage, buffer adequacy, debt-to-liquidity ratio,
 // earned income vs expenses, net savings rate, and upcoming pressure
 // using actual integer-paise records without arbitrary weighted scores.

@@ -1,8 +1,8 @@
-# FLOVA AI Extraction Contract Specification (v1.2 · Owner: M3)
+# Flova AI Extraction Contract Specification (v1.2 · Owner: M3)
 
 ## 1. Overview & Architectural Boundaries
 
-This document defines the standardized **AI Extraction Data Transfer Object (DTO)**, **Validation Adapter Rules**, and **Strict JSON Schema** for natural language financial text, voice transcripts, and receipt parsing in FLOVA.
+This document defines the standardized **AI Extraction Data Transfer Object (DTO)**, **Validation Adapter Rules**, and **Strict JSON Schema** for natural language financial text, voice transcripts, and receipt parsing in Flova.
 
 ### Architectural Rules
 1. **Separation of Concerns:**
@@ -36,9 +36,9 @@ This document defines the standardized **AI Extraction Data Transfer Object (DTO
 
 ---
 
-## 2. Existing FLOVA Contract Enum Alignment
+## 2. Existing Flova Contract Enum Alignment
 
-The extraction DTO strictly aligns with existing FLOVA enums in `frontend/src/types/contracts.ts` and `docs/CONTRACT.md`:
+The extraction DTO strictly aligns with existing Flova enums in `frontend/src/types/contracts.ts` and `docs/CONTRACT.md`:
 
 | Enum / Field | Allowed Values | Contract Notes |
 |---|---|---|

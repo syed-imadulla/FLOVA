@@ -1,4 +1,4 @@
-// FLOVA V0 | Lending, borrowing, repayments and transfers never become income or spending.
+// Flova V0 | Lending, borrowing, repayments and transfers never become income or spending.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { detectMoneyMovements, extractTransaction } from "../../voice/extractTransaction";

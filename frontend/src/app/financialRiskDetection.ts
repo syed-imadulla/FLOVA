@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 10.1: Deterministic Financial Risk Detection
+// Flova 2.0 | Phase 10.1: Deterministic Financial Risk Detection
 // Pure, read-only risk assessment over FinancialIntelligenceSnapshot.
 // Invariants:
 //   - Never duplicates balance, runway, forecast, or debt calculations.
@@ -421,7 +421,7 @@ export function detectFinancialRisks(
       recommendedAction:
         (snapshot.runway.dailyEssentialExpensePaise ?? 0) > 0
           ? `Start safety money from Home: a first goal of ${formatINR((snapshot.runway.dailyEssentialExpensePaise ?? 0) * 7)} (one week of your usual spending). Keep a little from each good day.`
-          : "Start safety money from Home. Log a few days of spending so FLOVA can work out how much you need.",
+          : "Start safety money from Home. Log a few days of spending so Flova can work out how much you need.",
       confidence: baseConfidence,
     });
   }

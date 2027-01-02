@@ -1,4 +1,4 @@
-// WISH — one simple goal card: how much saved, how much left, add money. Anything else: ask FLOVA by voice.
+// WISH — one simple goal card: how much saved, how much left, add money. Anything else: ask Flova by voice.
 import { useEffect, useMemo, useState } from "react";
 import { todayLocalISO } from "../data/dates";
 import { useFinancialIntelligence } from "../app/useFinancialIntelligence";
@@ -170,7 +170,7 @@ export function WishScreen() {
                   to="/voice"
                   className="min-h-[52px] rounded-[18px] bg-white border-[1.5px] border-line flex items-center justify-center gap-2 text-[16px] font-semibold text-ink active:scale-[0.98]"
                 >
-                  <IconMic size={20} className="text-brand-700" /> Ask FLOVA
+                  <IconMic size={20} className="text-brand-700" /> Ask Flova
                 </Link>
               </div>
             </div>

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 15: Financial Intelligence & Simulator Tests
+// Flova Phase 15: Financial Intelligence & Simulator Tests
 // Tests adaptive buffers, statistical forecasting, What-If scenario simulations,
 // and smart spending intelligence.
 // =====================================================================
@@ -40,7 +40,7 @@ function test(name: string, fn: () => void) {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Phase 15: Financial Intelligence & Simulator Tests");
+console.log("Flova Phase 15: Financial Intelligence & Simulator Tests");
 console.log("=====================================================================");
 
 // 1. Adaptive Buffer: Protection Horizon by Work Profile

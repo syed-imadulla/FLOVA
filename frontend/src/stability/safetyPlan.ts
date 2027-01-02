@@ -1,4 +1,4 @@
-// FLOVA | "Next week" and "safety money" in plain numbers. Pure: built only from the existing
+// Flova | "Next week" and "safety money" in plain numbers. Pure: built only from the existing
 // week pattern (learned weekly earnings, slow week, costs) and the slow-week pot balance.
 // No new calculation engine: this only turns those numbers into a forward step.
 import type { Paise } from "../types/contracts";
@@ -94,7 +94,7 @@ export function buildSafetyMoneyPlan(pattern: WeekPatternResult, potBalancePaise
 /** Plain English lines for Home's "Next week" card. */
 export function nextWeekLines(o: NextWeekOutlook, formatINR: (p: Paise) => string): string[] {
   if (o.status === "learning") {
-    return [`Learning your weeks: ${o.weeksLearned} of ${o.weeksNeeded} done. Then FLOVA will tell you what next week may bring.`];
+    return [`Learning your weeks: ${o.weeksLearned} of ${o.weeksNeeded} done. Then Flova will tell you what next week may bring.`];
   }
   const lines = [`A usual week brings about ${formatINR(o.usualWeekPaise)}. A slow week could be ${formatINR(o.slowWeekPaise)}.`];
   if (o.weeklyCostsPaise === null) {

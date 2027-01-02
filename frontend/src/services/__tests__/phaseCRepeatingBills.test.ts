@@ -1,4 +1,4 @@
-// FLOVA Phase C | Repeating bills: date rules, planning projection, agent facts.
+// Flova Phase C | Repeating bills: date rules, planning projection, agent facts.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runAgents } from "../../ai/agents/agents";

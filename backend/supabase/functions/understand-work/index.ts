@@ -2,7 +2,7 @@
 // Supabase Edge Function: understand-work
 // Onboarding asks "What work do you do?" and accepts any answer. This reads the person's own words
 // ("I put mehendi at weddings", "सिलाई का काम") and returns:
-//   category      the nearest FLOVA work type (drives work-cost categories and tips)
+//   category      the nearest Flova work type (drives work-cost categories and tips)
 //   label         a short name for the work, in the person's language
 //   cost_examples two typical daily work costs, in the person's language (for the next question)
 // AI only suggests: the app shows the result and the person can change it. Nothing is stored here.
@@ -44,7 +44,7 @@ function json(body: unknown, status = 200): Response {
 
 function prompt(language: string): string {
   const lang = LANG_NAMES[language] ?? "English";
-  return `You help FLOVA, a money app for Indian workers with irregular income, understand what work a person does.
+  return `You help Flova, a money app for Indian workers with irregular income, understand what work a person does.
 The person answered "What work do you do?" in their own words (any language, maybe Hinglish or with speech-to-text mistakes).
 Return JSON only: {"category": string, "label": string, "cost_examples": string}
 

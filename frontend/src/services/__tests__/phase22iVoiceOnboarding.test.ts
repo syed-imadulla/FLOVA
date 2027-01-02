@@ -64,7 +64,7 @@ describe("Phase 22i: voice onboarding reads spoken answers in every language", (
 
 import { localValue, stripEcho } from "../../onboarding/voiceOnboarding";
 describe("Phase 22i: echo and local summary", () => {
-  it("drops FLOVA's own words the mic caught before the answer", () => {
+  it("drops Flova's own words the mic caught before the answer", () => {
     assert.equal(stripEcho("बुलाऊँ रवि", "मैं आपको किस नाम से बुलाऊँ?"), "रवि");
     assert.equal(stripEcho("ठीक है पैसे कब मिलते हैं रोज", "ठीक है। पैसे कब मिलते हैं? रोज़, हर हफ्ते"), "रोज");
     assert.equal(stripEcho("Ravi", "What should I call you?"), "Ravi");

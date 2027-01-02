@@ -21,7 +21,7 @@ const Mic: React.FC<{ className?: string; strokeWidth?: number }> = ({ className
   </svg>
 );
 
-/** Fixed-dimension phone frame rendering the current FLOVA app screens without layout shifts. */
+/** Fixed-dimension phone frame rendering the current Flova app screens without layout shifts. */
 export const PhoneAppPreview: React.FC<PhoneAppPreviewProps> = ({ mode, compact = false }) => {
   const dark = mode === "voice" || mode === "bills";
   const greenTop = dark || mode === "home";
@@ -139,7 +139,7 @@ const VoiceScreenMock: React.FC = () => (
     </div>
 
     <div className="rounded-[18px] bg-white/10 px-3 py-2 text-[9.5px] leading-snug text-brand-50">
-      <span className="font-bold text-haldi-300">FLOVA</span> I heard 3 entries: ₹1,500 in and ₹480 out. Say &ldquo;yes&rdquo; to save.
+      <span className="font-bold text-haldi-300">Flova</span> I heard 3 entries: ₹1,500 in and ₹480 out. Say &ldquo;yes&rdquo; to save.
     </div>
   </div>
 );
@@ -330,7 +330,7 @@ const CheckinScreenMock: React.FC = () => (
   </div>
 );
 
-/* Android home screen with FLOVA's widgets, drawn to the same spec as the real ones
+/* Android home screen with Flova's widgets, drawn to the same spec as the real ones
    (light theme: surface #FFFFFF, tiles #F2F2F4, haldi only on the mic). Corners nest:
    card 16px = 8px padding + 8px tile. */
 const W = {
@@ -349,7 +349,7 @@ const PLUS = "M12 5v14M5 12h14";
 const SCAN = "M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M9 9h6v6H9z";
 const HISTORY = "M3 12a9 9 0 103-6.7L3 8M3 3v5h5M12 7v5l3 2";
 
-const WidgetLabel: React.FC = () => <div className="mt-1 text-center text-[8px] font-medium text-[#3D352B]">FLOVA</div>;
+const WidgetLabel: React.FC = () => <div className="mt-1 text-center text-[8px] font-medium text-[#3D352B]">Flova</div>;
 
 /** The widgets' raised gold mic: light falling on a dome, a thin bright rim and a soft shadow. */
 const MicCircle: React.FC<{ size: string; icon: string }> = ({ size, icon }) => (

@@ -1,4 +1,4 @@
-// FLOVA | Which due item each Home tile shows. Bills shows real bills only; repaying udhaar, group
+// Flova | Which due item each Home tile shows. Bills shows real bills only; repaying udhaar, group
 // shares and loan kisht show on "Udhaar & loans". Overdue first, then the soonest.
 export interface DueItem {
   id: string;

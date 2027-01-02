@@ -218,7 +218,7 @@ export function ImportStatementScreen() {
               <div className="space-y-1">
                 <h2 className="text-[16px] font-bold text-ink">Select your bank CSV file</h2>
                 <p className="text-[13px] text-ink-muted">
-                  FLOVA automatically finds dates, amounts, duplicates, transfers, and categories. You only review what looks uncertain.
+                  Flova automatically finds dates, amounts, duplicates, transfers, and categories. You only review what looks uncertain.
                 </p>
               </div>
             </div>
@@ -559,7 +559,7 @@ export function ImportStatementScreen() {
             You are about to import {summary.readyToImportCount} transaction{summary.readyToImportCount === 1 ? "" : "s"}.
           </h2>
           <p className="text-[13px] text-ink-muted">
-            Existing FLOVA records will be preserved. {summary.duplicateCount} duplicate{summary.duplicateCount === 1 ? "" : "s"} and{" "}
+            Existing Flova records will be preserved. {summary.duplicateCount} duplicate{summary.duplicateCount === 1 ? "" : "s"} and{" "}
             {summary.transferCount + summary.borrowedCount + summary.excludedCount} excluded row{summary.transferCount + summary.borrowedCount + summary.excludedCount === 1 ? "" : "s"} will not be imported.
           </p>
           <div className="flex gap-2">

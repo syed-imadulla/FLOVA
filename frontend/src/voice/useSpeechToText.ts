@@ -175,7 +175,7 @@ export function useSpeechToText() {
       };
 
       recRef.current = rec;
-      // FLOVA's own sound, and the stock beeps silenced for the session.
+      // Flova's own sound, and the stock beeps silenced for the session.
       let listening = false;
       quietSystemSounds(true);
       playEarcon("start");

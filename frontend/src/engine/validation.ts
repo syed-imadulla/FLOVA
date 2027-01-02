@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Input & Monetary Validation (M3)
+// Flova Financial Engine — Input & Monetary Validation (M3)
 // Strictly pure TypeScript: no React, Supabase, DOM, fetch or Gemini.
 // =====================================================================
 

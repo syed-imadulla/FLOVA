@@ -25,7 +25,7 @@ export interface FollowUpCandidate {
   inflow_category?: string | null;
   billMatch?: { id: string; title: string } | null;
   billConfirmed?: boolean;
-  /** Answer to "FLOVA counts only ₹X: where did the rest come from?" */
+  /** Answer to "Flova counts only ₹X: where did the rest come from?" */
   fundsAnswer?: FundsAnswer;
 }
 
@@ -109,7 +109,7 @@ export function nextBatchAsk(
     if (mine && (c.type === "income" || c.type === "expense") && !c.paymentMethod && !c.payment_method) {
       return { index: i, field: "paymentMethod" };
     }
-    // More than FLOVA counts in that cash / bank (or in all): ask where it came from, never save it silently.
+    // More than Flova counts in that cash / bank (or in all): ask where it came from, never save it silently.
     if (fundsShortFor(items, i, money, actions)) return { index: i, field: "funds" };
   }
   return null;

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Audio Recorder Hook (Owner: M4 & M1)
+// Flova Audio Recorder Hook (Owner: M4 & M1)
 // Records microphone audio using browser MediaRecorder API.
 // Features:
 // - Dynamic supported MIME type detection (WebM, MP4, OGG, WAV)

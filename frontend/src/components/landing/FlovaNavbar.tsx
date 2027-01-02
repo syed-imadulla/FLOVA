@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 const LINKS = [
   { id: "features", label: "Features" },
   { id: "how-it-works", label: "How it works" },
-  { id: "reality", label: "Why FLOVA" },
+  { id: "reality", label: "Why Flova" },
   { id: "clarity", label: "Clarity" },
   { id: "stories", label: "Stories" },
   { id: "install", label: "Download" },
@@ -61,7 +61,7 @@ export const FlovaNavbar: React.FC = () => {
     <header className="fixed top-[calc(var(--sat)+12px)] left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pointer-events-none">
       <div className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-          {/* Left: Standalone FLOVA Logo */}
+          {/* Left: Standalone Flova Logo */}
           <Link
             to="/"
             onClick={() => {
@@ -69,11 +69,11 @@ export const FlovaNavbar: React.FC = () => {
               setActiveId("");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            aria-label="FLOVA home"
+            aria-label="Flova home"
             className={`pointer-events-auto justify-self-start inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-300 shrink-0 ${pillSurface}`}
           >
-            <img src="/favicon.svg" alt="FLOVA" className="h-7 w-7 rounded-full object-contain" />
-            <span className="text-[15px] font-black tracking-tight text-[#1F1A14]">FLOVA</span>
+            <img src="/favicon.svg" alt="Flova" className="h-7 w-7 rounded-full object-contain" />
+            <span className="text-[15px] font-black tracking-tight text-[#1F1A14]">Flova</span>
           </Link>
 
           {/* Center: Main Navigation Capsule */}

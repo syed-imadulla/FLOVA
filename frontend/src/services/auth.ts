@@ -1,5 +1,5 @@
 // Auth service (owner: M1). Supabase Auth stores and checks credentials;
-// FLOVA never stores passwords itself.
+// Flova never stores passwords itself.
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import { signOutAll } from "./socialAuth";

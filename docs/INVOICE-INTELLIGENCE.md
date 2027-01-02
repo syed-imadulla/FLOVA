@@ -1,4 +1,4 @@
-# FLOVA: Invoice Intelligence Agent
+# Flova: Invoice Intelligence Agent
 
 ## 1. Scope & Objective
 The Invoice Intelligence Agent allows tradespeople, contractors, and freelancers to manage uploaded client invoices and vendor bills. It tracks payables and receivables, records partial settlements, and reconciles payments into the transaction ledger without duplicate revenue counting.

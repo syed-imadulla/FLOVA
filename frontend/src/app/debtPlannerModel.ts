@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Debt Repayment Planner & Budget Simulator Model (Sprint 6D)
+// Flova 2.0 | Debt Repayment Planner & Budget Simulator Model (Sprint 6D)
 // Pure deterministic adapter over buildDebtRepaymentPlan & compareRepaymentBudgets.
 // Invariants:
 //   - Integer paise only.

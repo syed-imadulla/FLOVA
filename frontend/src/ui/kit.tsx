@@ -1,4 +1,4 @@
-// FLOVA app UI kit: the small set of primitives every screen is built from,
+// Flova app UI kit: the small set of primitives every screen is built from,
 // so spacing, type and states stay identical from screen to screen.
 import React, { useEffect, useId } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -521,7 +521,7 @@ export function relativeDayLabel(iso: string, today: string): string {
 export function Splash() {
   return (
     <div className="flova-app min-h-dvh bg-canvas flex flex-col items-center justify-center gap-4" role="status" aria-label="Loading">
-      <img src="/favicon.svg" alt="FLOVA" className="w-16 h-16 rounded-2xl object-contain shadow-fab" />
+      <img src="/favicon.svg" alt="Flova" className="w-16 h-16 rounded-2xl object-contain shadow-fab" />
       <Spinner className="text-brand-700" />
     </div>
   );

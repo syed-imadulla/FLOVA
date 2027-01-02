@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 3: Money Flow Intelligence Engine
+// Flova 2.0 | Phase 3: Money Flow Intelligence Engine
 // Deterministic, integer-paise analysis connecting earnings, work costs,
 // personal spending, debt/interest pressure, commitments, Money Flow Story,
 // and non-judgmental actionable suggestions (1-3 max).
@@ -250,7 +250,7 @@ export function analyzeMoneyFlowIntelligence(
   // Build deterministic 4-part Money Flow Story
   const hasSufficientData = personalTxs.length >= 2 || outstandingLiabilityPaise > 0 || upcomingCommitmentsPaise > 0;
   let whatHappened = "Not enough recorded activity yet to build your money flow story.";
-  let whyItHappened = "Record a few days of earnings and expenses so FLOVA can trace where your money goes.";
+  let whyItHappened = "Record a few days of earnings and expenses so Flova can trace where your money goes.";
   let stabilityImpact = "Your available cash and upcoming bills will appear here once you complete a balance check-in.";
   let nextConsideration = "Add your latest income, work costs, or upcoming bills to get tailored guidance.";
 

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 5G: Cross-Engine Financial Intelligence Integration Tests
+// Flova 2.0 | Sprint 5G: Cross-Engine Financial Intelligence Integration Tests
 // Verifies that the SAME underlying financial records produce identical,
 // consistent answers across:
 //   - calculateConfirmedBalance (balance.ts)

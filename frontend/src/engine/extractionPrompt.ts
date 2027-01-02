@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA AI Financial Extraction Prompt & Validation Layer (M3 Phase 6A)
+// Flova AI Financial Extraction Prompt & Validation Layer (M3 Phase 6A)
 // Contains system prompts, JSON schemas, mock responses, and output validation.
 // =====================================================================
 
@@ -14,10 +14,10 @@ import type {
 import { mapCanonicalCategory } from "./extractionAdapter";
 
 /**
- * System prompt governing Groq / LLM financial intent extraction for FLOVA.
+ * System prompt governing Groq / LLM financial intent extraction for Flova.
  * Designed for general-purpose users: individuals, freelancers, gig workers, vendors, and small businesses.
  */
-export const EXTRACTION_SYSTEM_PROMPT = `You are FLOVA Financial Engine AI, an extraction assistant for individuals, freelancers, gig workers, street vendors, and small businesses.
+export const EXTRACTION_SYSTEM_PROMPT = `You are Flova Financial Engine AI, an extraction assistant for individuals, freelancers, gig workers, street vendors, and small businesses.
 Your role is to extract structured financial entries from natural language voice transcripts or typed text into a single, valid JSON object matching the FinancialExtractionDTO specification.
 
 RULES:

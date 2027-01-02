@@ -1,7 +1,7 @@
-# FLOVA: Security, Authentication & Database RLS Architecture
+# Flova: Security, Authentication & Database RLS Architecture
 
 ## 1. Zero Trust Data Architecture
-FLOVA is architected so that client devices have access strictly to the authenticated user's own financial records.
+Flova is architected so that client devices have access strictly to the authenticated user's own financial records.
 
 ---
 
@@ -57,7 +57,7 @@ CREATE POLICY "Users can only delete own transactions"
    - Both `process-voice` and `extract-receipt` inspect `req.headers.get("Authorization")`.
    - Validate token via `supabase.auth.getUser(token)` before performing processing.
 2. **Internal STT Service Key:**
-   - The FastAPI IndicConformer service requires the header `X-FLOVA-STT-KEY` matching `FLOVA_STT_INTERNAL_KEY`.
+   - The FastAPI IndicConformer service requires the header `X-Flova-STT-KEY` matching `FLOVA_STT_INTERNAL_KEY`.
    - Rejects unauthorized external calls with HTTP 401.
 3. **Secret Hygiene:**
    - Client code (`frontend/src/`) contains only public identifiers (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).

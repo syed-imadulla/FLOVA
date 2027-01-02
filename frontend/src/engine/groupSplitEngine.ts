@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Deterministic Group Splitting & Accounting
+// Flova Financial Engine — Deterministic Group Splitting & Accounting
 // Pure TypeScript using integer paise only. Zero floating-point math.
 // =====================================================================
 

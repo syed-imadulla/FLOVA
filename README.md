@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="docs/assets/flova-icon.png" width="120" alt="FLOVA">
+  <img src="docs/assets/flova-icon.png" width="120" alt="Flova">
 </p>
 
-<h1 align="center">FLOVA</h1>
+<h1 align="center">Flova</h1>
 
-<p align="center"><b>Every rupee has a story. FLOVA remembers.</b></p>
+<p align="center"><b>Every rupee has a story. Flova remembers.</b></p>
 
 <p align="center">
   The voice-first money companion for gig workers and everyone whose income changes every day:<br>
   mechanics, plumbers, electricians, tailors, drivers, vendors, freelancers and more.<br>
-  Speak your day in your language. FLOVA tells you what is <b>safe to spend today</b> and <b>how long your money will last</b>.
+  Speak your day in your language. Flova tells you what is <b>safe to spend today</b> and <b>how long your money will last</b>.
 </p>
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Download-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Download"></a>
-  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.12.0-0B5D4F.svg?style=flat" alt="Release v2.12.0"></a>
-  <a href="docs/manual/FLOVA-User-Manual-v2.12.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
+  <a href="https://github.com/syed-imadulla/Flova/releases/latest"><img src="https://img.shields.io/badge/Release-v2.12.0-0B5D4F.svg?style=flat" alt="Release v2.12.0"></a>
+  <a href="docs/manual/Flova-User-Manual-v2.12.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B5D4F.svg?style=flat" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React">
@@ -67,9 +67,9 @@ No app answers it. India has about **7.7 million gig and platform workers, expec
 
 ## The Solution
 
-FLOVA replaces the monthly budget with one daily answer: **what is safe to spend today**, after keeping aside bills, daily costs, an emergency cushion and money that isn't yours.
+Flova replaces the monthly budget with one daily answer: **what is safe to spend today**, after keeping aside bills, daily costs, an emergency cushion and money that isn't yours.
 
-| Problem | How FLOVA solves it |
+| Problem | How Flova solves it |
 |---|---|
 | Irregular income | **Cash runway engine:** a day-by-day projection of how long money lasts, with an adaptive buffer for how uneven your income is. |
 | Customer money mixed in | **`not_mine` money** is tracked separately and never counted as spendable. |
@@ -78,11 +78,11 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 | AI can be wrong | **AI suggests, you confirm.** Nothing is saved until you say *yes*, and all maths is deterministic. |
 | Forgetting | **Private reminders** for bills, evening check-in, low money and udhaar, set on the phone only. |
 
-## How FLOVA Works
+## How Flova Works
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                        FLOVA Interaction Model                         │
+│                        Flova Interaction Model                         │
 └────────────────────────────────────────────────────────────────────────┘
 
    Voice note / typed text              Receipt or UPI screenshot
@@ -114,7 +114,7 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 ```
 
 1. **Natural input:** speak or type in your language, or snap a receipt or UPI screen.
-2. **Structured proposal:** FLOVA extracts amount, category, date and whose money it is (`mine` / `not_mine`).
+2. **Structured proposal:** Flova extracts amount, category, date and whose money it is (`mine` / `not_mine`).
 3. **User confirmation:** you check every entry and tap *Yes, save* (or say it).
 4. **Runway simulation:** the engine separates custodial cash, reserves a buffer and projects the days ahead.
 
@@ -122,27 +122,27 @@ FLOVA replaces the monthly budget with one daily answer: **what is safe to spend
 
 | Feature | What it does |
 |---|---|
-| 💰 **You can spend today** *(v2.9.0)* | A limit for the day (Home, Ask FLOVA, reminders): each spend comes off it rupee for rupee, money coming in raises it, paying a bill does not count, and going over says so ("₹37 over today's ₹56"). Worked out over the days until money usually comes: udhaar and bills due before then are kept in full; udhaar due later keeps a daily share; **bills fill up a pot** from the day they are added; plus goals and learned slow days. **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
-| 🔊 **FLOVA's own voice** *(v2.12.0)* | Every line, questions, "Save it?" and answers, is spoken by Sarvam's natural "Shubh" voice again, as people knew it. Home opens faster, and a weak network is retried before showing an error. |
-| 🗣️ **Voice that asks clearly** *(v2.11.3)* | FLOVA asks what money was for, home or work, and cash or UPI, out loud even when you type; says sorry and asks again when it did not catch you; saves only on "हाँ / yes". Reads डेढ़, ढाई, साढ़े, सवा and पौने amounts and English said in Hindi. Short questions are kept as audio, so they play at once. |
-| 🛟 **Safe by default** *(v2.11.0)* | Undo after deleting an entry, a full backup or a spreadsheet (CSV) of your entries, private crash reports in your own account, a light buzz on taps and FLOVA's own listening sounds. |
+| 💰 **You can spend today** *(v2.9.0)* | A limit for the day (Home, Ask Flova, reminders): each spend comes off it rupee for rupee, money coming in raises it, paying a bill does not count, and going over says so ("₹37 over today's ₹56"). Worked out over the days until money usually comes: udhaar and bills due before then are kept in full; udhaar due later keeps a daily share; **bills fill up a pot** from the day they are added; plus goals and learned slow days. **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
+| 🔊 **Flova's own voice** *(v2.12.0)* | Every line, questions, "Save it?" and answers, is spoken by Sarvam's natural "Shubh" voice again, as people knew it. Home opens faster, and a weak network is retried before showing an error. |
+| 🗣️ **Voice that asks clearly** *(v2.11.3)* | Flova asks what money was for, home or work, and cash or UPI, out loud even when you type; says sorry and asks again when it did not catch you; saves only on "हाँ / yes". Reads डेढ़, ढाई, साढ़े, सवा and पौने amounts and English said in Hindi. Short questions are kept as audio, so they play at once. |
+| 🛟 **Safe by default** *(v2.11.0)* | Undo after deleting an entry, a full backup or a spreadsheet (CSV) of your entries, private crash reports in your own account, a light buzz on taps and Flova's own listening sounds. |
 | 📱 **Home screen widgets** *(v2.10.0)* | **Speak** (2×2) and **Quick actions** in 2×2, 3×2 or 4×2: one tap to speak, add, scan a receipt or open history, even when the app is closed. They follow light and dark mode. |
-| 🔁 **Own-money moves** *(v2.8.0)* | Bank → cash and cash → bank are transfers, never income or spending ("ATM se 500 nikale"). FLOVA learns your daily costs from real entries after 14 days. |
+| 🔁 **Own-money moves** *(v2.8.0)* | Bank → cash and cash → bank are transfers, never income or spending ("ATM se 500 nikale"). Flova learns your daily costs from real entries after 14 days. |
 | 🧾 **Asks before it saves** *(v2.8.2)* | A spend bigger than your counted cash or bank asks first: "my bank had more", "part cash, part bank" or "udhaar / loan". Every udhaar keeps whether it came in cash or to the bank, and "zero" is ₹0 while "don't know" stays unknown. |
 | 🤝 **Udhaar done right** *(v2.8.2)* | Bills tile shows only bills; udhaar and loan kisht show on Udhaar & loans with days left. Paying back asks cash or bank, the same udhaar said twice in a day is asked about, and voice never uses an amount you did not say. |
 | 🎙️ **Multilingual voice** | *"Tell me your day"* captures a whole day at once (up to 90 s); bills by voice; follow-up questions; *"Reply in Kannada"*; confirm or discard in any Indian script. |
-| 💬 **Ask FLOVA** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
+| 💬 **Ask Flova** | *"How did my week go?"*, *"Can I afford this?"*: answers grounded in your real numbers, spoken back in your language. |
 | 🧾 **Customer money kept apart** | A customer's advance, parts money, cash on delivery or anything you hold for others (`not_mine`) never inflates your balance. |
-| 🪙 **Cash count** | Count cash and bank separately, by voice or by hand; FLOVA reconciles without rewriting history. |
+| 🪙 **Cash count** | Count cash and bank separately, by voice or by hand; Flova reconciles without rewriting history. |
 | 📅 **Bills, payouts, udhaar & loans** *(v2.7.0)* | Repeating bills and EMIs, expected payouts (not counted until received), one **Udhaar & loans** screen ("I have to give" / "I will get", never netted), loans with kisht (₹ left, kisht left, interest and real yearly rate; only kisht due soon are held back), group splits, invoices. |
 | 📷 **Smart capture** | Receipt line items with arithmetic checks, UPI status and UTR extraction, CSV bank statement import. |
 | 🎯 **WISH savings** | Goals like school fees or a festival, with a daily set-aside amount. |
-| 🛟 **Slow-week money** *(v2.6.0)* | In a good week FLOVA suggests keeping part of the extra; in a short week it offers that money first, instead of borrowing, and in a good week suggests paying back part of what you owe, with a monthly 'debt down' tracker, a Sunday evening reminder, "ask if you're ready for a slow week", and voice "keep 1000 for slow week" or "paid back 700 to Anil". The target is learned from how much your income really swings (1–3 weeks of costs). |
-| 🧑‍🔧 **Any work** | Describe your work in your own words; FLOVA picks the closest type and adapts its questions. |
+| 🛟 **Slow-week money** *(v2.6.0)* | In a good week Flova suggests keeping part of the extra; in a short week it offers that money first, instead of borrowing, and in a good week suggests paying back part of what you owe, with a monthly 'debt down' tracker, a Sunday evening reminder, "ask if you're ready for a slow week", and voice "keep 1000 for slow week" or "paid back 700 to Anil". The target is learned from how much your income really swings (1–3 weeks of costs). |
+| 🧑‍🔧 **Any work** | Describe your work in your own words; Flova picks the closest type and adapts its questions. |
 | 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money, money you will get and money you have to give back; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
-New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.12.0.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.12.0.pdf)**.
+New to Flova? Read the **[User Manual (PDF)](docs/manual/Flova-User-Manual-v2.12.0.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/Flova-Tester-Guide-v2.12.0.pdf)**.
 
 ## System Architecture
 
@@ -204,7 +204,7 @@ New to FLOVA? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.12
 ### Repository Structure
 
 ```
-FLOVA/
+Flova/
 ├── frontend/                  React + TypeScript app and Android project
 │   ├── android/               Capacitor Android project (in.flova.app)
 │   ├── public/                Static assets, .well-known/assetlinks.json
@@ -239,8 +239,8 @@ FLOVA/
 **1. Clone**
 
 ```bash
-git clone https://github.com/syed-imadulla/FLOVA.git
-cd FLOVA
+git clone https://github.com/syed-imadulla/Flova.git
+cd Flova
 ```
 
 **2. Set up the frontend**
@@ -270,24 +270,24 @@ make build    # production build
 
 ## Android Installation
 
-FLOVA is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/FLOVA/releases), where older versions stay available. It is not on Google Play.
+Flova is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/Flova/releases), where older versions stay available. It is not on Google Play.
 
 | | |
 |---|---|
-| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [FLOVA v2.12.0 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.0/FLOVA-v2.12.0-android.apk) |
+| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [Flova v2.12.0 APK](https://github.com/syed-imadulla/Flova/releases/download/v2.12.0/Flova-v2.12.0-android.apk) |
 | **Package** | `in.flova.app` · version 2.12.0 |
 | **Android** | 7.0 (API 24) or newer · targets API 36 |
 
 1. Download the APK on your phone.
 2. Allow **Install unknown apps** for your browser or file manager.
 3. Tap **Install** (or **Update**; your data is kept).
-4. Open FLOVA, accept the 18+ / Terms box and sign up with Google or email.
+4. Open Flova, accept the 18+ / Terms box and sign up with Google or email.
 
 <details>
 <summary><b>Verify the signing certificate</b></summary>
 
 ```bash
-apksigner verify --verbose --print-certs FLOVA-v2.12.0-android.apk
+apksigner verify --verbose --print-certs Flova-v2.12.0-android.apk
 ```
 
 - **APK SHA-256:** `24a7220a7d80af8da80bb8d7d83953f771dde8d76c0b19c2cc3513789110fc4d`
@@ -330,14 +330,14 @@ Full procedure: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Fail-closed rate limits:** every AI function rejects excess requests (HTTP 429) before any model is called.
 - **No exposed secrets:** service keys and signing keystores are never in the repository or the APK.
 
-Please report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/syed-imadulla/FLOVA/security/advisories). See [SECURITY.md](SECURITY.md) for our disclosure policy and [docs/SECURITY.md](docs/SECURITY.md) for the technical security architecture.
+Please report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/syed-imadulla/Flova/security/advisories). See [SECURITY.md](SECURITY.md) for our disclosure policy and [docs/SECURITY.md](docs/SECURITY.md) for the technical security architecture.
 
 ## Contributing & Community
 
-FLOVA is a maintainer-led open-source project, and contributions from developers, students, designers, and testers around the world are welcome.
+Flova is a maintainer-led open-source project, and contributions from developers, students, designers, and testers around the world are welcome.
 
 1. Read our [Code of Conduct](CODE_OF_CONDUCT.md) and [Contributing Guide](CONTRIBUTING.md).
-2. Browse [`good first issue`](https://github.com/syed-imadulla/FLOVA/labels/good%20first%20issue) or [`help wanted`](https://github.com/syed-imadulla/FLOVA/labels/help%20wanted) issues.
+2. Browse [`good first issue`](https://github.com/syed-imadulla/Flova/labels/good%20first%20issue) or [`help wanted`](https://github.com/syed-imadulla/Flova/labels/help%20wanted) issues.
 3. Fork the repository and create a branch from `dev` (`git checkout -b feature/your-change`).
 4. Commit with conventional messages (`feat:`, `fix:`, `docs:`, `test:`) and ensure `make test` passes.
 5. Open a pull request against `dev`.
@@ -351,7 +351,7 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ## Project Links
 
 - **Website & APK download:** [myflova.vercel.app](https://myflova.vercel.app)
-- **GitHub Releases:** [github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
-- **Latest Android APK:** [FLOVA v2.12.0](https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.0/FLOVA-v2.12.0-android.apk)
-- **User Manual:** [FLOVA-User-Manual-v2.12.0.pdf](docs/manual/FLOVA-User-Manual-v2.12.0.pdf)
-- **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/FLOVA/issues)
+- **GitHub Releases:** [github.com/syed-imadulla/Flova/releases](https://github.com/syed-imadulla/Flova/releases)
+- **Latest Android APK:** [Flova v2.12.0](https://github.com/syed-imadulla/Flova/releases/download/v2.12.0/Flova-v2.12.0-android.apk)
+- **User Manual:** [Flova-User-Manual-v2.12.0.pdf](docs/manual/Flova-User-Manual-v2.12.0.pdf)
+- **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/Flova/issues)

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA WISH — Types & Calculations
+// Flova WISH — Types & Calculations
 // Minimalist, deterministic savings goal tracking.
 // Money is strictly held in integer paise. No floating-point arithmetic.
 // =====================================================================

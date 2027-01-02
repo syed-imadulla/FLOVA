@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase C | Repeating bills: date rules and planning projection
+// Flova Phase C | Repeating bills: date rules and planning projection
 // Mirrors public.commitment_next_due() in the database. Dates only; no money
 // arithmetic. Projected occurrences are never written to the database.
 // =====================================================================

@@ -1,7 +1,7 @@
-# FLOVA: Speech-to-Text & Conversational Voice Architecture
+# Flova: Speech-to-Text & Conversational Voice Architecture
 
 ## 1. Overview
-FLOVA provides a voice-first transaction recording and financial query interface tailored to the multilingual Indian gig economy. The STT pipeline uses **AI4Bharat IndicConformer** as its **PRIMARY** engine and **Groq Whisper** as its **SECONDARY FALLBACK**.
+Flova provides a voice-first transaction recording and financial query interface tailored to the multilingual Indian gig economy. The STT pipeline uses **AI4Bharat IndicConformer** as its **PRIMARY** engine and **Groq Whisper** as its **SECONDARY FALLBACK**.
 
 ---
 
@@ -47,7 +47,7 @@ Supabase Edge Function: process-voice
        ▼                                         │      timeout, or empty text)
 FastAPI IndicConformer STT                       │
   Endpoint: /transcribe                          ▼
-  Header: X-FLOVA-STT-KEY                 Groq Whisper API
+  Header: X-Flova-STT-KEY                 Groq Whisper API
        │                                  (whisper-large-v3-turbo)
        │ (200 OK & non-empty)                    │
        │                                         │

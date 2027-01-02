@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Confirmed Balance Calculation (M3)
+// Flova Financial Engine — Confirmed Balance Calculation (M3)
 // Strictly pure TypeScript: independent of React, Supabase, DOM, fetch or Gemini.
 // =====================================================================
 
@@ -54,7 +54,7 @@ export interface ConfirmedBalanceResult {
 }
 
 /**
- * Calculates confirmed personal liquid balance strictly adhering to FLOVA data contract:
+ * Calculates confirmed personal liquid balance strictly adhering to Flova data contract:
  * 1. Starts from latest check-in: (cash + bank - notMine).
  * 2. Validates payouts against contract rules:
  *    - Rejects invalid amounts, received > expected, or inconsistent statuses.

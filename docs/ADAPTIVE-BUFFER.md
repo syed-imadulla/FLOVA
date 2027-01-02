@@ -1,4 +1,4 @@
-# FLOVA: Adaptive Safety Buffer & Runway Engine
+# Flova: Adaptive Safety Buffer & Runway Engine
 
 ## 1. The Irregular Income Challenge
 Gig workers experience high income volatility across weeks (e.g. ₹7,200 during festival rush vs ₹2,800 during post-holiday slowdown or monsoons). Traditional fixed budgets fail because expenses remain constant while revenue fluctuates.
@@ -41,7 +41,7 @@ WISH 2.0 (`frontend/src/wish/`) allows workers to build savings for micro-goals 
 
 ## 5. Learned Income Swing (good week / lean week)
 
-Once a person has **3 completed weeks with earnings** (Mon–Sun, Asia/Kolkata), FLOVA stops relying only on the work profile and learns from their own last 8 weeks (`frontend/src/stability/incomeSwing.ts`):
+Once a person has **3 completed weeks with earnings** (Mon–Sun, Asia/Kolkata), Flova stops relying only on the work profile and learns from their own last 8 weeks (`frontend/src/stability/incomeSwing.ts`):
 
 - **Normal week:** median of completed weeks since the first week with earnings. Quiet weeks after that count as real slow weeks.
 - **Slow week:** the lowest week (fewer than 5 weeks) or the 2nd lowest (5 or more).

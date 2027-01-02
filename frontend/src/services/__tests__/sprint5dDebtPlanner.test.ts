@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 5D: Debt Repayment Planner Tests
+// Flova 2.0 | Sprint 5D: Debt Repayment Planner Tests
 // Covers multiple debts & due dates, overdue prioritization, partial
 // repayments, settled debts exclusion, group expense liabilities, undated
 // debts, zero capacity, budget comparisons, insufficient funds, and paise math.

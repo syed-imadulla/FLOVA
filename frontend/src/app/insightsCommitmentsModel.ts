@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Insights & Commitments View-Model Helpers (Sprint 6F)
+// Flova 2.0 | Insights & Commitments View-Model Helpers (Sprint 6F)
 // Pure deterministic adapters over Sprint 5/6B outputs.
 // Never fabricates recommendations or double-counts commitments.
 // =====================================================================

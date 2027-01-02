@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 7F: Strict Structured Intent Schema & Sanitizer
+// Flova 2.0 | Phase 7F: Strict Structured Intent Schema & Sanitizer
 // Shared by Supabase Edge Function `process-voice` and Node unit tests.
 // =====================================================================
 

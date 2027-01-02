@@ -1,5 +1,5 @@
 // Phone test (12 Dec 2026): "I took udhaar from my friend of rupees 500 and I need to pay within
-// 3 days" saved the udhaar with no date and FLOVA asked "what is the due date?".
+// 3 days" saved the udhaar with no date and Flova asked "what is the due date?".
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { detectDueDate } from "../../voice/billSetup";
@@ -29,7 +29,7 @@ describe("The pay-back date said in the same sentence is used", () => {
       assert.equal(u[0].amountPaise, text.includes("1000") ? 100000 : 50000);
     });
   }
-  it("so FLOVA does not ask for the date again", () => {
+  it("so Flova does not ask for the date again", () => {
     const { actions } = detectVoiceActions("borrowed 500 from Uday, pay back in 3 days", TODAY, ctx);
     assert.notEqual(nextActionAsk(actions)?.field, "payBackDate");
   });

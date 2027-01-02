@@ -1,5 +1,5 @@
-// A spend bigger than the money FLOVA counts is asked about before it is saved (phone test 12 Dec:
-// ₹1,187 medical paid "from bank" when FLOVA counted ₹180 in bank and ₹500 in cash saved silently).
+// A spend bigger than the money Flova counts is asked about before it is saved (phone test 12 Dec:
+// ₹1,187 medical paid "from bank" when Flova counted ₹180 in bank and ₹500 in cash saved silently).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {

@@ -25,7 +25,7 @@ test("landing page is website-only; the Android app starts at login", () => {
   assert(/path="\/"\s+element=\{IS_NATIVE_APP \? <Navigate to=\{APP_START_PATH\} replace \/> : <FlovaLandingPage \/>\}/.test(app), "/ must redirect in the native app");
   assert(read("src/native/platform.ts").includes('APP_START_PATH = "/login"'), "app start must be /login");
   for (const p of ["src/pages/auth/LoginPage.tsx", "src/pages/auth/SignupPage.tsx"]) {
-    assert(/\{!IS_NATIVE_APP && \([\s\S]*Return to FLOVA Home/.test(read(p)), `${p}: home link must be hidden in the app`);
+    assert(/\{!IS_NATIVE_APP && \([\s\S]*Return to Flova Home/.test(read(p)), `${p}: home link must be hidden in the app`);
   }
 });
 

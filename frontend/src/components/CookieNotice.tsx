@@ -1,4 +1,4 @@
-// Website only: a one-time notice that FLOVA uses no tracking cookies. There is nothing to accept or
+// Website only: a one-time notice that Flova uses no tracking cookies. There is nothing to accept or
 // reject (only strictly necessary storage is used), so it offers "OK" and a link to the policy.
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -34,7 +34,7 @@ export function CookieNotice() {
       className="fixed z-[60] bottom-4 left-4 right-4 sm:right-auto sm:max-w-[380px] rounded-2xl bg-white border border-[#EADFCB] shadow-[0_12px_40px_rgba(31,26,20,0.16)] p-4 font-body text-[#1F1A14]"
     >
       <p className="text-[14px] leading-[1.5]">
-        <b>No tracking here.</b> FLOVA uses no advertising or analytics cookies, only what keeps you signed in.{" "}
+        <b>No tracking here.</b> Flova uses no advertising or analytics cookies, only what keeps you signed in.{" "}
         <Link to="/cookies" className="font-semibold text-[#0B5D4F] underline underline-offset-2">
           Cookie Policy
         </Link>

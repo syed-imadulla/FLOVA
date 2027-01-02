@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Spoken numbers and dates
+// Flova | Spoken numbers and dates
 // Speech often arrives as words: "five hundred", "पांच सौ", "ಐನೂರು",
 // "1.5 lakh", "ninth of December", "9 ನೇ ತಾರೀಖು". These helpers turn them
 // into digits and English date words so the rest of the voice code can read

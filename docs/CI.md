@@ -1,8 +1,8 @@
-# FLOVA: Continuous Integration & Automated Security Pipeline (SEC-11)
+# Flova: Continuous Integration & Automated Security Pipeline (SEC-11)
 
 ## 1. Overview
 
-FLOVA's CI pipeline ([.github/workflows/ci.yml](file:///home/syed-imadulla/Desktop/FLOVA/.github/workflows/ci.yml)) provides automated regression and security validation on every `push` and `pull_request` targeting `main` and `dev`.
+Flova's CI pipeline ([.github/workflows/ci.yml](file:///home/syed-imadulla/Desktop/Flova/.github/workflows/ci.yml)) provides automated regression and security validation on every `push` and `pull_request` targeting `main` and `dev`.
 
 The workflow is architected following the **Principle of Least Privilege**:
 - Enforces read-only permissions (`permissions: contents: read`).
@@ -15,7 +15,7 @@ The workflow is architected following the **Principle of Least Privilege**:
 
 | Job Identifier | Display Name | Automated Checks |
 |---|---|---|
-| `security-audit` | Security Scans & Dependency Audits | • [scripts/ci-security-scan.mjs](file:///home/syed-imadulla/Desktop/FLOVA/scripts/ci-security-scan.mjs) (secret scanning on all tracked files)<br>• Lockfile integrity check (`frontend`, `backend`, `deno.lock`)<br>• Frontend npm audit (`npm audit --audit-level=high`)<br>• Backend npm audit (`npm audit --audit-level=high`)<br>• Python package audit (`pip-audit`) |
+| `security-audit` | Security Scans & Dependency Audits | • [scripts/ci-security-scan.mjs](file:///home/syed-imadulla/Desktop/Flova/scripts/ci-security-scan.mjs) (secret scanning on all tracked files)<br>• Lockfile integrity check (`frontend`, `backend`, `deno.lock`)<br>• Frontend npm audit (`npm audit --audit-level=high`)<br>• Backend npm audit (`npm audit --audit-level=high`)<br>• Python package audit (`pip-audit`) |
 | `database-rls` | Database Migrations & RLS Isolation | • Executes all 11 database migrations on PGlite WASM<br>• Validates 121 RLS, trigger, and constraint assertions (`npm run test:db`)<br>• Validates atomic Edge Function rate-limiting SQL (`npm run test:rate-limit`) |
 | `edge-functions` | Edge Functions Deno & TypeScript | • TypeScript compilation check for Deno Edge Functions<br>• Executes Deno test suite for rate limiting, payload bounding, and stream limits (`npm run test:deno`) |
 | `frontend` | Frontend TypeScript, Unit Tests & Build | • Runs services, intent, runway, WISH, and password reset unit tests (`make test-frontend`)<br>• Compiles production web bundle (`tsc -b && vite build`) with zero type errors |

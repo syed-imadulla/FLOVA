@@ -1,4 +1,4 @@
-// Privacy Policy and Terms of Use. Plain words, written for the people who use FLOVA.
+// Privacy Policy and Terms of Use. Plain words, written for the people who use Flova.
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CONTACT_EMAIL, CONTACT_URL, LEGAL_UPDATED, OPERATOR } from "../legal/contact";
@@ -9,7 +9,7 @@ function Contact() {
     <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-brand-700 underline">{CONTACT_EMAIL}</a>
   ) : (
     <a href={CONTACT_URL} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 underline">
-      FLOVA on GitHub (Issues)
+      Flova on GitHub (Issues)
     </a>
   );
 }
@@ -31,7 +31,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
           >
             ← Back
           </button>
-          <Link to={IS_NATIVE_APP ? "/app" : "/"} className="font-display text-[20px] font-extrabold text-brand-700">FLOVA</Link>
+          <Link to={IS_NATIVE_APP ? "/app" : "/"} className="font-display text-[20px] font-extrabold text-brand-700">Flova</Link>
         </div>
         <h1 className="font-display text-[clamp(26px,7vw,34px)] font-extrabold leading-tight mt-6">{title}</h1>
         <p className="mt-1 text-[14px] text-ink-muted">Last updated {LEGAL_UPDATED}</p>
@@ -51,7 +51,7 @@ export function PrivacyScreen() {
   return (
     <Shell title="Privacy Policy">
       <p>
-        FLOVA is a free app that helps people with irregular income keep track of their money by voice. This page explains what
+        Flova is a free app that helps people with irregular income keep track of their money by voice. This page explains what
         we collect, why, who helps us run the app, and how you can see or delete your data. It is run by {OPERATOR}, in India, and
         follows the Digital Personal Data Protection Act, 2023.
       </p>
@@ -59,7 +59,7 @@ export function PrivacyScreen() {
       <H>What we collect</H>
       <ul>
         <li><b>Account:</b> your email address and name, or the details Google shares when you sign in with Google.</li>
-        <li><b>What you tell FLOVA:</b> the income, spending, bills, cash counts, udhaar (and whether its money moved through cash or bank), loans and EMIs (with the loan details you choose to add), moves between your own cash and bank, and wishes you confirm, and your work profile, plus the daily costs FLOVA learns from those entries.</li>
+        <li><b>What you tell Flova:</b> the income, spending, bills, cash counts, udhaar (and whether its money moved through cash or bank), loans and EMIs (with the loan details you choose to add), moves between your own cash and bank, and wishes you confirm, and your work profile, plus the daily costs Flova learns from those entries.</li>
         <li><b>Voice and photos:</b> when you speak or add a bill photo, it is sent to be turned into text. Voice recordings are not kept after that. Bill photos are kept only if you attach them to a record.</li>
         <li><b>Technical:</b> basic logs needed to keep the service safe (for example, limits that stop misuse).</li>
         <li><b>Crash reports:</b> if a screen in the app breaks, a short report of what failed (the error, the screen, the app version and phone type) is saved to your account so we can fix it. Amounts, notes, emails and phone numbers are removed first. No outside crash-tracking company is used.</li>
@@ -77,11 +77,11 @@ export function PrivacyScreen() {
         numbers are calculated by fixed rules in the app, not by AI.
       </p>
 
-      <H>Who helps us run FLOVA</H>
+      <H>Who helps us run Flova</H>
       <ul>
         <li><b>Supabase</b> — stores your account and records, protected so only you can read them.</li>
         <li><b>Groq</b> — turns your voice into text, understands what you said, and reads bill photos.</li>
-        <li><b>Sarvam AI</b> and <b>Bhashini</b> (Government of India) — read FLOVA's replies and questions aloud. Short questions with no amounts in them are kept as audio so they need not be made again; your answers are never kept.</li>
+        <li><b>Sarvam AI</b> and <b>Bhashini</b> (Government of India) — read Flova's replies and questions aloud. Short questions with no amounts in them are kept as audio so they need not be made again; your answers are never kept.</li>
         <li><b>Google</b> — only if you choose "Sign in with Google".</li>
         <li><b>Vercel</b> — hosts the website and app download.</li>
       </ul>
@@ -89,7 +89,7 @@ export function PrivacyScreen() {
 
       <H>Cookies</H>
       <p>
-        FLOVA does not use advertising, analytics or tracking cookies. It keeps your sign-in and settings on your own device so you
+        Flova does not use advertising, analytics or tracking cookies. It keeps your sign-in and settings on your own device so you
         stay logged in. The website shows a short notice saying so; there is nothing to opt into. Details are in our{" "}
         <Link to="/cookies" className="font-semibold text-brand-700 underline">Cookie Policy</Link>.
       </p>
@@ -112,7 +112,7 @@ export function PrivacyScreen() {
       </ul>
 
       <H>Age</H>
-      <p>FLOVA is for people aged 18 or older. If you are under 18, please do not use it.</p>
+      <p>Flova is for people aged 18 or older. If you are under 18, please do not use it.</p>
 
       <H>Changes</H>
       <p>If we change this policy in a way that matters, we will show it in the app before it applies.</p>
@@ -129,16 +129,16 @@ export function TermsScreen() {
   return (
     <Shell title="Terms of Use">
       <p>
-        These terms apply when you use the FLOVA app or website, run by {OPERATOR}. By creating an account you agree to them and
+        These terms apply when you use the Flova app or website, run by {OPERATOR}. By creating an account you agree to them and
         to our <Link to="/privacy" className="font-semibold text-brand-700 underline">Privacy Policy</Link>.
       </p>
 
-      <H>Who can use FLOVA</H>
-      <p>You must be 18 or older and use FLOVA for your own money records. Keep your login safe; you are responsible for your account.</p>
+      <H>Who can use Flova</H>
+      <p>You must be 18 or older and use Flova for your own money records. Keep your login safe; you are responsible for your account.</p>
 
-      <H>What FLOVA is — and is not</H>
+      <H>What Flova is — and is not</H>
       <ul>
-        <li>FLOVA is a free tool to record and understand your own income and spending.</li>
+        <li>Flova is a free tool to record and understand your own income and spending.</li>
         <li>It is <b>not</b> a bank, wallet, lender or payment app. It never moves money.</li>
         <li>It is <b>not</b> financial, tax, legal or investment advice. Tips and forecasts are estimates from your own entries.</li>
         <li>AI can misunderstand speech or photos. Always check a suggested entry before you confirm it.</li>
@@ -146,14 +146,14 @@ export function TermsScreen() {
 
       <H>Price and payments</H>
       <p>
-        FLOVA is free. There are no purchases, subscriptions or in-app payments, so no payment details are ever asked for and no
+        Flova is free. There are no purchases, subscriptions or in-app payments, so no payment details are ever asked for and no
         payment company or merchant of record is involved. If that ever changes, we will update these terms and show it in the
         app before anything is charged.
       </p>
 
       <H>Fair use</H>
       <p>
-        Do not misuse FLOVA: no attempts to access other people's data, break security, overload the service, or record unlawful
+        Do not misuse Flova: no attempts to access other people's data, break security, overload the service, or record unlawful
         activity. We may limit or close accounts that do.
       </p>
 
@@ -162,14 +162,14 @@ export function TermsScreen() {
 
       <H>Availability</H>
       <p>
-        FLOVA is provided free, as it is. We work to keep it running and accurate, but we cannot promise it will always be
+        Flova is provided free, as it is. We work to keep it running and accurate, but we cannot promise it will always be
         available or error-free. Keep your own copies of important records. To the extent the law allows, we are not liable for
-        losses from relying on FLOVA's estimates.
+        losses from relying on Flova's estimates.
       </p>
 
       <H>Changes and ending</H>
       <p>
-        We may update these terms; important changes will be shown in the app first. You can stop using FLOVA and delete your
+        We may update these terms; important changes will be shown in the app first. You can stop using Flova and delete your
         account at any time.
       </p>
 
@@ -188,8 +188,8 @@ export function CookiePolicyScreen() {
   return (
     <Shell title="Cookie Policy">
       <p>
-        Short version: FLOVA uses <b>no advertising, analytics or tracking cookies</b>, and nothing follows you to other websites.
-        The only things saved in your browser or phone are the ones FLOVA needs to work.
+        Short version: Flova uses <b>no advertising, analytics or tracking cookies</b>, and nothing follows you to other websites.
+        The only things saved in your browser or phone are the ones Flova needs to work.
       </p>
 
       <H>What is saved on your device</H>
@@ -200,7 +200,7 @@ export function CookiePolicyScreen() {
       </ul>
       <p>
         These are kept in your browser's or app's own storage, not in cookies sent to other companies. They are "strictly
-        necessary": FLOVA cannot keep you signed in without them, so the law does not require asking for consent, and there is no
+        necessary": Flova cannot keep you signed in without them, so the law does not require asking for consent, and there is no
         setting to switch them on or off.
       </p>
 
@@ -213,13 +213,13 @@ export function CookiePolicyScreen() {
 
       <H>How to clear them</H>
       <p>
-        Sign out of FLOVA, or clear this site's data in your browser settings. In the Android app, signing out or clearing the
+        Sign out of Flova, or clear this site's data in your browser settings. In the Android app, signing out or clearing the
         app's storage in phone Settings removes them.
       </p>
 
       <H>Changes</H>
       <p>
-        If FLOVA ever adds anything that is not strictly necessary, we will ask for your consent first and update this page.
+        If Flova ever adds anything that is not strictly necessary, we will ask for your consent first and update this page.
       </p>
 
       <H>Contact</H>
@@ -230,12 +230,12 @@ export function CookiePolicyScreen() {
 
 export function DeleteAccountScreen() {
   return (
-    <Shell title="Delete your FLOVA account">
+    <Shell title="Delete your Flova account">
       <p>You can delete your account and everything in it at any time. It is free and takes effect straight away.</p>
 
       <H>In the app (fastest)</H>
       <ul>
-        <li>Open FLOVA and go to <b>More → Profile</b>.</li>
+        <li>Open Flova and go to <b>More → Profile</b>.</li>
         <li>Under <b>Your data</b>, tap <b>Download full backup</b> first if you want a copy.</li>
         <li>Tap <b>Delete my account</b>, type DELETE to confirm, and tap the button.</li>
       </ul>
@@ -243,7 +243,7 @@ export function DeleteAccountScreen() {
       <H>If you can no longer open the app</H>
       {CONTACT_EMAIL ? (
         <p>
-          Write to us at <Contact /> from the email address of your FLOVA account and ask for your account to be deleted. Do not
+          Write to us at <Contact /> from the email address of your Flova account and ask for your account to be deleted. Do not
           include any money details or passwords. We will confirm the request and delete the account within 30 days, usually much
           sooner.
         </p>

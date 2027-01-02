@@ -25,7 +25,7 @@ if (IS_NATIVE_APP) installTapHaptics();
 // Private crash reports (signed-in people only; see services/errorReporter.ts).
 installErrorReporting();
 
-// FLOVA is no longer a web app: remove any service worker and cache left by an older visit.
+// Flova is no longer a web app: remove any service worker and cache left by an older visit.
 if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
   void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister())).catch(() => {});
   if (typeof caches !== "undefined") void caches.keys().then((keys) => keys.forEach((k) => void caches.delete(k))).catch(() => {});

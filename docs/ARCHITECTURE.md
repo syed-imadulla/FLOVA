@@ -1,14 +1,14 @@
-# FLOVA: High-Level Architecture & System Boundaries
+# Flova: High-Level Architecture & System Boundaries
 
-**Product:** FLOVA  
-**Tagline:** *Every rupee has a story. FLOVA remembers.*  
+**Product:** Flova  
+**Tagline:** *Every rupee has a story. Flova remembers.*  
 **Target User:** Indian gig workers with irregular cash flows: mechanics, plumbers, electricians, tailors, small vendors, drivers, freelancers and other tradespeople.
 
 ---
 
 ## 1. System Philosophy & Core Invariants
 
-FLOVA is built upon five non-negotiable architectural invariants:
+Flova is built upon five non-negotiable architectural invariants:
 
 1. **AI Suggests, User Confirms:** AI extraction (speech-to-text, LLM intent parsing, receipt vision OCR) produces candidate drafts. No candidate is ever directly written to the transaction database. User confirmation in `/add` is strictly required.
 2. **Deterministic Financial Computation:** All financial balances, runway projections, and daily limits are calculated by a deterministic TypeScript engine in `frontend/src/engine/` using integer paise. LLMs never calculate financial balances or perform authoritative arithmetic.

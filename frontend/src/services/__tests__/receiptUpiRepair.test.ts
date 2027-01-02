@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 16: Complete Receipt & UPI Extraction Repair Unit Tests
+// Flova Phase 16: Complete Receipt & UPI Extraction Repair Unit Tests
 // Verifies 20MB image validation, format restrictions, line-item parsing,
 // arithmetic reconciliation, anti-hallucination guardrails, and UPI status.
 // =====================================================================
@@ -70,7 +70,7 @@ function test(name: string, fn: () => void | Promise<void>) {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Phase 16: Complete Receipt & UPI Extraction Repair Tests");
+console.log("Flova Phase 16: Complete Receipt & UPI Extraction Repair Tests");
 console.log("=====================================================================");
 
 // 1. Image Validation: 20 MB file size limit and format enforcement

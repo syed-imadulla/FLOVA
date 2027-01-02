@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Invoices & Bills Screen (Owner: M4 / Phase 15)
+// Flova Invoices & Bills Screen (Owner: M4 / Phase 15)
 // Read and manage uploaded invoices, track receivables and payables,
 // record partial settlements, and link confirmed invoices to the runway.
 // =====================================================================

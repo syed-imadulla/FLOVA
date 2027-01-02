@@ -13,7 +13,7 @@ export const FlovaUserStories: React.FC = () => {
       avatarBg: "bg-brand-700",
       initial: "R",
       quote:
-        "Parts money from customers sits in the same pocket as my labour earnings. FLOVA keeps supplier and parts money separate so I never spend shop cash by mistake.",
+        "Parts money from customers sits in the same pocket as my labour earnings. Flova keeps supplier and parts money separate so I never spend shop cash by mistake.",
       highlight: "Protected ₹2,500 in spare-parts cash",
     },
     {
@@ -24,7 +24,7 @@ export const FlovaUserStories: React.FC = () => {
       avatarBg: "bg-brand-700",
       initial: "S",
       quote:
-        "My daily CNG and vehicle rental costs ₹650. FLOVA tells me on Tuesday afternoon whether my current cash will survive until Friday's payout. No more borrowing emergency hand loans with interest.",
+        "My daily CNG and vehicle rental costs ₹650. Flova tells me on Tuesday afternoon whether my current cash will survive until Friday's payout. No more borrowing emergency hand loans with interest.",
       highlight: "Knows cash horizon 4 days ahead",
     },
     {
@@ -35,7 +35,7 @@ export const FlovaUserStories: React.FC = () => {
       avatarBg: "bg-ink-soft",
       initial: "A",
       quote:
-        "My tool EMI of ₹3,400 hits on the 10th. FLOVA deducts upcoming bills from my daily spending runway—when I see a yellow warning, I take two extra evening repair calls.",
+        "My tool EMI of ₹3,400 hits on the 10th. Flova deducts upcoming bills from my daily spending runway—when I see a yellow warning, I take two extra evening repair calls.",
       highlight: "Protected tool EMI with zero missed payments",
     },
   ];
@@ -57,7 +57,7 @@ export const FlovaUserStories: React.FC = () => {
             className="text-2xl sm:text-3xl lg:text-[2rem] font-black text-[#1F1A14] tracking-tight leading-tight"
           />
           <p className="mt-2 text-sm sm:text-base text-[#3D352B]">
-            Representative scenarios modeled on everyday Indian gig workers, from mechanics to plumbers, showing how FLOVA prevents cash traps.
+            Representative scenarios modeled on everyday Indian gig workers, from mechanics to plumbers, showing how Flova prevents cash traps.
           </p>
         </Reveal>
 

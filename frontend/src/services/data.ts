@@ -708,7 +708,7 @@ export async function listActivityTimeline(opts: {
   return activityItems;
 }
 
-// ---------- Candidate Confirmation (FLOVA Catch & Voice) ----------
+// ---------- Candidate Confirmation (Flova Catch & Voice) ----------
 /**
  * Confirms an AI-extracted candidate (receipt or voice) into a permanent transaction.
  * Requires user confirmation and throws when essential fields (amount, expenseType) are missing.

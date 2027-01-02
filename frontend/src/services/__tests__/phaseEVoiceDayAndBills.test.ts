@@ -1,4 +1,4 @@
-// FLOVA Phase E | "Tell me your day" and bills by voice.
+// Flova Phase E | "Tell me your day" and bills by voice.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { detectPeriod } from "../../ai/agents/fallbackComposer";

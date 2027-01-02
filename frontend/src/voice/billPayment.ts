@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Paying an open bill by voice
+// Flova | Paying an open bill by voice
 // "Paid rent 3000" is spending AND the rent bill being paid. Without a link the
 // money leaves the balance and stays reserved for the bill, so it is counted
 // twice. This finds the open bill a payment most likely belongs to; the person

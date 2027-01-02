@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 5B: Core Financial Metric Accuracy Tests
+// Flova 2.0 | Sprint 5B: Core Financial Metric Accuracy Tests
 // Verifies:
 //   - Earned vs non-earned inflows across all inflow_category values
 //   - Legacy null inflow_category backward compatibility

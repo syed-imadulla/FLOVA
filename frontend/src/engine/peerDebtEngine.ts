@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Peer Debt & Settlement Engine (Sprint 1)
+// Flova Financial Engine — Peer Debt & Settlement Engine (Sprint 1)
 // Strictly pure TypeScript: independent of React, Supabase, DOM, or fetch.
 // Single Source of Truth for borrowed, lent, repayment_in, repayment_out.
 // =====================================================================

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Private Receipt Storage & Evidence Lifecycle (Sprint 4F)
+// Flova Private Receipt Storage & Evidence Lifecycle (Sprint 4F)
 // Manages user-scoped uploads to the private 'receipts' Supabase Storage
 // bucket, short-lived signed URLs for viewing, and compensation cleanup
 // if a database transaction save fails after upload.

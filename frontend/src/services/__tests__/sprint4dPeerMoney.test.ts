@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 4D — Peer Money Management Completeness Tests
+// Flova 2.0 | Sprint 4D — Peer Money Management Completeness Tests
 // Covers: gift vs loan, unsettled & partially settled debt edits,
 // rejecting edits below settled principal, safe deletion, settlement
 // reversal, duplicate reversal prevention, and person balance reconciliation.

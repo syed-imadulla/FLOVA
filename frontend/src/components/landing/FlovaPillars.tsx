@@ -8,7 +8,7 @@ const PILLARS = [
     tag: "Confirmed Cash",
     title: "Spend Only What Is Actually Settled",
     description:
-      "Weekly platform bonuses and promised incentives aren't cash in your hand yet. FLOVA calculates your daily runway strictly from verified wallet cash and settled bank balances.",
+      "Weekly platform bonuses and promised incentives aren't cash in your hand yet. Flova calculates your daily runway strictly from verified wallet cash and settled bank balances.",
     detail: "Wallet + bank check-ins stay grounded in real rupees.",
     accent: "bg-brand-50 border-brand-200 text-[#0B5D4F]",
     icon: (
@@ -23,7 +23,7 @@ const PILLARS = [
     tag: "Customer Money Ringfencing",
     title: "Keep Customer Money Out of Your Daily Budget",
     description:
-      "When a customer's advance, parts money or cash you collect for a company sits in the same pocket as your own earnings, it is easy to spend money that isn't yours. FLOVA keeps it separate so the day you pay it back never catches you short.",
+      "When a customer's advance, parts money or cash you collect for a company sits in the same pocket as your own earnings, it is easy to spend money that isn't yours. Flova keeps it separate so the day you pay it back never catches you short.",
     detail: "Always kept separate, protected, and ready when you need to pay it back.",
     accent: "bg-haldi-50 border-haldi-200 text-haldi-900",
     icon: (
@@ -53,7 +53,7 @@ const PILLARS = [
     tag: "Early Warnings",
     title: "Spot Rent & Bike EMI Shortfalls Days Ahead",
     description:
-      "Instead of discovering an empty account on due morning, FLOVA projects your daily closing balance 30 days out and alerts you 3 to 5 days early so you can add a surge shift.",
+      "Instead of discovering an empty account on due morning, Flova projects your daily closing balance 30 days out and alerts you 3 to 5 days early so you can add a surge shift.",
     detail: "Deterministic integer paise math—never AI guesswork.",
     accent: "bg-rose-50 border-rose-200 text-rose-900",
     icon: (
@@ -68,7 +68,7 @@ const PILLARS = [
     tag: "Good Week, Lean Week",
     title: "Save in Good Weeks, Stop Borrowing in Lean Ones",
     description:
-      "FLOVA learns your normal week from your own earnings. After a good week it suggests keeping part of the extra as slow-week money and paying back some udhaar; in a short week it offers that money first, so the borrow-repay loop breaks.",
+      "Flova learns your normal week from your own earnings. After a good week it suggests keeping part of the extra as slow-week money and paying back some udhaar; in a short week it offers that money first, so the borrow-repay loop breaks.",
     detail: "Learned from your real swings—nothing moves without your tap.",
     accent: "bg-brand-50 border-brand-200 text-[#0B5D4F]",
     icon: (
@@ -99,14 +99,14 @@ export const FlovaPillars: React.FC = () => {
           {/* Top: Always-visible header inside pinned stage */}
           <div className="text-center max-w-3xl mx-auto mb-8 lg:mb-10">
             <span className="text-xs font-bold text-brand-100 block mb-1.5">
-              The FLOVA difference
+              The Flova difference
             </span>
             <MaskReveal
               lines={["Financial Guardrails Built for the Real World"]}
               className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"
             />
             <p className="mt-2.5 text-xs sm:text-sm text-brand-100/90 max-w-2xl mx-auto leading-relaxed">
-              Monthly salary apps break when every week looks different. FLOVA builds five guardrails around irregular cash flow—so customer money, pending payouts, upcoming EMIs and lean weeks never catch you out.
+              Monthly salary apps break when every week looks different. Flova builds five guardrails around irregular cash flow—so customer money, pending payouts, upcoming EMIs and lean weeks never catch you out.
             </p>
           </div>
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- FLOVA keeps the signed-in session in app storage. Do not copy it to cloud backups or to a new
+<!-- Flova keeps the signed-in session in app storage. Do not copy it to cloud backups or to a new
      device: the user signs in again instead. (Android 12+; older versions use allowBackup="false".) -->
 <data-extraction-rules>
     <cloud-backup>

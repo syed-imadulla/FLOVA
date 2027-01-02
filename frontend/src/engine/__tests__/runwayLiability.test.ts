@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Available Liquidity vs Sustainable Capital
+// Flova Financial Engine — Available Liquidity vs Sustainable Capital
 // & Zero Double-Counting Integration Tests (Sprint 1)
 // =====================================================================
 

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 15: Multi-Transaction Conversational Voice Tests
+// Flova Phase 15: Multi-Transaction Conversational Voice Tests
 // Tests single-utterance multi-transaction extraction, batch arithmetic,
 // independent amounts & UUIDs, ambiguous direction handling, and idempotency.
 // =====================================================================
@@ -36,7 +36,7 @@ function test(name: string, fn: () => void) {
 }
 
 console.log("=====================================================================");
-console.log("FLOVA Phase 15: Multi-Transaction Conversational Voice Tests");
+console.log("Flova Phase 15: Multi-Transaction Conversational Voice Tests");
 console.log("=====================================================================");
 
 // 1. Example A: "Paid 150 for lunch and 400 for petrol"

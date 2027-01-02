@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA WISH 2.0 Persistent Savings Goal Service (Owner: M1 / Phase 15)
+// Flova WISH 2.0 Persistent Savings Goal Service (Owner: M1 / Phase 15)
 // Manages database-backed savings goals and contribution history.
 // Supports safe hydration and migration from legacy localStorage goals.
 // Invariant: Saving is non-coercive and NEVER locks funds or mutates bank/cash balances.

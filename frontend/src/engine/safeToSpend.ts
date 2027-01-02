@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Safe-to-Spend & Daily/Monthly Allowance Engine (Sprint 5C)
+// Flova 2.0 | Safe-to-Spend & Daily/Monthly Allowance Engine (Sprint 5C)
 // Deterministic integer-paise recommendations reusing calculateConfirmedBalance
 // and adaptiveBuffer horizons without double-counting liabilities or bills.
 // Invariant: Projected/expected income and receivables are NEVER treated as

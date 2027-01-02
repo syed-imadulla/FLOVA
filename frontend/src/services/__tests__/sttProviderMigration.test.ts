@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 17 Test Suite: AI4Bharat IndicConformer Primary STT Migration
+// Flova Phase 17 Test Suite: AI4Bharat IndicConformer Primary STT Migration
 // Verifies:
 // 1. AI4Bharat IndicConformer PRIMARY speech-to-text path
 // 2. Groq Whisper SECONDARY FALLBACK path
@@ -44,7 +44,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=====================================================================");
-  console.log("FLOVA Phase 17: AI4Bharat IndicConformer Primary STT & Fallback Tests");
+  console.log("Flova Phase 17: AI4Bharat IndicConformer Primary STT & Fallback Tests");
   console.log("=====================================================================");
 
   // -----------------------------------------------------------------

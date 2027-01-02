@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Sprint 2.5 — Group Expenses & Shared Settlements Integration Tests
+// Flova Sprint 2.5 — Group Expenses & Shared Settlements Integration Tests
 // =====================================================================
 
 import assert from "node:assert/strict";

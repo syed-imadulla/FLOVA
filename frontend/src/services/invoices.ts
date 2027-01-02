@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Invoice Intelligence Service (Owner: M1 / Phase 15)
+// Flova Invoice Intelligence Service (Owner: M1 / Phase 15)
 // Manages uploaded invoices, receivables, payables, and partial settlements.
 // Strictly read-only extraction and user-directed settlements.
 // Invariant: Unpaid or expected invoices are NEVER counted as personal liquid cash.

@@ -159,7 +159,7 @@ describe("Bills get their start day from when they were added", () => {
   });
 });
 
-describe("Ask FLOVA's bill tip uses the same pot as the spend number", () => {
+describe("Ask Flova's bill tip uses the same pot as the spend number", () => {
   // ₹59 added 19 Dec, due 29 Dec: ₹6 a day goes into it; ₹30 kept by tomorrow (as on the phone).
   const runwayInput = input({
     transactionsSinceCheckin: [earned],

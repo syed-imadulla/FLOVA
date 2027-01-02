@@ -170,7 +170,7 @@ export function VoiceScreen() {
   const [debtRepaySaving, setDebtRepaySaving] = useState(false);
   const runway = intel?.runway ?? null;
   const [mode, setMode] = useState<"voice" | "type">("voice");
-  // Read at the moment the mic would open (after FLOVA finishes speaking), not when the sentence began:
+  // Read at the moment the mic would open (after Flova finishes speaking), not when the sentence began:
   // choosing Type, or tapping into any text box, means the mic never opens on its own.
   const modeRef = useRef<"voice" | "type">("voice");
   modeRef.current = mode;
@@ -205,7 +205,7 @@ export function VoiceScreen() {
   const handledBlob = useRef<Blob | null>(null);
   const handledSpeech = useRef<string>("");
   const greetedRef = useRef(false);
-  // What FLOVA said recently, so the mic never acts on FLOVA's own voice.
+  // What Flova said recently, so the mic never acts on Flova's own voice.
   const spokenRef = useRef<SpokenLine[]>([]);
   const ttsRef = useRef<ReturnType<typeof createTtsController> | null>(null);
   if (!ttsRef.current) ttsRef.current = createTtsController();
@@ -265,7 +265,7 @@ export function VoiceScreen() {
         return;
       }
 
-      // Start recording once, never while FLOVA is talking
+      // Start recording once, never while Flova is talking
       ttsRef.current?.stop();
       setSpeaking(false);
       setSpeakingWhat(null);
@@ -405,7 +405,7 @@ export function VoiceScreen() {
     };
   }
 
-  /** "My bank had more" / "part cash, part bank" / "udhaar or loan" for a spend bigger than FLOVA's count. */
+  /** "My bank had more" / "part cash, part bank" / "udhaar or loan" for a spend bigger than Flova's count. */
   function answerFunds(answer: FundsAnswer, spoken: boolean, l: string) {
     const cur = batchRef.current;
     if (!cur || cur.asking?.field !== "funds") return;
@@ -476,7 +476,7 @@ export function VoiceScreen() {
       origin: "voice",
       candidateId: p.candidateId,
       transcript: heard,
-      aiNote: `FLOVA heard: “${heard}”. Check it before saving.`,
+      aiNote: `Flova heard: “${heard}”. Check it before saving.`,
       draft: d as ReviewState["draft"],
     };
     openOrMergeBatch([item], [], review, heard, spoken);
@@ -668,7 +668,7 @@ export function VoiceScreen() {
   // Speak the contextual advisor greeting once when VoiceScreen opens (never auto-starts mic)
   useEffect(() => {
     if (greetedRef.current || !advisorGreeting) return;
-    // The mic tab starts listening at once; speaking the greeting then would let the mic hear FLOVA.
+    // The mic tab starts listening at once; speaking the greeting then would let the mic hear Flova.
     if (searchParams.get("autoRecord") === "true" || searchParams.get("day") === "true" || autoRecordGuardRef.current || listeningRef.current) {
       greetedRef.current = true;
       return;
@@ -874,7 +874,7 @@ export function VoiceScreen() {
     try {
       let workingSession = currentSession;
 
-      // Echo guard: the mic heard FLOVA's own voice. Never act on it.
+      // Echo guard: the mic heard Flova's own voice. Never act on it.
       if (
         input.spoken &&
         trimmedText &&
@@ -892,7 +892,7 @@ export function VoiceScreen() {
           setUnclear(again);
           void speakAndListen(again, true, l);
         } else {
-          setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+          setStatusNotice("That sounded like Flova's own voice, so nothing was done. Please speak again.");
         }
         return;
       }
@@ -1128,7 +1128,7 @@ export function VoiceScreen() {
       setAiOffline(offline);
       setAiOfflineWhy(offline ? res.offlineReason ?? null : null);
       if (input.blob && offline) {
-        setError("The FLOVA voice AI service isn't reachable, so this recording couldn't be transcribed. Type it instead, or try again later.");
+        setError("The Flova voice AI service isn't reachable, so this recording couldn't be transcribed. Type it instead, or try again later.");
         return;
       }
       await routeResult(res, input.text ?? "", offline, Boolean(input.spoken));
@@ -1163,7 +1163,7 @@ export function VoiceScreen() {
         setUnclear(again);
         void speakAndListen(again, true, l);
       } else {
-        setStatusNotice("That sounded like FLOVA's own voice, so nothing was done. Please speak again.");
+        setStatusNotice("That sounded like Flova's own voice, so nothing was done. Please speak again.");
       }
       return;
     }
@@ -1172,8 +1172,8 @@ export function VoiceScreen() {
 
     const dto = res.extraction;
     const intent = dto.entry_intent;
-    const how = offline ? "Understood with basic on-device matching. Please check each field." : "Understood by FLOVA AI. Check the details below.";
-    const aiNote = said ? `FLOVA heard: “${said}”. ${how}` : how;
+    const how = offline ? "Understood with basic on-device matching. Please check each field." : "Understood by Flova AI. Check the details below.";
+    const aiNote = said ? `Flova heard: “${said}”. ${how}` : how;
 
     // Handle pending-action turns returned from audio (Groq Whisper -> process-voice) path
     const liveSession = getAssistantSession(userId, lang);
@@ -1396,7 +1396,7 @@ export function VoiceScreen() {
         }
       }
       actions.push(...found.actions);
-      // "I took a bike on EMI, 80,000 at 12%…" is one loan: FLOVA asks what is missing (who, how many
+      // "I took a bike on EMI, 80,000 at 12%…" is one loan: Flova asks what is missing (who, how many
       // kisht, the kisht, next date) one question at a time, then "yes" saves. It is never also spending.
       if (found.actions.some((a) => a.kind === "loan")) {
         candidates = [];
@@ -1483,7 +1483,7 @@ export function VoiceScreen() {
         origin: "voice",
         candidateId: items[0]?.id,
         transcript: said,
-        aiNote: `FLOVA heard: “${said}”. Check it before saving.`,
+        aiNote: `Flova heard: “${said}”. Check it before saving.`,
         batchCandidates: items,
         draft: {
           type: items[0]?.type ?? "expense",
@@ -1522,7 +1522,7 @@ export function VoiceScreen() {
               note: tx?.description || cand.description || "",
             },
             transcript: said,
-            aiNote: `FLOVA extracted multiple transactions from: “${said}”. Reviewing entry ${idx + 2} of ${candidates.length}.`,
+            aiNote: `Flova extracted multiple transactions from: “${said}”. Reviewing entry ${idx + 2} of ${candidates.length}.`,
           };
         });
 
@@ -1530,7 +1530,7 @@ export function VoiceScreen() {
           origin: "voice",
           candidateId: first.id || first.candidate_id,
           transcript: said,
-          aiNote: `FLOVA extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
+          aiNote: `Flova extracted ${candidates.length} transactions from: “${said}”. Review candidates together or one by one.`,
           batchCandidates: candidates,
           remainingCandidates,
           queueIndex: 1,
@@ -1554,14 +1554,14 @@ export function VoiceScreen() {
       }
 
       // When the bill is already in Bills, the sheet asks "Is this your rent bill?" and marks it paid;
-      // the "set up the next one" offer is only for a bill FLOVA does not know yet.
+      // the "set up the next one" offer is only for a bill Flova does not know yet.
       const knownBill = candidates[0]
         ? findOpenBillForPayment({ ...candidates[0], type: candidates[0].type ?? txList[0]?.type }, said, rawInput?.commitments, todayLocalISO())
         : null;
       const paidBill = said && !knownBill ? detectPaidRepeatingBill(said, todayLocalISO()) : null;
       if (paidBill) {
         setBillOffer({
-          aiNote: `FLOVA heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
+          aiNote: `Flova heard: “${said}”. This sets up the next ${paidBill.title.toLowerCase()}, not the one you just paid. Check it and tap Save. Nothing is saved yet.`,
           prefill: {
             title: paidBill.title,
             amount: paidBill.amountRupees ?? undefined,
@@ -1573,7 +1573,7 @@ export function VoiceScreen() {
       }
 
       // An amount the person did not say is never used: "I spent all the udhaar money" has no number,
-      // so FLOVA asks "how much?" instead of taking one from an earlier sentence (phone test: ₹2,000).
+      // so Flova asks "how much?" instead of taking one from an earlier sentence (phone test: ₹2,000).
       const heardPaise = amountsSaid(said);
       const saidIt = (p: number | null | undefined) => !said.trim() || (p !== null && p !== undefined && heardPaise.has(p));
       const c0 = candidates[0] ?? null;
@@ -1600,7 +1600,7 @@ export function VoiceScreen() {
             origin: "voice",
             candidateId: item.id,
             transcript: said,
-            aiNote: `FLOVA heard: “${said}”. Check it before saving.`,
+            aiNote: `Flova heard: “${said}”. Check it before saving.`,
             draft: {
               type,
               amount: paiseToInput(c.amountPaise ?? c.amount_paise ?? null),
@@ -1721,8 +1721,8 @@ export function VoiceScreen() {
     const fallbackPrompt =
       dto.metadata?.clarification_questions?.[0] ||
         (said
-          ? `FLOVA couldn't find an amount or transaction in “${said}”. Say the amount and what it was for${offline ? ", or type it" : ""}.`
-          : "FLOVA couldn't hear that clearly. Please try again.");
+          ? `Flova couldn't find an amount or transaction in “${said}”. Say the amount and what it was for${offline ? ", or type it" : ""}.`
+          : "Flova couldn't hear that clearly. Please try again.");
     setUnclear(fallbackPrompt);
     speakAuto(fallbackPrompt, spoken);
   }
@@ -1743,14 +1743,14 @@ export function VoiceScreen() {
     language?: string,
     what: "greeting" | "answer" | "other" = "other"
   ): Promise<boolean> {
-    // Never talk while the mic is open: the mic would hear FLOVA. The text stays on screen.
+    // Never talk while the mic is open: the mic would hear Flova. The text stays on screen.
     if (listeningRef.current || !aliveRef.current) return false;
     // A new line replaces whatever is playing (the greeting must not swallow the first question).
     if (speaking) ttsRef.current?.stop();
     setSpeaking(true);
     setSpeakingWhat(what);
     spokenRef.current = rememberSpoken(spokenRef.current, txt);
-    // Answers and the greeting get the paid voice; FLOVA's own questions and prompts use the free one.
+    // Answers and the greeting get the paid voice; Flova's own questions and prompts use the free one.
     const res = await ttsRef.current!.speak(txt, language ?? lang, what === "other" ? "prompt" : "answer");
     lastSpeechEndedAtRef.current = Date.now();
     setSpeaking(false);
@@ -1761,7 +1761,7 @@ export function VoiceScreen() {
     return Boolean(res.played && !res.interrupted);
   }
 
-  /** Listen buttons: a second tap while FLOVA talks stops it. */
+  /** Listen buttons: a second tap while Flova talks stops it. */
   function toggleSpeak(txt: string, what: "greeting" | "answer") {
     if (speaking) {
       ttsRef.current?.stop();
@@ -1792,7 +1792,7 @@ export function VoiceScreen() {
 
   function toggleMic() {
     autoListensRef.current = 0;
-    // Always silence FLOVA before listening (the speaking flag can lag behind native TTS).
+    // Always silence Flova before listening (the speaking flag can lag behind native TTS).
     ttsRef.current?.stop();
     setSpeaking(false);
     setSpeakingWhat(null);
@@ -1911,7 +1911,7 @@ export function VoiceScreen() {
             role="tab"
             aria-selected={mode === m}
             onClick={() => {
-              // Switching tabs stops what FLOVA is saying; the next question is said fresh.
+              // Switching tabs stops what Flova is saying; the next question is said fresh.
               ttsRef.current?.stop();
               setSpeaking(false);
               setSpeakingWhat(null);
@@ -2047,7 +2047,7 @@ export function VoiceScreen() {
 
       {aiOffline && !error ? (
         <Notice tone="warn" title="Using basic matching">
-          {aiOfflineWhy ?? "FLOVA AI could not be reached."} Simple phrases with an amount still work.
+          {aiOfflineWhy ?? "Flova AI could not be reached."} Simple phrases with an amount still work.
         </Notice>
       ) : null}
       {error ? <Notice tone="danger" title="Couldn't process that">{error}</Notice> : null}
@@ -2069,7 +2069,7 @@ export function VoiceScreen() {
           {movementNotice.text}
         </Notice>
       ) : null}
-      {statusNotice ? <Notice tone="info" title="FLOVA">{statusNotice}</Notice> : null}
+      {statusNotice ? <Notice tone="info" title="Flova">{statusNotice}</Notice> : null}
       {slowWeekOffer ? (
         <div
           data-testid="voice-slow-week-confirm"

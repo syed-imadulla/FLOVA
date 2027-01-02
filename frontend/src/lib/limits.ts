@@ -3,7 +3,7 @@
  *
  * Current application limit: ₹10,00,000 (10 Lakh rupees) = 100,000,000 paise.
  *
- * IMPORTANT: This limit applies strictly to FLOVA's application-side validation
+ * IMPORTANT: This limit applies strictly to Flova's application-side validation
  * and user entry guardrails. It does not alter, override, or claim to increase
  * any bank's or UPI provider's actual transaction/transfer limits.
  */

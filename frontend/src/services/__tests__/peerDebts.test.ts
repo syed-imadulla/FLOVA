@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Sprint 2 — People & Money Management Service Tests
+// Flova Sprint 2 — People & Money Management Service Tests
 // Covers all 14 required test scenarios in Phase 9.
 // =====================================================================
 

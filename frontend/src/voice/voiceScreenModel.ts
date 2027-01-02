@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Voice screen model
+// Flova | Voice screen model
 // Pure data and helpers the Voice screen uses: languages, the open list of
 // heard entries (PendingBatch) and how each entry is labelled and checked.
 // No React, no network: safe to test on its own.

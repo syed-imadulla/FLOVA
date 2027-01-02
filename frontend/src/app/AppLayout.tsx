@@ -48,9 +48,9 @@ export function AppLayout() {
         {/* Tablet & desktop sidebar navigation */}
         <aside className="hidden md:flex md:w-60 lg:w-64 shrink-0 flex-col border-r border-line bg-white p-4 gap-5 sticky top-0 h-dvh">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain" />
+            <img src="/favicon.svg" alt="Flova" className="w-9 h-9 rounded-xl object-contain" />
             <div>
-              <span className="block text-base font-black leading-tight text-brand-800">FLOVA</span>
+              <span className="block text-base font-black leading-tight text-brand-800">Flova</span>
               <span className="block text-[11px] text-ink-muted">Money &amp; runway</span>
             </div>
           </div>
@@ -113,7 +113,7 @@ export function AppLayout() {
           <div className="flex justify-center">
             <NavLink
               to="/voice"
-              aria-label="Speak to FLOVA"
+              aria-label="Speak to Flova"
               className={({ isActive }) =>
                 cx(
                   "-mt-[34px] flex h-[76px] w-[76px] items-center justify-center rounded-full border-[6px] border-canvas text-white shadow-fab transition-transform active:scale-95",

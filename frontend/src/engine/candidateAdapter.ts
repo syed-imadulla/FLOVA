@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 7 Candidate Adapter (Owner: M3)
+// Flova Phase 7 Candidate Adapter (Owner: M3)
 // Maps FinancialExtractionDTO into ExtractedReceiptCandidate and
 // VoiceTransactionCandidate, and adapts candidates for confirmCandidateTransaction.
 // =====================================================================

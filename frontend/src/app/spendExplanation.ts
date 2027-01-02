@@ -1,4 +1,4 @@
-// FLOVA | "How is this worked out?" for the spend number. Pure: turns the engine's breakdown
+// Flova | "How is this worked out?" for the spend number. Pure: turns the engine's breakdown
 // into plain lines. Every number comes from the deterministic engine; nothing is calculated here
 // except one division to compare with the person's usual daily spending.
 import type { SafeToSpendBreakdown } from "../engine/safeToSpend";
@@ -92,11 +92,11 @@ export function buildSpendExplanation(params: {
     daysLine =
       b.rhythmSource === "history"
         ? `From your entries, money usually comes again in about ${days} ${dayWord}.`
-        : `You said how you get paid, so FLOVA plans for ${days} ${dayWord} until money comes.`;
+        : `You said how you get paid, so Flova plans for ${days} ${dayWord} until money comes.`;
   } else {
     daysLine = b.usedMonthPace
-      ? "FLOVA doesn't know yet when money comes next, so it spreads this over the rest of the month."
-      : `FLOVA doesn't know yet when money comes next, so it plans for ${days} ${dayWord}.`;
+      ? "Flova doesn't know yet when money comes next, so it spreads this over the rest of the month."
+      : `Flova doesn't know yet when money comes next, so it plans for ${days} ${dayWord}.`;
   }
   if (perDay) daysLine += ` That is ${perDay} a day.`;
   daysLine += " Money you expect is not counted until it arrives.";

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Daily Runway Projection (M3 Phase 2)
+// Flova Financial Engine — Daily Runway Projection (M3 Phase 2)
 // Pure, deterministic TypeScript calculation of confirmed-only cash-flow
 // projection across a requested calendar horizon.
 // Independent of React, Supabase, network fetch, and Gemini.

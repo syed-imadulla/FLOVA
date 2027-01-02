@@ -12,7 +12,7 @@ describe("Phase 10.5: Home Refinement & Route Code-Splitting", () => {
     assert.doesNotMatch(homeSrc, /Overdue obligations:/);
 
     // Unique intelligence preserved
-    // Phase 22 redesign: Home is the hero carousel, four tiles and one FLOVA tip. Detail cards moved out.
+    // Phase 22 redesign: Home is the hero carousel, four tiles and one Flova tip. Detail cards moved out.
     assert.match(homeSrc, /BigTile/);
     assert.match(homeSrc, /model\.advisorBriefing/);
   });

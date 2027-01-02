@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA SEC-04: Real Deno Runtime Integration Smoke Test Suite
+// Flova SEC-04: Real Deno Runtime Integration Smoke Test Suite
 // Executes the ACTUAL process-voice and extract-receipt Edge Function
 // handlers inside the official Deno runtime.
 //

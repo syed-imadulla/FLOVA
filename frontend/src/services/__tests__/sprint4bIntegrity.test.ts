@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 4B — Schema, Storage & Atomic Group RPC Tests
+// Flova 2.0 | Sprint 4B — Schema, Storage & Atomic Group RPC Tests
 // =====================================================================
 
 import assert from "node:assert/strict";

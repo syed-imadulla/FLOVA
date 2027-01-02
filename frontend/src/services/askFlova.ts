@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | Ask anything about your money
+// Flova Phase A | Ask anything about your money
 // Router → agents (on the phone, read-only) → ask-flova (cloud AI writes the
 // words from summarised facts only) → number checker → answer.
 // If the AI is unreachable or invents a number, a plain offline answer built

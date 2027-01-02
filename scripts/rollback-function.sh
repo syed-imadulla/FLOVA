@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# FLOVA | Put a server function back exactly as it was at a release or commit
+# Flova | Put a server function back exactly as it was at a release or commit
 #
 #   scripts/rollback-function.sh <function> <git ref>     e.g. speak-tts v2.11.3   or   speak-tts 2c10b39
 #   add --dry-run to see what would be deployed, --yes to skip the typed confirmation

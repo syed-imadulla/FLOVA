@@ -1,4 +1,4 @@
-// FLOVA Phase E2 | Follow-up conversations and reply language by voice.
+// Flova Phase E2 | Follow-up conversations and reply language by voice.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {

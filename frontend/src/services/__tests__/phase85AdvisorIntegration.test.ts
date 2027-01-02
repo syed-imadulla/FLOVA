@@ -189,6 +189,6 @@ describe("Phase 8.5: Morning Briefing & Financial Advisor Integration", () => {
     assert.match(voiceSrc, /buildVoiceAdvisorGreeting/);
     assert.match(voiceSrc, /ttsRef\.current\?\.stop\(\)/);
     assert.match(homeSrc, /model\.advisorBriefing/);
-    assert.match(homeSrc, /Ask FLOVA about this/);
+    assert.match(homeSrc, /Ask Flova about this/);
   });
 });

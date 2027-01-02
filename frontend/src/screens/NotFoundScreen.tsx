@@ -12,7 +12,7 @@ export function NotFoundScreen() {
   // The website answers every path with the app shell, so tell search engines this one is not a page.
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = "Page not found · FLOVA";
+    document.title = "Page not found · Flova";
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex";

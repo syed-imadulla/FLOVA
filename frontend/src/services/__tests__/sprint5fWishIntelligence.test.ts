@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 5F: WISH Goal Intelligence Tests
+// Flova 2.0 | Sprint 5F: WISH Goal Intelligence Tests
 // Covers new/zero-contribution goals, partial/completed/overdue/missing
 // deadline/paused/cancelled goals, daily/weekly/monthly requirements,
 // explicit reservation vs ordinary target, insufficient safe-to-spend,

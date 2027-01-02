@@ -2,7 +2,7 @@ import { todayLocalISO } from "../dates";
 import { assertStrictEqual } from "../../engine/__tests__/testUtils";
 
 console.log("=================================================");
-console.log("FLOVA dates Unit Tests");
+console.log("Flova dates Unit Tests");
 console.log("=================================================");
 
 // Test specific date (Month is 0-indexed in JS Date: 10 = November)

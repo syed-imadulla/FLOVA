@@ -1,4 +1,4 @@
-// Check-in by voice. FLOVA asks, in the person's language, how much cash is in hand, how much is in the
+// Check-in by voice. Flova asks, in the person's language, how much cash is in hand, how much is in the
 // bank / UPI and (for people who carry it) how much belongs to others. It reads back the total and saves
 // only after a "yes". It starts talking as soon as it opens: right after onboarding, or from Home.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,11 +30,11 @@ import { useSpeechToText } from "../voice/useSpeechToText";
 const LANG_KEY = "flova.voiceLanguage";
 
 const UI: Record<OnbLang, { title: string; listening: string; speaking: string; tap: string; type: string; speak: string; send: string; later: string; save: string; saving: string; cash: string; bank: string; held: string; yours: string; form: string }> = {
-  en: { title: "Cash count", listening: "Listening…", speaking: "FLOVA is speaking", tap: "Tap the mic and answer", type: "Type instead", speak: "Speak instead", send: "Send", later: "Later", save: "Yes, save", saving: "Saving…", cash: "Cash in hand", bank: "Bank / UPI", held: "Someone else's", yours: "Yours", form: "Use the form" },
-  hi: { title: "पैसे गिनें", listening: "सुन रहा हूँ…", speaking: "FLOVA बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", speak: "बोलकर बताएं", send: "भेजें", later: "बाद में", save: "हाँ, सेव करें", saving: "सेव हो रहा है…", cash: "हाथ में कैश", bank: "बैंक / UPI", held: "किसी और का", yours: "आपका", form: "फॉर्म भरें" },
-  kn: { title: "ಹಣ ಎಣಿಕೆ", listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "FLOVA ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", speak: "ಮಾತಾಡಿ", send: "ಕಳುಹಿಸಿ", later: "ಆಮೇಲೆ", save: "ಹೌದು, ಉಳಿಸಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", cash: "ಕೈಯಲ್ಲಿ ಕ್ಯಾಶ್", bank: "ಬ್ಯಾಂಕ್ / UPI", held: "ಬೇರೆಯವರದ್ದು", yours: "ನಿಮ್ಮದು", form: "ಫಾರ್ಮ್ ಬಳಸಿ" },
-  ta: { title: "பண எண்ணிக்கை", listening: "கேட்கிறேன்…", speaking: "FLOVA பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", speak: "பேசுங்கள்", send: "அனுப்பு", later: "பிறகு", save: "ஆமாம், சேமி", saving: "சேமிக்கிறது…", cash: "கையில் பணம்", bank: "வங்கி / UPI", held: "வேறு ஒருவருடையது", yours: "உங்களுடையது", form: "படிவம்" },
-  te: { title: "డబ్బు లెక్క", listening: "వింటున్నాను…", speaking: "FLOVA మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", speak: "మాట్లాడండి", send: "పంపు", later: "తర్వాత", save: "అవును, సేవ్ చేయి", saving: "సేవ్ అవుతోంది…", cash: "చేతిలో క్యాష్", bank: "బ్యాంక్ / UPI", held: "వేరేవాళ్లది", yours: "మీది", form: "ఫారం వాడండి" },
+  en: { title: "Cash count", listening: "Listening…", speaking: "Flova is speaking", tap: "Tap the mic and answer", type: "Type instead", speak: "Speak instead", send: "Send", later: "Later", save: "Yes, save", saving: "Saving…", cash: "Cash in hand", bank: "Bank / UPI", held: "Someone else's", yours: "Yours", form: "Use the form" },
+  hi: { title: "पैसे गिनें", listening: "सुन रहा हूँ…", speaking: "Flova बोल रहा है", tap: "माइक दबाकर जवाब दीजिए", type: "लिखकर बताएं", speak: "बोलकर बताएं", send: "भेजें", later: "बाद में", save: "हाँ, सेव करें", saving: "सेव हो रहा है…", cash: "हाथ में कैश", bank: "बैंक / UPI", held: "किसी और का", yours: "आपका", form: "फॉर्म भरें" },
+  kn: { title: "ಹಣ ಎಣಿಕೆ", listening: "ಕೇಳ್ತಿದ್ದೀನಿ…", speaking: "Flova ಮಾತಾಡ್ತಿದೆ", tap: "ಮೈಕ್ ಒತ್ತಿ ಉತ್ತರಿಸಿ", type: "ಟೈಪ್ ಮಾಡಿ", speak: "ಮಾತಾಡಿ", send: "ಕಳುಹಿಸಿ", later: "ಆಮೇಲೆ", save: "ಹೌದು, ಉಳಿಸಿ", saving: "ಉಳಿಸುತ್ತಿದೆ…", cash: "ಕೈಯಲ್ಲಿ ಕ್ಯಾಶ್", bank: "ಬ್ಯಾಂಕ್ / UPI", held: "ಬೇರೆಯವರದ್ದು", yours: "ನಿಮ್ಮದು", form: "ಫಾರ್ಮ್ ಬಳಸಿ" },
+  ta: { title: "பண எண்ணிக்கை", listening: "கேட்கிறேன்…", speaking: "Flova பேசுகிறது", tap: "மைக்கை அழுத்தி பதில் சொல்லுங்கள்", type: "டைப் செய்யுங்கள்", speak: "பேசுங்கள்", send: "அனுப்பு", later: "பிறகு", save: "ஆமாம், சேமி", saving: "சேமிக்கிறது…", cash: "கையில் பணம்", bank: "வங்கி / UPI", held: "வேறு ஒருவருடையது", yours: "உங்களுடையது", form: "படிவம்" },
+  te: { title: "డబ్బు లెక్క", listening: "వింటున్నాను…", speaking: "Flova మాట్లాడుతోంది", tap: "మైక్ నొక్కి జవాబు చెప్పండి", type: "టైప్ చేయండి", speak: "మాట్లాడండి", send: "పంపు", later: "తర్వాత", save: "అవును, సేవ్ చేయి", saving: "సేవ్ అవుతోంది…", cash: "చేతిలో క్యాష్", bank: "బ్యాంక్ / UPI", held: "వేరేవాళ్లది", yours: "మీది", form: "ఫారం వాడండి" },
 };
 
 function storedLang(): OnbLang {
@@ -98,7 +98,7 @@ export function VoiceCheckinScreen() {
       await ttsRef.current!.speak(text, lang);
       if (!aliveRef.current) return;
       setSpeaking(false);
-      // Let the speaker finish its last word before the mic opens, or FLOVA hears itself.
+      // Let the speaker finish its last word before the mic opens, or Flova hears itself.
       if (thenListen) setTimeout(() => aliveRef.current && !typingRef.current && listen(), 600);
     },
     [listen, speech, lang]

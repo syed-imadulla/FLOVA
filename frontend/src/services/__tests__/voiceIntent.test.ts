@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 9: Voice Intent & Transcription Test Suite (Owner: M1)
+// Flova Phase 9: Voice Intent & Transcription Test Suite (Owner: M1)
 // Verifies:
 // 1. Income intent extraction
 // 2. Work expense extraction
@@ -56,7 +56,7 @@ async function it(name: string, fn: () => Promise<void> | void): Promise<void> {
 
 async function runTests() {
   console.log("=================================================");
-  console.log("FLOVA Phase 9: Voice Transcription & Intent Test Suite");
+  console.log("Flova Phase 9: Voice Transcription & Intent Test Suite");
   console.log("=================================================\n");
 
   // -----------------------------------------------------------------

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | WISH Goal Intelligence Engine (Sprint 5F)
+// Flova 2.0 | WISH Goal Intelligence Engine (Sprint 5F)
 // Pure deterministic integer-paise analysis for WISH savings goals.
 // Accounting invariants:
 //   - A WISH target is NOT automatically reserved money.

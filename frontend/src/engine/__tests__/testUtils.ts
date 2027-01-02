@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Engine Test Utilities
+// Flova Engine Test Utilities
 // Pure TypeScript test harness: zero external dependencies,
 // compiles under strict TypeScript without @types/node or vitest.
 // =====================================================================
@@ -67,7 +67,7 @@ export async function runAllTests(): Promise<{ passed: number; failed: number; t
   let failed = 0;
 
   console.log("=================================================");
-  console.log("FLOVA Financial Engine Test Suite");
+  console.log("Flova Financial Engine Test Suite");
   console.log("=================================================");
 
   for (const suite of suites) {

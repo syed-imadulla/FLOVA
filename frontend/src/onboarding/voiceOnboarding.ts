@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA | Voice onboarding
+// Flova | Voice onboarding
 // The phone asks a few short questions in the person's language and reads
 // spoken (or typed) replies. When a reply is not understood, it asks again
 // more simply, with examples. Pure rules only: the screen does the talking.
@@ -76,7 +76,7 @@ export function isOptionalStep(step: OnbStep): boolean {
 }
 
 // ---------------------------------------------------------------------
-// What FLOVA says
+// What Flova says
 // ---------------------------------------------------------------------
 
 type Lines = {
@@ -99,7 +99,7 @@ type Lines = {
 
 const LINES: Record<OnbLang, Lines> = {
   en: {
-    welcome: "Hi, I am FLOVA. I will ask a few quick questions. Just speak your answers.",
+    welcome: "Hi, I am Flova. I will ask a few quick questions. Just speak your answers.",
     name: "What should I call you?",
     work: "What work do you do?",
     payout: "How do you get paid? Every day, every week, or after each job?",
@@ -109,7 +109,7 @@ const LINES: Record<OnbLang, Lines> = {
     workCost: "And how much on work each day? Like fuel or phone.",
     cushion: "How much money do you want to always keep safe, for emergencies?",
     summary: "Here is what I heard. Shall I save it?",
-    saved: "All set. Welcome to FLOVA.",
+    saved: "All set. Welcome to Flova.",
     gotIt: (n) => (n ? `Nice to meet you, ${n}.` : "Got it."),
     retry: {
       name: "Sorry, I did not catch your name. Please say just your name. Or say skip.",
@@ -125,7 +125,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "Say yes to save, or tell me what to change.",
   },
   hi: {
-    welcome: "नमस्ते, मैं FLOVA हूँ। कुछ आसान सवाल पूछूँगा। बस बोलकर जवाब दीजिए।",
+    welcome: "नमस्ते, मैं Flova हूँ। कुछ आसान सवाल पूछूँगा। बस बोलकर जवाब दीजिए।",
     name: "मैं आपको किस नाम से बुलाऊँ?",
     work: "आप क्या काम करते हैं?",
     payout: "पैसे कब मिलते हैं? रोज़, हर हफ्ते, या हर काम के बाद?",
@@ -135,7 +135,7 @@ const LINES: Record<OnbLang, Lines> = {
     workCost: "और काम पर रोज़ कितना खर्च होता है? जैसे पेट्रोल या फोन।",
     cushion: "मुश्किल वक्त के लिए हमेशा कितने पैसे बचाकर रखना चाहते हैं?",
     summary: "मैंने ये सुना। सेव कर दूँ?",
-    saved: "हो गया। FLOVA में आपका स्वागत है।",
+    saved: "हो गया। Flova में आपका स्वागत है।",
     gotIt: (n) => (n ? `आपसे मिलकर अच्छा लगा, ${n}।` : "ठीक है।"),
     retry: {
       name: "माफ़ कीजिए, नाम समझ नहीं आया। बस अपना नाम बोलिए। या बोलिए छोड़ो।",
@@ -151,7 +151,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "सेव करने के लिए हाँ बोलिए, या बताइए क्या बदलना है।",
   },
   kn: {
-    welcome: "ನಮಸ್ಕಾರ, ನಾನು FLOVA. ಕೆಲವು ಸುಲಭ ಪ್ರಶ್ನೆ ಕೇಳ್ತೀನಿ. ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಿ.",
+    welcome: "ನಮಸ್ಕಾರ, ನಾನು Flova. ಕೆಲವು ಸುಲಭ ಪ್ರಶ್ನೆ ಕೇಳ್ತೀನಿ. ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಿ.",
     name: "ನಿಮ್ಮನ್ನು ಏನಂತ ಕರೀಲಿ?",
     work: "ನೀವು ಏನು ಕೆಲಸ ಮಾಡ್ತೀರಿ?",
     payout: "ಹಣ ಯಾವಾಗ ಸಿಗುತ್ತೆ? ಪ್ರತಿದಿನ, ಪ್ರತಿ ವಾರ, ಅಥವಾ ಪ್ರತಿ ಕೆಲಸ ಆದ ಮೇಲೆ?",
@@ -161,7 +161,7 @@ const LINES: Record<OnbLang, Lines> = {
     workCost: "ಕೆಲಸಕ್ಕೆ ದಿನಕ್ಕೆ ಎಷ್ಟು ಖರ್ಚಾಗುತ್ತೆ? ಪೆಟ್ರೋಲ್ ಅಥವಾ ಫೋನ್ ತರ.",
     cushion: "ತುರ್ತು ಸಮಯಕ್ಕೆ ಯಾವಾಗಲೂ ಎಷ್ಟು ಹಣ ಉಳಿಸಿಡಬೇಕು?",
     summary: "ನಾನು ಕೇಳಿದ್ದು ಇದು. ಉಳಿಸಲಾ?",
-    saved: "ಆಯ್ತು. FLOVA ಗೆ ಸ್ವಾಗತ.",
+    saved: "ಆಯ್ತು. Flova ಗೆ ಸ್ವಾಗತ.",
     gotIt: (n) => (n ? `ನಿಮ್ಮನ್ನು ಭೇಟಿಯಾಗಿ ಖುಷಿ, ${n}.` : "ಸರಿ."),
     retry: {
       name: "ಕ್ಷಮಿಸಿ, ಹೆಸರು ಕೇಳಿಸಲಿಲ್ಲ. ನಿಮ್ಮ ಹೆಸರು ಮಾತ್ರ ಹೇಳಿ. ಅಥವಾ ಬಿಡಿ ಅನ್ನಿ.",
@@ -177,7 +177,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "ಉಳಿಸಲು ಹೌದು ಅನ್ನಿ, ಅಥವಾ ಏನು ಬದಲಾಯಿಸಬೇಕು ಹೇಳಿ.",
   },
   ta: {
-    welcome: "வணக்கம், நான் FLOVA. சில எளிய கேள்விகள் கேட்கிறேன். பேசி பதில் சொல்லுங்கள்.",
+    welcome: "வணக்கம், நான் Flova. சில எளிய கேள்விகள் கேட்கிறேன். பேசி பதில் சொல்லுங்கள்.",
     name: "உங்களை எப்படி அழைக்கட்டும்?",
     work: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
     payout: "பணம் எப்போது கிடைக்கும்? தினமும், வாரம் ஒருமுறை, அல்லது ஒவ்வொரு வேலை முடிந்ததும்?",
@@ -187,7 +187,7 @@ const LINES: Record<OnbLang, Lines> = {
     workCost: "வேலைக்கு தினமும் எவ்வளவு செலவாகும்? பெட்ரோல் அல்லது போன் போல.",
     cushion: "அவசர காலத்துக்கு எப்போதும் எவ்வளவு பணம் சேமித்து வைக்க வேண்டும்?",
     summary: "நான் கேட்டது இது. சேமிக்கட்டுமா?",
-    saved: "முடிந்தது. FLOVA க்கு வரவேற்கிறோம்.",
+    saved: "முடிந்தது. Flova க்கு வரவேற்கிறோம்.",
     gotIt: (n) => (n ? `உங்களை சந்தித்ததில் மகிழ்ச்சி, ${n}.` : "சரி."),
     retry: {
       name: "மன்னிக்கவும், பெயர் கேட்கவில்லை. உங்கள் பெயர் மட்டும் சொல்லுங்கள். அல்லது வேண்டாம் என்று சொல்லுங்கள்.",
@@ -203,7 +203,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "சேமிக்க ஆமாம் சொல்லுங்கள், அல்லது எதை மாற்ற வேண்டும் என்று சொல்லுங்கள்.",
   },
   te: {
-    welcome: "నమస్కారం, నేను FLOVA. కొన్ని సులభమైన ప్రశ్నలు అడుగుతాను. మాట్లాడి జవాబు చెప్పండి.",
+    welcome: "నమస్కారం, నేను Flova. కొన్ని సులభమైన ప్రశ్నలు అడుగుతాను. మాట్లాడి జవాబు చెప్పండి.",
     name: "మిమ్మల్ని ఏమని పిలవాలి?",
     work: "మీరు ఏ పని చేస్తారు?",
     payout: "డబ్బు ఎప్పుడు వస్తుంది? ప్రతి రోజు, ప్రతి వారం, లేదా ప్రతి పని అయ్యాక?",
@@ -213,7 +213,7 @@ const LINES: Record<OnbLang, Lines> = {
     workCost: "పనికి రోజుకు ఎంత ఖర్చవుతుంది? పెట్రోల్ లేదా ఫోన్ లాగా.",
     cushion: "అత్యవసరానికి ఎప్పుడూ ఎంత డబ్బు దాచి ఉంచాలి?",
     summary: "నేను విన్నది ఇది. సేవ్ చేయనా?",
-    saved: "అయిపోయింది. FLOVA కి స్వాగతం.",
+    saved: "అయిపోయింది. Flova కి స్వాగతం.",
     gotIt: (n) => (n ? `మిమ్మల్ని కలవడం సంతోషం, ${n}.` : "సరే."),
     retry: {
       name: "క్షమించండి, పేరు వినపడలేదు. మీ పేరు మాత్రమే చెప్పండి. లేదా వద్దు అనండి.",
@@ -234,7 +234,7 @@ export function lines(lang: OnbLang): Lines {
   return LINES[lang] ?? LINES.en;
 }
 
-/** "And how much on work each day? Like {costs}." in each language, when FLOVA knows the person's work. */
+/** "And how much on work each day? Like {costs}." in each language, when Flova knows the person's work. */
 const WORK_COST_WITH: Record<OnbLang, (x: string) => string> = {
   en: (x) => `And how much on work each day? Like ${x}.`,
   hi: (x) => `और काम पर रोज़ कितना खर्च होता है? जैसे ${x}।`,
@@ -467,7 +467,7 @@ export function readAnswer(step: OnbStep, text: string, a: OnbAnswers, lang: Onb
 }
 
 /**
- * Removes FLOVA's own words that the mic caught at the start of a reply: after "…किस नाम से बुलाऊँ?"
+ * Removes Flova's own words that the mic caught at the start of a reply: after "…किस नाम से बुलाऊँ?"
  * the reply "बुलाऊँ रवि" becomes "रवि". Only a leading run of words from the end of the spoken line goes.
  */
 export function stripEcho(reply: string, spoken: string): string {

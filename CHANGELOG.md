@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The app's name is written **Flova** everywhere: the app icon, widgets, screens, website, manuals and README (it was all capitals, FLOVA). The voice still says it as one word.
+
 ## [2.12.0] - 2027-01-02
 
 ### Changed

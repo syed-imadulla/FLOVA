@@ -179,7 +179,7 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
 }
 
 
-/* ---------- FLOVA app shell ---------- */
+/* ---------- Flova app shell ---------- */
 .flova-app { -webkit-tap-highlight-color: transparent; font-family: Hind, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; color-scheme: light; }
 .flova-app button { cursor: pointer; }
 .no-scrollbar { scrollbar-width: none; }

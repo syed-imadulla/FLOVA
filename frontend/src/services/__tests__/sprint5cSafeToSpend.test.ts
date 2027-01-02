@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 5C: Safe-to-Spend Intelligence Tests
+// Flova 2.0 | Sprint 5C: Safe-to-Spend Intelligence Tests
 // Covers normal/irregular/zero expected income, upcoming & overdue bills,
 // peer debt + group liabilities without double-counting, receivables exclusion,
 // emergency buffer, insufficient funds, zero balance, and month-end boundaries.

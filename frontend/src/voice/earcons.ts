@@ -1,5 +1,5 @@
-// FLOVA's own listening sounds, drawn with Web Audio (no sound files). They replace the speech
-// service's stock beeps, which FLOVA mutes while listening (see native/systemSounds.ts).
+// Flova's own listening sounds, drawn with Web Audio (no sound files). They replace the speech
+// service's stock beeps, which Flova mutes while listening (see native/systemSounds.ts).
 //   start: "breath in": a soft airy swell with a low hum rising under it (220 → 330 Hz)
 //   end:   "breath out": a shorter, darker swell with the hum falling (330 → 220 Hz)
 // No clicks or bright notes: every part fades in, and the air is low-passed so nothing is sharp.
@@ -64,7 +64,7 @@ function hum(c: Ctx, at: number, opts: { from: number; to: number; glide: number
 
 export type Earcon = "start" | "end";
 
-/** Plays one of FLOVA's listening sounds. Does nothing on the website or where audio is unavailable. */
+/** Plays one of Flova's listening sounds. Does nothing on the website or where audio is unavailable. */
 export function playEarcon(kind: Earcon): void {
   if (!IS_NATIVE_APP) return;
   try {

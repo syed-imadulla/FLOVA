@@ -1,4 +1,4 @@
-// FLOVA Phase D | Savings pots: purpose, daily set-aside, agent facts, routing, offline answers.
+// Flova Phase D | Savings pots: purpose, daily set-aside, agent facts, routing, offline answers.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { runAgents } from "../../ai/agents/agents";

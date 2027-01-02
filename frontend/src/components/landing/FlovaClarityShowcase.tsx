@@ -36,14 +36,14 @@ export const FlovaClarityShowcase: React.FC = () => {
             Designed for clarity
           </span>
           <MaskReveal
-            lines={["Three Common Traps", "FLOVA Prevents"]}
+            lines={["Three Common Traps", "Flova Prevents"]}
             className="text-2xl sm:text-3xl lg:text-[2rem] font-black text-[#1F1A14] tracking-tight leading-tight"
           />
           <p className="mt-2 text-sm sm:text-base text-[#3D352B]">
-            See how FLOVA prevents the everyday money traps that catch mechanics, plumbers, tailors, drivers, and freelancers every week.
+            See how Flova prevents the everyday money traps that catch mechanics, plumbers, tailors, drivers, and freelancers every week.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 lg:mt-5" role="tablist" aria-label="Financial traps prevented by FLOVA">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-4 lg:mt-5" role="tablist" aria-label="Financial traps prevented by Flova">
             {tabs.map((tab) => {
               const selected = activeTab === tab.id;
               return (
@@ -108,7 +108,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                         <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
-                        <span>FLOVA Runway Engine</span>
+                        <span>Flova Runway Engine</span>
                       </div>
                       <div className="text-xl font-black text-brand-950 font-mono tabular-nums">Available: ₹500</div>
                       <p className="text-xs text-brand-800 mt-2">
@@ -136,7 +136,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                   </div>
 
                   <p className="text-sm text-[#3D352B] leading-relaxed">
-                    If you have ₹6,000 in your bank account today but a ₹2,800 bike EMI auto-debit hits in 4 days, you do not have ₹6,000 to spend. FLOVA locks your upcoming commitment amounts out of your daily spending pool.
+                    If you have ₹6,000 in your bank account today but a ₹2,800 bike EMI auto-debit hits in 4 days, you do not have ₹6,000 to spend. Flova locks your upcoming commitment amounts out of your daily spending pool.
                   </p>
 
                   <div className="p-3.5 lg:p-4 rounded-2xl bg-[#FBF6EC] border border-[#EADFCB] space-y-2 lg:space-y-2.5">
@@ -177,7 +177,7 @@ export const FlovaClarityShowcase: React.FC = () => {
                   </div>
 
                   <p className="text-sm text-[#3D352B] leading-relaxed">
-                    If you just created an account and haven&apos;t logged daily petrol or food costs yet, FLOVA will never invent an imaginary 30-day runway or show a false zero. Instead, it honestly alerts: &quot;Not enough information yet — log 2 more daily expense entries to compute safe horizon.&quot;
+                    If you just created an account and haven&apos;t logged daily petrol or food costs yet, Flova will never invent an imaginary 30-day runway or show a false zero. Instead, it honestly alerts: &quot;Not enough information yet — log 2 more daily expense entries to compute safe horizon.&quot;
                   </p>
 
                   <div className="p-3.5 lg:p-4 rounded-2xl bg-haldi-50/80 border border-haldi-300">

@@ -7,7 +7,7 @@ import android.content.Context;
 
 /**
  * Quick actions at one fixed size. HyperOS does not resize system-style widgets; like its own
- * Gallery widget, FLOVA offers each size as its own widget in the picker.
+ * Gallery widget, Flova offers each size as its own widget in the picker.
  */
 abstract class FlovaQuickActionsFixedProvider extends AppWidgetProvider {
 

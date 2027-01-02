@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Sprint 4F: Bills & Receipt Persistence Tests
+// Flova Sprint 4F: Bills & Receipt Persistence Tests
 // Covers:
 //   - Receipt upload ONLY after explicit confirmation
 //   - Receipt persistence & retrieval via short-lived signed URLs

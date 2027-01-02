@@ -1,4 +1,4 @@
-// FLOVA 2.0 Phase 5: "Next week", safety money with an amount, and Ask FLOVA's saving answers.
+// Flova 2.0 Phase 5: "Next week", safety money with an amount, and Ask Flova's saving answers.
 // Generic fixtures only.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -110,7 +110,7 @@ describe("Safety money: an amount and a step, not just a warning", () => {
   });
 });
 
-describe("Ask FLOVA answers saving questions without a check-in", () => {
+describe("Ask Flova answers saving questions without a check-in", () => {
   it("routes safety money and slow-week questions to the savings agent", () => {
     for (const q of ["how much safety money should I keep", "am I ready for a slow week", "what about next week", "mujhe kitna bachana hai"]) {
       assert.ok(routeQuestion(q).includes("savings"), q);

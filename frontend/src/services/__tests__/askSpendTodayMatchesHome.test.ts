@@ -1,6 +1,6 @@
-// Phone test finding: Home said "You can spend ₹181 today" while Ask FLOVA answered
+// Phone test finding: Home said "You can spend ₹181 today" while Ask Flova answered
 // "How much can I spend today?" with ₹363 (the whole amount until money comes).
-// Ask FLOVA must lead with the same daily number Home shows.
+// Ask Flova must lead with the same daily number Home shows.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveConversationalQuery } from "../../ai/sessionContext";

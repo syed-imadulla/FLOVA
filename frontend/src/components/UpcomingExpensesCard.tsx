@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Phase 10.3: Compact Upcoming Expenses Card
+// Flova 2.0 | Phase 10.3: Compact Upcoming Expenses Card
 // Renders Phase 10.2 UpcomingExpenseAssessment directly without any
 // independent math, duplicate alerts, or DB mutations.
 // =====================================================================

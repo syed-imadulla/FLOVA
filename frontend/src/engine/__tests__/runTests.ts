@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Financial Engine — Test Suite Runner
+// Flova Financial Engine — Test Suite Runner
 // Pure TypeScript test suite runner executing validation, balance, and runway tests.
 // =====================================================================
 

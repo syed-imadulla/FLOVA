@@ -1,6 +1,6 @@
 // =====================================================================
-// FLOVA | Follow-up questions in the person's language
-// The same question FLOVA asks in English ("When is the rent due?"), in
+// Flova | Follow-up questions in the person's language
+// The same question Flova asks in English ("When is the rent due?"), in
 // Hinglish, Hindi, Kannada, Tamil and Telugu, so a voice conversation stays
 // in one language from the first sentence to "yes, save".
 // =====================================================================

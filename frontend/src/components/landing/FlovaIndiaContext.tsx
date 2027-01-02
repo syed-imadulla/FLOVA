@@ -9,7 +9,7 @@ interface MetricItem {
   label: string;
   subtext: string;
   source: string;
-  /** FLOVA's own promise, not a study: shown without the "Source:" prefix. */
+  /** Flova's own promise, not a study: shown without the "Source:" prefix. */
   selfCited?: boolean;
 }
 
@@ -36,7 +36,7 @@ const METRICS: MetricItem[] = [
     prefix: "₹",
     label: "Bank Passwords or UPI PINs",
     subtext: "We never read your bank data. Your financial details stay strictly on your phone.",
-    source: "Guaranteed by FLOVA's privacy-first architecture",
+    source: "Guaranteed by Flova's privacy-first architecture",
     selfCited: true,
   },
 ];
@@ -108,7 +108,7 @@ export const FlovaIndiaContext: React.FC = () => {
             className="text-3xl sm:text-4xl font-black text-[#1F1A14] tracking-tight"
           />
           <p className="mt-3 text-base text-[#3D352B]">
-            When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. FLOVA is purpose-built for Indian gig work.
+            When payouts vary weekly and platform incentives shift daily, a conventional monthly budget is useless. Flova is purpose-built for Indian gig work.
           </p>
         </Reveal>
 

@@ -1,4 +1,4 @@
-// FLOVA Phase E3 | Voice commands in any script.
+// Flova Phase E3 | Voice commands in any script.
 // The Android recogniser writes English words in the letters of the chosen language
 // ("confirm and save" → "कन्फर्म एंड सेव"). These helpers turn those spellings back into
 // English letters, only for matching commands. The worker's original words are never replaced.

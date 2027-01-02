@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | Number checker
+// Flova Phase A | Number checker
 // Every number in a spoken answer must come from the agents' facts or from
 // the user's own question. Anything else is treated as invented and the
 // answer is not used.

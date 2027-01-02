@@ -1,4 +1,4 @@
-// FLOVA 2.0 Phase 4: an honest, connected spend number.
+// Flova 2.0 Phase 4: an honest, connected spend number.
 // Generic fixtures (not anyone's real data): a regular small inflow with small daily spending,
 // and a daily earner with no bills.
 import assert from "node:assert/strict";

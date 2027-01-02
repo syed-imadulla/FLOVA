@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase 13 / Phase 1: Core Financial Correctness, Navigation & Account Management
+// Flova Phase 13 / Phase 1: Core Financial Correctness, Navigation & Account Management
 // Regression test suite covering:
 // 1. Two different amounts in one voice sentence (no duplication)
 // 2. Income and expense separation
@@ -29,7 +29,7 @@ import { resetMockState } from "./mockSupabase";
 import type { VoiceTransactionCandidate } from "../../types/contracts";
 
 console.log("=================================================");
-console.log("FLOVA Core Financial Correctness & Account Management Suite");
+console.log("Flova Core Financial Correctness & Account Management Suite");
 console.log("=================================================");
 
 let passCount = 0;

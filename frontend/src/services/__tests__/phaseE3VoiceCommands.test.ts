@@ -1,4 +1,4 @@
-// FLOVA Phase E3 | Voice commands in any script and localised spoken status lines.
+// Flova Phase E3 | Voice commands in any script and localised spoken status lines.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { isExplicitConfirmationUtterance } from "../../ai/sessionContext";
@@ -129,7 +129,7 @@ describe("Phase E3: reply language in other scripts", () => {
 });
 
 describe("Phase E3: mayBypassEchoGuard", () => {
-  it("bypasses echo guard only for short commands heard after FLOVA stopped speaking", () => {
+  it("bypasses echo guard only for short commands heard after Flova stopped speaking", () => {
     assert.equal(
       mayBypassEchoGuard({
         normalised: "yes confirm and save it",

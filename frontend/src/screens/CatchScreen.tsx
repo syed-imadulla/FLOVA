@@ -1,7 +1,7 @@
 // =====================================================================
-// Scan a Receipt or UPI Payment Screenshot (FLOVA Catch - Phase 16 Repair)
+// Scan a Receipt or UPI Payment Screenshot (Flova Catch - Phase 16 Repair)
 // Supports camera capture, phone gallery uploads (up to 20 MB), desktop
-// image drop, Android share-to-FLOVA, and payment SMS / text pasting.
+// image drop, Android share-to-Flova, and payment SMS / text pasting.
 // Features multi-step progress, client downscaling, and resilient retries.
 // Strictly read-only AI inference; confirmed only on /add.
 // =====================================================================
@@ -40,7 +40,7 @@ export function CatchScreen() {
     };
   }, [preview]);
 
-  // Handle content shared to FLOVA from other Android apps on mount
+  // Handle content shared to Flova from other Android apps on mount
   useEffect(() => {
     let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -248,7 +248,7 @@ export function CatchScreen() {
       const msg = e instanceof Error ? e.message : "";
       setError(
         /failed to send|not found|502|503/i.test(msg)
-          ? "The FLOVA extraction engine is temporarily busy. You can retry or enter details manually."
+          ? "The Flova extraction engine is temporarily busy. You can retry or enter details manually."
           : msg || "Could not read the document. Please try again or enter details manually."
       );
     } finally {

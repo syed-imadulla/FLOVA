@@ -1,6 +1,6 @@
-# FLOVA Financial Engine (M3)
+# Flova Financial Engine (M3)
 
-The FLOVA Financial Engine is a pure, deterministic TypeScript library that computes confirmed liquid balances and day-by-day cash flow runway projections for blue-collar gig and platform workers.
+The Flova Financial Engine is a pure, deterministic TypeScript library that computes confirmed liquid balances and day-by-day cash flow runway projections for blue-collar gig and platform workers.
 
 ## Architectural Principles
 

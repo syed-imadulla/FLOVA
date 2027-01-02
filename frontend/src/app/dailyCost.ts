@@ -1,4 +1,4 @@
-// FLOVA | One rule for the person's usual daily costs, used by every screen.
+// Flova | One rule for the person's usual daily costs, used by every screen.
 // - A cost of ₹0 is known: the person said zero / nothing.
 // - A missing cost (null) is unknown: skipped, "don't know", or left empty.
 // The usual daily cost is known only when BOTH home and work costs are known. Nothing is guessed:

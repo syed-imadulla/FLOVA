@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 4G: End-to-End Financial Integrity & Cross-Feature Tests
+// Flova 2.0 | Sprint 4G: End-to-End Financial Integrity & Cross-Feature Tests
 // Verifies:
 //   - Multi-step cross-module workflow with step-by-step balance reconciliation
 //   - All 14 accounting invariants against calculateConfirmedBalance & calculateDailyRunway

@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA AI Extraction Prompt & Core Engine Tests (M3 Phase 6A)
+// Flova AI Extraction Prompt & Core Engine Tests (M3 Phase 6A)
 // Covers general-purpose classifications, multi-transaction parsing,
 // query intents, missing amounts, COD ownership, and model output validation.
 // =====================================================================

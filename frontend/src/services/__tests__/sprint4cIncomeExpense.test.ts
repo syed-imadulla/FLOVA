@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA 2.0 | Sprint 4C — Income & Expense Completeness Tests
+// Flova 2.0 | Sprint 4C — Income & Expense Completeness Tests
 // Covers inflow_category, payment_method, historical null preservation,
 // edit preservation, earned vs non-earned segregation, and timeline mapping.
 // =====================================================================

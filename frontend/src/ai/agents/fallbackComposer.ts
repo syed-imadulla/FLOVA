@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Phase A | Offline answer composer
+// Flova Phase A | Offline answer composer
 // Builds a short, plain answer straight from the agents' facts. Used when the
 // cloud AI is unreachable or its answer fails the number check. English only
 // for now; translations come in a later phase.

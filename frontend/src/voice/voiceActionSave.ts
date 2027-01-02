@@ -1,4 +1,4 @@
-// FLOVA | Saves confirmed voice actions through the same services the screens use.
+// Flova | Saves confirmed voice actions through the same services the screens use.
 // Called only after the person says or taps "yes". Each action keeps its client id, so a retry
 // returns the row already saved instead of a duplicate where the service supports ids.
 import { addCheckin, addCommitment, addMoneyTransfer, addPayout } from "../services/data";

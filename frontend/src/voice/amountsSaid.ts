@@ -1,4 +1,4 @@
-// FLOVA | The amounts a person actually said, so an amount from the AI is only used when it was said.
+// Flova | The amounts a person actually said, so an amount from the AI is only used when it was said.
 import { normalizeDigits } from "../ai/agents/numberGuard";
 import { wordsToDigits } from "./spokenNumbers";
 

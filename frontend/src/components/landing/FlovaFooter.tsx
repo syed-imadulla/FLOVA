@@ -14,7 +14,7 @@ const EXPLORE_LINKS = [
 
 const DOWNLOAD_LINKS = [
   { href: "/download/flova-latest.apk", label: "Latest APK" },
-  { href: "https://github.com/syed-imadulla/FLOVA/releases", label: "All versions" },
+  { href: "https://github.com/syed-imadulla/Flova/releases", label: "All versions" },
   { href: MANUAL_URL, label: "User manual (PDF)" },
   { href: "#install", label: "How to install" },
 ];
@@ -34,9 +34,9 @@ export const FlovaFooter: React.FC = () => {
           {/* Brand Info */}
           <div className="lg:col-span-5 space-y-2.5">
             <div className="flex items-center gap-3">
-              <img src="/favicon.svg" alt="FLOVA" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
+              <img src="/favicon.svg" alt="Flova" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
-                <span className="text-xl font-black text-white tracking-tight block leading-none">FLOVA</span>
+                <span className="text-xl font-black text-white tracking-tight block leading-none">Flova</span>
                 <span className="text-[11px] font-mono text-brand-300/80">v2.12.0 · Every rupee has a story</span>
               </div>
             </div>
@@ -108,7 +108,7 @@ export const FlovaFooter: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 gap-3">
-          <p>© {new Date().getFullYear()} FLOVA. Engineered for India&apos;s irregular-income workforce.</p>
+          <p>© {new Date().getFullYear()} Flova. Engineered for India&apos;s irregular-income workforce.</p>
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <Link to="/privacy" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Privacy Policy</Link>
             <Link to="/terms" className="text-zinc-300 hover:text-white underline-offset-2 hover:underline">Terms of Use</Link>

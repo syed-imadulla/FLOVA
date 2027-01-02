@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Voice Service (Owner: M1)
+// Flova Voice Service (Owner: M1)
 // Connects frontend to Supabase Edge Function 'process-voice'.
 // Zero API keys in frontend code. Server-side Groq Whisper + Llama 3.3.
 // Includes deterministic financial query resolution using M3 runway engine.
@@ -83,12 +83,12 @@ async function describeEdgeFailure(error: unknown): Promise<string> {
   if (status === 429 || body.code === "RATE_LIMIT_EXCEEDED") {
     if (body.reason === "daily_window_exceeded") return "Today's AI limit is used up. Basic matching works until tomorrow.";
     const mins = Math.max(1, Math.ceil((Number(body.retryAfter) || 60) / 60));
-    return `Too many requests in a short time. FLOVA AI is back in about ${mins} minute${mins === 1 ? "" : "s"}.`;
+    return `Too many requests in a short time. Flova AI is back in about ${mins} minute${mins === 1 ? "" : "s"}.`;
   }
-  if (status === 401) return "Your sign-in expired. Sign out and sign in again to use FLOVA AI.";
+  if (status === 401) return "Your sign-in expired. Sign out and sign in again to use Flova AI.";
   if (status === 0) return "No internet connection, or the server could not be reached.";
-  if (body.error) return `FLOVA AI server error (${status}): ${body.error}`;
-  return `FLOVA AI server error (${status}).`;
+  if (body.error) return `Flova AI server error (${status}): ${body.error}`;
+  return `Flova AI server error (${status}).`;
 }
 
 export interface QueryResolutionResult {
@@ -214,7 +214,7 @@ export async function processVoice(input: VoiceProcessInput): Promise<VoiceProce
         offlineReason = await describeEdgeFailure(error);
         console.warn("Edge Function process-voice returned error, falling back to local extractor:", offlineReason);
       } else {
-        offlineReason = "FLOVA AI sent back an answer the app could not read.";
+        offlineReason = "Flova AI sent back an answer the app could not read.";
       }
     } catch (err) {
       offlineReason = await describeEdgeFailure(err);
@@ -380,7 +380,7 @@ export function resolveFinancialQuery(
       return {
         queryType,
         status: "INSUFFICIENT_INFORMATION",
-        answer: "Complete a balance check-in first so FLOVA can calculate your Safe-to-Spend.",
+        answer: "Complete a balance check-in first so Flova can calculate your Safe-to-Spend.",
         details: d.missingInputs.length ? [`Missing: ${d.missingInputs.join(", ")}`] : [],
       };
     }

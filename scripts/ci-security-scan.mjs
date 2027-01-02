@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA SEC-11: CI Security & Secret Scanner
+// Flova SEC-11: CI Security & Secret Scanner
 // Scans tracked repository files for accidental credentials, private keys,
 // and verifies dependency lockfile integrity without external network calls.
 // Usage: node scripts/ci-security-scan.mjs
@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 
 console.log("=================================================");
-console.log("FLOVA SEC-11: Automated Security & Secret Scanner");
+console.log("Flova SEC-11: Automated Security & Secret Scanner");
 console.log("=================================================\n");
 
 let failures = 0;

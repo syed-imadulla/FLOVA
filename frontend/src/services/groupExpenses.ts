@@ -1,5 +1,5 @@
 // =====================================================================
-// FLOVA Group Expenses & Shared Settlements Service (Sprint 2.5)
+// Flova Group Expenses & Shared Settlements Service (Sprint 2.5)
 // Single Source of Truth for group bills, splits, and settlements.
 // Never duplicates group obligations into peer_debts.
 // Records ONLY the user's own share as a consumption expense in transactions.
