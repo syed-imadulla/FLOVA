@@ -324,7 +324,7 @@ Deno.serve(async (req: Request) => {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              "X-Flova-STT-KEY": indicKey,
+              "X-FLOVA-STT-KEY": indicKey,
             },
             body: JSON.stringify({
               audioBase64: rawBase64,

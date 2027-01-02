@@ -31,7 +31,7 @@ Environment variables in Flova are divided into three strict tiers:
 | `SUPABASE_URL` | Internal URL for database client | System | System |
 | `SUPABASE_ANON_KEY` | Anon key for authenticated JWT verification | System | System |
 | `INDICCONFORMER_URL` | Internal HTTP URL for IndicConformer FastAPI `/transcribe` | `process-voice` | Private Network |
-| `INDICCONFORMER_KEY` | Pre-shared bearer token (`X-Flova-STT-KEY`) for STT auth | `process-voice` | Secret (Server-side) |
+| `INDICCONFORMER_KEY` | Pre-shared bearer token (`X-FLOVA-STT-KEY`) for STT auth | `process-voice` | Secret (Server-side) |
 | `GROQ_CHAT_MODEL` | (Optional) Override chat model | `process-voice` | Config |
 | `GROQ_VISION_MODEL` | (Optional) Override vision model | `extract-receipt` | Config |
 | `GROQ_STT_MODEL` | (Optional) Override Whisper STT model | `process-voice` | Config |
@@ -44,7 +44,7 @@ Environment variables in Flova are divided into three strict tiers:
 |---|---|---|---|
 | `FLOVA_STT_PORT` | Listening TCP port | `8001` | No |
 | `FLOVA_STT_HOST` | Network interface binding | `0.0.0.0` | No |
-| `FLOVA_STT_INTERNAL_KEY` | Pre-shared key expected in `X-Flova-STT-KEY` header. Generate a long random value (e.g. `openssl rand -hex 32`); same value as Supabase secret `INDICCONFORMER_KEY` | none (service returns 503 until set) | Yes |
+| `FLOVA_STT_INTERNAL_KEY` | Pre-shared key expected in `X-FLOVA-STT-KEY` header. Generate a long random value (e.g. `openssl rand -hex 32`); same value as Supabase secret `INDICCONFORMER_KEY` | none (service returns 503 until set) | Yes |
 | `INDICCONFORMER_CACHE_DIR` | Directory for caching ONNX / PyTorch models | `~/.cache/flova_indicconformer` | No |
 | `HF_TOKEN` | (Optional) Hugging Face user access token for gated models | `""` | Optional |
 | `DEVICE` | PyTorch execution device (`cpu` or `cuda`) | `cpu` | No |

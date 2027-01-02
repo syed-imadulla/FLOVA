@@ -88,7 +88,7 @@ After=network.target
 [Service]
 Type=simple
 User=syed-imadulla
-WorkingDirectory=/home/syed-imadulla/Desktop/Flova/ai-engine
+WorkingDirectory=/home/syed-imadulla/Desktop/FLOVA/ai-engine
 ExecStart=/usr/bin/python3 -m uvicorn stt_service.main:app --host 0.0.0.0 --port 8001
 Restart=on-failure
 RestartSec=5s

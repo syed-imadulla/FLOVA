@@ -47,7 +47,7 @@ Supabase Edge Function: process-voice
        ▼                                         │      timeout, or empty text)
 FastAPI IndicConformer STT                       │
   Endpoint: /transcribe                          ▼
-  Header: X-Flova-STT-KEY                 Groq Whisper API
+  Header: X-FLOVA-STT-KEY                 Groq Whisper API
        │                                  (whisper-large-v3-turbo)
        │ (200 OK & non-empty)                    │
        │                                         │

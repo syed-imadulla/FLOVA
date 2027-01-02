@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.1] - 2027-01-02
+
 ### Changed
 - The app's name is written **Flova** everywhere: the app icon, widgets, screens, website, manuals and README (it was all capitals, FLOVA). The voice still says it as one word.
 - Home greets you by time of day ("Good morning, Syed") instead of "Namaste", and voice onboarding opens with "Welcome" in your language (स्वागत है, ಸ್ವಾಗತ, வரவேற்கிறேன், స్వాగతం): greetings that suit everyone, whatever their religion or region.

@@ -14,7 +14,7 @@ const EXPLORE_LINKS = [
 
 const DOWNLOAD_LINKS = [
   { href: "/download/flova-latest.apk", label: "Latest APK" },
-  { href: "https://github.com/syed-imadulla/Flova/releases", label: "All versions" },
+  { href: "https://github.com/syed-imadulla/FLOVA/releases", label: "All versions" },
   { href: MANUAL_URL, label: "User manual (PDF)" },
   { href: "#install", label: "How to install" },
 ];
@@ -37,7 +37,7 @@ export const FlovaFooter: React.FC = () => {
               <img src="/favicon.svg" alt="Flova" className="w-9 h-9 rounded-xl object-contain bg-white/5 p-1" />
               <div>
                 <span className="text-xl font-black text-white tracking-tight block leading-none">Flova</span>
-                <span className="text-[11px] font-mono text-brand-300/80">v2.12.0 · Every rupee has a story</span>
+                <span className="text-[11px] font-mono text-brand-300/80">v2.12.1 · Every rupee has a story</span>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm leading-relaxed">

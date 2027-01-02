@@ -14,8 +14,8 @@
 
 <p align="center">
   <a href="https://myflova.vercel.app"><img src="https://img.shields.io/badge/Download-myflova.vercel.app-0B5D4F.svg?style=flat" alt="Download"></a>
-  <a href="https://github.com/syed-imadulla/Flova/releases/latest"><img src="https://img.shields.io/badge/Release-v2.12.0-0B5D4F.svg?style=flat" alt="Release v2.12.0"></a>
-  <a href="docs/manual/Flova-User-Manual-v2.12.0.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
+  <a href="https://github.com/syed-imadulla/FLOVA/releases/latest"><img src="https://img.shields.io/badge/Release-v2.12.1-0B5D4F.svg?style=flat" alt="Release v2.12.1"></a>
+  <a href="docs/manual/FLOVA-User-Manual-v2.12.1.pdf"><img src="https://img.shields.io/badge/User_Manual-PDF-F2B32B.svg?style=flat" alt="User Manual"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B5D4F.svg?style=flat" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black" alt="React">
@@ -123,6 +123,7 @@ Flova replaces the monthly budget with one daily answer: **what is safe to spend
 | Feature | What it does |
 |---|---|
 | 💰 **You can spend today** *(v2.9.0)* | A limit for the day (Home, Ask Flova, reminders): each spend comes off it rupee for rupee, money coming in raises it, paying a bill does not count, and going over says so ("₹37 over today's ₹56"). Worked out over the days until money usually comes: udhaar and bills due before then are kept in full; udhaar due later keeps a daily share; **bills fill up a pot** from the day they are added; plus goals and learned slow days. **Why this amount?** shows every part. 30-day projection and a warning before money runs short. |
+| 👋 **A name and greeting for everyone** *(v2.12.1)* | The app is written **Flova**, like the apps people already use, and Home greets you by time of day ("Good morning") instead of a greeting from one community. |
 | 🔊 **Flova's own voice** *(v2.12.0)* | Every line, questions, "Save it?" and answers, is spoken by Sarvam's natural "Shubh" voice again, as people knew it. Home opens faster, and a weak network is retried before showing an error. |
 | 🗣️ **Voice that asks clearly** *(v2.11.3)* | Flova asks what money was for, home or work, and cash or UPI, out loud even when you type; says sorry and asks again when it did not catch you; saves only on "हाँ / yes". Reads डेढ़, ढाई, साढ़े, सवा and पौने amounts and English said in Hindi. Short questions are kept as audio, so they play at once. |
 | 🛟 **Safe by default** *(v2.11.0)* | Undo after deleting an entry, a full backup or a spreadsheet (CSV) of your entries, private crash reports in your own account, a light buzz on taps and Flova's own listening sounds. |
@@ -142,7 +143,7 @@ Flova replaces the monthly budget with one daily answer: **what is safe to spend
 | 🔔 **Reminders** *(v2.5.0)* | Bills, evening check-in, low money, money you will get and money you have to give back; local only, amounts hidden on the lock screen, quiet from 10 pm to 7 am. |
 | 🔒 **Your data** | Download everything or delete your account any time. No bank login, no SMS reading, no ads. |
 
-New to Flova? Read the **[User Manual (PDF)](docs/manual/Flova-User-Manual-v2.12.0.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/Flova-Tester-Guide-v2.12.0.pdf)**.
+New to Flova? Read the **[User Manual (PDF)](docs/manual/FLOVA-User-Manual-v2.12.1.pdf)**, or the 2-page **[Tester Guide (PDF)](docs/manual/FLOVA-Tester-Guide-v2.12.1.pdf)**.
 
 ## System Architecture
 
@@ -239,7 +240,7 @@ Flova/
 **1. Clone**
 
 ```bash
-git clone https://github.com/syed-imadulla/Flova.git
+git clone https://github.com/syed-imadulla/FLOVA.git
 cd Flova
 ```
 
@@ -270,12 +271,12 @@ make build    # production build
 
 ## Android Installation
 
-Flova is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/Flova/releases), where older versions stay available. It is not on Google Play.
+Flova is distributed as a signed APK (about 6 MB) from the website and [GitHub Releases](https://github.com/syed-imadulla/FLOVA/releases), where older versions stay available. It is not on Google Play.
 
 | | |
 |---|---|
-| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [Flova v2.12.0 APK](https://github.com/syed-imadulla/Flova/releases/download/v2.12.0/Flova-v2.12.0-android.apk) |
-| **Package** | `in.flova.app` · version 2.12.0 |
+| **Download** | [myflova.vercel.app](https://myflova.vercel.app) · [Flova v2.12.1 APK](https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.1/FLOVA-v2.12.1-android.apk) |
+| **Package** | `in.flova.app` · version 2.12.1 |
 | **Android** | 7.0 (API 24) or newer · targets API 36 |
 
 1. Download the APK on your phone.
@@ -287,10 +288,10 @@ Flova is distributed as a signed APK (about 6 MB) from the website and [GitHub R
 <summary><b>Verify the signing certificate</b></summary>
 
 ```bash
-apksigner verify --verbose --print-certs Flova-v2.12.0-android.apk
+apksigner verify --verbose --print-certs FLOVA-v2.12.1-android.apk
 ```
 
-- **APK SHA-256:** `24a7220a7d80af8da80bb8d7d83953f771dde8d76c0b19c2cc3513789110fc4d`
+- **APK SHA-256:** `dee889c6b86abc1cfdfd25815549371840ecc739a04fa2b464ce289e9a4aeeb5`
 - **Certificate SHA-256:** `3E:2E:D1:B3:24:A8:A9:B3:0E:8A:07:E0:F5:52:D3:C0:6B:E8:9F:A9:4E:4B:C7:E0:A4:1D:F8:23:52:DA:34:D6`
 - **Certificate SHA-1:** `32:D2:5D:C8:86:6E:26:C5:0F:12:13:6A:25:16:53:C0:35:A5:B3:4E`
 
@@ -330,14 +331,14 @@ Full procedure: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Fail-closed rate limits:** every AI function rejects excess requests (HTTP 429) before any model is called.
 - **No exposed secrets:** service keys and signing keystores are never in the repository or the APK.
 
-Please report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/syed-imadulla/Flova/security/advisories). See [SECURITY.md](SECURITY.md) for our disclosure policy and [docs/SECURITY.md](docs/SECURITY.md) for the technical security architecture.
+Please report vulnerabilities privately using [GitHub Private Vulnerability Reporting](https://github.com/syed-imadulla/FLOVA/security/advisories). See [SECURITY.md](SECURITY.md) for our disclosure policy and [docs/SECURITY.md](docs/SECURITY.md) for the technical security architecture.
 
 ## Contributing & Community
 
 Flova is a maintainer-led open-source project, and contributions from developers, students, designers, and testers around the world are welcome.
 
 1. Read our [Code of Conduct](CODE_OF_CONDUCT.md) and [Contributing Guide](CONTRIBUTING.md).
-2. Browse [`good first issue`](https://github.com/syed-imadulla/Flova/labels/good%20first%20issue) or [`help wanted`](https://github.com/syed-imadulla/Flova/labels/help%20wanted) issues.
+2. Browse [`good first issue`](https://github.com/syed-imadulla/FLOVA/labels/good%20first%20issue) or [`help wanted`](https://github.com/syed-imadulla/FLOVA/labels/help%20wanted) issues.
 3. Fork the repository and create a branch from `dev` (`git checkout -b feature/your-change`).
 4. Commit with conventional messages (`feat:`, `fix:`, `docs:`, `test:`) and ensure `make test` passes.
 5. Open a pull request against `dev`.
@@ -351,7 +352,7 @@ This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) f
 ## Project Links
 
 - **Website & APK download:** [myflova.vercel.app](https://myflova.vercel.app)
-- **GitHub Releases:** [github.com/syed-imadulla/Flova/releases](https://github.com/syed-imadulla/Flova/releases)
-- **Latest Android APK:** [Flova v2.12.0](https://github.com/syed-imadulla/Flova/releases/download/v2.12.0/Flova-v2.12.0-android.apk)
-- **User Manual:** [Flova-User-Manual-v2.12.0.pdf](docs/manual/Flova-User-Manual-v2.12.0.pdf)
-- **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/Flova/issues)
+- **GitHub Releases:** [github.com/syed-imadulla/FLOVA/releases](https://github.com/syed-imadulla/FLOVA/releases)
+- **Latest Android APK:** [Flova v2.12.1](https://github.com/syed-imadulla/FLOVA/releases/download/v2.12.1/FLOVA-v2.12.1-android.apk)
+- **User Manual:** [FLOVA-User-Manual-v2.12.1.pdf](docs/manual/FLOVA-User-Manual-v2.12.1.pdf)
+- **Report a problem:** [GitHub Issues](https://github.com/syed-imadulla/FLOVA/issues)
