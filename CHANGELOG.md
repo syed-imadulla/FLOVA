@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automated checks now scan every commit for leaked keys (Gitleaks).
 - Security rules on invoices, wish goals, loans, money transfers, crash reports and rate limits now work out who you are once per query instead of once per row (the Supabase-recommended form). Same rule, faster at scale; a database test fails if the slow form comes back.
 - FLOVA's own voice is back: Sarvam Bulbul v3 "Shubh" says every line again (questions, "Save it?" and answers), as in v2.10. Bhashini is only the backup when Sarvam fails or a daily limit is reached.
-- The voice says "UPI" letter by letter (not "appy") and says FLOVA like "Flo-va".
+- The voice says FLOVA like "Flo-va" (not "Flava").
 - - CLAUDE.md rewritten as the starting guide for new engineers and AI agents: current models and voices, where each thing lives, how one voice entry flows, design trade-offs and known pitfalls.
 - 25 old plans, sprint notes and phase reports moved to `docs/archive/` (history, not the current design).
 

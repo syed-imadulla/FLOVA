@@ -17,7 +17,6 @@ import {
   resolveTtsRoute,
   SARVAM_TTS_ROUTES,
   speakableBrand,
-  speakableTerms,
   spokenLanguage,
   ttsTier,
   voiceGender,
@@ -165,7 +164,7 @@ Deno.serve(async (req: Request) => {
 
     const spokenLang = spokenLanguage(rawText, language);
     // Apps before 2.11.3 send "FLOVA" in capitals: say it as one word.
-    const text = speakableTerms(speakableBrand(rawText, spokenLang), spokenLang);
+    const text = speakableBrand(rawText, spokenLang);
     const route = resolveTtsRoute(spokenLang);
     if (!route.supported) {
       return json({ error: route.error, code: "UNSUPPORTED_LANGUAGE" }, 400);

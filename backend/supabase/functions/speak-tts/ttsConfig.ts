@@ -195,11 +195,3 @@ export function speakableBrand(text: string, language: string): string {
   return text.replace(/(?<![A-Za-z])FLOVA(?![A-Za-z])/gi, word);
 }
 
-// Letter names the voices read as one word ("UPI" → "appy"): spell them out, in the text's script.
-const UPI_SPOKEN: Record<string, string> = { hi: "यू पी आई", mr: "यू पी आई" };
-
-/** Writes short forms so they are spoken letter by letter: "UPI" → "U P I" / "यू पी आई". */
-export function speakableTerms(text: string, language: string): string {
-  const base = language.trim().toLowerCase().split(/[-_]/)[0];
-  return text.replace(/(?<![A-Za-z])UPI(?![A-Za-z])/g, UPI_SPOKEN[base] ?? "U P I");
-}
