@@ -14,11 +14,11 @@ import { looksLikeDate, wordsToDigits } from "../voice/spokenNumbers";
 export type OnbLang = "en" | "hi" | "kn" | "ta" | "te";
 
 export const ONB_LANGS: Array<{ value: OnbLang; label: string; hello: string }> = [
-  { value: "en", label: "English", hello: "Hello" },
-  { value: "hi", label: "हिंदी", hello: "नमस्ते" },
-  { value: "kn", label: "ಕನ್ನಡ", hello: "ನಮಸ್ಕಾರ" },
-  { value: "ta", label: "தமிழ்", hello: "வணக்கம்" },
-  { value: "te", label: "తెలుగు", hello: "నమస్కారం" },
+  { value: "en", label: "English", hello: "Welcome" },
+  { value: "hi", label: "हिंदी", hello: "स्वागत है" },
+  { value: "kn", label: "ಕನ್ನಡ", hello: "ಸ್ವಾಗತ" },
+  { value: "ta", label: "தமிழ்", hello: "வரவேற்கிறோம்" },
+  { value: "te", label: "తెలుగు", hello: "స్వాగతం" },
 ];
 
 export type OnbStep = "name" | "work" | "payout" | "variability" | "cod" | "living" | "workCost" | "cushion" | "summary";
@@ -125,7 +125,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "Say yes to save, or tell me what to change.",
   },
   hi: {
-    welcome: "नमस्ते, मैं Flova हूँ। कुछ आसान सवाल पूछूँगा। बस बोलकर जवाब दीजिए।",
+    welcome: "आपका स्वागत है, मैं Flova हूँ। कुछ आसान सवाल पूछूँगा। बस बोलकर जवाब दीजिए।",
     name: "मैं आपको किस नाम से बुलाऊँ?",
     work: "आप क्या काम करते हैं?",
     payout: "पैसे कब मिलते हैं? रोज़, हर हफ्ते, या हर काम के बाद?",
@@ -151,7 +151,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "सेव करने के लिए हाँ बोलिए, या बताइए क्या बदलना है।",
   },
   kn: {
-    welcome: "ನಮಸ್ಕಾರ, ನಾನು Flova. ಕೆಲವು ಸುಲಭ ಪ್ರಶ್ನೆ ಕೇಳ್ತೀನಿ. ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಿ.",
+    welcome: "ಸ್ವಾಗತ, ನಾನು Flova. ಕೆಲವು ಸುಲಭ ಪ್ರಶ್ನೆ ಕೇಳ್ತೀನಿ. ಮಾತಾಡಿ ಉತ್ತರ ಕೊಡಿ.",
     name: "ನಿಮ್ಮನ್ನು ಏನಂತ ಕರೀಲಿ?",
     work: "ನೀವು ಏನು ಕೆಲಸ ಮಾಡ್ತೀರಿ?",
     payout: "ಹಣ ಯಾವಾಗ ಸಿಗುತ್ತೆ? ಪ್ರತಿದಿನ, ಪ್ರತಿ ವಾರ, ಅಥವಾ ಪ್ರತಿ ಕೆಲಸ ಆದ ಮೇಲೆ?",
@@ -177,7 +177,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "ಉಳಿಸಲು ಹೌದು ಅನ್ನಿ, ಅಥವಾ ಏನು ಬದಲಾಯಿಸಬೇಕು ಹೇಳಿ.",
   },
   ta: {
-    welcome: "வணக்கம், நான் Flova. சில எளிய கேள்விகள் கேட்கிறேன். பேசி பதில் சொல்லுங்கள்.",
+    welcome: "வரவேற்கிறேன், நான் Flova. சில எளிய கேள்விகள் கேட்கிறேன். பேசி பதில் சொல்லுங்கள்.",
     name: "உங்களை எப்படி அழைக்கட்டும்?",
     work: "நீங்கள் என்ன வேலை செய்கிறீர்கள்?",
     payout: "பணம் எப்போது கிடைக்கும்? தினமும், வாரம் ஒருமுறை, அல்லது ஒவ்வொரு வேலை முடிந்ததும்?",
@@ -203,7 +203,7 @@ const LINES: Record<OnbLang, Lines> = {
     confirmRetry: "சேமிக்க ஆமாம் சொல்லுங்கள், அல்லது எதை மாற்ற வேண்டும் என்று சொல்லுங்கள்.",
   },
   te: {
-    welcome: "నమస్కారం, నేను Flova. కొన్ని సులభమైన ప్రశ్నలు అడుగుతాను. మాట్లాడి జవాబు చెప్పండి.",
+    welcome: "స్వాగతం, నేను Flova. కొన్ని సులభమైన ప్రశ్నలు అడుగుతాను. మాట్లాడి జవాబు చెప్పండి.",
     name: "మిమ్మల్ని ఏమని పిలవాలి?",
     work: "మీరు ఏ పని చేస్తారు?",
     payout: "డబ్బు ఎప్పుడు వస్తుంది? ప్రతి రోజు, ప్రతి వారం, లేదా ప్రతి పని అయ్యాక?",

@@ -154,7 +154,7 @@ const HomeScreenMock: React.FC = () => (
     <div className="relative flex items-center justify-between px-3.5 pt-2">
       <div>
         <div className="text-[9.5px] text-brand-100">9 Dec</div>
-        <div className="font-display text-[16px] font-bold leading-tight text-white">Namaste, Ravi</div>
+        <div className="font-display text-[16px] font-bold leading-tight text-white">Good morning, Ravi</div>
       </div>
       <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white/35 bg-haldi-500 font-display text-[13px] font-extrabold text-[#3B2A06]">R</div>
     </div>

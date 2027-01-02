@@ -1386,9 +1386,9 @@
     "semantic_hash": ""
   },
   "frontend/src/screens/HomeScreen.tsx": {
-    "mtime": 1798863785.5293212,
-    "seen": 1798864015.3819492,
-    "ast_hash": "3671e04026213a012155fe942f62e450",
+    "mtime": 1798864071.233503,
+    "seen": 1798864169.8894255,
+    "ast_hash": "202652f986343f6a968b61da50788e6c",
     "semantic_hash": ""
   },
   "frontend/src/screens/InsightsScreen.tsx": {
@@ -1944,8 +1944,8 @@
     "semantic_hash": ""
   },
   "frontend/android/app/capacitor.build.gradle": {
-    "mtime": 1798863934.2893775,
-    "seen": 1798864015.3794973,
+    "mtime": 1798864131.7944393,
+    "seen": 1798864169.8842025,
     "ast_hash": "2a99fec6e6345e3cadf18319da67321c",
     "semantic_hash": ""
   },
@@ -1974,8 +1974,8 @@
     "semantic_hash": ""
   },
   "frontend/android/capacitor.settings.gradle": {
-    "mtime": 1798863934.2883775,
-    "seen": 1798864015.379984,
+    "mtime": 1798864131.7937222,
+    "seen": 1798864169.884753,
     "ast_hash": "05054bba5731b01f2b450934755c365f",
     "semantic_hash": ""
   },
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798864006.2089999,
-    "seen": 1798864015.3885348,
-    "ast_hash": "7e83be80a636cbfc2ce4fc39616b2ea4",
+    "mtime": 1798864165.780405,
+    "seen": 1798864169.8996234,
+    "ast_hash": "a2aa3ba847ccb1e054de2123b712dd59",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "frontend/src/components/landing/PhoneAppPreview.tsx": {
-    "mtime": 1798863785.560593,
-    "seen": 1798864015.3806791,
-    "ast_hash": "8f121923160431cca6155fe4da2d3b2e",
+    "mtime": 1798864071.233814,
+    "seen": 1798864169.8865533,
+    "ast_hash": "7ab78ed0092ebef0bdfc6f42469e0f6c",
     "semantic_hash": ""
   },
   "frontend/src/components/landing/motion.tsx": {
@@ -3372,9 +3372,9 @@
     "semantic_hash": ""
   },
   "frontend/src/onboarding/voiceOnboarding.ts": {
-    "mtime": 1798863785.557837,
-    "seen": 1798864015.3816097,
-    "ast_hash": "7e89ec17e3904cb288fae74a2bb29b8c",
+    "mtime": 1798864071.234351,
+    "seen": 1798864169.8887532,
+    "ast_hash": "59e48b8d69d5f7ba9715e086b37cd2d4",
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase22hVoiceLanguages.test.ts": {
@@ -4479,6 +4479,18 @@
     "mtime": 1798863265.3920045,
     "seen": 1798864015.389051,
     "ast_hash": "5d6d6e874bcf3810a106790984905dd3",
+    "semantic_hash": ""
+  },
+  "frontend/src/services/__tests__/greeting.test.ts": {
+    "mtime": 1798864091.171838,
+    "seen": 1798864169.8902915,
+    "ast_hash": "83720be4ad99848a0ac699d3c15d729f",
+    "semantic_hash": ""
+  },
+  "frontend/src/ui/greeting.ts": {
+    "mtime": 1798864071.2180338,
+    "seen": 1798864169.8948357,
+    "ast_hash": "efe3bde24fbf35bdc890839baab8b733",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

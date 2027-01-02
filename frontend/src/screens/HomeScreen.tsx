@@ -1,5 +1,6 @@
 // Home — Haldi & Peacock redesign. Powered by the shared Sprint 6B financial intelligence layer.
 import { dueBadge, nextDueForTiles } from "../app/homeDueTiles";
+import { homeGreeting } from "../ui/greeting";
 import { usualDailyCostPaise } from "../app/dailyCost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -99,7 +100,7 @@ export function HomeScreen() {
   const runway = intel?.runway ?? null;
   const displayName = profile?.display_name?.trim() || "";
   const firstName = displayName ? displayName.split(/\s+/)[0] : "";
-  const greeting = firstName ? `Namaste, ${firstName}` : "Namaste";
+  const greeting = homeGreeting(firstName);
   const avatarInitial = (displayName || user?.email || "F").charAt(0).toUpperCase();
   const userLang = profile?.preferred_language ?? "auto";
 
