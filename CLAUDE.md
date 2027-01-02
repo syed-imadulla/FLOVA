@@ -90,6 +90,8 @@ Frontend tests run on node's test runner with `src/services/__tests__/mockLoader
 
 **Production:** `npx supabase db push --remote --workdir backend --dry-run` before every release. Edge functions deploy by hand: `npx supabase functions deploy <fn> --project-ref msjzkylvafuwlkkujxpv --use-api --workdir backend`.
 
+**Test a server function before it is live:** `make smoke FN=speak-tts` deploys `speak-tts-smoke` beside the live one (same secrets and database, no user calls it). Point only the test phone at it (`flova-phone-debug` skill, `smoke-redirect.js`), test, deploy the real function, then `make smoke-delete FN=speak-tts`. **Roll one back:** `make rollback FN=speak-tts REF=v2.11.3` deploys it as it was at that release (never the working tree; the database is untouched).
+
 ---
 
 ## 6. Git Workflow

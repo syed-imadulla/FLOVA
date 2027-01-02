@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1798858093.8980002,
-    "seen": 1798858165.0642712,
-    "ast_hash": "f61a308ab5203040a8ab4ae920430210",
+    "mtime": 1798861513.267328,
+    "seen": 1798861557.007791,
+    "ast_hash": "01e85686c1880c162a97e807d333c77a",
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {
@@ -2736,9 +2736,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798860053.3917522,
-    "seen": 1798860060.0420978,
-    "ast_hash": "ae7a90f7911524cfee0517eef26bf056",
+    "mtime": 1798861553.363285,
+    "seen": 1798861557.007789,
+    "ast_hash": "7982fa42b58d53381bfc132ca5f32670",
     "semantic_hash": ""
   },
   "docs/CI.md": {
@@ -2748,9 +2748,9 @@
     "semantic_hash": ""
   },
   "docs/PRODUCTION_ROLLBACK_PLAN.md": {
-    "mtime": 1795504878.6530857,
-    "seen": 1795851708.348575,
-    "ast_hash": "c5c133243b29f87f1ead6545ecf74b81",
+    "mtime": 1798861513.2649672,
+    "seen": 1798861557.0082066,
+    "ast_hash": "a0ffc1ba702e62d9a5d435e0b2641828",
     "semantic_hash": ""
   },
   "docs/PRODUCTION_ROLLOUT_CHECKLIST.md": {
@@ -2916,14 +2916,14 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/index.ts": {
-    "mtime": 1798859994.9512541,
-    "seen": 1798860060.0122952,
+    "mtime": 1798860335.5018651,
+    "seen": 1798861556.992114,
     "ast_hash": "6146cd758c5f83dc08a34ff296cbea9a",
     "semantic_hash": ""
   },
   "backend/supabase/functions/speak-tts/ttsConfig.ts": {
-    "mtime": 1798859994.9506314,
-    "seen": 1798860060.0122993,
+    "mtime": 1798860335.503727,
+    "seen": 1798861556.992116,
     "ast_hash": "5edb28e1bef88a780e3a9cdde29d71a4",
     "semantic_hash": ""
   },
@@ -2934,8 +2934,8 @@
     "semantic_hash": ""
   },
   "frontend/src/services/__tests__/phase7DHTtsAndAndroidQa.test.ts": {
-    "mtime": 1798859418.341242,
-    "seen": 1798859793.908674,
+    "mtime": 1798860335.503982,
+    "seen": 1798861556.999609,
     "ast_hash": "b9b6f82f6fc2d96aeaa4c707c9ae3de4",
     "semantic_hash": ""
   },
@@ -2946,8 +2946,8 @@
     "semantic_hash": ""
   },
   "backend/supabase/functions/tests/speak_tts_deno_test.ts": {
-    "mtime": 1798859994.951607,
-    "seen": 1798860060.012421,
+    "mtime": 1798860335.503982,
+    "seen": 1798861556.9921782,
     "ast_hash": "fabb51832793c23f9d821837638c0acb",
     "semantic_hash": ""
   },
@@ -4467,6 +4467,18 @@
     "mtime": 1798858400.8441362,
     "seen": 1798858902.8234062,
     "ast_hash": "6c4c2cee93925749137be22d9109bef7",
+    "semantic_hash": ""
+  },
+  "scripts/rollback-function.sh": {
+    "mtime": 1798861479.2045395,
+    "seen": 1798861557.0036693,
+    "ast_hash": "e0e00285c31947a08ac860e26812f66f",
+    "semantic_hash": ""
+  },
+  "scripts/smoke-function.sh": {
+    "mtime": 1798861445.8194559,
+    "seen": 1798861557.0036714,
+    "ast_hash": "e145ea882b036317dd57006c20a6d3cd",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

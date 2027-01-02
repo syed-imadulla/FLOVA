@@ -60,19 +60,15 @@ Vercel provides instant, immutable deployment rollbacks without code modificatio
 
 ### 3.2 Supabase Edge Functions Rollback
 
-If newly deployed Edge Functions (`process-voice` or `extract-receipt`) fail or encounter runtime exceptions:
+If a newly deployed Edge Function (`speak-tts`, `process-voice`, `ask-flova`, `extract-receipt`, `understand-work`) fails:
 
-1. In the Supabase Dashboard &rarr; Project `msjzkylvafuwlkkujxpv` &rarr; **Edge Functions**:
-   - Select `process-voice` &rarr; View Deployment History.
-   - Re-activate or re-deploy the previous known-good deployment.
-   - Repeat for `extract-receipt`.
-2. Alternatively, redeploy from the verified commit via CLI:
+1. Put it back as it was at the last good release (or any commit). This deploys from that ref, never from the working tree, and does not touch the database:
    ```bash
-   # Deploy previous commit functions (requires explicit approval)
-   git checkout <PREVIOUS_RELEASE_COMMIT> -- backend/supabase/functions/
-   npx supabase functions deploy process-voice --project-ref msjzkylvafuwlkkujxpv
-   npx supabase functions deploy extract-receipt --project-ref msjzkylvafuwlkkujxpv
+   scripts/rollback-function.sh speak-tts v2.11.3 --dry-run   # shows exactly what would be deployed
+   scripts/rollback-function.sh speak-tts v2.11.3             # asks you to type the function name
    ```
+   `make rollback FN=speak-tts REF=v2.11.3` does the same. Release tags are fetched from GitHub when missing.
+2. Check it on the phone (`flova-phone-debug` skill), then fix forward on `dev`.
 3. Verify function health via authenticated OPTIONS preflight:
    ```bash
    curl -I -X OPTIONS https://msjzkylvafuwlkkujxpv.supabase.co/functions/v1/process-voice
